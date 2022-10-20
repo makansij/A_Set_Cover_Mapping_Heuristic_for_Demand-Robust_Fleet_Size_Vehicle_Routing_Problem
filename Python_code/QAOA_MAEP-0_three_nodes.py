@@ -1,22 +1,9 @@
 #!/usr/bin/env python
 # coding: utf-8
 
-# In[3]:
-
-
-from IPython.core.display import display, HTML
-display(HTML("<style>.container { width:100% !important; }</style>"))
-
-
-# In[4]:
-
 
 import sys
 sys.path.append('/Users/jordanmakansi/opt/anaconda3/lib/python3.9/site-packages')
-
-
-# In[5]:
-
 
 import numpy as np
 import numpy.matlib as matlib
@@ -35,7 +22,6 @@ import cloudpickle
 G = nx.Graph()
 G.add_nodes_from([0, 1, 2])
 G.add_edges_from([(0, 1), (1, 2), (0,2), (2, 1)])
-nx.draw(G, with_labels=True, alpha=0.8, node_size=500)
 
 
 # In[10]:
@@ -93,7 +79,6 @@ def get_cost_operator_circuit(G, gamma):
 
 
 qc = get_cost_operator_circuit(G, np.pi / 3)  # assume gamma = np.pi / 3
-qc.draw()
 
 
 # ### mixer hamiltonian
@@ -116,7 +101,6 @@ def get_mixer_operator_circuit(G, beta):
 
 
 qc = get_mixer_operator_circuit(G, np.pi/3)
-qc.draw()
 
 
 # In[15]:
@@ -143,7 +127,6 @@ def get_qaoa_circuit(G, beta, gamma):
 
 
 qc = get_qaoa_circuit(G,[np.pi/3], [np.pi/2])
-# qc.draw()
 
 
 # In[17]:
@@ -177,13 +160,10 @@ for k,v in invert_counts(result.get_counts()).items():
 # In[20]:
 
 
-max_v
 
 
 # In[21]:
 
-
-max_k
 
 
 # In[22]:
@@ -201,7 +181,6 @@ inverted_counts_items=list(inverted_counts.items())
 # In[25]:
 
 
-inverted_counts_items[:20]
 
 
 # In[26]:
@@ -251,21 +230,16 @@ def display_bitstring(x, G):
     return display_string
 
 x='011111101'
-display_bitstring(x, G)
 
 
 # In[27]:
 
-
-is_feasible('011111101', G)
 
 
 # In[28]:
 
 
 # example of an ideal bitstring
-H_1_objective('001010100', G)
-
 
 # In[29]:
 
@@ -312,7 +286,6 @@ betas_gammas_2 = np.array([0.81069872, 2.2067517 , 0.83830696, 2.15579759])
 # init_point = betas_gammas.flatten()
 # We are going to limit the number of iterations to 2500
 res_sample = minimize(obj, betas_gammas_2, method='BFGS', options={'maxiter':2, 'disp': True})
-res_sample
 
 
 # ### Run circuit with optimal parameters $\beta$ and $\gamma$ to get the corresponding counts for each bitstring
@@ -329,7 +302,6 @@ counts = invert_counts(execute(qc, backend).result().get_counts())
 # In[34]:
 
 
-counts
 
 
 # ### Plot a histogram that counts the number of times an objective function value occurs in the bitstrings
@@ -348,7 +320,7 @@ with open("energies_p="+str(p)+'.pickle', "wb") as file_:
     cloudpickle.dump((energies), file_)
     
 x,y = zip(*energies.items())
-plt.bar(x,y)
+#plt.bar(x,y)
 
 
 # In[36]:
@@ -358,172 +330,7 @@ plt.bar(x,y)
 best_cut, best_solution = min([(H_1_objective(x,G),x) for x in counts.keys()], key=itemgetter(0))
 print(f"Best string: {best_solution} with objective function value: {-H_1_objective(best_solution,G)}")
 
-# color the graph nodes by part
-colors = ['r' if best_solution[node] == '0' else 'b' for node in G]
-nx.draw(G,node_color = colors, pos=nx.bipartite_layout(G, [0,1,2]))
 
-
-# ### Sanity Check: C(x)=C|x>
-
-# In[37]:
-
-
-from qiskit.quantum_info import *
-# get operator C for the problem Hamiltonian
-
-
-# In[38]:
-
-
-# tensor of two paulis
-Z = Pauli('Z')
-I = Pauli('I')
-# p_matrix = p.to_matrix()
-# print(p_matrix)
-
-# create (0,3) edge
-Z_op = Operator(Z)
-I_op = Operator(I)
-result = Operator.tensor(Z_op, I_op)
-result = Operator.tensor(result, I_op)
-result = Operator.tensor(result, Z_op)
-result = Operator.tensor(result, I_op)
-#print(result)
-C = -1*result
-
-# create (0,4) edge
-Z_op = Operator(Z)
-I_op = Operator(I)
-result = Operator.tensor(Z_op, I_op)
-result = Operator.tensor(result, I_op)
-result = Operator.tensor(result, I_op)
-result = Operator.tensor(result, Z_op)
-#print(result)
-C += -1*result
-
-# create (1,3) edge
-Z_op = Operator(Z)
-I_op = Operator(I)
-result = Operator.tensor(I_op, Z_op)
-result = Operator.tensor(result, I_op)
-result = Operator.tensor(result, Z_op)
-result = Operator.tensor(result, I_op)
-#print(result)
-C += -1*result
-
-# create (1,4) edge
-Z_op = Operator(Z)
-I_op = Operator(I)
-result = Operator.tensor(I_op, Z_op)
-result = Operator.tensor(result, I_op)
-result = Operator.tensor(result, I_op)
-result = Operator.tensor(result, Z_op)
-#print(result)
-C += -1*result
-
-# create (2,3) edge
-Z_op = Operator(Z)
-I_op = Operator(I)
-result = Operator.tensor(I_op, I_op)
-result = Operator.tensor(result, Z_op)
-result = Operator.tensor(result, Z_op)
-result = Operator.tensor(result, I_op)
-#print(result)
-C += -1*result
-
-# create (2,4) edge
-Z_op = Operator(Z)
-I_op = Operator(I)
-result = Operator.tensor(I_op, I_op)
-result = Operator.tensor(result, Z_op)
-result = Operator.tensor(result, I_op)
-result = Operator.tensor(result, Z_op)
-print(result)
-C += -1*result
-
-
-# In[ ]:
-
-
-C
-
-
-# In[ ]:
-
-
-## Using a different graph for this to avoid computational burden
-
-G_test = nx.Graph()
-G_test.add_nodes_from([0, 1, 2])
-G_test.add_edges_from([(0, 1), (0, 2)])
-nx.draw(G_test, with_labels=True, alpha=0.8, node_size=500)
-
-
-# In[ ]:
-
-
-def zz_term(G, r_1, r_2):
-    ZZ_term = Operator(I)
-    n = G.number_of_edges()
-    m = 1
-    Z_op = Operator(Z)
-    I_op = Operator(I)    
-    for r in range(n**2):
-        if r in [r_1, r_2]:
-            ZZ_term = Operator.tensor(ZZ_term, Z_op)        
-        else:
-            ZZ_term = Operator.tensor(ZZ_term, I_op)        
-    return ZZ_term
-    
-
-def get_ZZ_sum(G):
-    ZZ_sum = Operator(I)
-    for r_1 in range(n**2):
-        for r_2 in range(n**2):
-            if r_2 >= r_1:
-                break
-            ZZ_sum += zz_term(G, r_1, r_2)
-    for r in range(n**2):
-        append_z_term(qc, r, gamma)
-    return ZZ_sum
-
-def get_H_1_operator(G):
-#     Z_sum = get_Z_sum(G)
-    ZZ_sum = get_ZZ_sum(G)
-    H_1 = (n-(n**2)+(1/4)*n**3 + ((n**2)/4)) + (1-(n/2))*Z_sum + (1/4)*ZZ_sum
-    return H_1
-
-print(G_test)
-# H_1 = get_H_1_operator(G)
-
-
-        
-# create (2,4) edge
-# Z_op = Operator(Z)
-# I_op = Operator(I)
-# result = Operator.tensor(I_op, I_op)
-# result = Operator.tensor(result, Z_op)
-# result = Operator.tensor(result, I_op)
-# result = Operator.tensor(result, Z_op)
-# print(result)
-# C += -1*result
-
-
-# In[ ]:
-
-
-r_1 = 1
-r_2 = 1
-ZZ_term = zz_term(G_test, r_1, r_2)
-
-
-# In[ ]:
-
-
-ZZ_term.dim
-
-
-# In[ ]:
 
 
 
