@@ -310,13 +310,7 @@ def get_histogram(G, counts):
 
 # In[35]:
 
-
 # sort the bins by the counts
 sorted_counts=sorted(zip(x,y), key = lambda x_y:x_y[1], reverse=True)
-
-
-# get the best solution:
-best_cut, best_solution = min([(H_1_objective(x,G),x) for x in counts.keys()], key=itemgetter(0))
-print(f"Best string: {best_solution} with objective function value: {-H_1_objective(best_solution,G)}")
 
 
