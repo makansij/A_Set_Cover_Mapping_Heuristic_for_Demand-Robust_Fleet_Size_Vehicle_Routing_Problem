@@ -90,30 +90,6 @@ job = execute(qc, backend)
 result = job.result()
 
 
-# In[16]:
-
-
-max_v = 0
-for k,v in invert_counts(result.get_counts()).items():
-#     print(k,v)
-    if v > max_v:
-        max_v = v
-        max_k = k
-
-
-# In[19]:
-
-
-inverted_counts=invert_counts(result.get_counts())
-
-
-# In[20]:
-
-
-inverted_counts_items=list(inverted_counts.items())
-
-
-# In[21]:
 
 
 # Here is where we would multiply by -1 if maximizing, like as is done for MaxCut
