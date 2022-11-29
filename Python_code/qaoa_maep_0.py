@@ -1,16 +1,6 @@
 #!/usr/bin/env python
 # coding: utf-8
 
-# In[1]:
-
-
-from IPython.core.display import display, HTML
-display(HTML("<style>.container { width:100% !important; }</style>"))
-
-
-# In[3]:
-
-
 import sys
 sys.path.append('/Users/jordanmakansi/opt/anaconda3/lib/python3.9/site-packages')
 
@@ -25,22 +15,16 @@ from qiskit import QuantumCircuit, QuantumRegister, ClassicalRegister, execute, 
 import cloudpickle
 
 
-# In[4]:
-
-
 backend = Aer.get_backend('qasm_simulator')
 
 
-# In[5]:
-
-
-def append_zz_term(qc, q1, q2, gamma):
+def append_zz_term(qc, G, q1, q2, gamma):
     n = G.number_of_edges()
     qc.cx(q1, q2)
     qc.rz(2*gamma*(1/4), q2)
     qc.cx(q1,q2)  
 
-def append_z_term(qc, q1, gamma):
+def append_z_term(qc, G, q1, gamma):
     n = G.number_of_edges()
     qc.rz(2*gamma*(1-(n/2)), q1)
 
@@ -51,15 +35,11 @@ def get_cost_operator_circuit(G, gamma):
         for r_2 in range(n**2):
             if r_2 >= r_1:
                 break
-            append_zz_term(qc, r_1, r_2, gamma)
+            append_zz_term(qc, G,  r_1, r_2, gamma)
     for r in range(n**2):
-        append_z_term(qc, r, gamma)
+        append_z_term(qc, G, r, gamma)
     return qc
     
-
-
-# In[6]:
-
 
 def append_x_term(qc, q1, beta):
     qc.rx(2*beta, q1)
@@ -94,7 +74,6 @@ def invert_counts(counts):
     return {k[::-1]:v for k, v in counts.items()}
 
 
-# In[7]:
 
 
 # Here is where we would multiply by -1 if maximizing, like as is done for MaxCut
@@ -123,7 +102,6 @@ def H_1_bar_objective(x, G):
     return (1-(n/2))*part_1 + (1/4)*part_2
 
 
-# In[8]:
 
 
 def is_feasible(x, G):
@@ -165,7 +143,6 @@ def compute_energy(counts, G):
     return energy / total_counts
 
 
-# In[9]:
 
 
 def get_black_box_objective(G,p):
@@ -180,7 +157,6 @@ def get_black_box_objective(G,p):
     return f
 
 
-# In[10]:
 
 
 def run_qaoa(G, p):
@@ -201,17 +177,16 @@ def run_qaoa(G, p):
 
 
 
-# In[11]:
 
 
-def get_counts(res_sample, p):
+def get_counts(G, res_sample, p):
     optimal_theta = res_sample['x']
     qc = get_qaoa_circuit(G, optimal_theta[:p], optimal_theta[p:])
     counts = invert_counts(execute(qc, backend).result().get_counts())
     return  counts
 
 
-def get_histogram(G, counts):
+def get_histogram(G, counts, p):
     # optimal value = 0, and here H1 is the original objective.
     energies = defaultdict(int)
     for k, v in counts.items():
@@ -222,68 +197,4 @@ def get_histogram(G, counts):
       
     x,y = zip(*energies.items())
     return x,y
-
-
-# ### Everything above are the methods.  Below, we test.
-
-# In[14]:
-
-
-# Inputs
-G = nx.Graph()
-G.add_nodes_from([0, 1, 2])                                                       
-G.add_edges_from([(0, 1), (1, 2), (0,2), (2, 1)])                                 
-nx.draw(G, with_labels=True, alpha=0.8, node_size=500)
-
-p=2
-
-
-# In[15]:
-
-
-# create graph G
-res_sample = run_qaoa(G, p)
-
-
-# In[16]:
-
-
-res_sample
-
-
-# In[18]:
-
-
-counts = get_counts(res_sample, p)
-x,y = get_histogram(G, counts)
-
-
-# In[ ]:
-
-
-
-
-
-# In[ ]:
-
-
-
-
-
-# In[ ]:
-
-
-
-
-
-# In[ ]:
-
-
-
-
-
-# In[ ]:
-
-
-
 
