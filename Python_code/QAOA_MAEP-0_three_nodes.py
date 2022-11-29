@@ -1,9 +1,22 @@
 #!/usr/bin/env python
 # coding: utf-8
 
+# In[1]:
+
+
+from IPython.core.display import display, HTML
+display(HTML("<style>.container { width:100% !important; }</style>"))
+
+
+# In[2]:
+
 
 import sys
 sys.path.append('/Users/jordanmakansi/opt/anaconda3/lib/python3.9/site-packages')
+
+
+# In[3]:
+
 
 import numpy as np
 import numpy.matlib as matlib
@@ -16,15 +29,16 @@ from qiskit import QuantumCircuit, QuantumRegister, ClassicalRegister, execute, 
 import cloudpickle
 
 
-# In[6]:
+# In[4]:
 
 
 G = nx.Graph()
 G.add_nodes_from([0, 1, 2])
 G.add_edges_from([(0, 1), (1, 2), (0,2), (2, 1)])
+nx.draw(G, with_labels=True, alpha=0.8, node_size=500)
 
 
-# In[10]:
+# In[5]:
 
 
 from qiskit import QuantumCircuit, ClassicalRegister, QuantumRegister
@@ -47,7 +61,9 @@ qc_mix = QuantumCircuit(nqubits)
 # ### Create each unitary separately, and then combine.
 # ##### U_1 
 
-# In[11]:
+# In[6]:
+
+# In[8]:
 
 
 def append_zz_term(qc, q1, q2, gamma):
@@ -59,11 +75,10 @@ def append_zz_term(qc, q1, q2, gamma):
 def append_z_term(qc, q1, gamma):
     n = G.number_of_edges()
     qc.rz(2*gamma*(1-(n/2)), q1)
-
+   
 def get_cost_operator_circuit(G, gamma):
     n = G.number_of_edges()
     qc = QuantumCircuit(n**2, n**2)
-    # another way to do this is to generate all possible combinations of the values between 0 and n**2-1
     for r_1 in range(n**2):
         for r_2 in range(n**2):
             if r_2 >= r_1:
@@ -75,7 +90,7 @@ def get_cost_operator_circuit(G, gamma):
     
 
 
-# In[12]:
+# In[9]:
 
 
 qc = get_cost_operator_circuit(G, np.pi / 3)  # assume gamma = np.pi / 3
@@ -83,7 +98,7 @@ qc = get_cost_operator_circuit(G, np.pi / 3)  # assume gamma = np.pi / 3
 
 # ### mixer hamiltonian
 
-# In[13]:
+# In[10]:
 
 
 def append_x_term(qc, q1, beta):
@@ -97,22 +112,22 @@ def get_mixer_operator_circuit(G, beta):
     return qc
 
 
-# In[14]:
+# In[11]:
 
 
 qc = get_mixer_operator_circuit(G, np.pi/3)
 
 
-# In[15]:
+# In[12]:
 
 
 def get_qaoa_circuit(G, beta, gamma):
     assert(len(beta) == len(gamma))
     p = len(beta) # infering number of QAOA steps from the parameters passed
     n = G.number_of_edges()
-    qc = QuantumCircuit(n**2,n**2)
+    qc = QuantumCircuit(n**2, n**2)
     # first, apply a layer of Hadamards
-    qc.h(range(n**2))
+    qc.h(range(n**2)) 
     # second, apply p alternating operators
     for i in range(p):
         qc += get_cost_operator_circuit(G,gamma[i])
@@ -123,13 +138,13 @@ def get_qaoa_circuit(G, beta, gamma):
     return qc
 
 
-# In[16]:
+# In[13]:
 
 
 qc = get_qaoa_circuit(G,[np.pi/3], [np.pi/2])
 
 
-# In[17]:
+# In[14]:
 
 
 # QisKit returns binaries in reverse order - so we reverse again
@@ -137,16 +152,15 @@ def invert_counts(counts):
     return {k[::-1]:v for k, v in counts.items()}
 
 
-# In[18]:
+# In[15]:
 
 
 backend = Aer.get_backend('qasm_simulator')
 job = execute(qc, backend)
 result = job.result()
-# print(invert_counts(result.get_counts()))
 
 
-# In[19]:
+# In[16]:
 
 
 max_v = 0
@@ -157,49 +171,45 @@ for k,v in invert_counts(result.get_counts()).items():
         max_k = k
 
 
-# In[20]:
-
-
-
-
-# In[21]:
-
-
-
-# In[22]:
+# In[19]:
 
 
 inverted_counts=invert_counts(result.get_counts())
 
 
-# In[23]:
+# In[20]:
 
 
 inverted_counts_items=list(inverted_counts.items())
 
 
-# In[25]:
-
-
-
-
-# In[26]:
+# In[21]:
 
 
 # Here is where we would multiply by -1 if maximizing, like as is done for MaxCut
-def H_1_objective(x, G):
-    # Check if solution bitstring "x" is feasible (traverses all the edges).  Notice it can be more than once
+def H_1_bar_objective(x, G):
     n = G.number_of_edges()
-    sum_k = 0
+    part_1 = 0
     for k in range(n):
-        # compute sum(x_(i,k)).  If =/= 1, then we missed a segment, or we served one segment twice.
         sum_i = 0
         for i in range(n):
             r = (n*i + k)
-            sum_i += int(x[r])
-        sum_k = sum_k + (1-sum_i)**2
-    return sum_k 
+            x_r_int = int(x[r])
+            sum_i += (-1)**x_r_int
+        part_1 = part_1 + sum_i
+        
+    part_2 = 0
+    for k in range(n):
+        for i_1 in range(n):
+            for i_2 in range(n):
+                if i_1 < i_2:
+                    r_1 = (n*i_1 + k)
+                    r_2 = (n*i_2 + k)
+                    x_r_1_int = int(x[r_1])
+                    x_r_2_int = int(x[r_2])
+                    part_2 = part_2 + ((-1)**x_r_1_int)*((-1)**x_r_2_int)
 
+    return (1-(n/2))*part_1 + (1/4)*part_2
 
 def is_feasible(x, G):
     # Check if solution bitstring "x" is feasible (traverses all the edges).  Notice it can be more than once
@@ -229,34 +239,17 @@ def display_bitstring(x, G):
             display_string+=' '
     return display_string
 
-x='011111101'
-
-
-# In[27]:
-
-
-
-# In[28]:
-
-
-# example of an ideal bitstring
-
-# In[29]:
-
 
 def compute_energy(counts, G):
     energy = 0
     total_counts = 0
     for meas, meas_count in counts.items():
-        obj_for_meas = H_1_objective(meas, G)
+        obj_for_meas = H_1_bar_objective(meas, G)
         energy += obj_for_meas * meas_count
         total_counts += meas_count
     return energy / total_counts
 
-compute_energy(invert_counts(result.get_counts()), G)
 
-
-# In[31]:
 
 
 def get_black_box_objective(G,p):
@@ -265,73 +258,65 @@ def get_black_box_objective(G,p):
         # let's assume first half is betas, second half is gammas
         beta = theta[:p]
         gamma = theta[p:]
-        qc = get_qaoa_circuit(G,beta, gamma)
+        qc = get_qaoa_circuit(G, beta, gamma)
         counts = execute(qc, backend, seed_simulator=10).result().get_counts()
         # return the energy
         return compute_energy(invert_counts(counts), G)
     return f
 
 
-# In[32]:
+# In[42]:
 
-
-# p is the number of QAOA alternating operators
-p = 2
-obj = get_black_box_objective(G, p)
-
-betas_gammas_5 = np.array([0.81069872, 2.2067517 , 0.83830696, 2.15579759, 0.37060699,
-       2.42068091, 6.1575306 , 2.2453419 , 3.85060091, 6.137845])
-betas_gammas_2 = np.array([0.81069872, 2.2067517 , 0.83830696, 2.15579759])
-# betas_gammas_50 = matlib.repmat(betas_gammas_5, 1, 10)
-# init_point = betas_gammas.flatten()
-# We are going to limit the number of iterations to 2500
-res_sample = minimize(obj, betas_gammas_2, method='BFGS', options={'maxiter':2, 'disp': True})
+def run_qaoa(p):
+ 
+  # p is the number of QAOA alternating operators
+  p = 5
+  obj = get_black_box_objective(G, p)
+  
+  betas_gammas_5 = np.array([0.81069872, 2.2067517 , 0.83830696, 2.15579759, 0.37060699, 2.42068091, 6.1575306 , 2.2453419 , 3.85060091, 6.137845])
+  betas_gammas_2 = np.array([0.81069872, 2.2067517 , 0.83830696, 2.15579759])
+  # betas_gammas_50 = matlib.repmat(betas_gammas_5, 1, 10)
+  # init_point = betas_gammas.flatten()
+  # We are going to limit the number of iterations to 2500
+  # res_sample = minimize(obj, betas_gammas_2, method='BFGS', options={'maxiter':2, 'disp': True})
+  # res_sample = minimize(obj, betas_gammas_2, method='Nelder-Mead', options={'maxiter':200, 'disp': True})
+  res_sample = minimize(obj, betas_gammas_5, method='Nelder-Mead', options={'maxiter':200, 'disp': True})
+  return res_sample
 
 
 # ### Run circuit with optimal parameters $\beta$ and $\gamma$ to get the corresponding counts for each bitstring
 
-# In[33]:
+# In[43]:
+
+def get_counts(res_sample, p):
+  optimal_theta = res_sample['x']
+  qc = get_qaoa_circuit(G, optimal_theta[:p], optimal_theta[p:])
+  counts = invert_counts(execute(qc, backend).result().get_counts())
+  return  counts
 
 
-optimal_theta = res_sample['x']
-qc = get_qaoa_circuit(G, optimal_theta[:p], optimal_theta[p:])
-counts = invert_counts(execute(qc, backend).result().get_counts())
-# counts
+def get_histogram(G, counts):
+  # optimal value = 0, and here H1 is the original objective.
+  energies = defaultdict(int)
+  for k, v in counts.items():
+      energies[H_1_bar_objective(k, G)] += v
+  
+  with open("energies_p="+str(p)+'.pickle', "wb") as file_:
+      cloudpickle.dump((energies), file_)
+      
+  x,y = zip(*energies.items())
 
-
-# In[34]:
-
-
-
-
-# ### Plot a histogram that counts the number of times an objective function value occurs in the bitstrings
-
-# - x axis is bins for objective function value
-# - y axis is counts
+  return x,y
 
 # In[35]:
 
 
-energies = defaultdict(int)
-for k, v in counts.items():
-    energies[H_1_objective(k,G)] += v
-
-with open("energies_p="+str(p)+'.pickle', "wb") as file_:
-    cloudpickle.dump((energies), file_)
-    
-x,y = zip(*energies.items())
-#plt.bar(x,y)
-
-
-# In[36]:
+# sort the bins by the counts
+sorted_counts=sorted(zip(x,y), key = lambda x_y:x_y[1], reverse=True)
 
 
 # get the best solution:
 best_cut, best_solution = min([(H_1_objective(x,G),x) for x in counts.keys()], key=itemgetter(0))
 print(f"Best string: {best_solution} with objective function value: {-H_1_objective(best_solution,G)}")
-
-
-
-
 
 
