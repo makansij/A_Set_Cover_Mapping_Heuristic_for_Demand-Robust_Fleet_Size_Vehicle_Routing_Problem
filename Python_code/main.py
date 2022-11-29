@@ -1,19 +1,6 @@
 #!/usr/bin/env python
 # coding: utf-8
 
-# In[1]:
-
-
-from IPython.core.display import display, HTML
-display(HTML("<style>.container { width:100% !important; }</style>"))
-
-
-# In[2]:
-
-
-import sys
-sys.path.append('/Users/jordanmakansi/opt/anaconda3/lib/python3.9/site-packages')
-
 import numpy as np
 import numpy.matlib as matlib
 import networkx as nx
@@ -25,29 +12,17 @@ from qiskit import QuantumCircuit, QuantumRegister, ClassicalRegister, execute, 
 import cloudpickle
 
 
-# In[3]:
-
-
 from qaoa_maep_0 import get_counts, run_qaoa, get_histogram, compute_energy
 
 
-# ### Everything above are the methods.  Below, we test.
-
-# In[4]:
-
-
-# Inputs
 G = nx.Graph()
 G.add_nodes_from([0, 1, 2])                                                       
 G.add_edges_from([(0, 1), (1, 2), (0,2), (2, 1)])                                 
 nx.draw(G, with_labels=True, alpha=0.8, node_size=500)
 
 
-# In[8]:
-
-
-N = 200
-p_values = [1, 5, 10, 50]
+N = 20
+p_values = [10, 5, 1]
 A_p_values = []
 for p in p_values:
     Expected_values_p = []
@@ -73,26 +48,15 @@ for p in p_values:
     print('plot the data point: (A_p, p)')
     A_p_values.append(A_p)
 
+    with open("A_p="+str(p)+".pickle", "wb") as file_:
+        cloudpickle.dump((A_p_values), file_)
+
+
 #     # get Variance data point
 #     print('compute average of the variances values for p='+str(p))
 #     print('V_p= average of variances for p='+str(p))
 #     print('plot the data point: (V_p, p)')
         
-
-
-# In[ ]:
-
-
-Expected_values_p
-
-
-# In[ ]:
-
-
-A_p_values
-
-
-# In[ ]:
 
 
 
