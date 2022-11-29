@@ -151,7 +151,8 @@ def get_black_box_objective(G,p):
         beta = theta[:p]
         gamma = theta[p:]
         qc = get_qaoa_circuit(G, beta, gamma)
-        counts = execute(qc, backend, seed_simulator=10).result().get_counts()
+        counts = execute(qc, backend).result().get_counts()
+        #counts = execute(qc, backend, seed_simulator=10).result().get_counts()
         # return the energy
         return compute_energy(invert_counts(counts), G)
     return f
@@ -164,15 +165,8 @@ def run_qaoa(G, p):
     # p is the number of QAOA alternating operators
     obj = get_black_box_objective(G, p)
 
-    betas_gammas_5 = np.array([0.81069872, 2.2067517 , 0.83830696, 2.15579759, 0.37060699, 2.42068091, 6.1575306 , 2.2453419 , 3.85060091, 6.137845])
-    betas_gammas_2 = np.array([0.81069872, 2.2067517 , 0.83830696, 2.15579759])
-    betas_gammas_50 = matlib.repmat(betas_gammas_5, 1, 10)
     betas_gammas_p = matlib.repmat([0.81069872, 2.2067517], 1, p)
-    # init_point = betas_gammas.flatten()
-    # We are going to limit the number of iterations to 2500
-    # res_sample = minimize(obj, betas_gammas_2, method='BFGS', options={'maxiter':2, 'disp': True})
-    # res_sample = minimize(obj, betas_gammas_2, method='Nelder-Mead', options={'maxiter':200, 'disp': True})
-    res_sample = minimize(obj, betas_gammas_p, method='Nelder-Mead', options={'maxiter':2, 'disp': True})
+    res_sample = minimize(obj, betas_gammas_p, method='Nelder-Mead', options={'maxiter':20, 'disp': True})
     return res_sample
 
 
