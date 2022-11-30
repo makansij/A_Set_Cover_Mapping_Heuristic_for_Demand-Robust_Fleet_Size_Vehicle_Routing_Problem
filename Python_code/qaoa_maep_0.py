@@ -77,6 +77,18 @@ def invert_counts(counts):
 
 
 # Here is where we would multiply by -1 if maximizing, like as is done for MaxCut
+def H_1_original(x, G):
+    n = G.number_of_edges()
+    sum_k = 0
+    for k in range(n):
+        # compute sum(x_(i,k)).  If =/= 1, then we missed a segment, or we served one segment twice.
+        sum_i = 0
+        for i in range(n):
+            r = (n*i + k)
+            sum_i += int(x[r])
+        sum_k = sum_k + (1-sum_i)**2
+    return sum_k
+
 def H_1_bar_objective(x, G):
     n = G.number_of_edges()
     part_1 = 0
@@ -137,7 +149,8 @@ def compute_energy(counts, G):
     energy = 0
     total_counts = 0
     for meas, meas_count in counts.items():
-        obj_for_meas = H_1_bar_objective(meas, G)
+        #obj_for_meas = H_1_bar_objective(meas, G)
+        obj_for_meas = H_1_original(meas, G)
         energy += obj_for_meas * meas_count
         total_counts += meas_count
     return energy / total_counts
@@ -152,7 +165,7 @@ def get_black_box_objective(G,p):
         gamma = theta[p:]
         qc = get_qaoa_circuit(G, beta, gamma)
         counts = execute(qc, backend).result().get_counts()
-        #counts = execute(qc, backend, seed_simulator=10).result().get_counts()
+        # counts = execute(qc, backend, seed_simulator=10).result().get_counts()
         # return the energy
         return compute_energy(invert_counts(counts), G)
     return f
@@ -163,7 +176,7 @@ def run_qaoa(G, p):
     obj = get_black_box_objective(G, p)
 
     betas_gammas_p = matlib.repmat([0.81069872, 2.2067517], 1, p)
-    res_sample = minimize(obj, betas_gammas_p, method='Nelder-Mead', options={'maxiter':500, 'disp': True})
+    res_sample = minimize(obj, betas_gammas_p, method='Nelder-Mead', options={'maxiter':5, 'disp': True})
     return res_sample
 
 
@@ -178,7 +191,8 @@ def get_histogram(G, counts, p):
     # optimal value = 0, and here H1 is the original objective.
     energies = defaultdict(int)
     for k, v in counts.items():
-        energies[H_1_bar_objective(k, G)] += v
+        # energies[H_1_bar_objective(k, G)] += v
+        energies[H_1_original(k, G)] += v
   
     with open("energies_p="+str(p)+'.pickle', "wb") as file_:
         cloudpickle.dump((energies), file_)
