@@ -1,0 +1,58 @@
+\vspace{-0.2in}
+\section{\large Hamiltonian Operator Formulations for each constraint}
+\label{sec:approach}
+\vspace{0.15in}
+To represent a classical objective function $f(x)$ using quantum operator $\hat{\mc H}$, we must satisfy:
+$$f(x)\ket{x}=\hat{\mc H}\ket{x}$$ for any state $\ket{x}$ \cite{Hadfield_2021}.
+\vspace{-0.2in}
+\subsection{Notation}
+\begin{itemize}
+\item $f_i(x)= $ classical Boolean objective function for constraint $i$. $x$ is a bitstring.
+\item $\hat{\mc H}_i=$ Hamiltonian operator, which operates on quantum states $\ket{x}$
+\end{itemize}
+\subsection{\large $\hat{\mc H}_1$ (Each link should be visited exactly once)}
+\vspace{0.1in}
+% We use spin variables in our original optimization, because those are the eigenvalues of the Pauli $Z$ matrices. The Pauli $Z$ matrices are what form the Ising Hamiltonian.
+% \[
+%     s_{i,j,k}= 
+% \begin{cases}
+%     1,& \text{if } x_{i,j,k}=0\\
+%     -1,              & \text{if } x_{i,j,k}=1
+% \end{cases}
+% \]
+
+\vspace{-0.1in}
+%\begin{equation*}
+$f_1(x) = \sum_{k=1}^n \left(1-\sum_{i=1}^n \sum_{j=1}^n  x_{i,j,k}\right)^2$
+%\end{equation*}
+\\
+To find $\hat{\mc H}_1$, we follow the same procedure as in \cite{Vikstal.Gronkvist.ea:20}:
+\begin{enumerate}
+\item Substitute spin variables for the binary variables:   $$x = (1/2) (1-s)$$.
+Notice $s=(-1)^x$ (this is because the eigenvalues of the pauli $Z$ matrices $\sigma^z$ are $-1,1$.  
+\item Expand the summations to get $f_1(s)$:
+$$f_1(s)=(n-n^2 + (1/4)n^3+ (1/4)n^2) + (1-(n/2)) \sum_{k,i,j}^n s_{i,j,k}+ (1/2) \sum_{k,j}^n \sum_{i_1 < i_2 }^{n^2} s_{i_1,j,k} s_{i_2,j,k} $$
+make an index substitution:
+$$r = (n*(i_1 -1)) + k$$
+$$r' = (n*(i_2 -1)) + k$$
+\item Promote spin variables to Pauli $Z$ matrices, and remove the constant:
+$$\hat{\mc H}_1=(1-(n/2)) \sum_{r}^{n^2} \hat{\sigma_r}^z + (1/2) \sum_{k,j}^n \sum_{r < r' }^{n^2} \hat{\sigma_r}^z \hat{\sigma_{r'}}^z $$.  
+Claim  $f_1(x)\ket{x}=\hat{\mc H}_1\ket{x}$ for any state $\ket{x}$.
+\vspace{-0.1in}
+
+\end{enumerate}
+\vspace{-0.1in}
+\subsection{Every aircraft should serve at most one link at any time: $\hat{\mc H}_2 = \sum_{i=1}^n \, \sum_{j=1}^m \, \sum_{k=1}^n x_{i,j,k} \, \left(1-x_{i,j,k} \right)^2$} 
+\subsection{One link can be visited after the other by an aircraft, only if they are adjacent to each other:  \\
+%\begin{equation*}
+$\hat{\mc H}_3 = \sum_{j=1}^m \, \sum_{i=1}^{n-1} \, \left(\sum_{k_1: \, x_{i,j,k_1}=1} \, \sum_{k_2: \, x_{i+1,j,k_2}=1} \,  \onebf_{(k_1 \text{ incident to } k_2)} \right)$} 
+%\end{equation*}
+\vspace{-0.1in}
+\subsection{Minimize the total cost: 
+$\hat{\mc H}_4 = \max_{j \in \{1, \ldots, m\}} \, \sum_{i=1}^{n-1} \, \sum_{k=1}^n \,  c_j(k)$}
+\vspace{-0.1in}
+
+
+
+
+
