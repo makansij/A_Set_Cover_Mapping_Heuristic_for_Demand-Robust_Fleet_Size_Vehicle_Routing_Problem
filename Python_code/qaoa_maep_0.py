@@ -79,9 +79,6 @@ def get_qaoa_circuit(G, beta, gamma):
 def invert_counts(counts):
     return {k[::-1]:v for k, v in counts.items()}
 
-
-
-
 # Here is where we would multiply by -1 if maximizing, like as is done for MaxCut
 def H_1_original(x, G):
     n = G.number_of_edges()
@@ -90,6 +87,7 @@ def H_1_original(x, G):
         # compute sum(x_(i,k)).  If =/= 1, then we missed a segment, or we served one segment twice.
         sum_i = 0
         for i in range(n):
+            # TODO: add j index
             r = (n*i + k)
             sum_i += int(x[r])
         sum_k = sum_k + (1-sum_i)**2
@@ -155,13 +153,10 @@ def compute_energy(counts, G):
     energy = 0
     total_counts = 0
     for meas, meas_count in counts.items():
-        #obj_for_meas = H_1_bar_objective(meas, G)
         obj_for_meas = H_1_original(meas, G)
         energy += obj_for_meas * meas_count
         total_counts += meas_count
     return energy / total_counts
-
-
 
 
 def get_black_box_objective(G,p):
@@ -177,10 +172,8 @@ def get_black_box_objective(G,p):
     return f
 
 def run_qaoa(G, p):
- 
     # p is the number of QAOA alternating operators
     obj = get_black_box_objective(G, p)
-
     betas_gammas_p = matlib.repmat([0.81069872, 2.2067517], 1, p)
     res_sample = minimize(obj, betas_gammas_p, method='Nelder-Mead', options={'maxiter':500, 'disp': True})
     return res_sample
@@ -197,7 +190,6 @@ def get_histogram(G, counts, p):
     # optimal value = 0, and here H1 is the original objective.
     energies = defaultdict(int)
     for k, v in counts.items():
-        # energies[H_1_bar_objective(k, G)] += v
         energies[H_1_original(k, G)] += v
   
     with open("energies_p="+str(p)+'.pickle', "wb") as file_:
