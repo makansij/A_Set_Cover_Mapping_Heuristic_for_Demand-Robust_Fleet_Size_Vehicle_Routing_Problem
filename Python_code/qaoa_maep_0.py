@@ -18,11 +18,16 @@ import cloudpickle
 backend = Aer.get_backend('qasm_simulator')
 
 
+def append_constant_term(qc, G, q1, gamma):
+    n = G.number_of_edges()
+    constant = (2*gamma*(n - n**2 + (1/4)*(n**3) + (1/4)*(n**2)))
+    qc.id(q1)
+
 def append_zz_term(qc, G, q1, q2, gamma):
     n = G.number_of_edges()
     qc.cx(q1, q2)
-    qc.rz(2*gamma*(1/4), q2)
-    qc.cx(q1,q2)  
+    qc.rz(2*gamma*(1/2), q2)
+    qc.cx(q1, q2)
 
 def append_z_term(qc, G, q1, gamma):
     n = G.number_of_edges()
@@ -38,6 +43,8 @@ def get_cost_operator_circuit(G, gamma):
             append_zz_term(qc, G,  r_1, r_2, gamma)
     for r in range(n**2):
         append_z_term(qc, G, r, gamma)
+    #for r in range(n**2):
+    #    append_constant_term(qc, G, r, gamma)
     return qc
     
 
@@ -50,7 +57,6 @@ def get_mixer_operator_circuit(G, beta):
     for r in range(n**2):
         append_x_term(qc, r, beta)
     return qc
-
 
 
 def get_qaoa_circuit(G, beta, gamma):
