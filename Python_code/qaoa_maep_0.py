@@ -175,7 +175,8 @@ def run_qaoa(G, p):
     # p is the number of QAOA alternating operators
     obj = get_black_box_objective(G, p)
     betas_gammas_p = matlib.repmat([0.81069872, 2.2067517], 1, p)
-    res_sample = minimize(obj, betas_gammas_p, method='Nelder-Mead', options={'maxiter':500, 'disp': True})
+    #res_sample = minimize(obj, betas_gammas_p, method='Nelder-Mead', options={'maxiter':500, 'disp': True})
+    res_sample = minimize(obj, betas_gammas_p, method='Nelder-Mead', options={'maxiter':5, 'disp': True})
     return res_sample
 
 
@@ -192,7 +193,7 @@ def get_histogram(G, counts, p):
     for k, v in counts.items():
         energies[H_1_original(k, G)] += v
   
-    with open("energies_p="+str(p)+'.pickle', "wb") as file_:
+    with open("energies_p="+str(p)+'_test.pickle', "wb") as file_:
         cloudpickle.dump((energies), file_)
       
     x,y = zip(*energies.items())

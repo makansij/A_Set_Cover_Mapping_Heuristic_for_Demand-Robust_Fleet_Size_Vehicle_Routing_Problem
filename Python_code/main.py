@@ -21,8 +21,10 @@ G.add_edges_from([(0, 1), (1, 2), (0,2), (2, 1)])
 nx.draw(G, with_labels=True, alpha=0.8, node_size=500)
 
 
-N = 20
-p_values = [10, 5, 1]
+#N = 20
+#p_values = [10, 5, 1]
+N = 2
+p_values = [1]
 A_p_values = []
 for p in p_values:
     Expected_values_p = []
@@ -48,7 +50,7 @@ for p in p_values:
     print('plot the data point: (A_p, p)')
     A_p_values.append(A_p)
 
-    with open("A_p="+str(p)+".pickle", "wb") as file_:
+    with open("A_p="+str(p)+"_test.pickle", "wb") as file_:
         cloudpickle.dump((A_p_values), file_)
 
 
