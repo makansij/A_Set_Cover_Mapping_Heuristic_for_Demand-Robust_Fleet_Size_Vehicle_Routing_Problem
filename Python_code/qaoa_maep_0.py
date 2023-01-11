@@ -18,11 +18,6 @@ import cloudpickle
 backend = Aer.get_backend('qasm_simulator')
 
 
-def append_constant_term(qc, G, q1, gamma):
-    n = G.number_of_edges()
-    constant = (2*gamma*(n - n**2 + (1/4)*(n**3) + (1/4)*(n**2)))
-    qc.id(q1)
-
 def append_zz_term(qc, G, q1, q2, gamma):
     n = G.number_of_edges()
     qc.cx(q1, q2)
@@ -35,26 +30,30 @@ def append_z_term(qc, G, q1, gamma):
 
 def get_cost_operator_circuit(G, gamma):
     n = G.number_of_edges()
-    qc = QuantumCircuit(n**2, n**2)
-    for r_1 in range(n**2):
-        for r_2 in range(n**2):
+    qc = QuantumCircuit(m*n**2, m*n**2)
+    for r_1 in range(m*n**2):
+        for r_2 in range(m*n**2):
             if r_2 >= r_1:
                 break
             append_zz_term(qc, G,  r_1, r_2, gamma)
-    for r in range(n**2):
+    for r in range(m*n**2):
         append_z_term(qc, G, r, gamma)
-    #for r in range(n**2):
+    #for r in range(m*n**2):
     #    append_constant_term(qc, G, r, gamma)
     return qc
     
+def append_constant_term(qc, G, q1, gamma):
+    n = G.number_of_edges()
+    constant = (2*gamma*(n - m*n**2 + (1/4)*(m**2)*(n**3) + (1/4)*(m*n**2)))
+    qc.id(q1)
 
 def append_x_term(qc, q1, beta):
     qc.rx(2*beta, q1)
 
 def get_mixer_operator_circuit(G, beta):
     n = G.number_of_edges()
-    qc = QuantumCircuit(n**2, n**2)
-    for r in range(n**2):
+    qc = QuantumCircuit(m*n**2, m*n**2)
+    for r in range(m*n**2):
         append_x_term(qc, r, beta)
     return qc
 
@@ -63,16 +62,16 @@ def get_qaoa_circuit(G, beta, gamma):
     assert(len(beta) == len(gamma))
     p = len(beta) # infering number of QAOA steps from the parameters passed
     n = G.number_of_edges()
-    qc = QuantumCircuit(n**2, n**2)
+    qc = QuantumCircuit(m*n**2, m*n**2)
     # first, apply a layer of Hadamards
-    qc.h(range(n**2)) 
+    qc.h(range(m*n**2)) 
     # second, apply p alternating operators
     for i in range(p):
         qc += get_cost_operator_circuit(G,gamma[i])
         qc += get_mixer_operator_circuit(G,beta[i])
     # finally, do not forget to measure the result!
-    qc.barrier(range(n**2))
-    qc.measure(range(n**2), range(n**2))
+    qc.barrier(range(m*n**2))
+    qc.measure(range(m*n**2), range(m*n**2))
     return qc
 
 
@@ -85,12 +84,12 @@ def H_1_original(x, G):
     sum_k = 0
     for k in range(n):
         # compute sum(x_(i,k)).  If =/= 1, then we missed a segment, or we served one segment twice.
-        sum_i = 0
+        sum_i_j = 0
         for i in range(n):
-            # TODO: add j index
-            r = (n*i + k)
-            sum_i += int(x[r])
-        sum_k = sum_k + (1-sum_i)**2
+            for j in range(m):
+                r = (n*i + m*j + k)
+                sum_i_j += int(x[r])
+        sum_k = sum_k + (1-sum_i_j)**2
     return sum_k
 
 def H_1_bar_objective(x, G):
