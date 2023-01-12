@@ -20,16 +20,19 @@ backend = Aer.get_backend('qasm_simulator')
 
 def append_zz_term(qc, G, q1, q2, gamma):
     n = G.number_of_edges()
+    m = G.m
     qc.cx(q1, q2)
     qc.rz(2*gamma*(1/2), q2)
     qc.cx(q1, q2)
 
 def append_z_term(qc, G, q1, gamma):
     n = G.number_of_edges()
-    qc.rz(2*gamma*(1-(n/2)), q1)
+    m = G.m
+    qc.rz(2*gamma*(1-((m*n)/2)), q1)
 
 def get_cost_operator_circuit(G, gamma):
     n = G.number_of_edges()
+    m = G.m
     qc = QuantumCircuit(m*n**2, m*n**2)
     for r_1 in range(m*n**2):
         for r_2 in range(m*n**2):
@@ -44,6 +47,7 @@ def get_cost_operator_circuit(G, gamma):
     
 def append_constant_term(qc, G, q1, gamma):
     n = G.number_of_edges()
+    m = G.m
     constant = (2*gamma*(n - m*n**2 + (1/4)*(m**2)*(n**3) + (1/4)*(m*n**2)))
     qc.id(q1)
 
@@ -52,6 +56,7 @@ def append_x_term(qc, q1, beta):
 
 def get_mixer_operator_circuit(G, beta):
     n = G.number_of_edges()
+    m = G.m
     qc = QuantumCircuit(m*n**2, m*n**2)
     for r in range(m*n**2):
         append_x_term(qc, r, beta)
@@ -62,6 +67,7 @@ def get_qaoa_circuit(G, beta, gamma):
     assert(len(beta) == len(gamma))
     p = len(beta) # infering number of QAOA steps from the parameters passed
     n = G.number_of_edges()
+    m = G.m
     qc = QuantumCircuit(m*n**2, m*n**2)
     # first, apply a layer of Hadamards
     qc.h(range(m*n**2)) 
@@ -79,21 +85,22 @@ def invert_counts(counts):
     return {k[::-1]:v for k, v in counts.items()}
 
 # Here is where we would multiply by -1 if maximizing, like as is done for MaxCut
-def H_1_original(x, G):
+def H_1_original(x, G): 
     n = G.number_of_edges()
-    sum_k = 0
+    m = G.m 
+    sum_k = 0 
     for k in range(n):
-        # compute sum(x_(i,k)).  If =/= 1, then we missed a segment, or we served one segment twice.
-        sum_i_j = 0
+        sum_i_j = 0 
         for i in range(n):
             for j in range(m):
-                r = (n*i + m*j + k)
+                r = (n*m*i + n*j + k)
                 sum_i_j += int(x[r])
         sum_k = sum_k + (1-sum_i_j)**2
     return sum_k
 
 def H_1_bar_objective(x, G):
     n = G.number_of_edges()
+    m = G.m
     part_1 = 0
     for k in range(n):
         sum_i = 0
@@ -122,6 +129,7 @@ def H_1_bar_objective(x, G):
 def is_feasible(x, G):
     # Check if solution bitstring "x" is feasible (traverses all the edges).  Notice it can be more than once
     n = G.number_of_edges()
+    m = G.m
     result=True
     for k in range(n):
         # compute sum(x_(i,k)).  If =/= 1, then we missed a segment, or we served one segment twice.
@@ -140,6 +148,7 @@ def is_feasible(x, G):
 
 def display_bitstring(x, G):
     n = G.number_of_edges()
+    m = G.m
     display_string=''
     for i,bit in enumerate(x):
         display_string+=str(bit)
