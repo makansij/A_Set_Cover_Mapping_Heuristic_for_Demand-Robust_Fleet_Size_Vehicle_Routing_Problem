@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.14159265-2.6-1.40.21 (TeX Live 2020) (preloaded format=pdflatex 2020.4.7)  17 JAN 2023 19:26
+This is pdfTeX, Version 3.14159265-2.6-1.40.21 (TeX Live 2020) (preloaded format=pdflatex 2020.4.7)  17 JAN 2023 19:53
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -402,14 +402,18 @@ LaTeX Warning: Citation `Hadfield_2021' on page 1 undefined on input line 6.
 LaTeX Warning: Citation `Vikstal.Gronkvist.ea:20' on page 1 undefined on input 
 line 29.
 
+! Limit controls must follow a math operator.
+l.48 ...\bigwedge\limits^{nm}_{i,j} (\oplus\limits
+                                                  ^{n}_{k=1} x_{i,j,k})$$
+? q
+OK, entering \batchmode...
 ) [1
 Non-PDF special ignored!
 <special> header=psfrag.pro
 
-{/usr/local/texlive/2020/texmf-var/fonts/map/pdftex/updmap/pdftex.map}]
-[2]
+{/usr/local/texlive/2020/texmf-var/fonts/map/pdftex/updmap/pdftex.map}] [2]
 No file main.bbl.
-(./main.aux)
+ (./main.aux)
 
 LaTeX Warning: There were undefined references.
 
@@ -440,7 +444,7 @@ ve/2020/texmf-dist/fonts/type1/public/amsfonts/cm/cmr7.pfb></usr/local/texlive/
 /texmf-dist/fonts/type1/public/amsfonts/cm/cmsy6.pfb></usr/local/texlive/2020/t
 exmf-dist/fonts/type1/public/amsfonts/cm/cmsy8.pfb></usr/local/texlive/2020/tex
 mf-dist/fonts/type1/public/cm-super/sfrm1200.pfb>
-Output written on main.pdf (2 pages, 160860 bytes).
+Output written on main.pdf (2 pages, 162041 bytes).
 PDF statistics:
  80 PDF objects out of 1000 (max. 8388607)
  58 compressed objects within 1 object stream

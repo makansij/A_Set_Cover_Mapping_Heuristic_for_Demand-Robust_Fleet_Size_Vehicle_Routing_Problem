@@ -44,6 +44,8 @@ In finding the optimal bitstring $\ket{x}$, the constant $(n-n^2 + (1/4)n^3+ (1/
 \end{enumerate}
 \vspace{-0.1in}
 \subsection{Every aircraft should serve at most one link at any time} 
+Here we follow a different approach, first expressing the constraint $f_2(x)$ as a boolean function:
+$$f_1(x) = \bigwedge\limits^{nm}_{i,j} (\bigoplus\limits^{n}_{k=1} x_{i,j,k})$$
 \subsection{One link can be visited after the other by an aircraft, only if they are adjacent to each other:  \\
 %\begin{equation*}
 $\hat{\mc H}_3 = \sum_{j=1}^m \, \sum_{i=1}^{n-1} \, \left(\sum_{k_1: \, x_{i,j,k_1}=1} \, \sum_{k_2: \, x_{i+1,j,k_2}=1} \,  \onebf_{(k_1 \text{ incident to } k_2)} \right)$} 
