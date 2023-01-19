@@ -55,14 +55,14 @@ def get_cost_operator_circuit_H_2(G, gamma):
     i_j_tuples= itertools.product(range(G.m),range(n))
     for i_j in i_j_tuples:
         # for each "i,j", we construct an n-way "XOR"
-        j=i_j[0]
-        i=i_j[1]
+        j = i_j[0]
+        i = i_j[1]
         r_i_j = n*m*i + n*j
-        append_n_way_xor_term(qc, r_i_j, gamma)
+        append_n_way_xor_term(qc, G, r_i_j, gamma)
         qc.barrier()
     return qc
 
-def append_n_way_xor_term(qc, r_i_j, gamma):
+def append_n_way_xor_term(qc, G, r_i_j, gamma):
     # r_i_j is the starting index for the group of "n" bit
     # n=3, so we compute 3-way XOR between: q1, q2, and q3
     # last one (n=3) is where the result goes, and then this becomes input for the next term
@@ -116,7 +116,8 @@ def get_qaoa_circuit(G, beta, gamma):
     qc.h(range(m*n**2)) 
     # second, apply p alternating operators
     for i in range(p):
-        qc += get_cost_operator_circuit(G,gamma[i])
+        #qc += get_cost_operator_circuit(G,gamma[i])
+        qc += get_cost_operator_circuit_H_2(G,gamma[i])
         qc += get_mixer_operator_circuit(G,beta[i])
     # finally, do not forget to measure the result!
     qc.barrier(range(m*n**2))
