@@ -8,6 +8,7 @@ import numpy as np
 import numpy.matlib as matlib
 import networkx as nx
 import matplotlib.pyplot as plt
+import itertools
 from collections import defaultdict
 from operator import itemgetter
 from scipy.optimize import minimize
@@ -45,6 +46,49 @@ def get_cost_operator_circuit(G, gamma):
     #    append_constant_term(qc, G, r, gamma)
     return qc
     
+def get_cost_operator_circuit_H_2(G, gamma):
+    n = G.number_of_edges()
+    m = G.m
+    qc = QuantumCircuit(m*n**2, m*n**2)
+    
+    # H2 circuit
+    i_j_tuples= itertools.product(range(G.m),range(n))
+    for i_j in i_j_tuples:
+        # for each "i,j", we construct an n-way "XOR"
+        j=i_j[0]
+        i=i_j[1]
+        r_i_j = n*m*i + n*j
+        append_n_way_xor_term(qc, r_i_j, gamma)
+        qc.barrier()
+    return qc
+
+def append_n_way_xor_term(qc, r_i_j, gamma):
+    # r_i_j is the starting index for the group of "n" bit
+    # n=3, so we compute 3-way XOR between: q1, q2, and q3
+    # last one (n=3) is where the result goes, and then this becomes input for the next term
+    n = G.number_of_edges()
+    # get all n indices for
+    bit_indices = []
+    for i in range(n):
+        bit_indices = bit_indices + [r_i_j + i]
+    # prepend a cx gate for all combinations of the bits, with n=3 as the target
+    # since MaxCut tutorial overwrites the last bit, we'll do the same
+    for i in range(n-1):
+        ix_1 = bit_indices[i]
+        ix_n = bit_indices[n-1]
+        qc.cx(ix_1, ix_n)
+
+    # place the Rz gate in the middle
+    ix_n = bit_indices[n-1]
+    qc.rz(2*gamma*(1/4), ix_n)
+    
+    # append the CNOT gate, so iterate through indices in reverse order
+    for i in range(n-2,-1,-1):  # <----- CHECK THIS 
+        ix_1 = bit_indices[i]
+        ix_n = bit_indices[n-1]
+        qc.cx(ix_1, ix_n)
+
+    
 def append_constant_term(qc, G, q1, gamma):
     n = G.number_of_edges()
     m = G.m
@@ -61,7 +105,6 @@ def get_mixer_operator_circuit(G, beta):
     for r in range(m*n**2):
         append_x_term(qc, r, beta)
     return qc
-
 
 def get_qaoa_circuit(G, beta, gamma):
     assert(len(beta) == len(gamma))
