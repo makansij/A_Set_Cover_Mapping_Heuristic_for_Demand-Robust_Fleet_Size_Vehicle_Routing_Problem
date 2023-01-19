@@ -19,17 +19,17 @@ import cloudpickle
 backend = Aer.get_backend('qasm_simulator')
 
 
-def append_zz_term(qc, G, q1, q2, gamma):
+def append_zz_term(qc, G,  r_1, r_2, gamma, constant_factor):
     n = G.number_of_edges()
     m = G.m
     qc.cx(q1, q2)
-    qc.rz(2*gamma*(1/2), q2)
+    qc.rz(2*gamma*constant_factor, q2)
     qc.cx(q1, q2)
 
-def append_z_term(qc, G, q1, gamma):
+def append_z_term(qc, G, r, gamma, constant_factor):
     n = G.number_of_edges()
     m = G.m
-    qc.rz(2*gamma*(1-((m*n)/2)), q1)
+    qc.rz(2*gamma*constant_factor, q1)
 
 def get_cost_operator_circuit(G, gamma):
     n = G.number_of_edges()
@@ -39,14 +39,25 @@ def get_cost_operator_circuit(G, gamma):
         for r_2 in range(m*n**2):
             if r_2 >= r_1:
                 break
-            append_zz_term(qc, G,  r_1, r_2, gamma)
+            append_zz_term(qc, G,  r_1, r_2, gamma, 1/2)
     for r in range(m*n**2):
-        append_z_term(qc, G, r, gamma)
-    #for r in range(m*n**2):
-    #    append_constant_term(qc, G, r, gamma)
+        append_z_term(qc, G, r, gamma, (1-((m*n)/2)))
     return qc
-    
+
 def get_cost_operator_circuit_H_2(G, gamma):
+    n = G.number_of_edges()
+    m = G.m
+    qc = QuantumCircuit(m*n**2, m*n**2)
+    for r_1 in range(m*n**2):
+        for r_2 in range(m*n**2):
+            if r_2 >= r_1:
+                break
+            append_zz_term(qc, G,  r_1, r_2, gamma, 1/2)
+    for r in range(m*n**2):
+        append_z_term(qc, G, r, gamma, (1-(n/2)))
+    return qc
+
+def get_cost_operator_circuit_H_2_boolean_fn(G, gamma):
     n = G.number_of_edges()
     m = G.m
     qc = QuantumCircuit(m*n**2, m*n**2)
