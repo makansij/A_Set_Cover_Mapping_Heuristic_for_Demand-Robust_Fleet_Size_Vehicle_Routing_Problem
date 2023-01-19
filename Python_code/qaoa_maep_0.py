@@ -19,14 +19,14 @@ import cloudpickle
 backend = Aer.get_backend('qasm_simulator')
 
 
-def append_zz_term(qc, G,  r_1, r_2, gamma, constant_factor):
+def append_zz_term(qc, G,  q1, q2, gamma, constant_factor):
     n = G.number_of_edges()
     m = G.m
     qc.cx(q1, q2)
     qc.rz(2*gamma*constant_factor, q2)
     qc.cx(q1, q2)
 
-def append_z_term(qc, G, r, gamma, constant_factor):
+def append_z_term(qc, G, q1, gamma, constant_factor):
     n = G.number_of_edges()
     m = G.m
     qc.rz(2*gamma*constant_factor, q1)
