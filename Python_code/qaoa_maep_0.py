@@ -31,7 +31,7 @@ def append_z_term(qc, G, q1, gamma, constant_factor):
     m = G.m
     qc.rz(2*gamma*constant_factor, q1)
 
-def get_cost_operator_circuit(G, gamma):
+def get_cost_operator_circuit_H_1(G, gamma):
     n = G.number_of_edges()
     m = G.m
     qc = QuantumCircuit(m*n**2, m*n**2)
@@ -127,8 +127,8 @@ def get_qaoa_circuit(G, beta, gamma):
     qc.h(range(m*n**2)) 
     # second, apply p alternating operators
     for i in range(p):
-        qc += get_cost_operator_circuit(G,gamma[i])
-        #qc += get_cost_operator_circuit_H_2(G,gamma[i])
+        qc += get_cost_operator_circuit_H_1(G,gamma[i])
+        qc += get_cost_operator_circuit_H_2(G,gamma[i])
         qc += get_mixer_operator_circuit(G,beta[i])
     # finally, do not forget to measure the result!
     qc.barrier(range(m*n**2))
@@ -252,7 +252,7 @@ def run_qaoa(G, p):
     # p is the number of QAOA alternating operators
     obj = get_black_box_objective(G, p)
     betas_gammas_p = matlib.repmat([0.81069872, 2.2067517], 1, p)
-    res_sample = minimize(obj, betas_gammas_p, method='Nelder-Mead', options={'maxiter':500, 'disp': True})
+    res_sample = minimize(obj, betas_gammas_p, method='Nelder-Mead', options={'maxiter':5, 'disp': True})
     return res_sample
 
 
