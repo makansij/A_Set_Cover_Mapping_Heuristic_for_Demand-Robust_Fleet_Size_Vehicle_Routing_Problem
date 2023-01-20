@@ -127,8 +127,8 @@ def get_qaoa_circuit(G, beta, gamma):
     qc.h(range(m*n**2)) 
     # second, apply p alternating operators
     for i in range(p):
-        #qc += get_cost_operator_circuit(G,gamma[i])
-        qc += get_cost_operator_circuit_H_2(G,gamma[i])
+        qc += get_cost_operator_circuit(G,gamma[i])
+        #qc += get_cost_operator_circuit_H_2(G,gamma[i])
         qc += get_mixer_operator_circuit(G,beta[i])
     # finally, do not forget to measure the result!
     qc.barrier(range(m*n**2))
@@ -152,6 +152,19 @@ def H_1_original(x, G):
                 sum_i_j += int(x[r])
         sum_k = sum_k + (1-sum_i_j)**2
     return sum_k
+
+def H_2_original(x, G): 
+    n = G.number_of_edges()
+    m = G.m 
+    sum_i_j = 0 
+    for i in range(n):
+        for j in range(m):
+            sum_k = 0 
+            for k in range(n):
+                r = (n*m*i + n*j + k)
+                sum_k += int(x[r])
+            sum_i_j = sum_i_j + (1-sum_k)**2
+    return sum_i_j
 
 def H_1_bar_objective(x, G):
     n = G.number_of_edges()
@@ -216,6 +229,7 @@ def compute_energy(counts, G):
     energy = 0
     total_counts = 0
     for meas, meas_count in counts.items():
+        #obj_for_meas = H_2_original(meas, G)
         obj_for_meas = H_1_original(meas, G)
         energy += obj_for_meas * meas_count
         total_counts += meas_count
@@ -235,6 +249,8 @@ def get_black_box_objective(G,p):
     return f
 
 def run_qaoa(G, p):
+    import pdb
+    pdb.set_trace()
     # p is the number of QAOA alternating operators
     obj = get_black_box_objective(G, p)
     betas_gammas_p = matlib.repmat([0.81069872, 2.2067517], 1, p)
