@@ -249,8 +249,6 @@ def get_black_box_objective(G,p):
     return f
 
 def run_qaoa(G, p):
-    import pdb
-    pdb.set_trace()
     # p is the number of QAOA alternating operators
     obj = get_black_box_objective(G, p)
     betas_gammas_p = matlib.repmat([0.81069872, 2.2067517], 1, p)
