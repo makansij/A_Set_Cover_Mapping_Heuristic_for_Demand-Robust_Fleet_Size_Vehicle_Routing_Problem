@@ -18,8 +18,9 @@ from qaoa_maep_0 import get_counts, run_qaoa, get_histogram, compute_energy
 G = nx.Graph()
 G.add_nodes_from([0, 1, 2])                                                       
 G.add_edges_from([(0, 1), (1, 2), (0,2), (2, 1)])                                 
-nx.draw(G, with_labels=True, alpha=0.8, node_size=500)
+G.m = 1
 
+directory='H_1_H_2'
 
 #N = 20
 #p_values = [100, 20, 10, 5, 1]
@@ -35,7 +36,7 @@ for p in p_values:
         print('get the histogram of the counts')
         counts = get_counts(G, res_sample, p)
         x,y = get_histogram(G, counts, p)
-        with open("x_y_p="+str(p)+"_i="+str(i)+"_original.pickle", "wb") as file_:
+        with open(directory+"x_y_p="+str(p)+"_i="+str(i)+"_original.pickle", "wb") as file_:
             cloudpickle.dump(zip(x,y), file_)
 
 
@@ -54,7 +55,7 @@ for p in p_values:
     print('plot the data point: (A_p, p)')
     A_p_values.append(A_p)
 
-    with open("A_p="+str(p)+"_original.pickle", "wb") as file_:
+    with open(directory+"A_p="+str(p)+"_original.pickle", "wb") as file_:
         cloudpickle.dump((A_p_values), file_)
 
 
