@@ -180,8 +180,16 @@ def H_2_original(x, G):
             sum_i_j = sum_i_j + (1-sum_k)**2
     return sum_i_j
 
+def get_y_and_x_bar(x):
+    # first n**2 bits are y
+    n = G.number_of_edges()
+    m = G.m
+    y = x[:n**2]
+    x_bar = x[n**2:]
+    return y, x_bar
+
 def H_3_original(x, G): 
-    y = get_y(x)
+    y, x_bar = get_y_and_x_bar(x)
     n = G.number_of_edges()
     m = G.m 
     result = 0 
@@ -189,14 +197,14 @@ def H_3_original(x, G):
         for i in range(n-1):
             for k in range(n):
                 r_1 = (n*m*i + n*j + k)
-                if int(x[r_1])==0:
+                if int(x_bar[r_1])==0:
                     continue
-                if int(x[r_1])==1:
+                if int(x_bar[r_1])==1:
                     l_1=k
                 r_2 = (n*m*(i + 1) + n*j + k)
-                if int(x[r_2])==0:
+                if int(x_bar[r_2])==0:
                     continue
-                if int(x[r_2])==1:
+                if int(x_bar[r_2])==1:
                     l_2 = k
             y_l_1_l_2 = y[n*l_1 + l_2] 
             result += (1 - y_l_1_l_2)
