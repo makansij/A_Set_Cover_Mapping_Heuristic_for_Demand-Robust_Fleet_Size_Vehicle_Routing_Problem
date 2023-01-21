@@ -180,16 +180,29 @@ def H_2_original(x, G):
             sum_i_j = sum_i_j + (1-sum_k)**2
     return sum_i_j
 
+def get_y(G):
+    # The convention for order of edges is same as G.edges
+    y =''
+    for edge_1 in G.edges:
+        for edge_2 in G.edges:
+            if edge_1==edge_2:
+                y+='1'
+            elif any([edge_1[0] in edge_2, edge_1[1] in edge_2]):
+                y+='1'
+            else:
+                y+='0'
+    return y            
+
 def get_y_and_x_bar(x):
     # first n**2 bits are y
     n = G.number_of_edges()
     m = G.m
-    y = x[:n**2]
-    x_bar = x[n**2:]
+    y = get_y(G)
+    x_bar = x
     return y, x_bar
 
 def H_3_original(x, G): 
-    y, x_bar = get_y_and_x_bar(x)
+    y, x_bar = get_y_and_x_bar(x, G)
     n = G.number_of_edges()
     m = G.m 
     result = 0 
@@ -234,8 +247,6 @@ def H_1_bar_objective(x, G):
                     part_2 = part_2 + ((-1)**x_r_1_int)*((-1)**x_r_2_int)
 
     return (1-(n/2))*part_1 + (1/4)*part_2
-
-
 
 
 def is_feasible(x, G):
