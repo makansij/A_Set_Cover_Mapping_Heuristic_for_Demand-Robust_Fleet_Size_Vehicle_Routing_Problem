@@ -57,6 +57,17 @@ def get_cost_operator_circuit_H_2(G, gamma):
         append_z_term(qc, G, r, gamma, (1-(n/2)))
     return qc
 
+def get_cost_operator_circuit_H_3(G, gamma):
+    n = G.number_of_edges()
+    m = G.m
+    qc = QuantumCircuit(m*n**2, m*n**2)
+    for j in range(m):
+        for i in range(n-1):
+            for k in range(n):
+              r = comput_r()
+              append_z_term(qc, G, r, gamma, 1/2)
+    return qc
+
 def get_cost_operator_circuit_H_2_boolean_fn(G, gamma):
     n = G.number_of_edges()
     m = G.m
@@ -140,6 +151,9 @@ def invert_counts(counts):
     return {k[::-1]:v for k, v in counts.items()}
 
 # Here is where we would multiply by -1 if maximizing, like as is done for MaxCut
+def H_original(x, G): 
+    return H_1_original(x, G) + H_2_original(x, G) + H_3_original(x, G)
+
 def H_1_original(x, G): 
     n = G.number_of_edges()
     m = G.m 
@@ -165,6 +179,28 @@ def H_2_original(x, G):
                 sum_k += int(x[r])
             sum_i_j = sum_i_j + (1-sum_k)**2
     return sum_i_j
+
+def H_3_original(x, G): 
+    y = get_y(x)
+    n = G.number_of_edges()
+    m = G.m 
+    result = 0 
+    for j in range(m):
+        for i in range(n-1):
+            for k in range(n):
+                r_1 = (n*m*i + n*j + k)
+                if int(x[r_1])==0:
+                    continue
+                if int(x[r_1])==1:
+                    l_1=k
+                r_2 = (n*m*(i + 1) + n*j + k)
+                if int(x[r_2])==0:
+                    continue
+                if int(x[r_2])==1:
+                    l_2 = k
+            y_l_1_l_2 = y[n*l_1 + l_2] 
+            result += (1 - y_l_1_l_2)
+    return result
 
 def H_1_bar_objective(x, G):
     n = G.number_of_edges()

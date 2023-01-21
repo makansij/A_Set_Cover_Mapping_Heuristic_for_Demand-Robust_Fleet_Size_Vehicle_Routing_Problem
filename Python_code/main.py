@@ -20,12 +20,12 @@ G.add_nodes_from([0, 1, 2])
 G.add_edges_from([(0, 1), (1, 2), (0,2), (2, 1)])                                 
 G.m = 1
 
-directory='H_1_H_2'
+directory = 'H_1_H_2/'
 
-#N = 20
-#p_values = [100, 20, 10, 5, 1]
-N = 2
-p_values = [5, 1]
+N = 20
+p_values = [100, 20, 10, 5, 1]
+#N = 2
+#p_values = [5, 1]
 A_p_values = []
 for p in p_values:
     Expected_values_p = []
