@@ -152,7 +152,7 @@ def invert_counts(counts):
 
 # Here is where we would multiply by -1 if maximizing, like as is done for MaxCut
 def H_original(x, G): 
-    return H_1_original(x, G) + H_2_original(x, G) + H_3_original(x, G)
+    return H_1_original(x, G) + H_2_original(x, G) # + H_3_original(x, G)
 
 def H_1_original(x, G): 
     n = G.number_of_edges()
@@ -265,8 +265,7 @@ def compute_energy(counts, G):
     energy = 0
     total_counts = 0
     for meas, meas_count in counts.items():
-        #obj_for_meas = H_2_original(meas, G)
-        obj_for_meas = H_1_original(meas, G)
+        obj_for_meas = H_original(meas, G)
         energy += obj_for_meas * meas_count
         total_counts += meas_count
     return energy / total_counts
