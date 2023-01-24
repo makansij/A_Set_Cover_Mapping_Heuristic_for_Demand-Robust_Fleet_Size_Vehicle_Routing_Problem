@@ -54,7 +54,7 @@ def get_cost_operator_circuit_H_2(G, gamma):
                 break
             append_zz_term(qc, G,  r_1, r_2, gamma, 1/2)
     for r in range(m*n**2):
-        append_z_term(qc, G, r, gamma, (1-(n/2)))
+        append_z_term(qc, G, r, gamma, ((1-n)/2))
     return qc
 
 def get_cost_operator_circuit_H_3(G, gamma):
