@@ -330,3 +330,61 @@ def get_histogram(G, counts, p):
     x,y = zip(*energies.items())
     return x,y
 
+def state_to_ampl_counts(vec, eps=1e-15):
+    """Converts a statevector to a dictionary
+    of bitstrings and corresponding amplitudes
+    """
+    qubit_dims = np.log2(vec.shape[0])
+    if qubit_dims % 1:
+        raise ValueError("Input vector is not a valid statevector for qubits.")
+    qubit_dims = int(qubit_dims)
+    counts = {}
+    str_format = '0{}b'.format(qubit_dims)
+    for kk in range(vec.shape[0]):
+        val = vec[kk]
+        if val.real**2+val.imag**2 > eps:
+            counts[format(kk, str_format)] = val
+    return counts
+
+
+# Endianness conversion tools from https://github.com/Qiskit/qiskit-terra/issues/1148#issuecomment-438574708
+
+def state_num2str(basis_state_as_num, nqubits):
+    return '{0:b}'.format(basis_state_as_num).zfill(nqubits)
+
+def state_str2num(basis_state_as_str):
+    return int(basis_state_as_str, 2)
+
+def state_reverse(basis_state_as_num, nqubits):
+    basis_state_as_str = state_num2str(basis_state_as_num, nqubits)
+    new_str = basis_state_as_str[::-1]
+    return state_str2num(new_str)
+
+def get_adjusted_state(state):
+    nqubits = np.log2(state.shape[0])
+    if nqubits % 1:
+        raise ValueError("Input vector is not a valid statevector for qubits.")
+    nqubits = int(nqubits)
+
+    adjusted_state = np.zeros(2**nqubits, dtype=complex)
+    for basis_state in range(2**nqubits):
+         adjusted_state[state_reverse(basis_state, nqubits)] = state[basis_state]
+    return adjusted_state
+
+def compute_inner_product(state_vec, optimal_solution_dict):
+    # find common bitstrings in the two dictionaries
+    # multiply the amplitudes
+    # sum them
+    result = 0
+    for item in state_vec.items():
+        key=item[0]
+        if key in optimal_solution_dict.keys():
+            amp1=state_vec[key]
+            amp2=optimal_solution_dict[key]
+            result += amp1*amp2
+    return np.abs(result)
+
+def success_probability(state_vec, optimal_solution_dict):
+    inner_product=compute_inner_product(state_vec, optimal_solution_dict)
+    return inner_product**2
+
