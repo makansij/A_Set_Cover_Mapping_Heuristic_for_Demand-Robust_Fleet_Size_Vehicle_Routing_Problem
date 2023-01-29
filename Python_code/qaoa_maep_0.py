@@ -128,7 +128,7 @@ def get_mixer_operator_circuit(G, beta):
         append_x_term(qc, r, beta)
     return qc
 
-def get_qaoa_circuit(G, beta, gamma):
+def get_qaoa_circuit(G, beta, gamma, state_vector_flag=False):
     assert(len(beta) == len(gamma))
     p = len(beta) # infering number of QAOA steps from the parameters passed
     n = G.number_of_edges()
@@ -141,9 +141,10 @@ def get_qaoa_circuit(G, beta, gamma):
         qc += get_cost_operator_circuit_H_1(G,gamma[i])
         qc += get_cost_operator_circuit_H_2(G,gamma[i])
         qc += get_mixer_operator_circuit(G,beta[i])
-    # finally, do not forget to measure the result!
-    qc.barrier(range(m*n**2))
-    qc.measure(range(m*n**2), range(m*n**2))
+    if not state_vector_flag:
+      # finally, do not forget to measure the result!
+      qc.barrier(range(m*n**2))
+      qc.measure(range(m*n**2), range(m*n**2))
     return qc
 
 
@@ -306,7 +307,7 @@ def run_qaoa(G, p):
     # p is the number of QAOA alternating operators
     obj = get_black_box_objective(G, p)
     betas_gammas_p = matlib.repmat([0.81069872, 2.2067517], 1, p)
-    res_sample = minimize(obj, betas_gammas_p, method='Nelder-Mead', options={'maxiter':2500, 'disp': True})
+    res_sample = minimize(obj, betas_gammas_p, method='Nelder-Mead', options={'maxiter':2, 'disp': True})
     return res_sample
 
 
