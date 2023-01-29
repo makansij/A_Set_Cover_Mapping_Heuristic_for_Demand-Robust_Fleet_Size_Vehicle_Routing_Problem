@@ -388,18 +388,18 @@ def success_probability(state_vec, optimal_solution_dict):
     inner_product=compute_inner_product(state_vec, optimal_solution_dict)
     return inner_product**2
 
-def get_success_prob(G, res_sample, optimal_solution_dict):
+def get_success_prob(G, res_sample, optimal_solution_dict, p):
     optimal_theta=res_sample['x']
     backend = Aer.get_backend('statevector_simulator')
     qc = get_qaoa_circuit(G, optimal_theta[:p], optimal_theta[p:], state_vector_flag=True)
     sv = get_adjusted_state(execute(qc, backend).result().get_statevector())
-    state_vec=state_to_ampl_counts(sv) 
+    state_vec = state_to_ampl_counts(sv) 
     success_prob = success_probability(state_vec, optimal_solution_dict)
     return success_prob
 
 def get_optimal_solution_dict():
     # TODO: make this more general so that it is not hardcoded
-    optimal_solution_dict={'100010001':(1/np.sqrt(2)), '010100001':(1/np.sqrt(2))}
+    optimal_solution_dict={'100010001':(1/np.sqrt(3)), '010001100':(1/np.sqrt(3)), '001100010':(1/np.sqrt(3))}
     return optimal_solution_dict
 
 
