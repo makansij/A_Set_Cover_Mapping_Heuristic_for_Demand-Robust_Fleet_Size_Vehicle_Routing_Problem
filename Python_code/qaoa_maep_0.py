@@ -385,7 +385,7 @@ def compute_inner_product(state_vec, optimal_solution_dict):
     return np.abs(result)
 
 def success_probability(state_vec, optimal_solution_dict):
-    inner_product=compute_inner_product(state_vec, optimal_solution_dict)
+    inner_product = compute_inner_product(state_vec, optimal_solution_dict)
     return inner_product**2
 
 def get_success_prob(G, res_sample, optimal_solution_dict, p):

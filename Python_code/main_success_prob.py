@@ -21,10 +21,10 @@ G.m = 1
 
 directory = 'H_1_H_2/'
 
-#N = 20
-#p_values = [100, 20, 10, 5, 1]
-N = 2
-p_values = [5, 1]
+N = 20
+p_values = [100, 20, 10, 5, 1]
+# N = 2
+# p_values = [5, 1]
 A_p_values = []
 A_p_success_values = []
 for p in p_values:

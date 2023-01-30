@@ -11,8 +11,7 @@ from scipy.optimize import minimize
 from qiskit import QuantumCircuit, QuantumRegister, ClassicalRegister, execute, Aer
 import cloudpickle
 
-
-from qaoa_maep_0 import get_counts, run_qaoa, get_histogram, compute_energy
+from qaoa_maep_0 import get_counts, run_qaoa, get_histogram, compute_energy, get_qaoa_circuit, compute_inner_product, success_probability, get_optimal_solution_dict, get_success_prob
 
 
 G = nx.Graph()
@@ -27,7 +26,9 @@ p_values = [100, 20, 10, 5, 1]
 #N = 2
 #p_values = [5, 1]
 A_p_values = []
+A_p_success_values = []
 for p in p_values:
+    Success_prob_p = []
     Expected_values_p = []
     Variance_values_p = []
     for i in range(N):
@@ -44,6 +45,14 @@ for p in p_values:
         E_p = compute_energy(counts, G)
         Expected_values_p.append(E_p)
         
+        # get success probability using the parameters found previously
+        optimal_solution_dict = get_optimal_solution_dict()
+        success_prob = get_success_prob(G, res_sample, optimal_solution_dict, p)
+        # save success probability
+        with open(directory+"success_prob_p="+str(p)+"_i="+str(i)+".pickle", "wb") as file_:
+            cloudpickle.dump(success_prob, file_)
+        Success_prob_p += [success_prob]
+
 #         print('compute variance of the histogram')
 #         E_p = compute_energy(counts, G)
 #         Variance_values_p.append(V_p)
@@ -58,6 +67,11 @@ for p in p_values:
     with open(directory+"A_p="+str(p)+"_original.pickle", "wb") as file_:
         cloudpickle.dump((A_p_values), file_)
 
+    # compute average success probability
+    Average_success_prob = np.mean(Success_prob_p)
+    A_p_success_values.append(Average_success_prob)
+    with open(directory+"A_success_prob_values_p="+str(p)+".pickle", "wb") as file_:
+        cloudpickle.dump((Average_success_prob), file_)
 
 #     # get Variance data point
 #     print('compute average of the variances values for p='+str(p))
