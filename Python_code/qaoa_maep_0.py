@@ -111,11 +111,15 @@ def append_n_way_xor_term(qc, G, r_i_j, gamma):
         qc.cx(ix_1, ix_n)
 
     
-def append_constant_term(qc, G, q1, gamma):
+def H_1_constant_term(qc, G, q1, gamma):
     n = G.number_of_edges()
     m = G.m
-    constant = (2*gamma*(n - m*n**2 + (1/4)*(m**2)*(n**3) + (1/4)*(m*n**2)))
-    qc.id(q1)
+    constant = (n - m*(n**2) + (1/4)*(m**2)*(n**3) + (1/4)*m*(n**2))
+
+def H_2_constant_term(qc, G, q1, gamma):
+    n = G.number_of_edges()
+    m = G.m
+    constant = ((1/4)*(n**3)*m - (1/4)*(n**2)*m)
 
 def append_x_term(qc, q1, beta):
     qc.rx(2*beta, q1)
@@ -153,7 +157,7 @@ def invert_counts(counts):
 
 # Here is where we would multiply by -1 if maximizing, like as is done for MaxCut
 def H_original(x, G): 
-    return H_1_original(x, G) + H_2_original(x, G) # + H_3_original(x, G)
+    return H_1_original(x, G) + H_2_original(x, G)  - (H_1_constant_term + H_2_constant_term) # + H_3_original(x, G)
 
 def H_1_original(x, G): 
     n = G.number_of_edges()
