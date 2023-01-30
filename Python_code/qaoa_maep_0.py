@@ -165,7 +165,7 @@ def H_1_original(x, G):
             for j in range(m):
                 r = (n*m*i + n*j + k)
                 sum_i_j += int(x[r])
-        sum_k = sum_k + (1-sum_i_j)**2
+        sum_k = sum_k + (1 - sum_i_j)**2
     return sum_k
 
 def H_2_original(x, G): 
@@ -178,7 +178,7 @@ def H_2_original(x, G):
             for k in range(n):
                 r = (n*m*i + n*j + k)
                 sum_k += int(x[r])
-            sum_i_j = sum_i_j + (1-sum_k)**2
+            sum_i_j = sum_i_j + (sum_k - 1)*sum_k
     return sum_i_j
 
 def get_y(G):
