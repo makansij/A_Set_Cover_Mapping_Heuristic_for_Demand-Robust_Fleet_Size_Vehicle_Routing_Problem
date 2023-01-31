@@ -21,7 +21,7 @@ G.m = 1
 
 directory = 'H_1_H_2/'
 
-N = 20
+N = 5
 p_values = [100, 20, 10, 5, 1]
 #N = 2
 #p_values = [5, 1]
