@@ -11,7 +11,7 @@ from scipy.optimize import minimize
 from qiskit import QuantumCircuit, QuantumRegister, ClassicalRegister, execute, Aer
 import cloudpickle
 
-from qaoa_maep_0 import get_counts, run_qaoa, get_histogram, compute_energy, get_qaoa_circuit, compute_inner_product, success_probability, get_optimal_solution_dict, get_success_prob
+from qaoa_maep_0 import get_counts, run_qaoa, get_histogram, compute_energy, get_qaoa_circuit, compute_inner_product, success_probability, get_optimal_solution_dicts_3_3, get_success_prob
 
 
 G = nx.Graph()
@@ -46,7 +46,8 @@ for p in p_values:
         Expected_values_p.append(E_p)
         
         # get success probability using the parameters found previously
-        optimal_solution_dict = get_optimal_solution_dict()
+        # FIX THIS
+        optimal_solution_dict = get_optimal_solution_dicts_3_3()
         success_prob = get_success_prob(G, res_sample, optimal_solution_dict, p)
         # save success probability
         with open(directory+"success_prob_p="+str(p)+"_i="+str(i)+".pickle", "wb") as file_:
