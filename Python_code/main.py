@@ -23,8 +23,8 @@ directory = 'H_1_H_2/'
 
 N = 5
 p_values = [100, 20, 10, 5, 1]
-#N = 2
-#p_values = [5, 1]
+N = 1
+p_values = [1]
 A_p_values = []
 A_p_success_values = []
 for p in p_values:
@@ -46,9 +46,8 @@ for p in p_values:
         Expected_values_p.append(E_p)
         
         # get success probability using the parameters found previously
-        # FIX THIS
-        optimal_solution_dict = get_optimal_solution_dicts_3_3()
-        success_prob = get_success_prob(G, res_sample, optimal_solution_dict, p)
+        optimal_solution_dicts = get_optimal_solution_dicts_3_3()
+        success_prob = get_success_prob(G, res_sample, optimal_solution_dicts, p)
         # save success probability
         with open(directory+"success_prob_p="+str(p)+"_i="+str(i)+".pickle", "wb") as file_:
             cloudpickle.dump(success_prob, file_)
