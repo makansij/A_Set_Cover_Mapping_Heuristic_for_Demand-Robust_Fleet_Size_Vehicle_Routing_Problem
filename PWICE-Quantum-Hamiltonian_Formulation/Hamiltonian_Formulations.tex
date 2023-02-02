@@ -36,7 +36,7 @@ make an index substitution:
 $$r = (n*(i_1 -1)) + (m*(j -1)) + k$$
 $$r' = (n*(i_2 -1)) + (m*(j -1)) + k$$
 \item Promote spin variables to Pauli $Z$ matrices:
-$$\hat{\mc H}_1=(n-n^2 + (1/4)n^3+ (1/4)n^2)I+(1-(n/2)) \sum_{r}^{n^2m} \hat{\sigma_r}^z + (1/2) \sum_{r < r'}^{(1/2)mn^2(mn^2-1)} \hat{\sigma_r}^z \hat{\sigma_{r'}}^z $$.  
+$$\hat{\mc H}_1=(n-m*n^2 + (1/4)m^2*n^3+ (1/4)m*n^2)+(1-(1/2)(n*m)) \sum_{r}^{n^2m} \hat{\sigma_r}^z + (1/2) \sum_{r < r'}^{(1/2)mn^2(mn^2-1)} \hat{\sigma_r}^z \hat{\sigma_{r'}}^z $$.  
 We claim without proof that  $f_1(x)\ket{x}=\hat{\mc H}_1\ket{x}$ for any state $\ket{x}$.
 In finding the optimal bitstring $\ket{x}$, the constant $(n-n^2 + (1/4)n^3+ (1/4)n^2)I$ can be removed.
 \vspace{-0.1in}
@@ -44,9 +44,12 @@ In finding the optimal bitstring $\ket{x}$, the constant $(n-n^2 + (1/4)n^3+ (1/
 \end{enumerate}
 \vspace{-0.1in}
 \subsection{Every aircraft should serve at most one link at any time} 
-Here we follow a different approach, first expressing the constraint $f_2(x)$ as a boolean function:
-$$f_1(x) = \bigwedge\limits^{nm}_{i,j} (\bigoplus\limits^{n}_{k=1} x_{i,j,k})$$
+$f_2(x) = \sum_{i,j}^{nm} ((\sum_{k=1}^n x_{i,j,k} - 1 ) \sum_{k=1}^n  x_{i,j,k})$
+$$\hat{\mc H}_2=((1/4)m*n^3 - (1/4)*m*n^2) + ((1-n)/2)\sum_{r}^{n^2m} \hat{\sigma_r}^z + (1/2) \sum_{r < r'}^{(1/2)mn^2(mn^2-1)} \hat{\sigma_r}^z \hat{\sigma_{r'}}^z $$.  
 \subsection{One link can be visited after the other by an aircraft, only if they are adjacent to each other:  \\
+$$f_3_{i,j}(x) = \bigvee\limits^{E'}_{p,q}\left[\bigwedge\limits^{n}_{k=1}\left[\bigoplus\limits^{n}_{k=1} \left[(x_{i,j,k}\wedge x_{i+1,j,k}), e_{p,q}\right] \forall k \right] \right]$$
+$$f_3(x) = \bigwedge\limits^{nm}_{i,j}f_3_{i,j}(x)$$
+\\
 %\begin{equation*}
 $\hat{\mc H}_3 = \sum_{j=1}^m \, \sum_{i=1}^{n-1} \, \left(\sum_{k_1: \, x_{i,j,k_1}=1} \, \sum_{k_2: \, x_{i+1,j,k_2}=1} \,  \onebf_{(k_1 \text{ incident to } k_2)} \right)$} 
 %\end{equation*}
@@ -54,3 +57,4 @@ $\hat{\mc H}_3 = \sum_{j=1}^m \, \sum_{i=1}^{n-1} \, \left(\sum_{k_1: \, x_{i,j,
 \subsection{Minimize the total cost: 
 $\hat{\mc H}_4 = \max_{j \in \{1, \ldots, m\}} \, \sum_{i=1}^{n-1} \, \sum_{k=1}^n \,  c_j(k)$}
 \vspace{-0.1in}
+
