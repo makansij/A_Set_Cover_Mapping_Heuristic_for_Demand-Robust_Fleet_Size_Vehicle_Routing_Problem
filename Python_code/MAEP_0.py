@@ -450,12 +450,16 @@ def compute_energy(counts):
 
 # In[ ]:
 
-qc = get_qaoa_circuit([np.pi/3], [np.pi/2])
-backend = Aer.get_backend('qasm_simulator')
-# job = execute(qc, backend)
-job = execute(qc, backend, shots=1000)
-result = job.result()
-
+#qc = get_qaoa_circuit([np.pi/3], [np.pi/2])
+#backend = Aer.get_backend('qasm_simulator')
+## job = execute(qc, backend)
+#job = execute(qc, backend, shots=1000)
+#result = job.result()
+#
+## pickle the result
+#with open('maep_0.pickle', 'wb') as file_:
+#    cloudpickle.dump(result, file_)
+#
 
 
 # In[ ]:
@@ -477,22 +481,27 @@ def get_black_box_objective(p):
 ## In[ ]:
 #
 #
-## p is the number of QAOA alternating operators
-#p = 5
-#obj = get_black_box_objective(p)
-#init_point = np.array([0.81069872, 2.2067517, 0.83830696, 2.15579759, 0.37060699, 2.42068091, 6.1575306, 2.2453419, 3.85060091, 6.137845])
-#
-## We are going to limit the number of iterations to 2500
-## res_sample = minimize(obj, init_point, method='COBYLA', options={'maxiter':2500, 'disp': True})
-#res_sample = minimize(obj, init_point, method='Nelder-Mead', options={'maxiter':2500, 'disp': True})
-#res_sample
+# p is the number of QAOA alternating operators
+p = 5
+obj = get_black_box_objective(p)
+init_point = np.array([0.81069872, 2.2067517, 0.83830696, 2.15579759, 0.37060699, 2.42068091, 6.1575306, 2.2453419, 3.85060091, 6.137845])
+
+# We are going to limit the number of iterations to 2500
+# res_sample = minimize(obj, init_point, method='COBYLA', options={'maxiter':2500, 'disp': True})
+res_sample = minimize(obj, init_point, method='Nelder-Mead', options={'maxiter':2500, 'disp': True})
+# pickle the result
+with open('maep_0_res_sample.pickle', 'wb') as file_:
+    cloudpickle.dump(res_sample, file_)
 
 
 # In[ ]:
 
 
-#optimal_theta = res_sample['x']
-#qc = get_qaoa_circuit(optimal_theta[:p], optimal_theta[p:])
-#counts = invert_counts(execute(qc, backend).result().get_counts())
+optimal_theta = res_sample['x']
+qc = get_qaoa_circuit(optimal_theta[:p], optimal_theta[p:])
+counts = invert_counts(execute(qc, backend).result().get_counts())
+with open('maep_0_counts.pickle', 'wb') as file_:
+    cloudpickle.dump(counts, file_)
+
 #
 
