@@ -63,8 +63,6 @@ def compute_indices(counter, i, j, bitstring_i, bitstring_j, num_encoding_bits):
             indices_list.append(start+i)
     return indices_list
     
-
-
 # In[55]:
 
 
@@ -105,13 +103,10 @@ def set_input_qubits(qc, G):
     qc.reset(range(qc.num_input_qubits))
     
     input_list_indices = get_input_list(G)
-#     # ==== jm_hack
-    input_list_indices = list(filter(lambda x: x<8, input_list_indices))
-#     # ==== end jm_hack
+    input_list_indices = list(filter(lambda x: x< qc.num_input_qubits, input_list_indices))
     qc.x(input_list_indices)
     return qc
     
-
 
 # In[56]:
 
@@ -119,27 +114,28 @@ def set_input_qubits(qc, G):
 def reset_circuit(G):
     # Input qubits
     num_vertices = len(G.nodes)
-    # number of timesteps corresponds to number of solution qubits that we compare with input qubits
-    num_timesteps = 1
+    # number of timesteps corresponds to number vertices visited
+    num_timesteps = 2
     # TODO:  set = number of edges, for now, just 2 arcs
-    num_arcs = 2 #len(G.edges)
+    num_arcs = 2 # len(G.edges)
     num_encoding_bits = int(np.round(np.log2(num_vertices)))
     # number of nonzero entries in AM = number of arcs
     num_input_qubits = num_arcs*2*num_encoding_bits
 
     # solution qubits
     num_agents = 1
-    num_soln_qubits = num_timesteps*2*num_encoding_bits
+    num_soln_qubits = num_agents*num_timesteps*num_encoding_bits
 
-    # ancilla qubits
+    # one "set" of ancillas for each arc
     # TODO: Can we reuse ancillas?
-    num_ancilla_qubits = num_arcs*2*num_encoding_bits
+    num_ancilla_qubits = (num_timesteps-1)*num_arcs*2*num_encoding_bits
 
     # set up circuit
     num_qubits = num_input_qubits + num_soln_qubits + num_ancilla_qubits
     num_classical = num_soln_qubits
     qc = QuantumCircuit(num_qubits, num_classical)
 
+    qc.num_agents = num_agents
     qc.num_timesteps = num_timesteps
     qc.num_arcs = num_arcs
     qc.num_ancilla_qubits = num_ancilla_qubits
@@ -149,7 +145,6 @@ def reset_circuit(G):
     qc.num_soln_qubits = num_soln_qubits
     qc.num_vertices = num_vertices
     return qc
-
 
 # ### Utility functions
 
@@ -259,7 +254,7 @@ def get_and_terms(qc, qubits):
     return sparse_pauli_result
 
 def get_or_terms(qc, sparse_paulis):
-    # generate Hamiltonian for the OR between functions represented by  the sparse Paulis in the list
+    # generate Hamiltonian for the OR between functions represented by the sparse Paulis in the list
     terms = []
     total_num_qubits = qc.num_qubits
     pauli_string_I = 'I'*total_num_qubits
@@ -272,21 +267,21 @@ def get_or_terms(qc, sparse_paulis):
     # 1-Pi(1-x)
     return sparse_pauli_result
 
-def get_qubits(qc, arc_ix):
+def get_qubits(qc, arc_ix, timestep):
     num_encoding_bits = qc.num_encoding_bits
-    return [qc.num_input_qubits + qc.num_soln_qubits + i for i in range(2*num_encoding_bits)]
+    num_arcs = qc.num_arcs
+    return [qc.num_input_qubits + qc.num_soln_qubits + timestep*num_arcs*(2*num_encoding_bits) + arc_ix*(2*num_encoding_bits) + i for i in range(2*num_encoding_bits)]
 
 def qc_combine_AND_and_OR(qc, gamma):
     total_num_qubits = qc.num_qubits
     pauli_string_I = 'I'*total_num_qubits
     sparse_pauli_I = SparsePauliOp([pauli_string_I], np.array([1]))
     sparse_pauli_result = SparsePauliOp([pauli_string_I], np.array([1]))
-    
-    for timestep in range(qc.num_timesteps):
-        # AND for each arc
+    # num_timesteps= number of vertices visited, so num_timesteps-1 = number of edges traversed
+    for timestep in range(qc.num_timesteps-1):
         terms = []
         for arc_ix in range(qc.num_arcs):
-            qubits_arc_ix = get_qubits(qc, arc_ix)
+            qubits_arc_ix = get_qubits(qc, arc_ix, timestep)
             term = get_and_terms(qc, qubits_arc_ix)
             terms.append(term)
         # take product of terms to get OR
@@ -307,22 +302,25 @@ def qc_combine_AND_and_OR(qc, gamma):
 # "with" => bitwise operation
 # "btwn" => aggregate operation
 
+# "with" => bitwise operation
+# "btwn" => aggregate operation
+
 def qc_XNOR_with_AM_entry(qc, gamma):
     # use quantum equivalent of classical logic for AND between input qubits and solution qubits
     # TODO: we would do this for all vertices
-    #  for i in range(qc.num_vertices):
     # for each timestep, compare 2*num_encoding_bits for pair of vertices for timesteps i and i+1
     # for each timestep, we compare with all the arcs
     # for each arc, we compare 2*num_encoding_bits
-    num_encoding_bits=qc.num_encoding_bits
+    num_encoding_bits = qc.num_encoding_bits
     # number of qubits between q1 and q2 is number of input qubits
-    for timestep in range(qc.num_timesteps):
+    for timestep in range(qc.num_timesteps-1):
         for arc_ix in range(qc.num_arcs):
             for bit in range(2*num_encoding_bits):
                 start_ix = 2*num_encoding_bits*arc_ix
                 q1 = start_ix + bit
-                q2 = timestep*2*num_encoding_bits + qc.num_input_qubits + bit
-                result_bit = qc.num_input_qubits + qc.num_soln_qubits + start_ix + bit
+                q2 = qc.num_input_qubits + timestep*num_encoding_bits + bit
+                starting_ancilla_ix = qc.num_input_qubits*timestep
+                result_bit = qc.num_input_qubits + qc.num_soln_qubits + starting_ancilla_ix + start_ix + bit
                 qc = bitwise_xnor(qc, q1, q2, result_bit)
             qc.barrier()
     return qc
@@ -346,7 +344,6 @@ def get_cost_operator_circuit(qc, gamma):
     # TODO: do the OR between timesteps
     #      qc_OR_btwn_timesteps(qc, gamma)
     return qc
-
 
 # In[83]:
 
@@ -411,8 +408,6 @@ def get_qaoa_circuit(beta, gamma):
         qc.measure(i, j)
     return qc
 
-
-
 # In[87]:
 
 
@@ -422,35 +417,93 @@ def invert_counts(counts):
 
 # In[88]:
 
+def get_substring(qc, x, timestep, agent):
+    num_encoding_bits = qc.num_encoding_bits
+    num_timesteps = qc.num_timesteps
+    start_ix = agent*num_timesteps*num_encoding_bits    
+    end_ix = (agent + 1)*num_timesteps*num_encoding_bits    
+    x_agent = x[start_ix:end_ix]
+    x_timestep_agent_substring = x_agent[(timestep*num_encoding_bits):((timestep + 1)*num_encoding_bits)]
+    return x_timestep_agent_substring
+                
 
-def boolean_obj(x):
-    # 3 things we need to check in the solution bitstring: 1) adjacency 2) 
-    # TODO:  don't hardcode the boolean objective.  Just check for adjacency, etc.
-    # notice that we only measure qubits 2 and 3, so there are only 2 qubits as input
-    if all([x[0]=='0', x[1]=='0', x[2]=='0', x[3]=='1']): 
+def check_adjacency(qc, G, x):
+    num_timesteps = qc.num_timesteps
+    num_agents = qc.num_agents
+    for agent in range(num_agents):
+        for timestep in range(num_timesteps-1):
+            agent_timestep_flag = check_adjacency_agent_timestep(qc, G, x, timestep, agent)
+            if not agent_timestep_flag:
+                return False
+    return True
+            
+            
+def check_adjacency_agent_timestep(qc, G, x, timestep, agent):
+    num_encoding_bits = qc.num_encoding_bits
+    x_timestep_agent_substring_1 = get_substring(qc, x, timestep, agent)
+    x_timestep_agent_substring_2 = get_substring(qc, x, timestep + 1, agent)
+    
+    i = get_AM_indices(x_timestep_agent_substring_1)
+    j = get_AM_indices(x_timestep_agent_substring_2)
+    
+    AM_list = nx.adjacency_matrix(G)
+    AM_arr = np.asarray(AM_list.todense())
+    
+    if AM_arr[i,j] == 1:    
+        return True    
+    else:
+        return False
+    
+def get_AM_indices(x_timestep_agent_substring):
+    return int(x_timestep_agent_substring, 2)
+
+
+def boolean_obj_maep_0(qc, G, x):
+    # for each pair of consecutive timesteps, i and i+1, check 
+    # create a *set* (no dupes)
+    # for each pair of (consecutive timestep , agent), check that there exists an entry in the directed adjacency matrix
+    # if so: add that entry to the set
+    # for all entries in the directed adjacency matrix, check that there's an element in the set
+    # check that all edges are visited
+    adjacency_flag = check_adjacency(qc, G, x)
+    # ===== start jm_hack
+#     all_arcs_flag = check_arcs(x, G)
+    all_arcs_flag = True
+    # ===== end jm_hack
+    if all([adjacency_flag, all_arcs_flag]):
         return 0
     else:
         return 1
 
-boolean_obj('0001')
-
-
 # In[89]:
 
 
-def compute_energy(counts):
+def compute_energy(qc, G, counts):
     energy = 0
     total_counts = 0
     for meas, meas_count in counts.items():
-        obj_for_meas = boolean_obj(meas)
+        obj_for_meas = boolean_obj_maep_0(qc, G, meas)
         energy += obj_for_meas * meas_count
         total_counts += meas_count
     return energy / total_counts
 
+def get_black_box_objective(qc, G, p):
+    backend = Aer.get_backend('qasm_simulator')
+    def f(theta):
+        # let's assume first half is betas, second half is gammas
+        beta = theta[:p]
+        gamma = theta[p:]
+        qc = get_qaoa_circuit(beta, gamma)
+        counts = execute(qc, backend, seed_simulator=7).result().get_counts()
+        # return the energy.  notice we need to invert the counts before passing them to compute_energy
+        return compute_energy(qc, G, invert_counts(counts))
+    return f
 
 # In[ ]:
 
-#qc = get_qaoa_circuit([np.pi/3], [np.pi/2])
+qc=reset_circuit(G)
+qc=set_input_qubits(qc, G)
+
 #backend = Aer.get_backend('qasm_simulator')
 ## job = execute(qc, backend)
 #job = execute(qc, backend, shots=1000)
@@ -461,36 +514,23 @@ def compute_energy(counts):
 #    cloudpickle.dump(result, file_)
 #
 
-
-# In[ ]:
-
-
-def get_black_box_objective(p):
-    backend = Aer.get_backend('qasm_simulator')
-    def f(theta):
-        # let's assume first half is betas, second half is gammas
-        beta = theta[:p]
-        gamma = theta[p:]
-        qc = get_qaoa_circuit(beta, gamma)
-        counts = execute(qc, backend, seed_simulator=7).result().get_counts()
-        # return the energy.  notice we need to invert the counts before passing them to compute_energy
-        return compute_energy(invert_counts(counts))
-    return f
-
-
 ## In[ ]:
 #
 #
 # p is the number of QAOA alternating operators
-p = 5
-obj = get_black_box_objective(p)
-init_point = np.array([0.81069872, 2.2067517, 0.83830696, 2.15579759, 0.37060699, 2.42068091, 6.1575306, 2.2453419, 3.85060091, 6.137845])
+p = 1
+obj = get_black_box_objective(qc, G, p)
+init_point = np.array([0.81069872, 2.2067517])
+
+#p = 5
+#obj = get_black_box_objective(p)
+#init_point = np.array([0.81069872, 2.2067517, 0.83830696, 2.15579759, 0.37060699, 2.42068091, 6.1575306, 2.2453419, 3.85060091, 6.137845])
 
 # We are going to limit the number of iterations to 2500
 # res_sample = minimize(obj, init_point, method='COBYLA', options={'maxiter':2500, 'disp': True})
-res_sample = minimize(obj, init_point, method='Nelder-Mead', options={'maxiter':2500, 'disp': True})
+res_sample = minimize(obj, init_point, method='Nelder-Mead', options={'maxiter':2, 'disp': True})
 # pickle the result
-with open('maep_0_res_sample.pickle', 'wb') as file_:
+with open('maep_0_adjacency_res_sample_p='+str(p)+'.pickle', 'wb') as file_:
     cloudpickle.dump(res_sample, file_)
 
 
@@ -500,7 +540,7 @@ with open('maep_0_res_sample.pickle', 'wb') as file_:
 optimal_theta = res_sample['x']
 qc = get_qaoa_circuit(optimal_theta[:p], optimal_theta[p:])
 counts = invert_counts(execute(qc, backend).result().get_counts())
-with open('maep_0_counts.pickle', 'wb') as file_:
+with open('maep_0_adjacency_counts_p='+str(p)+'.pickle', 'wb') as file_:
     cloudpickle.dump(counts, file_)
 
 #
