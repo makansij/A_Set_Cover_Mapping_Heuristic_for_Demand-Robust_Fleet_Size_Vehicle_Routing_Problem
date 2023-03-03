@@ -103,7 +103,7 @@ def reset_circuit(G):
     # number of timesteps corresponds to number vertices visited
     num_timesteps = 2
     # TODO:  set = number of edges, for now, just 2 arcs
-    num_arcs = 2 # len(G.edges)
+    num_arcs = 1 # len(G.edges)
     num_encoding_bits = int(np.round(np.log2(num_vertices)))
     # number of nonzero entries in AM = number of arcs
     num_input_qubits = num_arcs*2*num_encoding_bits
@@ -437,15 +437,15 @@ def get_AM_indices(x_timestep_agent_substring):
 
 
 def boolean_obj_maep_0(qc, G, x):
+    adjacency_flag = check_adjacency(qc, G, x)
+    # To check that all edges are visited:
     # for each pair of consecutive timesteps, i and i+1, check 
     # create a *set* (no dupes)
     # for each pair of (consecutive timestep , agent), check that there exists an entry in the directed adjacency matrix
     # if so: add that entry to the set
     # for all entries in the directed adjacency matrix, check that there's an element in the set
-    # check that all edges are visited
-    adjacency_flag = check_adjacency(qc, G, x)
     # ===== start jm_hack
-#     all_arcs_flag = check_arcs(x, G)
+#   all_arcs_flag = check_arcs(x, G)
     all_arcs_flag = True
     # ===== end jm_hack
     if all([adjacency_flag, all_arcs_flag]):
