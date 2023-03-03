@@ -28,13 +28,10 @@ from qiskit.circuit.library import PauliEvolutionGate
 from qiskit.opflow import I, Z, X
 
 
-# In[52]:
-
-
 from qiskit import QuantumCircuit, ClassicalRegister, QuantumRegister
 from qiskit import Aer, execute
 from qiskit.circuit import Parameter
-import maep_0
+from maep_adjacency import *
 
 # ### Set up graph
 # - Graph has 4 vertices, 6 arcs

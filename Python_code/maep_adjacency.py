@@ -36,18 +36,6 @@ from qiskit import Aer, execute
 from qiskit.circuit import Parameter
 
 
-# ### Set up graph
-# - Graph has 4 vertices, 6 arcs
-# - see picture in "vertex-based-encoding"
-
-# In[53]:
-
-
-G = nx.DiGraph()
-G.add_nodes_from([0,1,2,3])
-G.add_edges_from([(0,1),(1,2),(2,3),(3,0),(0,2),(2,0)])
-nx.draw(G, with_labels=True, alpha=0.8, node_size=500)
-
 
 # ### Set up circuit
 
@@ -373,7 +361,7 @@ def get_mixer_operator_circuit(qc, beta):
 # In[85]:
 
 
-def get_qaoa_circuit(beta, gamma):
+def get_qaoa_circuit(G, beta, gamma):
     assert(len(beta) == len(gamma))
     p = len(beta) # infering number of QAOA steps from the parameters passed
     qc = reset_circuit(G)
@@ -493,55 +481,11 @@ def get_black_box_objective(qc, G, p):
         # let's assume first half is betas, second half is gammas
         beta = theta[:p]
         gamma = theta[p:]
-        qc = get_qaoa_circuit(beta, gamma)
+        qc = get_qaoa_circuit(G, beta, gamma)
         counts = execute(qc, backend, seed_simulator=7).result().get_counts()
         # return the energy.  notice we need to invert the counts before passing them to compute_energy
         return compute_energy(qc, G, invert_counts(counts))
     return f
 
-# In[ ]:
 
-qc=reset_circuit(G)
-qc=set_input_qubits(qc, G)
-
-#backend = Aer.get_backend('qasm_simulator')
-## job = execute(qc, backend)
-#job = execute(qc, backend, shots=1000)
-#result = job.result()
-#
-## pickle the result
-#with open('maep_0.pickle', 'wb') as file_:
-#    cloudpickle.dump(result, file_)
-#
-
-## In[ ]:
-#
-#
-# p is the number of QAOA alternating operators
-p = 1
-obj = get_black_box_objective(qc, G, p)
-init_point = np.array([0.81069872, 2.2067517])
-
-#p = 5
-#obj = get_black_box_objective(p)
-#init_point = np.array([0.81069872, 2.2067517, 0.83830696, 2.15579759, 0.37060699, 2.42068091, 6.1575306, 2.2453419, 3.85060091, 6.137845])
-
-# We are going to limit the number of iterations to 2500
-# res_sample = minimize(obj, init_point, method='COBYLA', options={'maxiter':2500, 'disp': True})
-res_sample = minimize(obj, init_point, method='Nelder-Mead', options={'maxiter':2, 'disp': True})
-# pickle the result
-with open('maep_0_adjacency_res_sample_p='+str(p)+'.pickle', 'wb') as file_:
-    cloudpickle.dump(res_sample, file_)
-
-
-# In[ ]:
-
-
-optimal_theta = res_sample['x']
-qc = get_qaoa_circuit(optimal_theta[:p], optimal_theta[p:])
-counts = invert_counts(execute(qc, backend).result().get_counts())
-with open('maep_0_adjacency_counts_p='+str(p)+'.pickle', 'wb') as file_:
-    cloudpickle.dump(counts, file_)
-
-#
 
