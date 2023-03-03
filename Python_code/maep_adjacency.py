@@ -35,8 +35,6 @@ from qiskit import QuantumCircuit, ClassicalRegister, QuantumRegister
 from qiskit import Aer, execute
 from qiskit.circuit import Parameter
 
-
-
 # ### Set up circuit
 
 # In[54]:
@@ -332,14 +330,6 @@ def get_cost_operator_circuit(qc, gamma):
     # TODO: do the OR between timesteps
     #      qc_OR_btwn_timesteps(qc, gamma)
     return qc
-
-# In[83]:
-
-
-# qc = reset_circuit(G)
-# qc =set_input_qubits(qc, G)
-# qc = get_cost_operator_circuit(qc, 1)
-# qc.draw()
 
 
 # In[84]:
