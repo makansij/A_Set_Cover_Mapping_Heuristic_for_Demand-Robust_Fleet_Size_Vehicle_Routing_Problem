@@ -86,7 +86,7 @@ def set_input_qubits(qc, G):
     #        create bitstring encoding
     
     # set all input qubits to 0
-    qc.reset(range(qc.num_input_qubits))
+    qc.reset(range(qc.num_qubits))
     
     input_list_indices = get_input_list(G)
     input_list_indices = list(filter(lambda x: x< qc.num_input_qubits, input_list_indices))
@@ -440,9 +440,9 @@ def get_AM_indices(x_timestep_agent_substring):
 def boolean_obj_maep_0(qc, G, x):
     # if num_arcs = 1
     if x=='0001':
-        return 0
-    else:
         return 1
+    else:
+        return 0
     # if num_arcs == 2
     #if any([x=='0001', x=='0010']):
     #    return 0
