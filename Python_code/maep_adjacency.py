@@ -231,12 +231,13 @@ def get_and_terms(qc, qubits):
     sparse_pauli_I = SparsePauliOp([pauli_string_I], np.array([1]))
     sparse_pauli_result = SparsePauliOp([pauli_string_I], np.array([1]))
     for ix in qubits:
-        pauli_string = pauli_string_I[:ix]+'Z' + pauli_string_I[(ix + 1):]
+        real_ix = total_num_qubits - ix - 1
+        pauli_string = pauli_string_I[:real_ix]+'Z' + pauli_string_I[(real_ix + 1):]
         sparse_pauli_Z = SparsePauliOp([pauli_string], np.array([1]))
         sparse_pauli_term = sparse_pauli_I - sparse_pauli_Z
         sparse_pauli_result = sparse_pauli_result.compose(sparse_pauli_term)
     constant = 1/(2**arg_len)
-    sparse_pauli_result = constant*sparse_pauli_result    
+    sparse_pauli_result = constant*sparse_pauli_result
     return sparse_pauli_result
 
 def get_or_terms(qc, sparse_paulis):
@@ -283,11 +284,6 @@ def qc_combine_AND_and_OR(qc, gamma):
 # ### Cost Operator
 
 # In[82]:
-
-
-# "with" => bitwise operation
-# "btwn" => aggregate operation
-
 # "with" => bitwise operation
 # "btwn" => aggregate operation
 

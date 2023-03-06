@@ -64,6 +64,7 @@ with open('maep_0_adjacency_res_sample_p='+str(p)+'.pickle', 'wb') as file_:
 
 optimal_theta = res_sample['x']
 qc = get_qaoa_circuit(optimal_theta[:p], optimal_theta[p:])
+backend = Aer.get_backend('qasm_simulator')
 counts = invert_counts(execute(qc, backend).result().get_counts())
 with open('maep_0_adjacency_counts_p='+str(p)+'.pickle', 'wb') as file_:
     cloudpickle.dump(counts, file_)
