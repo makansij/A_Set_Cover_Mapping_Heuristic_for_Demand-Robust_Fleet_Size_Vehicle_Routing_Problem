@@ -440,9 +440,9 @@ def get_AM_indices(x_timestep_agent_substring):
 def boolean_obj_maep_0(qc, G, x):
     # if num_arcs = 1
     if x=='0001':
-        return 1
-    else:
         return 0
+    else:
+        return 1
     # if num_arcs == 2
     #if any([x=='0001', x=='0010']):
     #    return 0
