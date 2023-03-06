@@ -322,7 +322,12 @@ def qc_AND_btwn_encoding_bits(qc, gamma):
 
 def get_cost_operator_circuit(qc, gamma):
     qc = qc_XNOR_with_AM_entry(qc, gamma)
-    qc = qc_combine_AND_and_OR(qc, gamma)
+    # ==== jm_hack
+    sparse_pauli = get_and_terms(qc, [8,9,10,11])
+    sparse_evo = PauliEvolutionGate(sparse_pauli, time=gamma)
+    qc.append(sparse_evo, range(qc.num_qubits))
+    # ==== end jm_hack
+    #qc = qc_combine_AND_and_OR(qc, gamma)
     # TODO: do the OR between timesteps
     #      qc_OR_btwn_timesteps(qc, gamma)
     return qc
@@ -433,6 +438,16 @@ def get_AM_indices(x_timestep_agent_substring):
 
 
 def boolean_obj_maep_0(qc, G, x):
+    # if num_arcs = 1
+    if x=='0001':
+        return 0
+    else:
+        return 1
+    # if num_arcs == 2
+    #if any([x=='0001', x=='0010']):
+    #    return 0
+    #else:
+    #    return 1
     adjacency_flag = check_adjacency(qc, G, x)
     # To check that all edges are visited:
     # for each pair of consecutive timesteps, i and i+1, check 
