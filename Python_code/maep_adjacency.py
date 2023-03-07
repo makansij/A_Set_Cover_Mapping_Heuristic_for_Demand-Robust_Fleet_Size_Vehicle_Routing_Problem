@@ -160,11 +160,17 @@ def bitwise_or(qc, q1, q2, result_bit):
     qc.ccx(q1, q2, result_bit)
     return qc
 
+#def bitwise_xnor(qc, q1, q2, result_bit):
+#    qc.ccx(q1, q2, result_bit)
+#    qc.x(result_bit)
+#    return qc
+
 def bitwise_xnor(qc, q1, q2, result_bit):
-    qc.ccx(q1, q2, result_bit)
+    qc.cx(q1, q2)
+    qc.cx(q2, result_bit)
+    qc.cx(q1, result_bit)
     qc.x(result_bit)
     return qc
-
 
 # In[70]:
 
