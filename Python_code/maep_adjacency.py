@@ -261,26 +261,26 @@ def get_qubits(qc, agent_ix, timestep, arc_ix):
     ancilla_starting_ix = qc.num_input_qubits + qc.num_soln_qubits
     agent_starting_ix = (qc.num_timesteps - 1)*(2*num_encoding_bits)*num_arcs*agent_ix
     timestep_starting_ix = timestep*(2*num_encoding_bits)*num_arcs
-    arc_starting_ix = arc_ix*(2*num_encoding_bits) 
-    return [ancilla_starting_ix + agent_starting_ix  + timestep_starting_ix + i for i in range(2*num_encoding_bits)]
+    arc_starting_ix = arc_ix*(2*num_encoding_bits)
+    return [ancilla_starting_ix + agent_starting_ix  + timestep_starting_ix + arc_starting_ix + i for i in range(2*num_encoding_bits)]
 
 def qc_combine_AND_and_OR(qc, gamma):
     total_num_qubits = qc.num_qubits
     pauli_string_I = 'I'*total_num_qubits
     sparse_pauli_I = SparsePauliOp([pauli_string_I], np.array([1]))
     sparse_pauli_result = SparsePauliOp([pauli_string_I], np.array([1]))
-    # num_timesteps= number of vertices visited, so num_timesteps-1 = number of edges traversed
-    # AND 
-    for timestep in range(qc.num_timesteps-1):
-        terms = []
-        for arc_ix in range(qc.num_arcs):
-            qubits_arc_ix = get_qubits(qc, arc_ix, timestep)
-            term = get_and_terms(qc, qubits_arc_ix)
-            terms.append(term)
-        # take product of terms to get OR
-        sparse_pauli_or = get_or_terms(qc, terms)
-        # take product with accumulated terms in sparse_pauli_result to get AND for all timesteps
-        sparse_pauli_result = sparse_pauli_result.compose(sparse_pauli_or)
+    for agent_ix in range(qc.num_agents):
+        # num_timesteps= number of vertices visited, so num_timesteps-1 = number of edges traversed
+        for timestep in range(qc.num_timesteps-1):
+            terms = []
+            for arc_ix in range(qc.num_arcs):
+                qubits_arc_ix = get_qubits(qc, agent_ix, timestep, arc_ix)
+                term = get_and_terms(qc, qubits_arc_ix)
+                terms.append(term)
+            # take product of terms to get OR
+            sparse_pauli_or = get_or_terms(qc, terms)
+            # take product with accumulated terms in sparse_pauli_result to get AND for all timesteps
+            sparse_pauli_result = sparse_pauli_result.compose(sparse_pauli_or)
 
     sparse_evo = PauliEvolutionGate(sparse_pauli_result, time=gamma)
     qc.append(sparse_evo, range(qc.num_qubits))    
@@ -328,14 +328,9 @@ def qc_AND_btwn_encoding_bits(qc, gamma):
 
 def get_cost_operator_circuit(qc, gamma):
     qc = qc_XNOR_with_AM_entry(qc, gamma)
-    ## ==== jm_hack
-    #sparse_pauli = get_and_terms(qc, [8,9,10,11])
-    #sparse_evo = PauliEvolutionGate(sparse_pauli, time=gamma)
-    #qc.append(sparse_evo, range(qc.num_qubits))
-    ## ==== end jm_hack
     qc = qc_combine_AND_and_OR(qc, gamma)
-    # TODO: do the OR between timesteps
-    #      qc_OR_btwn_timesteps(qc, gamma)
+    # TODO: do the AND between timesteps
+    #      qc_AND_btwn_timesteps(qc, gamma)
     return qc
 
 
