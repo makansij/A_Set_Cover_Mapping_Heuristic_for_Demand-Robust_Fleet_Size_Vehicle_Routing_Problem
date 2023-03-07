@@ -328,14 +328,40 @@ def qc_AND_btwn_encoding_bits(qc, gamma):
 
 def get_cost_operator_circuit(qc, gamma):
     qc = qc_XNOR_with_AM_entry(qc, gamma)
-    qc = qc_combine_AND_and_OR(qc, gamma)
-    # TODO: do the AND between timesteps
-    #      qc_AND_btwn_timesteps(qc, gamma)
+    qc = get_AND_btwn_agents(qc, gamma)
     return qc
+
+def get_OR_btwn_arcs(qc, gamma):
+    # TODO:  write this method
+    pass
+    return qc
+ 
+
+def qc_AND_btwn_timesteps(qc, gamma):
+    timestep_terms = []
+    for timestep in range(qc.num_timesteps): 
+        timestep_sparse_pauli = get_OR_btwn_arcs(qc, gamma)
+        timestep_terms.append(timestep_sparse_pauli)
+    return timestep_terms
+     
+def get_AND_btwn_agents(qc, gamma):
+    timestep_sparse_pauli_terms = []
+    for agent in range(qc.num_timesteps): 
+        agent_sparse_pauli = qc_AND_btwn_timesteps(qc, gamma)
+        agent_sparse_pauli_terms.append(agent_sparse_pauli)
+
+    sparse_pauli_result = get_and_btwn_sparse_pauli_terms(qc, agent_sparse_pauli_terms)
+    sparse_evo = PauliEvolutionGate(sparse_pauli_result, time=gamma)
+    return sparse_evo
+
+def get_and_btwn_sparse_pauli_terms(qc, sparse_pauli_terms):
+    sparse_pauli_result = # Identity
+    for term in sparse_pauli_terms:
+        sparse_pauli_result = sparse_pauli_result.compose(term)
+    return sparse_pauli_result
 
 
 # In[84]:
-
 
 def append_x_term(qc, q1, beta):
     qc.rx(beta, q1)
