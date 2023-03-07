@@ -109,12 +109,12 @@ def reset_circuit(G):
     num_input_qubits = num_arcs*2*num_encoding_bits
 
     # solution qubits
-    num_agents = 1
+    num_agents = 2
     num_soln_qubits = num_agents*num_timesteps*num_encoding_bits
 
     # one "set" of ancillas for each arc
     # TODO: Can we reuse ancillas?
-    num_ancilla_qubits = (num_timesteps-1)*num_arcs*2*num_encoding_bits
+    num_ancilla_qubits = (num_timesteps-1)*num_arcs*2*num_encoding_bits*num_agents
 
     # set up circuit
     num_qubits = num_input_qubits + num_soln_qubits + num_ancilla_qubits
@@ -255,10 +255,14 @@ def get_or_terms(qc, sparse_paulis):
     # 1-Pi(1-x)
     return sparse_pauli_result
 
-def get_qubits(qc, arc_ix, timestep):
+def get_qubits(qc, agent_ix, timestep, arc_ix):
     num_encoding_bits = qc.num_encoding_bits
     num_arcs = qc.num_arcs
-    return [qc.num_input_qubits + qc.num_soln_qubits + timestep*num_arcs*(2*num_encoding_bits) + arc_ix*(2*num_encoding_bits) + i for i in range(2*num_encoding_bits)]
+    ancilla_starting_ix = qc.num_input_qubits + qc.num_soln_qubits
+    agent_starting_ix = (qc.num_timesteps - 1)*(2*num_encoding_bits)*num_arcs*agent_ix
+    timestep_starting_ix = timestep*(2*num_encoding_bits)*num_arcs
+    arc_starting_ix = arc_ix*(2*num_encoding_bits) 
+    return [ancilla_starting_ix + agent_starting_ix  + timestep_starting_ix + i for i in range(2*num_encoding_bits)]
 
 def qc_combine_AND_and_OR(qc, gamma):
     total_num_qubits = qc.num_qubits
@@ -266,6 +270,7 @@ def qc_combine_AND_and_OR(qc, gamma):
     sparse_pauli_I = SparsePauliOp([pauli_string_I], np.array([1]))
     sparse_pauli_result = SparsePauliOp([pauli_string_I], np.array([1]))
     # num_timesteps= number of vertices visited, so num_timesteps-1 = number of edges traversed
+    # AND 
     for timestep in range(qc.num_timesteps-1):
         terms = []
         for arc_ix in range(qc.num_arcs):

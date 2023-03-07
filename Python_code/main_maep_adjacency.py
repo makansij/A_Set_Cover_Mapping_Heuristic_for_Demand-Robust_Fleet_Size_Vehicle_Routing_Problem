@@ -50,11 +50,15 @@ qc=reset_circuit(G)
 qc=set_input_qubits(qc, G)
 
 # p is the number of QAOA alternating operators
-p = 5
-obj = get_black_box_objective(qc, G, p)
-init_point = np.array([0.81069872, 2.2067517, 0.81069872, 2.2067517, 0.81069872, 2.2067517, 0.81069872, 2.2067517, 0.81069872, 2.2067517])
+#p = 5
+#obj = get_black_box_objective(qc, G, p)
+#init_point = np.array([0.81069872, 2.2067517, 0.81069872, 2.2067517, 0.81069872, 2.2067517, 0.81069872, 2.2067517, 0.81069872, 2.2067517])
 
-maxiter=2500
+p = 1
+obj = get_black_box_objective(qc, G, p)
+init_point = np.array([0.81069872, 2.2067517])
+
+maxiter=2
 res_sample = minimize(obj, init_point, method='Nelder-Mead', options={'maxiter':maxiter, 'disp': True})
 
 # pickle the result
@@ -63,7 +67,7 @@ with open('maep_0_adjacency_res_sample_p='+str(p)+'_maxiter='+str(maxiter)+'.pic
 
 
 optimal_theta = res_sample['x']
-qc = get_qaoa_circuit(optimal_theta[:p], optimal_theta[p:])
+qc = get_qaoa_circuit(G, optimal_theta[:p], optimal_theta[p:])
 backend = Aer.get_backend('qasm_simulator')
 counts = invert_counts(execute(qc, backend).result().get_counts())
 with open('maep_0_adjacency_counts_p='+str(p)+'_maxiter='+str(maxiter)+'.pickle', 'wb') as file_:
