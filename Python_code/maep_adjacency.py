@@ -30,7 +30,6 @@ from qiskit.opflow import I, Z, X
 
 # In[52]:
 
-
 from qiskit import QuantumCircuit, ClassicalRegister, QuantumRegister
 from qiskit import Aer, execute
 from qiskit.circuit import Parameter
@@ -328,6 +327,9 @@ def qc_AND_btwn_encoding_bits(qc, gamma):
     return qc
 
 def get_cost_operator_circuit(qc, gamma):
+    #for arc in arcs:
+    #    set input qubits
+    #    apply XNOR 
     qc = qc_XNOR_with_AM_entry(qc, gamma)
     #qc = get_AND_btwn_agents(qc, gamma)
     qc = qc_combine_AND_and_OR(qc, gamma)
