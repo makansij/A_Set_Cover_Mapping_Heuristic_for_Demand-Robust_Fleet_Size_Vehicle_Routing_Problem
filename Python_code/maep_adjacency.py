@@ -240,7 +240,7 @@ def get_AND_btwn_qubits(qc, qubits):
         sparse_pauli_result = sparse_pauli_result.compose(sparse_pauli_term)
     constant = 1/(2**arg_len)
     sparse_pauli_result = constant*sparse_pauli_result
-    return sparse_pauli_result
+    return sparse_pauli_result.simplify()
 
 def get_OR_btwn_sparse_paulis(qc, sparse_paulis):
     # generate Hamiltonian for the OR between functions represented by the sparse Paulis in the list
@@ -254,7 +254,7 @@ def get_OR_btwn_sparse_paulis(qc, sparse_paulis):
         sparse_pauli_result = sparse_pauli_result.compose(term)
     sparse_pauli_result = sparse_pauli_I - sparse_pauli_result
     # 1-Pi(1-x)
-    return sparse_pauli_result
+    return sparse_pauli_result.simplify()
 
 def get_qubits(qc, agent_ix, timestep, arc_ix):
     num_encoding_bits = qc.num_encoding_bits
@@ -282,7 +282,7 @@ def qc_combine_AND_and_OR(qc, gamma):
             sparse_pauli_or = get_OR_btwn_sparse_paulis(qc, terms)
             # take product with accumulated terms in sparse_pauli_result to get AND for all timesteps
             sparse_pauli_result = sparse_pauli_result.compose(sparse_pauli_or)
-
+    sparse_pauli_result = sparse_pauli_result.simplify()
     sparse_evo = PauliEvolutionGate(sparse_pauli_result, time=gamma)
     qc.append(sparse_evo, range(qc.num_qubits))    
     qc.barrier()
@@ -345,7 +345,7 @@ def get_OR_btwn_arcs(qc, agent_ix, timestep):
         # take product of terms to get OR
     sparse_pauli_or = get_OR_btwn_sparse_paulis(qc, terms)
     # take product with accumulated terms in sparse_pauli_result to get AND for all timesteps
-    return sparse_pauli_or
+    return sparse_pauli_or.simplify()
 
 def get_AND_btwn_timesteps(qc, agent_ix):
     timestep_terms = []
@@ -353,7 +353,7 @@ def get_AND_btwn_timesteps(qc, agent_ix):
         timestep_sparse_pauli = get_OR_btwn_arcs(qc, agent_ix, timestep)
         timestep_terms.append(timestep_sparse_pauli)
     sparse_pauli_and_btwn_timesteps = get_AND_btwn_sparse_pauli_terms(qc, timestep_terms)
-    return sparse_pauli_and_btwn_timesteps
+    return sparse_pauli_and_btwn_timesteps.simplify()
      
 def get_AND_btwn_agents(qc, gamma):
     agent_sparse_pauli_terms = []
@@ -362,7 +362,7 @@ def get_AND_btwn_agents(qc, gamma):
         agent_sparse_pauli_terms.append(agent_sparse_pauli)
 
     sparse_pauli_result = get_AND_btwn_sparse_pauli_terms(qc, agent_sparse_pauli_terms)
-    return sparse_pauli_result
+    return sparse_pauli_result.simplify()
 
 def get_AND_btwn_sparse_pauli_terms(qc, sparse_pauli_terms):
     total_num_qubits = qc.num_qubits
@@ -371,7 +371,7 @@ def get_AND_btwn_sparse_pauli_terms(qc, sparse_pauli_terms):
     sparse_pauli_result = SparsePauliOp([pauli_string_I], np.array([1]))
     for term in sparse_pauli_terms:
         sparse_pauli_result = sparse_pauli_result.compose(term)
-    return sparse_pauli_result
+    return sparse_pauli_result.simplify()
 
 
 # In[84]:
