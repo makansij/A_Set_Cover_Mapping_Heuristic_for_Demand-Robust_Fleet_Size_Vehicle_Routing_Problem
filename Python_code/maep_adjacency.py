@@ -74,6 +74,8 @@ def get_input_list(G):
             if AM_arr[i,j] == 1:
                 bitstring_i, bitstring_j = get_bitstring(i,j)
                 bitstring_i, bitstring_j = zero_padding(bitstring_i, bitstring_j, num_encoding_bits)
+                #import pdb
+                #pdb.set_trace()
                 indices_list = compute_indices(counter, i, j, bitstring_i, bitstring_j, num_encoding_bits)
                 input_list_indices = input_list_indices + indices_list
                 counter += 1
@@ -86,6 +88,22 @@ def set_input_qubits(qc, G):
     
     # set all input qubits to 0
     qc.reset(range(qc.num_qubits))
+    
+    input_list_indices = get_input_list(G)
+    input_list_indices = list(filter(lambda x: x< qc.num_input_qubits, input_list_indices))
+    qc.x(input_list_indices)
+    return qc
+
+def reuse_input_qubits(qc, G):
+    # for each entry in adjacency matrix:
+    #        get start and end vertices
+    #        create bitstring encoding
+    
+    # set all input qubits to 0
+    #for arc in arcs:
+    #    set input qubits
+    #    apply XNOR 
+    qc.reset(range(qc.num_input_qubits))
     
     input_list_indices = get_input_list(G)
     input_list_indices = list(filter(lambda x: x< qc.num_input_qubits, input_list_indices))
@@ -105,7 +123,7 @@ def reset_circuit(G):
     num_arcs = 1 # len(G.edges)
     num_encoding_bits = int(np.round(np.log2(num_vertices)))
     # number of nonzero entries in AM = number of arcs
-    num_input_qubits = num_arcs*2*num_encoding_bits
+    num_input_qubits = 2*num_encoding_bits
 
     # solution qubits
     num_agents = 1
@@ -289,13 +307,11 @@ def qc_combine_AND_and_OR(qc, gamma):
 
 # ### Cost Operator
 
-# In[82]:
 # "with" => bitwise operation
 # "btwn" => aggregate operation
 
 def qc_XNOR_with_AM_entry(qc, gamma):
     # use quantum equivalent of classical logic for AND between input qubits and solution qubits
-    # TODO: we would do this for all vertices
     # for each timestep, compare 2*num_encoding_bits for pair of vertices for timesteps i and i+1
     # for each timestep, we compare with all the arcs
     # for each arc, we compare 2*num_encoding_bits
@@ -303,6 +319,7 @@ def qc_XNOR_with_AM_entry(qc, gamma):
     # number of qubits between q1 and q2 is number of input qubits
     for timestep in range(qc.num_timesteps-1):
         for arc_ix in range(qc.num_arcs):
+            # reset input qubits
             for bit in range(2*num_encoding_bits):
                 start_ix = 2*num_encoding_bits*arc_ix
                 q1 = start_ix + bit
@@ -327,9 +344,7 @@ def qc_AND_btwn_encoding_bits(qc, gamma):
     return qc
 
 def get_cost_operator_circuit(qc, gamma):
-    #for arc in arcs:
-    #    set input qubits
-    #    apply XNOR 
+    #qc = reuse_input_qubits(qc)
     qc = qc_XNOR_with_AM_entry(qc, gamma)
     #qc = get_AND_btwn_agents(qc, gamma)
     qc = qc_combine_AND_and_OR(qc, gamma)
