@@ -236,11 +236,7 @@ def get_AND_btwn_qubits(qc, qubits):
         real_ix = total_num_qubits - ix - 1
         pauli_string = pauli_string_I[:real_ix]+'Z' + pauli_string_I[(real_ix + 1):]
         sparse_pauli_Z = SparsePauliOp([pauli_string], np.array([1]))
-        try:
-          sparse_pauli_term = sparse_pauli_I - sparse_pauli_Z
-        except:
-          import pdb
-          pdb.set_trace()
+        sparse_pauli_term = sparse_pauli_I - sparse_pauli_Z
         sparse_pauli_result = sparse_pauli_result.compose(sparse_pauli_term)
     constant = 1/(2**arg_len)
     sparse_pauli_result = constant*sparse_pauli_result
@@ -333,8 +329,8 @@ def qc_AND_btwn_encoding_bits(qc, gamma):
 
 def get_cost_operator_circuit(qc, gamma):
     qc = qc_XNOR_with_AM_entry(qc, gamma)
-    qc = get_AND_btwn_agents(qc, gamma)
-    #qc = qc_combine_AND_and_OR(qc, gamma)
+    #qc = get_AND_btwn_agents(qc, gamma)
+    qc = qc_combine_AND_and_OR(qc, gamma)
     return qc
 
 def get_OR_btwn_arcs(qc, agent_ix, timestep):
@@ -483,15 +479,15 @@ def get_AM_indices(x_timestep_agent_substring):
 
 def boolean_obj_maep_0(qc, G, x):
     # if num_arcs = 1
-    #if x=='0001':
-    #    return 0
-    #else:
-    #    return 1
-    # if num_arcs == 2
-    if any([x=='0001', x=='0010']):
+    if x=='0001':
         return 0
     else:
         return 1
+    # if num_arcs == 2
+    #if any([x=='0001', x=='0010']):
+    #    return 0
+    #else:
+    #    return 1
     adjacency_flag = check_adjacency(qc, G, x)
     # To check that all edges are visited:
     # for each pair of consecutive timesteps, i and i+1, check 
@@ -521,7 +517,8 @@ def compute_energy(qc, G, counts):
     return energy / total_counts
 
 def get_black_box_objective(qc, G, p):
-    backend = Aer.get_backend('qasm_simulator')
+    backend = Aer.get_backend('aer_simulator_matrix_product_state')
+    #backend.set_options(method='stabilizer')
     def f(theta):
         # let's assume first half is betas, second half is gammas
         beta = theta[:p]
