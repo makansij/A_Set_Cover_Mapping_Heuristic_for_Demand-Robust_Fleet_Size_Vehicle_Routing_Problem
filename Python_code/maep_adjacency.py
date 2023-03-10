@@ -82,10 +82,7 @@ def get_input_list(G):
     return input_list_indices
                                 
 def set_input_qubits(qc, G):
-    # for each entry in adjacency matrix:
-    #        get start and end vertices
-    #        create bitstring encoding
-    
+   
     # set all input qubits to 0
     qc.reset(range(qc.num_qubits))
     
@@ -94,25 +91,35 @@ def set_input_qubits(qc, G):
     qc.x(input_list_indices)
     return qc
 
-def reuse_input_qubits(qc, G):
-    # for each entry in adjacency matrix:
-    #        get start and end vertices
-    #        create bitstring encoding
-    
-    # set all input qubits to 0
-    #for arc in arcs:
-    #    set input qubits
-    #    apply XNOR 
-    qc.reset(range(qc.num_input_qubits))
-    
-    input_list_indices = get_input_list(G)
-    input_list_indices = list(filter(lambda x: x< qc.num_input_qubits, input_list_indices))
-    qc.x(input_list_indices)
+def reuse_input_qubits(qc, G, arc_ix):
+    bitstring = get_bitstring_for_arc_ix(qc, G, arc_ix)
+    for ix,bit in enumerate(bitstring):
+        if bit=='1':
+            qc.x(ix)
     return qc
+
+def get_bitstring_for_arc_ix(qc, G, arc_ix):
+    AM_list = nx.adjacency_matrix(G)
+    AM_arr = np.asarray(AM_list.todense())
+    num_row, num_col = np.shape(AM_arr)
+    num_vertices = len(G.nodes)
+    num_encoding_bits = int(np.round(np.log2(num_vertices)))
+
+    input_list_indices = []
+    counter = 0
+    for i in range(num_row):
+        for j in range(num_col):
+            if AM_arr[i,j] == 1:
+                bitstring_i, bitstring_j = get_bitstring(i,j)
+                bitstring_i, bitstring_j = zero_padding(bitstring_i, bitstring_j, num_encoding_bits)
+                if counter == arc_ix:
+                    bitstring= bitstring_i+bitstring_j
+                    return bitstring
+                counter += 1
+    return 'something wrong'
+
+
     
-
-# In[56]:
-
 
 def reset_circuit(G):
     # Input qubits
@@ -123,7 +130,9 @@ def reset_circuit(G):
     num_arcs = 1 # len(G.edges)
     num_encoding_bits = int(np.round(np.log2(num_vertices)))
     # number of nonzero entries in AM = number of arcs
-    num_input_qubits = 2*num_encoding_bits
+    # ==== reuse_input qubits
+    num_input_qubits = 2*num_encoding_bits*num_arcs
+    # num_input_qubits = 2*num_encoding_bits
 
     # solution qubits
     num_agents = 1
@@ -310,18 +319,21 @@ def qc_combine_AND_and_OR(qc, gamma):
 # "with" => bitwise operation
 # "btwn" => aggregate operation
 
-def qc_XNOR_with_AM_entry(qc, gamma):
+def qc_XNOR_with_AM_entry(qc, G, gamma):
     # use quantum equivalent of classical logic for AND between input qubits and solution qubits
     # for each timestep, compare 2*num_encoding_bits for pair of vertices for timesteps i and i+1
     # for each timestep, we compare with all the arcs
     # for each arc, we compare 2*num_encoding_bits
     num_encoding_bits = qc.num_encoding_bits
     # number of qubits between q1 and q2 is number of input qubits
-    for timestep in range(qc.num_timesteps-1):
+    for timestep in range(qc.num_timesteps - 1):
         for arc_ix in range(qc.num_arcs):
-            # reset input qubits
+            # ==== reuse_input qubits
+            # qc = reuse_input_qubits(qc, arc_ix)
             for bit in range(2*num_encoding_bits):
+                # ==== reuse_input qubits
                 start_ix = 2*num_encoding_bits*arc_ix
+                # start_ix = 2*num_encoding_bits
                 q1 = start_ix + bit
                 q2 = qc.num_input_qubits + timestep*num_encoding_bits + bit
                 starting_ancilla_ix = qc.num_input_qubits*timestep
@@ -343,9 +355,8 @@ def qc_AND_btwn_encoding_bits(qc, gamma):
     qc.barrier()
     return qc
 
-def get_cost_operator_circuit(qc, gamma):
-    #qc = reuse_input_qubits(qc)
-    qc = qc_XNOR_with_AM_entry(qc, gamma)
+def get_cost_operator_circuit(qc, G, gamma):
+    qc = qc_XNOR_with_AM_entry(qc, G, gamma)
     #qc = get_AND_btwn_agents(qc, gamma)
     qc = qc_combine_AND_and_OR(qc, gamma)
     return qc
@@ -431,7 +442,7 @@ def get_qaoa_circuit(G, beta, gamma):
     qc.barrier()
     # second, apply p alternating operators
     for i in range(p):
-        qc = get_cost_operator_circuit(qc, gamma[i])
+        qc = get_cost_operator_circuit(qc, G, gamma[i])
         qc = get_mixer_operator_circuit(qc, beta[i])
         
     # Finally, do not forget to measure the solution qubits!
