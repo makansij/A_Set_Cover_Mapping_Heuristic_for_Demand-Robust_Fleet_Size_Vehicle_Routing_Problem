@@ -212,16 +212,13 @@ def and_btwn(qc, btwn_bits, gamma):
 
 
 def apply_n_qubit_rz_gate(qc, bits, constant_factor):
-    # if odd number of bits, Rz gate gamma is same sign (because Rz gate introduces negative automatically)
-    # if even number of bits, Rz gate gamma is negative
     num_bits = len(bits)
-    if num_bits%2==0:
-        constant_factor= -1*constant_factor
     if num_bits==0:
         return qc
     elif num_bits==1:
         qc.rz(2*constant_factor, bits[-1])
         return qc
+    # our convention is that whatever the last bit is in the list of bits - we use that as the qubit where we apply Rz.
     rz_bit = bits[-1]
     for bit in bits[:-1]:
         # cx from bit to rz_bit
@@ -333,7 +330,7 @@ def qc_combine_AND_and_OR_RZn(qc, gamma):
             sparse_pauli_result = sparse_pauli_result.compose(sparse_pauli_or)
     sparse_pauli_result = sparse_pauli_result.simplify()
 
-    qc = qc_add_sparse_pauli_to_circuit(qc, sparse_pauli_result)
+    qc = qc_add_sparse_pauli_to_circuit(qc, sparse_pauli_result, gamma)
     qc.barrier()
     return qc
 
@@ -366,6 +363,25 @@ def qc_XNOR_with_AM_entry(qc, G, gamma):
             qc.barrier()
     return qc
 
+def qc_add_sparse_pauli_to_circuit(qc, sparse_pauli_result, gamma):
+    qc.barrier()
+    paulis = sparse_pauli_result.paulis
+    coeffs = sparse_pauli_result.coeffs
+
+    for pauli, coeff in zip(paulis, coeffs):
+        bits = get_bits(qc, pauli)
+        constant = gamma*coeff
+        qc = apply_n_qubit_rz_gate(qc, bits, constant)
+    return qc
+        
+def get_bits(qc, pauli):
+    bits = []
+    for ix, elm in enumerate(pauli):
+        if str(elm)=='Z':
+            bits.append(ix)
+    return bits
+
+
 def qc_AND_btwn_encoding_bits(qc, gamma):
     # TODO: when we do multiple timesteps, shift the index to start at the correct pair of vertices
     num_encoding_bits=qc.num_encoding_bits
@@ -382,7 +398,8 @@ def qc_AND_btwn_encoding_bits(qc, gamma):
 def get_cost_operator_circuit(qc, G, gamma):
     qc = qc_XNOR_with_AM_entry(qc, G, gamma)
     #qc = get_AND_btwn_agents(qc, gamma)
-    qc = qc_combine_AND_and_OR(qc, gamma)
+    #qc = qc_combine_AND_and_OR(qc, gamma)
+    qc = qc_combine_AND_and_OR_RZn(qc, gamma)
     return qc
 
 def get_OR_btwn_arcs(qc, agent_ix, timestep):
