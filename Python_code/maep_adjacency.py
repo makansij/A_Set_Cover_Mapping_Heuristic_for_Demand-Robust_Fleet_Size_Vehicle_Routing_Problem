@@ -314,10 +314,34 @@ def qc_combine_AND_and_OR(qc, gamma):
     qc.barrier()
     return qc
 
-# ### Cost Operator
+def qc_combine_AND_and_OR_RZn(qc, gamma):
+    total_num_qubits = qc.num_qubits
+    pauli_string_I = 'I'*total_num_qubits
+    sparse_pauli_I = SparsePauliOp([pauli_string_I], np.array([1]))
+    sparse_pauli_result = SparsePauliOp([pauli_string_I], np.array([1]))
+    for agent_ix in range(qc.num_agents):
+        # num_timesteps= number of vertices visited, so num_timesteps-1 = number of edges traversed
+        for timestep in range(qc.num_timesteps-1):
+            terms = []
+            for arc_ix in range(qc.num_arcs):
+                qubits_arc_ix = get_qubits(qc, agent_ix, timestep, arc_ix)
+                term = get_AND_btwn_qubits(qc, qubits_arc_ix)
+                terms.append(term)
+            # take product of terms to get OR
+            sparse_pauli_or = get_OR_btwn_sparse_paulis(qc, terms)
+            # take product with accumulated terms in sparse_pauli_result to get AND for all timesteps
+            sparse_pauli_result = sparse_pauli_result.compose(sparse_pauli_or)
+    sparse_pauli_result = sparse_pauli_result.simplify()
 
+    qc = qc_add_sparse_pauli_to_circuit(qc, sparse_pauli_result)
+    qc.barrier()
+    return qc
+
+# ### Cost Operator
 # "with" => bitwise operation
 # "btwn" => aggregate operation
+
+
 
 def qc_XNOR_with_AM_entry(qc, G, gamma):
     # use quantum equivalent of classical logic for AND between input qubits and solution qubits
