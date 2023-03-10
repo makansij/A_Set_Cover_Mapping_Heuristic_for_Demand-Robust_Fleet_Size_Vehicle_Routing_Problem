@@ -91,7 +91,8 @@ def set_input_qubits(qc, G):
     qc.x(input_list_indices)
     return qc
 
-def reuse_input_qubits(qc, G, arc_ix):
+def qc_reuse_input_qubits(qc, G, arc_ix):
+    qc.reset(range(qc.num_input_qubits))
     bitstring = get_bitstring_for_arc_ix(qc, G, arc_ix)
     for ix,bit in enumerate(bitstring):
         if bit=='1':
@@ -119,8 +120,6 @@ def get_bitstring_for_arc_ix(qc, G, arc_ix):
     return 'something wrong'
 
 
-    
-
 def reset_circuit(G):
     # Input qubits
     num_vertices = len(G.nodes)
@@ -132,7 +131,7 @@ def reset_circuit(G):
     # number of nonzero entries in AM = number of arcs
     # ==== reuse_input qubits
     num_input_qubits = 2*num_encoding_bits*num_arcs
-    # num_input_qubits = 2*num_encoding_bits
+    #num_input_qubits = 2*num_encoding_bits
 
     # solution qubits
     num_agents = 1
@@ -191,6 +190,7 @@ def bitwise_xnor(qc, q1, q2, result_bit):
     qc.cx(q2, result_bit)
     qc.cx(q1, result_bit)
     qc.x(result_bit)
+    qc.barrier()
     return qc
 
 # In[70]:
@@ -329,11 +329,11 @@ def qc_XNOR_with_AM_entry(qc, G, gamma):
     for timestep in range(qc.num_timesteps - 1):
         for arc_ix in range(qc.num_arcs):
             # ==== reuse_input qubits
-            # qc = reuse_input_qubits(qc, arc_ix)
+            qc = qc_reuse_input_qubits(qc, G, arc_ix)
             for bit in range(2*num_encoding_bits):
                 # ==== reuse_input qubits
-                start_ix = 2*num_encoding_bits*arc_ix
-                # start_ix = 2*num_encoding_bits
+                #start_ix = 2*num_encoding_bits*arc_ix
+                start_ix =0 # 2*num_encoding_bits
                 q1 = start_ix + bit
                 q2 = qc.num_input_qubits + timestep*num_encoding_bits + bit
                 starting_ancilla_ix = qc.num_input_qubits*timestep
@@ -426,7 +426,8 @@ def get_qaoa_circuit(G, beta, gamma):
     qc = reset_circuit(G)
 
     # set input_qubits
-    qc = set_input_qubits(qc, G)
+    # ==== reuse_input 
+    #qc = set_input_qubits(qc, G)
     qc.barrier()
 
     # set ancillas
