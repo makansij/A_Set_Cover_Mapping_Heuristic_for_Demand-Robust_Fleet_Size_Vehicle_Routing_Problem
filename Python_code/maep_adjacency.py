@@ -126,12 +126,12 @@ def reset_circuit(G):
     # number of timesteps corresponds to number vertices visited
     num_timesteps = 2
     # TODO:  set = number of edges, for now, just 2 arcs
-    num_arcs = 1 # len(G.edges)
+    num_arcs = 2 # len(G.edges)
     num_encoding_bits = int(np.round(np.log2(num_vertices)))
     # number of nonzero entries in AM = number of arcs
     # ==== reuse_input qubits
-    num_input_qubits = 2*num_encoding_bits*num_arcs
-    #num_input_qubits = 2*num_encoding_bits
+    #num_input_qubits = 2*num_encoding_bits*num_arcs
+    num_input_qubits = 2*num_encoding_bits
 
     # solution qubits
     num_agents = 1
@@ -188,7 +188,7 @@ def bitwise_or(qc, q1, q2, result_bit):
 def bitwise_xnor(qc, q1, q2, result_bit):
     qc.cx(q1, q2)
     qc.cx(q2, result_bit)
-    qc.cx(q1, result_bit)
+    qc.cx(q1, q2)
     qc.x(result_bit)
     qc.barrier()
     return qc
@@ -212,6 +212,7 @@ def and_btwn(qc, btwn_bits, gamma):
 
 
 def apply_n_qubit_rz_gate(qc, bits, constant_factor):
+    constant_factor = constant_factor.real
     num_bits = len(bits)
     if num_bits==0:
         return qc
@@ -549,15 +550,15 @@ def get_AM_indices(x_timestep_agent_substring):
 
 def boolean_obj_maep_0(qc, G, x):
     # if num_arcs = 1
-    if x=='0001':
-        return 0
-    else:
-        return 1
-    # if num_arcs == 2
-    #if any([x=='0001', x=='0010']):
+    #if x=='0001':
     #    return 0
     #else:
     #    return 1
+    # if num_arcs == 2
+    if any([x=='0001', x=='0010']):
+        return 0
+    else:
+        return 1
     adjacency_flag = check_adjacency(qc, G, x)
     # To check that all edges are visited:
     # for each pair of consecutive timesteps, i and i+1, check 
