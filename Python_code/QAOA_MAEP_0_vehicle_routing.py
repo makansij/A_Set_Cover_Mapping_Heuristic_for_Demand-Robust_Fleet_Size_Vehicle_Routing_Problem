@@ -104,8 +104,7 @@ def get_mixer_operator_circuit(qc, beta):
 def get_cost_operator_circuit(qc, G, gamma):
     qc = qc_get_H1_vehicle_routing(qc, G, gamma)
     qc = qc_get_H2_vehicle_routing(qc, G, gamma)
-#     qc = qc_get_H2(qc, G, gamma)
-#     qc = qc_get_H3(qc, G, gamma)
+    qc = qc_get_H3i_vehicle_routing(qc, G, gamma)
 #     qc = qc_get_H4(qc, G, gamma)
     return qc
 
@@ -146,13 +145,14 @@ def qc_get_H2_vehicle_routing(qc, G, gamma):
 
     return qc
 
-def qc_get_H3_vehicle_routing(qc, G, gamma):
+def qc_get_H3i_vehicle_routing(qc, G, gamma):
     total_num_qubits = qc.num_qubits
     pauli_string_I = 'I'*total_num_qubits
     sparse_pauli_I = SparsePauliOp([pauli_string_I], np.array([1]))
 
     sparse_pauli_result = SparsePauliOp([pauli_string_I], np.array([1]))
     for j, agent_o_d in enumerate(qc.origin_destination_tuples):
+      # for each agent, ensure that exactly 1 outgoing arc from its origin is selected
       origin = agent_o_d[0]
 
       # for each agent, exclude its origin at time 0 from the summation
@@ -161,11 +161,26 @@ def qc_get_H3_vehicle_routing(qc, G, gamma):
       new_term = sum_s_t - sparse_pauli_I
       sparse_pauli_result = sparse_pauli_result + new_term.compose(new_term)
 
-      sparse_pauli_I = SparsePauliOp([pauli_string_I], np.array([1]))
-      sparse_pauli_sum_s_t = get_sum_s_t(qc, i, j, exclude_o='None', exclude_d='None', exclude_timestep='None')
+    sparse_evo = PauliEvolutionGate(sparse_pauli_result.simplify(), time=gamma)
+    qc.append(sparse_evo, range(qc.num_qubits))
 
-        sparse_pauli_result_s_t = sparse_pauli_sum_s_t - sparse_pauli_I 
-        sparse_pauli_result =  sparse_pauli_result.simplify() + sparse_pauli_result_s_t.compose(sparse_pauli_sum_s_t)
+    return qc
+
+def qc_get_H3ii_vehicle_routing(qc, G, gamma):
+    total_num_qubits = qc.num_qubits
+    pauli_string_I = 'I'*total_num_qubits
+    sparse_pauli_I = SparsePauliOp([pauli_string_I], np.array([1]))
+
+    sparse_pauli_result = SparsePauliOp([pauli_string_I], np.array([1]))
+    for j, agent_o_d in enumerate(qc.origin_destination_tuples):
+      # for each agent, ensure that exactly 1 outgoing arc from its origin is selected
+      origin = agent_o_d[0]
+
+      # for each agent, exclude its origin at time 0 from the summation
+      sum_s_t = get_sum_s_t(qc, i, j, exclude_o=origin, exclude_d='None', exclude_timestep=0)
+
+      new_term = sum_s_t - sparse_pauli_I
+      sparse_pauli_result = sparse_pauli_result + new_term.compose(new_term)
 
     sparse_evo = PauliEvolutionGate(sparse_pauli_result.simplify(), time=gamma)
     qc.append(sparse_evo, range(qc.num_qubits))
