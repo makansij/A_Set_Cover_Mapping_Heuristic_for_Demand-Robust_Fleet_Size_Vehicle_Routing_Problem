@@ -92,25 +92,42 @@ def get_s_t_ix(s_t_tuples, s, t):
         return ix
     print('invalid s,t index: s='+str(s)+', t=' + str(t))
          
+def append_x_term(qc, q1, beta):
+    qc.rx(beta, q1)
+    return qc
+
+
+def get_mixer_operator_circuit(qc, beta):
+    # apply mixer only to solution qubits and ancilla qubits
+    for n in range(qc.num_qubits):
+        qc = append_x_term(qc, n, beta)
+    return qc
+
 
 def get_cost_operator_circuit(qc, G, gamma):
-    qc = qc_get_H1(qc, G, gamma)
+    qc = qc_get_H1_vehicle_routing(qc, G, gamma)
 #     qc = qc_get_H2(qc, G, gamma)
 #     qc = qc_get_H3(qc, G, gamma)
 #     qc = qc_get_H4(qc, G, gamma)
     return qc
 
 
-def qc_get_H1_vehicle_routing(qc, G, s_t_tuples, gamma):
+def qc_get_H1_vehicle_routing(qc, G, gamma):
     total_num_qubits = qc.num_qubits
     pauli_string_I = 'I'*total_num_qubits
     sparse_pauli_I = SparsePauliOp([pauli_string_I], np.array([1]))
 
     sparse_pauli_result = SparsePauliOp([pauli_string_I], np.array([1]))
-    s_t_tuples = generate_s_t_tuples(adjacency)
-    for s,t in s_t_tuples:
+    for s,t in qc.s_t_tuples:
       sparse_pauli_I = SparsePauliOp([pauli_string_I], np.array([1]))
       sparse_pauli_sum_i_j = get_sum_i_j(qc, s, t)
+      sparse_pauli_result_s_t = sparse_pauli_I - sparse_pauli_sum_i_j
+      sparse_pauli_result = sparse_pauli_result + sparse_pauli_result_s_t.compose(sparse_pauli_result_s_t)
+
+    sparse_evo = PauliEvolutionGate(sparse_pauli_result, time=gamma)
+    qc.append(sparse_evo, range(qc.num_qubits))    
+
+    return qc
 
 def get_sum_i_j(qc, s, t):
     total_num_qubits = qc.num_qubits
@@ -119,20 +136,16 @@ def get_sum_i_j(qc, s, t):
     sparse_pauli_result = SparsePauliOp([pauli_string_I], np.array([1]))
     for i in range(qc.num_timesteps):
       for j in range(qc.num_agents):
-        try:
-          ix = get_ix(qc, i,j,s,t)
-          real_ix = total_num_qubits - ix - 1
-          pauli_string = pauli_string_I[:real_ix]+'Z' + pauli_string_I[(real_ix + 1):]
-          sparse_pauli_string = SparsePauliOp([pauli_string], np.array([1]))
-  
-          sparse_pauli_I = SparsePauliOp([pauli_string_I], np.array([1]))
-          pauli_string = 0.5*(sparse_pauli_string + sparse_pauli_I)
-          sparse_pauli_result = sparse_pauli_result + pauli_string
-        except:
-          import pdb
-          pdb.set_trace()
+        ix = get_ix(qc, i,j,s,t)
+        real_ix = total_num_qubits - ix - 1
+        pauli_string = pauli_string_I[:real_ix]+'Z' + pauli_string_I[(real_ix + 1):]
+        sparse_pauli_Z = SparsePauliOp([pauli_string], np.array([1]))
 
-    return sparse_pauli_result
+        sparse_pauli_I = SparsePauliOp([pauli_string_I], np.array([1]))
+        sparse_pauli_Z = 0.5*(sparse_pauli_Z + sparse_pauli_I)
+        sparse_pauli_result = sparse_pauli_result.simplify() + sparse_pauli_Z
+
+    return sparse_pauli_result.simplify()
    
 def get_sum_s_t(qc, i, j, exclude_o='None', exclude_d='None', exclude_timestep='None'):
     total_num_qubits = qc.num_qubits
@@ -154,6 +167,7 @@ def get_ix(qc, i, j, s, t):
 def get_qaoa_circuit(G, beta, gamma):
     assert(len(beta) == len(gamma))
     p = len(beta) # infering number of QAOA steps from the parameters passed
+    qc = qc_circuit_vehicle_routing(G)
     qc.barrier()
     # second, apply p alternating operators
     for i in range(p):
@@ -163,6 +177,7 @@ def get_qaoa_circuit(G, beta, gamma):
     # Finally, do not forget to measure the solution qubits!
     qc.barrier(range(qc.num_qubits))
     classical_bits = range(qc.num_classical)
+    qubits = range(qc.num_qubits)
     for i,j in zip(qubits, classical_bits):
         qc.measure(i, j)
     return qc
