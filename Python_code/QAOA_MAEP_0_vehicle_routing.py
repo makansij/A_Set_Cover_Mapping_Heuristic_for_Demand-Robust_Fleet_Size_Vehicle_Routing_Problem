@@ -43,7 +43,8 @@ G = nx.DiGraph()
 G.add_nodes_from([0,1,2])
 G.add_edges_from([(0,1),(1,2),(0,2),(2,0)])
 
-origin_destination_dictionary={}
+# for each agent, need to know origin and destination
+origin_destination_dictionary={(0,2)}
 
 
 def qc_circuit_vehicle_routing(G):
@@ -102,6 +103,7 @@ def get_mixer_operator_circuit(qc, beta):
 
 def get_cost_operator_circuit(qc, G, gamma):
     qc = qc_get_H1_vehicle_routing(qc, G, gamma)
+    qc = qc_get_H2_vehicle_routing(qc, G, gamma)
 #     qc = qc_get_H2(qc, G, gamma)
 #     qc = qc_get_H3(qc, G, gamma)
 #     qc = qc_get_H4(qc, G, gamma)
@@ -134,13 +136,13 @@ def qc_get_H2_vehicle_routing(qc, G, gamma):
     for i in range(qc.num_timesteps):
       for j in range(qc.num_agents):
         sparse_pauli_I = SparsePauliOp([pauli_string_I], np.array([1]))
-        sparse_pauli_sum_i_j = get_sum_s_t(qc, i, j, exclude_o='None', exclude_d='None', exclude_timestep='None')
+        sparse_pauli_sum_s_t = get_sum_s_t(qc, i, j, exclude_o='None', exclude_d='None', exclude_timestep='None')
 
-        sparse_pauli_result_s_t = sparse_pauli_I - sparse_pauli_sum_i_j
-        sparse_pauli_result = sparse_pauli_result + sparse_pauli_result_s_t.compose(sparse_pauli_result_s_t)
+        sparse_pauli_result_s_t = sparse_pauli_sum_s_t - sparse_pauli_I 
+        sparse_pauli_result =  sparse_pauli_result.simplify() + sparse_pauli_result_s_t.compose(sparse_pauli_sum_s_t)
 
-    sparse_evo = PauliEvolutionGate(sparse_pauli_result, time=gamma)
-    qc.append(sparse_evo, range(qc.num_qubits))    
+    sparse_evo = PauliEvolutionGate(sparse_pauli_result.simplify(), time=gamma)
+    qc.append(sparse_evo, range(qc.num_qubits))
 
     return qc
 
@@ -163,13 +165,21 @@ def get_sum_i_j(qc, s, t):
     return sparse_pauli_result.simplify()
    
 def get_sum_s_t(qc, i, j, exclude_o='None', exclude_d='None', exclude_timestep='None'):
+    # exclude_o could be a tuple
     total_num_qubits = qc.num_qubits
     pauli_string_I = 'I'*total_num_qubits
     sparse_pauli_I = SparsePauliOp([pauli_string_I], np.array([1]))
+    sparse_pauli_result = SparsePauliOp([pauli_string_I], np.array([1]))
     for ix, s_t in enumerate(qc.s_t_tuples):
+      ix = get_ix(qc, i,j,s,t)
       real_ix = total_num_qubits - ix - 1
       pauli_string = pauli_string_I[:real_ix]+'Z' + pauli_string_I[(real_ix + 1):]
-    pauli_string
+      sparse_pauli_Z = SparsePauliOp([pauli_string], np.array([1]))
+
+      sparse_pauli_I = SparsePauliOp([pauli_string_I], np.array([1]))
+      sparse_pauli_Z = 0.5*(sparse_pauli_Z + sparse_pauli_I)
+      sparse_pauli_result = sparse_pauli_result.simplify() + sparse_pauli_Z
+
     return qc
 
 
@@ -243,4 +253,13 @@ def get_black_box_objective(qc, G, p):
     return f
 
 
-
+def get_histogram(qc, G, counts, p, objective_function): 
+    energies = defaultdict(int)
+    for k, v in counts.items():
+        energies[objective_function(qc, G, k)] += v
+  
+    with open("energies_p="+str(p)+'_vehicle_routing.pickle', "wb") as file_:
+        cloudpickle.dump((energies), file_)
+            
+    obj_fn_values, counts = zip(*energies.items())
+    return obj_fn_values, counts
