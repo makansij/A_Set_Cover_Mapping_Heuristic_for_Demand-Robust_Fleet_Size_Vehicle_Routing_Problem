@@ -61,7 +61,7 @@ maxiter=500
 res_sample = minimize(obj, init_point, method='Nelder-Mead', options={'maxiter':maxiter, 'disp': True})
 
 # pickle the result
-with open('maep_0_vehicle_routing_res_sample_p='+str(p)+'_maxiter='+str(maxiter)+'.pickle', 'wb') as file_:
+with open('maep_0_vehicle_routing_res_sample_p='+str(p)+'_maxiter='+str(maxiter)+'_H2.pickle', 'wb') as file_:
     cloudpickle.dump(res_sample, file_)
 
 
@@ -69,7 +69,7 @@ optimal_theta = res_sample['x']
 qc = get_qaoa_circuit(G, optimal_theta[:p], optimal_theta[p:])
 backend = Aer.get_backend('qasm_simulator')
 counts = invert_counts(execute(qc, backend).result().get_counts())
-with open('maep_0_vehicle_routing_counts_p='+str(p)+'_maxiter='+str(maxiter)+'.pickle', 'wb') as file_:
+with open('maep_0_vehicle_routing_counts_p='+str(p)+'_maxiter='+str(maxiter)+'_H2.pickle', 'wb') as file_:
     cloudpickle.dump(counts, file_)
 
 
