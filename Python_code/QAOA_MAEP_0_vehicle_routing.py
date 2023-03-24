@@ -42,12 +42,8 @@ from qiskit.circuit import Parameter
 G = nx.DiGraph()
 G.add_nodes_from([0,1,2])
 G.add_edges_from([(0,1),(1,2),(0,2),(2,0)])
-nx.draw(G, with_labels=True, alpha=0.8, node_size=500)
 
-from qiskit import QuantumCircuit, ClassicalRegister, QuantumRegister
-from qiskit import Aer, execute
-from qiskit.circuit import Parameter
-
+origin_destination_dictionary={}
 
 
 def qc_circuit_vehicle_routing(G):
@@ -129,6 +125,25 @@ def qc_get_H1_vehicle_routing(qc, G, gamma):
 
     return qc
 
+def qc_get_H2_vehicle_routing(qc, G, gamma):
+    total_num_qubits = qc.num_qubits
+    pauli_string_I = 'I'*total_num_qubits
+    sparse_pauli_I = SparsePauliOp([pauli_string_I], np.array([1]))
+
+    sparse_pauli_result = SparsePauliOp([pauli_string_I], np.array([1]))
+    for i in range(qc.num_timesteps):
+      for j in range(qc.num_agents):
+        sparse_pauli_I = SparsePauliOp([pauli_string_I], np.array([1]))
+        sparse_pauli_sum_i_j = get_sum_s_t(qc, i, j, exclude_o='None', exclude_d='None', exclude_timestep='None')
+
+        sparse_pauli_result_s_t = sparse_pauli_I - sparse_pauli_sum_i_j
+        sparse_pauli_result = sparse_pauli_result + sparse_pauli_result_s_t.compose(sparse_pauli_result_s_t)
+
+    sparse_evo = PauliEvolutionGate(sparse_pauli_result, time=gamma)
+    qc.append(sparse_evo, range(qc.num_qubits))    
+
+    return qc
+
 def get_sum_i_j(qc, s, t):
     total_num_qubits = qc.num_qubits
     pauli_string_I = 'I'*total_num_qubits
@@ -151,10 +166,10 @@ def get_sum_s_t(qc, i, j, exclude_o='None', exclude_d='None', exclude_timestep='
     total_num_qubits = qc.num_qubits
     pauli_string_I = 'I'*total_num_qubits
     sparse_pauli_I = SparsePauliOp([pauli_string_I], np.array([1]))
-    for ix,s_t in enumerate(s_t_tuples):
+    for ix, s_t in enumerate(qc.s_t_tuples):
       real_ix = total_num_qubits - ix - 1
       pauli_string = pauli_string_I[:real_ix]+'Z' + pauli_string_I[(real_ix + 1):]
-     
+    pauli_string
     return qc
 
 
@@ -183,6 +198,49 @@ def get_qaoa_circuit(G, beta, gamma):
     return qc
 
 
+def boolean_obj_vehicle_routing(qc, G, x):
+    # check all arcs traversed
+    running_sum = 0
+    for ix, s_t in enumerate(qc.s_t_tuples):
+      s = s_t[0]
+      t = s_t[1]
+      running_sum_i_j = sum_i_j_obj(qc, x, s, t) 
+      new_term = (1 - running_sum_i_j)**2
+      running_sum = running_sum + new_term
+    return running_sum
+
+def sum_i_j_obj(qc, x, s, t):
+    running_sum_i_j = 0
+    for i in range(qc.num_timesteps):
+      for j in range(qc.num_agents):
+        ix = get_ix(qc, i,j,s,t)
+        running_sum_i_j = running_sum_i_j + int(x[ix]) 
+    return running_sum_i_j
+
+def compute_energy(qc, G, counts):
+    energy = 0
+    total_counts = 0
+    for meas, meas_count in counts.items():
+        obj_for_meas = boolean_obj_vehicle_routing(qc, G, meas)
+        energy += obj_for_meas * meas_count
+        total_counts += meas_count
+    return energy / total_counts
+
+def invert_counts(counts):
+    return {k[::-1]:v for k, v in counts.items()}
+
+def get_black_box_objective(qc, G, p):
+    backend = Aer.get_backend('aer_simulator_matrix_product_state')
+    #backend.set_options(method='stabilizer')
+    def f(theta):
+        # let's assume first half is betas, second half is gammas
+        beta = theta[:p]
+        gamma = theta[p:]
+        qc = get_qaoa_circuit(G, beta, gamma)
+        counts = execute(qc, backend, seed_simulator=7).result().get_counts()
+        # return the energy.  notice we need to invert the counts before passing them to compute_energy
+        return compute_energy(qc, G, invert_counts(counts))
+    return f
 
 
 

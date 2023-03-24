@@ -31,7 +31,7 @@ from qiskit.opflow import I, Z, X
 from qiskit import QuantumCircuit, ClassicalRegister, QuantumRegister
 from qiskit import Aer, execute
 from qiskit.circuit import Parameter
-from maep_adjacency import *
+from QAOA_MAEP_0_vehicle_routing import *
 
 # ### Set up graph
 # - Graph has 4 vertices, 6 arcs
@@ -41,13 +41,12 @@ from maep_adjacency import *
 
 
 G = nx.DiGraph()
-G.add_nodes_from([0,1,2,3])
-G.add_edges_from([(0,1),(1,2),(2,3),(3,0),(0,2),(2,0)])
+G.add_nodes_from([0,1,2])
+G.add_edges_from([(0,1),(1,2),(0,2),(2,0)])
 nx.draw(G, with_labels=True, alpha=0.8, node_size=500)
 
 
-qc=reset_circuit(G)
-qc=set_input_qubits(qc, G)
+qc=qc_circuit_vehicle_routing(G)
 
 # p is the number of QAOA alternating operators
 p = 5
@@ -58,11 +57,11 @@ init_point = np.array([0.81069872, 2.2067517, 0.81069872, 2.2067517, 0.81069872,
 #obj = get_black_box_objective(qc, G, p)
 #init_point = np.array([0.81069872, 2.2067517])
 
-maxiter=200
+maxiter=500
 res_sample = minimize(obj, init_point, method='Nelder-Mead', options={'maxiter':maxiter, 'disp': True})
 
 # pickle the result
-with open('maep_0_adjacency_res_sample_p='+str(p)+'_maxiter='+str(maxiter)+'.pickle', 'wb') as file_:
+with open('maep_0_vehicle_routing_res_sample_p='+str(p)+'_maxiter='+str(maxiter)+'.pickle', 'wb') as file_:
     cloudpickle.dump(res_sample, file_)
 
 
@@ -70,7 +69,7 @@ optimal_theta = res_sample['x']
 qc = get_qaoa_circuit(G, optimal_theta[:p], optimal_theta[p:])
 backend = Aer.get_backend('qasm_simulator')
 counts = invert_counts(execute(qc, backend).result().get_counts())
-with open('maep_0_adjacency_counts_p='+str(p)+'_maxiter='+str(maxiter)+'_2_arcs.pickle', 'wb') as file_:
+with open('maep_0_vehicle_routing_counts_p='+str(p)+'_maxiter='+str(maxiter)+'.pickle', 'wb') as file_:
     cloudpickle.dump(counts, file_)
 
 
