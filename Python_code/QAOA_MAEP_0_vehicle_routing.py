@@ -44,28 +44,13 @@ G.add_nodes_from([0,1,2])
 G.add_edges_from([(0,1),(1,2),(0,2),(2,0)])
 nx.draw(G, with_labels=True, alpha=0.8, node_size=500)
 
-
-# In[14]:
-
-
 from qiskit import QuantumCircuit, ClassicalRegister, QuantumRegister
 from qiskit import Aer, execute
 from qiskit.circuit import Parameter
 
-# Adjacency is essentially a matrix which tells you which nodes are
-# connected. This matrix is given as a sparse matrix, so we need to
-# convert it to a dense matrix
 
 
-
-beta = Parameter("$\\beta$")
-qc_mix = QuantumCircuit(nqubits)
-
-
-# In[28]:
-
-
-def reset_circuit_vehicle_routing(G):
+def qc_circuit_vehicle_routing(G):
     # Input qubits
     num_vertices = len(G.nodes)
     # number of timesteps corresponds to number vertices visited
@@ -82,8 +67,6 @@ def reset_circuit_vehicle_routing(G):
     qc.num_timesteps = num_timesteps
     qc.num_arcs = num_arcs
     qc.num_classical = num_classical
-    qc.num_encoding_bits = num_encoding_bits
-    qc.num_input_qubits = num_input_qubits
     qc.num_vertices = num_vertices
 
     adjacency = nx.adjacency_matrix(G).todense()
@@ -107,10 +90,8 @@ def get_s_t_ix(s_t_tuples, s, t):
     for ix,s_t in enumerate(s_t_tuples):
       if all([s_t[0] == s,  s_t[1] == t]):
         return ix
+    print('invalid s,t index: s='+str(s)+', t=' + str(t))
          
-
-            
-
 
 def get_cost_operator_circuit(qc, G, gamma):
     qc = qc_get_H1(qc, G, gamma)
@@ -118,8 +99,6 @@ def get_cost_operator_circuit(qc, G, gamma):
 #     qc = qc_get_H3(qc, G, gamma)
 #     qc = qc_get_H4(qc, G, gamma)
     return qc
-
-qc = reset_circuit_vehicle_routing(G)
 
 
 def qc_get_H1_vehicle_routing(qc, G, s_t_tuples, gamma):
@@ -131,34 +110,45 @@ def qc_get_H1_vehicle_routing(qc, G, s_t_tuples, gamma):
     s_t_tuples = generate_s_t_tuples(adjacency)
     for s,t in s_t_tuples:
       sparse_pauli_I = SparsePauliOp([pauli_string_I], np.array([1]))
-      sum_i_j = get_sum_i_j(qc)
+      sparse_pauli_sum_i_j = get_sum_i_j(qc, s, t)
 
 def get_sum_i_j(qc, s, t):
     total_num_qubits = qc.num_qubits
     pauli_string_I = 'I'*total_num_qubits
     sparse_pauli_I = SparsePauliOp([pauli_string_I], np.array([1]))
+    sparse_pauli_result = SparsePauliOp([pauli_string_I], np.array([1]))
     for i in range(qc.num_timesteps):
       for j in range(qc.num_agents):
-        ix = get_ix(qc, i,j,s,t)
-        real_ix = total_num_qubits - ix - 1
-        pauli_string = pauli_string_I[:real_ix]+'Z' + pauli_string_I[(real_ix + 1):]
-     
-    return qc
+        try:
+          ix = get_ix(qc, i,j,s,t)
+          real_ix = total_num_qubits - ix - 1
+          pauli_string = pauli_string_I[:real_ix]+'Z' + pauli_string_I[(real_ix + 1):]
+          sparse_pauli_string = SparsePauliOp([pauli_string], np.array([1]))
+  
+          sparse_pauli_I = SparsePauliOp([pauli_string_I], np.array([1]))
+          pauli_string = 0.5*(sparse_pauli_string + sparse_pauli_I)
+          sparse_pauli_result = sparse_pauli_result + pauli_string
+        except:
+          import pdb
+          pdb.set_trace()
+
+    return sparse_pauli_result
    
 def get_sum_s_t(qc, i, j, exclude_o='None', exclude_d='None', exclude_timestep='None'):
     total_num_qubits = qc.num_qubits
     pauli_string_I = 'I'*total_num_qubits
     sparse_pauli_I = SparsePauliOp([pauli_string_I], np.array([1]))
     for ix,s_t in enumerate(s_t_tuples):
-       real_ix = total_num_qubits - ix - 1
-        pauli_string = pauli_string_I[:real_ix]+'Z' + pauli_string_I[(real_ix + 1):]
+      real_ix = total_num_qubits - ix - 1
+      pauli_string = pauli_string_I[:real_ix]+'Z' + pauli_string_I[(real_ix + 1):]
      
     return qc
 
 
- def get_ix(qc, i, j, s, t): 
-    arc_ix = get_s_t_ix(s_t_tuples, s, t)
-    qubit_ix = qc.num_agents*qc.num_arcs*(i-1) + qc.num_arcs*(j-1) + arc_ix
+def get_ix(qc, i, j, s, t): 
+    arc_ix = get_s_t_ix(qc.s_t_tuples, s, t)
+    qubit_ix = qc.num_agents*qc.num_arcs*i + qc.num_arcs*j + arc_ix
+    return qubit_ix
 
 
 def get_qaoa_circuit(G, beta, gamma):
