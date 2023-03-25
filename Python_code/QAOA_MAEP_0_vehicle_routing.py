@@ -260,7 +260,8 @@ def get_qaoa_circuit(G, beta, gamma):
 def boolean_obj_vehicle_routing(qc, G, x):
   H1 = H1_obj(qc, G, x)
   H2 = H2_obj(qc, G, x)
-  return H1 + H2
+  H3i = H3i_obj(qc, G, x)
+  return H1 + H2 + H3i
 
 def H1_obj(qc, G, x):   
   # check all arcs traversed
@@ -281,6 +282,15 @@ def H2_obj(qc, G, x):
       sum_s_t = sum_s_t_obj(qc, x, i, j) 
       new_term = (sum_s_t - 1)*sum_s_t
       running_sum = running_sum + new_term
+  return running_sum
+
+def H3i_obj(qc, G, x):   
+  # Exactly one outgoing arc at time 0 for each agent 
+  running_sum = 0
+  for j in range(qc.num_agents):
+    i = 0
+    sum_s_t = sum_s_t_obj(qc, x, i, j) 
+    running_sum = running_sum + sum_s_t
   return running_sum
 
 def sum_s_t_obj(qc, x, i, j):
