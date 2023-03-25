@@ -231,17 +231,17 @@ def get_sum_s_t(qc, i, j, exclude_o='None', exclude_d='None', exclude_timestep='
     pauli_string_I = 'I'*total_num_qubits
     sparse_pauli_I = SparsePauliOp([pauli_string_I], np.array([1]))
     sparse_pauli_result = SparsePauliOp([pauli_string_I], np.array([1]))
-    for ix, s_t in enumerate(qc.s_t_tuples):
+    for tuple_ix, s_t in enumerate(qc.s_t_tuples):
+      s = s_t[0]
+      t = s_t[1]
       # check for fixing source and terminal:      
       if fix_source!='None':
-        s = fix_source
-      else:
-        s = s_t[0]
-
+        if s != fix_source:
+          continue
+        
       if fix_terminal!='None':
-        t = fix_terminal
-      else:
-        t = s_t[1]
+        if t != fix_terminal:
+          continue
 
       # check for exclusions:
       if all([exclude_timestep!='None', exclude_o!='None']):
@@ -346,9 +346,6 @@ def H3iii_obj(qc, G, x):
     destination = agent_o_d[1]
     i = qc.num_timesteps-1
     sum_s_t = sum_s_t_obj(qc, x, i, j, fix_terminal=destination)
-    #if sum_s_t!=1:
-    #  import pdb
-    #  pdb.set_trace()
     running_sum = running_sum + (sum_s_t - 1)**2
   return running_sum
 
