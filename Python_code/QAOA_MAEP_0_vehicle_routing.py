@@ -398,9 +398,10 @@ def boolean_obj_vehicle_routing(qc, G, x):
   H3iv = H3iv_obj(qc, G, x)
   H3v = H3v_obj(qc, G, x)
   H3vi = H3vi_obj(qc, G, x)
-  return H1 + H2 + H3i + H3ii + H3iii + H3iv + H3v + H3vi
+  H3vii = H3vii_obj(qc, G, x)
+  return H1 + H2 + H3i + H3ii + H3iii + H3iv + H3v + H3vi + H3vii
 
-def H1_obj(qc, G, x):   
+def H1_obj(qc, G, x):
   # check all arcs traversed
   running_sum = 0
   for ix, s_t in enumerate(qc.s_t_tuples):
@@ -501,6 +502,30 @@ def H3vi_obj(qc, G, x):
           sum_s_t = sum_s_t_obj(qc, x, i, j, exclusion_dicts='None', fix_source='None', fix_terminal=v)
 
           running_sum = running_sum + (sum_s_t - 1)*sum_s_t
+  return running_sum
+
+def H3vii_obj(qc, G, x):
+  # Number incoming arcs = Number outgoing arcs at next timestep for all vertices except origin and destination 
+  running_sum = 0
+  for j, agent_o_d in enumerate(qc.origin_destination_tuples):
+    origin = agent_o_d[0]
+    destination = agent_o_d[1]
+    for i in range(qc.num_timesteps-1):
+      for v in G.nodes:
+        if i==0:
+          exclusion_dict_origin = {'i':0, 's':origin, 't':'None'}
+          sum_s_t_curr = sum_s_t_obj(qc, x, i, j, exclusion_dicts=[exclusion_dict_origin], fix_source='None', fix_terminal=v)
+          sum_s_t_next = sum_s_t_obj(qc, x, i+1, j, exclusion_dicts='None', fix_source=v, fix_terminal='None')
+        # This is "i==qc.num_timesteps - 2" because we have "i+1" in the sum_s_t_next
+        elif i==qc.num_timesteps - 2:
+          exclusion_dict_dest = {'i':i, 's':destination, 't':'None'}
+          sum_s_t_curr = sum_s_t_obj(qc, x, i, j, exclusion_dicts='None', fix_source='None', fix_terminal=v)
+          sum_s_t_next = sum_s_t_obj(qc, x, i+1, j, exclusion_dicts=[exclusion_dict_dest], fix_source=v, fix_terminal='None')
+        else:
+          sum_s_t_curr = sum_s_t_obj(qc, x, i, j, exclusion_dicts='None', fix_source='None', fix_terminal=v)
+          sum_s_t_next = sum_s_t_obj(qc, x, i+1, j, exclusion_dicts='None', fix_source='None', fix_terminal=v)
+
+          running_sum = running_sum + (sum_s_t_curr - sum_s_t_next)
   return running_sum
 
 def sum_s_t_obj(qc, x, i, j, exclusion_dicts='None', fix_source='None', fix_terminal='None'):
