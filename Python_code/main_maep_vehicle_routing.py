@@ -44,7 +44,7 @@ G = nx.DiGraph()
 G.add_nodes_from([0,1,2])
 G.add_edges_from([(0,1),(1,2),(0,2),(2,0)])
 nx.draw(G, with_labels=True, alpha=0.8, node_size=500)
-
+G.origin_destination_tuples=[(0,2)]
 
 qc=qc_circuit_vehicle_routing(G)
 
