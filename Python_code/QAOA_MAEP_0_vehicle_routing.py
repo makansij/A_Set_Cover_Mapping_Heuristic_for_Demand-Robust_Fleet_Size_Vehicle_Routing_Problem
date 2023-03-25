@@ -143,7 +143,7 @@ def get_H2_vehicle_routing(qc, G, gamma):
     for i in range(qc.num_timesteps):
       for j in range(qc.num_agents):
         sparse_pauli_I = SparsePauliOp([pauli_string_I], np.array([1]))
-        sparse_pauli_sum_s_t = get_sum_s_t(qc, i, j, exclude_o='None', exclude_d='None', exclude_timestep='None')
+        sparse_pauli_sum_s_t = get_sum_s_t(qc, i, j, exclusion_dicts='None', fix_source='None', fix_terminal='None') 
 
         sparse_pauli_result_s_t = sparse_pauli_sum_s_t - sparse_pauli_I 
         sparse_pauli_result =  sparse_pauli_result.simplify() + sparse_pauli_result_s_t.compose(sparse_pauli_sum_s_t)
@@ -214,15 +214,43 @@ def get_H3iv_vehicle_routing(qc, G, gamma):
 
     sparse_pauli_result = SparsePauliOp([pauli_string_I], np.array([1]))
     for j, agent_o_d in enumerate(qc.origin_destination_tuples):
-      # for each agent, ensure that exactly 1 outgoing arc from its origin is selected
-      destination = agent_o_d[0]
+      origin = agent_o_d[0]
+      destination = agent_o_d[1]
+      for i in range(qc.num_timesteps):
+        for v in G.nodes:
 
-      # for each agent, sum terminal=origin at time 0
-      i = qc.num_timesteps-1
-      sum_s_t = get_sum_s_t(qc, i, j, fix_source=destination)
+          # for each agent, sum terminal=origin at time 0
+          i = qc.num_timesteps-1
+          sum_s_t_sparse_pauli = get_sum_s_t(qc, i, j, fix_source=destination)
+    
+          new_term = sum_s_t_sparse_pauli.simplify()
+          sparse_pauli_result = sparse_pauli_result + new_term
 
-      new_term = sum_s_t.simplify()
-      sparse_pauli_result = sparse_pauli_result + new_term
+    return sparse_pauli_result.simplify()
+
+def get_H3v_vehicle_routing(qc, G, gamma):
+    total_num_qubits = qc.num_qubits
+    pauli_string_I = 'I'*total_num_qubits
+    sparse_pauli_I = SparsePauliOp([pauli_string_I], np.array([1]))
+
+    sparse_pauli_result = SparsePauliOp([pauli_string_I], np.array([1]))
+    for j, agent_o_d in enumerate(qc.origin_destination_tuples):
+      origin = agent_o_d[0]
+      destination = agent_o_d[1]
+      for i in range(qc.num_timesteps):
+        for v in G.nodes:
+          if i==0:
+            exclusion_dict_origin = {'i':0, 's':origin, 't':'None'}
+            sum_s_t_sparse_pauli = get_sum_s_t(qc, i, j, exclusion_dicts=[exclusion_dict_origin], fix_source='None', fix_terminal='None')
+  
+          elif i==qc.num_timesteps - 1:
+            exclusion_dict_dest = {'i':i, 's':destination, 't':'None'}
+            sum_s_t_sparse_pauli = get_sum_s_t(qc, i, j, exclusion_dicts=[exclusion_dict_dest], fix_source='None', fix_terminal='None')
+          else:
+            sum_s_t_sparse_pauli = get_sum_s_t(qc, i, j, exclusion_dicts='None', fix_source='None', fix_terminal='None')
+
+          new_term = (sum_s_t_sparse_pauli.simplify() - sparse_pauli_I).compose(sum_s_t_sparse_pauli)
+          sparse_pauli_result = sparse_pauli_result + new_term
 
     return sparse_pauli_result.simplify()
 
@@ -244,7 +272,7 @@ def get_sum_i_j(qc, s, t):
 
     return sparse_pauli_result.simplify()
    
-def get_sum_s_t(qc, i, j, exclude_o='None', exclude_d='None', exclude_timestep='None', fix_source='None', fix_terminal='None'):
+def get_sum_s_t(qc, i, j, exclusion_dicts='None', fix_source='None', fix_terminal='None'):
     # exclude_o could be a tuple
     total_num_qubits = qc.num_qubits
     pauli_string_I = 'I'*total_num_qubits
@@ -262,13 +290,10 @@ def get_sum_s_t(qc, i, j, exclude_o='None', exclude_d='None', exclude_timestep='
         if t != fix_terminal:
           continue
 
-      # check for exclusions:
-      if all([exclude_timestep!='None', exclude_o!='None']):
-        if all([i==exclude_timestep, s==exclude_o]):
-          continue
-
-      if all([exclude_timestep!='None', exclude_d!='None']):
-        if all([i==exclude_timestep, s==exclude_d]):
+      # check for exclusions
+      if exclusion_dicts!='None':
+        continue_flag = check_exclusions(i, s, t, exclusion_dicts)
+        if continue_flag:
           continue
 
       if (s,t) in qc.s_t_tuples: 
@@ -429,6 +454,7 @@ def sum_s_t_obj(qc, x, i, j, exclusion_dicts='None', fix_source='None', fix_term
         ix = get_ix(qc, i, j, s, t)
       else:
         continue
+
       running_sum_s_t = running_sum_s_t + int(x[ix]) 
     return running_sum_s_t
 
