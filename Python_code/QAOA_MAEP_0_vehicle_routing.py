@@ -267,6 +267,10 @@ def get_sum_s_t(qc, i, j, exclude_o='None', exclude_d='None', exclude_timestep='
         if all([i==exclude_timestep, s==exclude_o]):
           continue
 
+      if all([exclude_timestep!='None', exclude_d!='None']):
+        if all([i==exclude_timestep, s==exclude_d]):
+          continue
+
       if (s,t) in qc.s_t_tuples: 
         ix = get_ix(qc, i, j, s, t)
       else:
@@ -315,7 +319,8 @@ def boolean_obj_vehicle_routing(qc, G, x):
   H3ii = H3ii_obj(qc, G, x)
   H3iii = H3iii_obj(qc, G, x)
   H3iv = H3iv_obj(qc, G, x)
-  return H1 + H2 + H3i + H3ii + H3iii + H3iv
+  H3v = H3v_obj(qc, G, x)
+  return H1 + H2 + H3i + H3ii + H3iii + H3iv + H3v
 
 def H1_obj(qc, G, x):   
   # check all arcs traversed
@@ -378,7 +383,28 @@ def H3iv_obj(qc, G, x):
     running_sum = running_sum + sum_s_t 
   return running_sum
 
-def sum_s_t_obj(qc, x, i, j, fix_source='None', fix_terminal='None'):
+def H3v_obj(qc, G, x):
+  # 0 or 1 outgoing arcs for all vertices except origin and destination 
+  running_sum = 0
+  for j, agent_o_d in enumerate(qc.origin_destination_tuples):
+    origin = agent_o_d[0]
+    destination = agent_o_d[1]
+    for i in range(qc.num_timesteps):
+      for v in G.nodes:
+        if i==0:
+          exclusion_dict_origin = {'i':0, 's':origin, 't':'None'}
+          sum_s_t = sum_s_t_obj(qc, x, i, j, exclusion_dicts=[exclusion_dict_origin], fix_source='None', fix_terminal='None')
+
+        elif i==qc.num_timesteps - 1:
+          exclusion_dict_dest = {'i':i, 's':destination, 't':'None'}
+          sum_s_t = sum_s_t_obj(qc, x, i, j, exclusion_dicts=[exclusion_dict_dest], fix_source='None', fix_terminal='None')
+        else:
+          sum_s_t = sum_s_t_obj(qc, x, i, j, exclusion_dicts='None', fix_source='None', fix_terminal='None')
+
+          running_sum = running_sum + (sum_s_t - 1)*sum_s_t
+  return running_sum
+
+def sum_s_t_obj(qc, x, i, j, exclusion_dicts='None', fix_source='None', fix_terminal='None'):
     running_sum_s_t = 0
     for tuple_ix, s_t in enumerate(qc.s_t_tuples):
       s = s_t[0]
@@ -393,12 +419,35 @@ def sum_s_t_obj(qc, x, i, j, fix_source='None', fix_terminal='None'):
         if t != fix_terminal:
           continue
 
+      # check for exclusions
+      if exclusion_dicts!='None':
+        continue_flag = check_exclusions(i,s,t,exclusion_dicts)
+        if continue_flag:
+          continue
+
       if (s,t) in qc.s_t_tuples: 
         ix = get_ix(qc, i, j, s, t)
       else:
         continue
       running_sum_s_t = running_sum_s_t + int(x[ix]) 
     return running_sum_s_t
+
+def check_exclusions(i, s, t, exclusion_dicts):
+  continue_flag=False
+  for exclusion_dict in exclusion_dicts:
+    exclude_i = exclusion_dict['i']    
+    exclude_s = exclusion_dict['s']    
+    exclude_t = exclusion_dict['t']    
+    if exclude_s!='None': 
+      if all([i==exclude_i, s==exclude_s]):
+        continue_flag=True
+        return continue_flag
+
+    if exclude_t!='None': 
+      if all([i==exclude_i, t==exclude_t]):
+        continue_flag=True
+        return continue_flag
+  return continue_flag
 
 def sum_i_j_obj(qc, x, s, t):
     running_sum_i_j = 0
