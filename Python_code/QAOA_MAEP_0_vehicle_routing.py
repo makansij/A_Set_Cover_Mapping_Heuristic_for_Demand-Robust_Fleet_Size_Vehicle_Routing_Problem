@@ -108,6 +108,7 @@ def get_cost_operator_circuit(qc, G, gamma):
     sparse_pauli_H2 = get_H2_vehicle_routing(qc, G, gamma)
     sparse_pauli_H3i = get_H3i_vehicle_routing(qc, G, gamma)
     sparse_pauli_H3ii = get_H3ii_vehicle_routing(qc, G, gamma)
+    sparse_pauli_H3iii = get_H3iii_vehicle_routing(qc, G, gamma)
 #     qc = qc_get_H4(qc, G, gamma)
 
     # Here we can add penalties for the different constraints
@@ -184,6 +185,25 @@ def get_H3ii_vehicle_routing(qc, G, gamma):
 
       new_term = sum_s_t.simplify()
       sparse_pauli_result = sparse_pauli_result + new_term
+
+    return sparse_pauli_result.simplify()
+
+def get_H3iii_vehicle_routing(qc, G, gamma):
+    total_num_qubits = qc.num_qubits
+    pauli_string_I = 'I'*total_num_qubits
+    sparse_pauli_I = SparsePauliOp([pauli_string_I], np.array([1]))
+
+    sparse_pauli_result = SparsePauliOp([pauli_string_I], np.array([1]))
+    for j, agent_o_d in enumerate(qc.origin_destination_tuples):
+      # Exactly one incoming arc *to destination* at time n for each agent 
+      destination = agent_o_d[1]
+
+      # for each agent, fix its origin at time 0 from the summation
+      i = qc.num_timesteps-1
+      sum_s_t_sparse_pauli = get_sum_s_t(qc, i, j, fix_terminal=destination)
+
+      new_term = sum_s_t_sparse_pauli - sparse_pauli_I
+      sparse_pauli_result = sparse_pauli_result + new_term.compose(new_term)
 
     return sparse_pauli_result.simplify()
 
@@ -274,7 +294,9 @@ def boolean_obj_vehicle_routing(qc, G, x):
   H2 = H2_obj(qc, G, x)
   H3i = H3i_obj(qc, G, x)
   H3ii = H3ii_obj(qc, G, x)
-  return H1 + H2 + H3i + H3ii
+  H3iii = H3iii_obj(qc, G, x)
+  return H1 + H2 + H3i + H3ii + H3iii
+  #return H1 + H2 + H3i + H3ii #+ H3iii
 
 def H1_obj(qc, G, x):   
   # check all arcs traversed
@@ -317,19 +339,33 @@ def H3ii_obj(qc, G, x):
     running_sum = running_sum + sum_s_t 
   return running_sum
 
+def H3iii_obj(qc, G, x):   
+  # Exactly one incoming arc *to destination* at time n for each agent 
+  running_sum = 0
+  for j, agent_o_d in enumerate(qc.origin_destination_tuples):
+    destination = agent_o_d[1]
+    i = qc.num_timesteps-1
+    sum_s_t = sum_s_t_obj(qc, x, i, j, fix_terminal=destination)
+    #if sum_s_t!=1:
+    #  import pdb
+    #  pdb.set_trace()
+    running_sum = running_sum + (sum_s_t - 1)**2
+  return running_sum
+
 def sum_s_t_obj(qc, x, i, j, fix_source='None', fix_terminal='None'):
     running_sum_s_t = 0
-    for ix, s_t in enumerate(qc.s_t_tuples):
+    for tuple_ix, s_t in enumerate(qc.s_t_tuples):
+      s = s_t[0]
+      t = s_t[1]
+
       # check for fixing source and terminal:      
       if fix_source!='None':
-        s = fix_source
-      else:
-        s = s_t[0]
-
+        if s != fix_source:
+          continue
+        
       if fix_terminal!='None':
-        t = fix_terminal
-      else:
-        t = s_t[1]
+        if t != fix_terminal:
+          continue
 
       if (s,t) in qc.s_t_tuples: 
         ix = get_ix(qc, i, j, s, t)
