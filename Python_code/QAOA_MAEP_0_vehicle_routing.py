@@ -37,16 +37,16 @@ from qiskit.circuit import Parameter
 
 # ### Set up circuit
 
-G = nx.DiGraph()
-G.add_nodes_from([0,1,2])
-G.add_edges_from([(0,1),(1,2),(0,2),(2,0)])
+#G = nx.DiGraph()
+#G.add_nodes_from([0,1,2])
+#G.add_edges_from([(0,1),(1,2),(0,2),(2,0)])
+#
+## for each agent, need to know origin and destination.
+## these are in the order of the agents (same order as "j")
+#G.origin_destination_tuples=[(0,2)]
 
-# for each agent, need to know origin and destination.
-# these are in the order of the agents (same order as "j")
-origin_destination_tuples=[(0,2)]
 
-
-def qc_circuit_vehicle_routing(G, origin_destination_tuples):
+def qc_circuit_vehicle_routing(G):
     # Input qubits
     num_vertices = len(G.nodes)
     # number of timesteps corresponds to number vertices visited
@@ -66,8 +66,8 @@ def qc_circuit_vehicle_routing(G, origin_destination_tuples):
     qc.num_vertices = num_vertices
 
     adjacency = nx.adjacency_matrix(G).todense()
-    qc.s_t_tuples = generate_s_t_tuples(adjacency)
-    qc.origin_destination_tuples = origin_destination_tuples
+    qc.s_t_tuples = list(G.edges)
+    qc.origin_destination_tuples = G.origin_destination_tuples
     return qc
 
 
@@ -156,9 +156,10 @@ def qc_get_H3i_vehicle_routing(qc, G, gamma):
       origin = agent_o_d[0]
 
       # for each agent, exclude its origin at time 0 from the summation
-      sum_s_t = get_sum_s_t(qc, i, j, exclude_o=origin, exclude_d='None', exclude_timestep=0)
+      i = 0
+      sum_s_t_sparse_pauli = get_sum_s_t(qc, i, j, exclude_o=origin, exclude_d='None', exclude_timestep=0)
 
-      new_term = sum_s_t - sparse_pauli_I
+      new_term = sum_s_t_sparse_pauli - sparse_pauli_I
       sparse_pauli_result = sparse_pauli_result + new_term.compose(new_term)
 
     sparse_evo = PauliEvolutionGate(sparse_pauli_result.simplify(), time=gamma)
@@ -241,7 +242,7 @@ def get_ix(qc, i, j, s, t):
 def get_qaoa_circuit(G, beta, gamma):
     assert(len(beta) == len(gamma))
     p = len(beta) # infering number of QAOA steps from the parameters passed
-    qc = qc_circuit_vehicle_routing(G)
+    qc = qc_circuit_vehicle_routing(G, )
     qc.barrier()
     # second, apply p alternating operators
     for i in range(p):
@@ -262,6 +263,7 @@ def boolean_obj_vehicle_routing(qc, G, x):
   H2 = H2_obj(qc, G, x)
   H3i = H3i_obj(qc, G, x)
   return H1 + H2 + H3i
+  #return H1 + H2 #+ H3i
 
 def H1_obj(qc, G, x):   
   # check all arcs traversed
@@ -290,7 +292,7 @@ def H3i_obj(qc, G, x):
   for j in range(qc.num_agents):
     i = 0
     sum_s_t = sum_s_t_obj(qc, x, i, j) 
-    running_sum = running_sum + sum_s_t
+    running_sum = running_sum + (sum_s_t-1)**2
   return running_sum
 
 def sum_s_t_obj(qc, x, i, j):
