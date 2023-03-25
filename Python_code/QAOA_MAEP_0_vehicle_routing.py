@@ -109,10 +109,10 @@ def get_cost_operator_circuit(qc, G, gamma):
     sparse_pauli_H3i = get_H3i_vehicle_routing(qc, G, gamma)
     sparse_pauli_H3ii = get_H3ii_vehicle_routing(qc, G, gamma)
     sparse_pauli_H3iii = get_H3iii_vehicle_routing(qc, G, gamma)
-#     qc = qc_get_H4(qc, G, gamma)
+    #sparse_pauli_H3iv = get_H3iv_vehicle_routing(qc, G, gamma)
 
     # Here we can add penalties for the different constraints
-    sparse_pauli_result = sparse_pauli_H1 + sparse_pauli_H2 + sparse_pauli_H3i
+    sparse_pauli_result = sparse_pauli_H1 + sparse_pauli_H2 + sparse_pauli_H3i + sparse_pauli_H3ii + sparse_pauli_H3iii 
 
     sparse_evo = PauliEvolutionGate(sparse_pauli_result.simplify(), time=gamma)
     qc.append(sparse_evo, range(qc.num_qubits))    
