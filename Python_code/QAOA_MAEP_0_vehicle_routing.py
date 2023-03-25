@@ -241,13 +241,65 @@ def get_H3v_vehicle_routing(qc, G, gamma):
         for v in G.nodes:
           if i==0:
             exclusion_dict_origin = {'i':0, 's':origin, 't':'None'}
-            sum_s_t_sparse_pauli = get_sum_s_t(qc, i, j, exclusion_dicts=[exclusion_dict_origin], fix_source='None', fix_terminal='None')
+            sum_s_t_sparse_pauli = get_sum_s_t(qc, i, j, exclusion_dicts=[exclusion_dict_origin], fix_source=v, fix_terminal='None')
   
           elif i==qc.num_timesteps - 1:
             exclusion_dict_dest = {'i':i, 's':destination, 't':'None'}
-            sum_s_t_sparse_pauli = get_sum_s_t(qc, i, j, exclusion_dicts=[exclusion_dict_dest], fix_source='None', fix_terminal='None')
+            sum_s_t_sparse_pauli = get_sum_s_t(qc, i, j, exclusion_dicts=[exclusion_dict_dest], fix_source=v, fix_terminal='None')
           else:
-            sum_s_t_sparse_pauli = get_sum_s_t(qc, i, j, exclusion_dicts='None', fix_source='None', fix_terminal='None')
+            sum_s_t_sparse_pauli = get_sum_s_t(qc, i, j, exclusion_dicts='None', fix_source=v, fix_terminal='None')
+
+          new_term = (sum_s_t_sparse_pauli.simplify() - sparse_pauli_I).compose(sum_s_t_sparse_pauli)
+          sparse_pauli_result = sparse_pauli_result + new_term
+
+    return sparse_pauli_result.simplify()
+
+def get_H3vi_vehicle_routing(qc, G, gamma):
+    total_num_qubits = qc.num_qubits
+    pauli_string_I = 'I'*total_num_qubits
+    sparse_pauli_I = SparsePauliOp([pauli_string_I], np.array([1]))
+
+    sparse_pauli_result = SparsePauliOp([pauli_string_I], np.array([1]))
+    for j, agent_o_d in enumerate(qc.origin_destination_tuples):
+      origin = agent_o_d[0]
+      destination = agent_o_d[1]
+      for i in range(qc.num_timesteps):
+        for v in G.nodes:
+          if i==0:
+            exclusion_dict_origin = {'i':0, 's':'None', 't':origin}
+            sum_s_t_sparse_pauli = get_sum_s_t(qc, i, j, exclusion_dicts=[exclusion_dict_origin], fix_source='None', fix_terminal=v)
+  
+          elif i==qc.num_timesteps - 1:
+            exclusion_dict_dest = {'i':i, 's':'None', 't':destination}
+            sum_s_t_sparse_pauli = get_sum_s_t(qc, i, j, exclusion_dicts=[exclusion_dict_dest], fix_source='None', fix_terminal=v)
+          else:
+            sum_s_t_sparse_pauli = get_sum_s_t(qc, i, j, exclusion_dicts='None', fix_source='None', fix_terminal=v)
+
+          new_term = (sum_s_t_sparse_pauli.simplify() - sparse_pauli_I).compose(sum_s_t_sparse_pauli)
+          sparse_pauli_result = sparse_pauli_result + new_term
+
+    return sparse_pauli_result.simplify()
+
+def get_H3vii_vehicle_routing(qc, G, gamma):
+    total_num_qubits = qc.num_qubits
+    pauli_string_I = 'I'*total_num_qubits
+    sparse_pauli_I = SparsePauliOp([pauli_string_I], np.array([1]))
+
+    sparse_pauli_result = SparsePauliOp([pauli_string_I], np.array([1]))
+    for j, agent_o_d in enumerate(qc.origin_destination_tuples):
+      origin = agent_o_d[0]
+      destination = agent_o_d[1]
+      for i in range(qc.num_timesteps):
+        for v in G.nodes:
+          if i==0:
+            exclusion_dict_origin = {'i':0, 's':'None', 't':origin}
+            sum_s_t_sparse_pauli = get_sum_s_t(qc, i, j, exclusion_dicts=[exclusion_dict_origin], fix_source='None', fix_terminal=v)
+  
+          elif i==qc.num_timesteps - 1:
+            exclusion_dict_dest = {'i':i, 's':'None', 't':destination}
+            sum_s_t_sparse_pauli = get_sum_s_t(qc, i, j, exclusion_dicts=[exclusion_dict_dest], fix_source='None', fix_terminal=v)
+          else:
+            sum_s_t_sparse_pauli = get_sum_s_t(qc, i, j, exclusion_dicts='None', fix_source='None', fix_terminal=v)
 
           new_term = (sum_s_t_sparse_pauli.simplify() - sparse_pauli_I).compose(sum_s_t_sparse_pauli)
           sparse_pauli_result = sparse_pauli_result + new_term
@@ -345,7 +397,8 @@ def boolean_obj_vehicle_routing(qc, G, x):
   H3iii = H3iii_obj(qc, G, x)
   H3iv = H3iv_obj(qc, G, x)
   H3v = H3v_obj(qc, G, x)
-  return H1 + H2 + H3i + H3ii + H3iii + H3iv + H3v
+  H3vi = H3vi_obj(qc, G, x)
+  return H1 + H2 + H3i + H3ii + H3iii + H3iv + H3v + H3vi
 
 def H1_obj(qc, G, x):   
   # check all arcs traversed
@@ -418,13 +471,34 @@ def H3v_obj(qc, G, x):
       for v in G.nodes:
         if i==0:
           exclusion_dict_origin = {'i':0, 's':origin, 't':'None'}
-          sum_s_t = sum_s_t_obj(qc, x, i, j, exclusion_dicts=[exclusion_dict_origin], fix_source='None', fix_terminal='None')
+          sum_s_t = sum_s_t_obj(qc, x, i, j, exclusion_dicts=[exclusion_dict_origin], fix_source=v, fix_terminal='None')
 
         elif i==qc.num_timesteps - 1:
           exclusion_dict_dest = {'i':i, 's':destination, 't':'None'}
-          sum_s_t = sum_s_t_obj(qc, x, i, j, exclusion_dicts=[exclusion_dict_dest], fix_source='None', fix_terminal='None')
+          sum_s_t = sum_s_t_obj(qc, x, i, j, exclusion_dicts=[exclusion_dict_dest], fix_source=v, fix_terminal='None')
         else:
-          sum_s_t = sum_s_t_obj(qc, x, i, j, exclusion_dicts='None', fix_source='None', fix_terminal='None')
+          sum_s_t = sum_s_t_obj(qc, x, i, j, exclusion_dicts='None', fix_source=v, fix_terminal='None')
+
+          running_sum = running_sum + (sum_s_t - 1)*sum_s_t
+  return running_sum
+
+def H3vi_obj(qc, G, x):
+  # 0 or 1 incoming arcs for all vertices except origin and destination 
+  running_sum = 0
+  for j, agent_o_d in enumerate(qc.origin_destination_tuples):
+    origin = agent_o_d[0]
+    destination = agent_o_d[1]
+    for i in range(qc.num_timesteps):
+      for v in G.nodes:
+        if i==0:
+          exclusion_dict_origin = {'i':0, 's':origin, 't':'None'}
+          sum_s_t = sum_s_t_obj(qc, x, i, j, exclusion_dicts=[exclusion_dict_origin], fix_source='None', fix_terminal=v)
+
+        elif i==qc.num_timesteps - 1:
+          exclusion_dict_dest = {'i':i, 's':destination, 't':'None'}
+          sum_s_t = sum_s_t_obj(qc, x, i, j, exclusion_dicts=[exclusion_dict_dest], fix_source='None', fix_terminal=v)
+        else:
+          sum_s_t = sum_s_t_obj(qc, x, i, j, exclusion_dicts='None', fix_source='None', fix_terminal=v)
 
           running_sum = running_sum + (sum_s_t - 1)*sum_s_t
   return running_sum
