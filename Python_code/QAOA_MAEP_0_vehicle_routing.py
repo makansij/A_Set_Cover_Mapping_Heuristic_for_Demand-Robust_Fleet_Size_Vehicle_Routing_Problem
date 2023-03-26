@@ -513,17 +513,19 @@ def H3vii_obj(qc, G, x):
     for i in range(qc.num_timesteps-1):
       for v in G.nodes:
         if i==0:
-          exclusion_dict_origin = {'i':0, 's':origin, 't':'None'}
+          exclusion_dict_origin = {'i':0, 's':'None', 't':origin}
           sum_s_t_curr = sum_s_t_obj(qc, x, i, j, exclusion_dicts=[exclusion_dict_origin], fix_source='None', fix_terminal=v)
-          sum_s_t_next = sum_s_t_obj(qc, x, i+1, j, exclusion_dicts='None', fix_source=v, fix_terminal='None')
+          exclusion_dict_origin = {'i':i+1, 's':origin, 't':'None'}
+          sum_s_t_next = sum_s_t_obj(qc, x, i+1, j, exclusion_dicts=[exclusion_dict_origin], fix_source=v, fix_terminal='None')
         # This is "i==qc.num_timesteps - 2" because we have "i+1" in the sum_s_t_next
         elif i==qc.num_timesteps - 2:
           exclusion_dict_dest = {'i':i, 's':destination, 't':'None'}
           sum_s_t_curr = sum_s_t_obj(qc, x, i, j, exclusion_dicts='None', fix_source='None', fix_terminal=v)
+          exclusion_dict_dest = {'i':i+1, 's':'None', 't':destination}
           sum_s_t_next = sum_s_t_obj(qc, x, i+1, j, exclusion_dicts=[exclusion_dict_dest], fix_source=v, fix_terminal='None')
         else:
           sum_s_t_curr = sum_s_t_obj(qc, x, i, j, exclusion_dicts='None', fix_source='None', fix_terminal=v)
-          sum_s_t_next = sum_s_t_obj(qc, x, i+1, j, exclusion_dicts='None', fix_source='None', fix_terminal=v)
+          sum_s_t_next = sum_s_t_obj(qc, x, i+1, j, exclusion_dicts='None', fix_source=v, fix_terminal='None')
 
           running_sum = running_sum + (sum_s_t_curr - sum_s_t_next)
   return running_sum
