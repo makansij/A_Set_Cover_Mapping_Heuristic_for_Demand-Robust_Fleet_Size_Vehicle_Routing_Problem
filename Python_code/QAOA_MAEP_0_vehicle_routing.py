@@ -293,16 +293,20 @@ def get_H3vii_vehicle_routing(qc, G, gamma):
         for v in G.nodes:
           if i==0:
             exclusion_dict_origin = {'i':0, 's':'None', 't':origin}
-            sum_s_t_sparse_pauli = get_sum_s_t(qc, i, j, exclusion_dicts=[exclusion_dict_origin], fix_source='None', fix_terminal=v)
-  
-          elif i==qc.num_timesteps - 1:
-            exclusion_dict_dest = {'i':i, 's':'None', 't':destination}
-            sum_s_t_sparse_pauli = get_sum_s_t(qc, i, j, exclusion_dicts=[exclusion_dict_dest], fix_source='None', fix_terminal=v)
+            sum_s_t_curr_sparse_pauli = get_sum_s_t(qc, x, i, j, exclusion_dicts=[exclusion_dict_origin], fix_source='None', fix_terminal=v)
+            exclusion_dict_origin = {'i':i+1, 's':origin, 't':'None'}
+            sum_s_t_next_sparse_pauli = get_sum_s_t(qc, x, i+1, j, exclusion_dicts=[exclusion_dict_origin], fix_source=v, fix_terminal='None')
+          # This is "i==qc.num_timesteps - 2" because we have "i+1" in the sum_s_t_next
+          elif i==qc.num_timesteps - 2:
+            exclusion_dict_dest = {'i':i, 's':destination, 't':'None'}
+            sum_s_t_curr_sparse_pauli = get_sum_s_t(qc, x, i, j, exclusion_dicts='None', fix_source='None', fix_terminal=v)
+            exclusion_dict_dest = {'i':i+1, 's':'None', 't':destination}
+            sum_s_t_curr_sparse_pauli = get_sum_s_t(qc, x, i+1, j, exclusion_dicts=[exclusion_dict_dest], fix_source=v, fix_terminal='None')
           else:
-            sum_s_t_sparse_pauli = get_sum_s_t(qc, i, j, exclusion_dicts='None', fix_source='None', fix_terminal=v)
-
-          new_term = (sum_s_t_sparse_pauli.simplify() - sparse_pauli_I).compose(sum_s_t_sparse_pauli)
-          sparse_pauli_result = sparse_pauli_result + new_term
+            sum_s_t_curr_sparse_pauli = get_sum_s_t(qc, x, i, j, exclusion_dicts='None', fix_source='None', fix_terminal=v)
+            sum_s_t_next_sparse_pauli = get_sum_s_t(qc, x, i+1, j, exclusion_dicts='None', fix_source=v, fix_terminal='None')
+  
+            sparse_pauli_result = sparse_pauli_result.simplify() + (sum_s_t_curr_sparse_pauli - sum_s_t_next_sparse_pauli)
 
     return sparse_pauli_result.simplify()
 
