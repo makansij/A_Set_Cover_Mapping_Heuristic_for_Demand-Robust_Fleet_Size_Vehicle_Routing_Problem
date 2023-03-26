@@ -608,7 +608,7 @@ def get_black_box_objective(G, p):
         beta = theta[:p]
         gamma = theta[p:]
         qc = get_qaoa_circuit(G, beta, gamma)
-        counts = execute(qc, backend, seed_simulator=7).result().get_counts()
+        counts = execute(qc, backend).result().get_counts()
         # return the energy.  notice we need to invert the counts before passing them to compute_energy
         return compute_energy(qc, G, invert_counts(counts))
     return f
