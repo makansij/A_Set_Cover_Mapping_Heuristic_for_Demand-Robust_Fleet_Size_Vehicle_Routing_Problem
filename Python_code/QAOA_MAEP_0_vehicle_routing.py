@@ -624,3 +624,28 @@ def get_histogram(qc, G, counts, p, objective_function):
             
     obj_fn_values, counts = zip(*energies.items())
     return obj_fn_values, counts
+
+
+def run_qaoa(G, p):
+    # p is the number of QAOA alternating operators
+    obj = get_black_box_objective(G, p)
+    betas_gammas_p = matlib.repmat([0.81069872, 2.2067517], 1, p)
+    res_sample = minimize(obj, betas_gammas_p, method='Nelder-Mead', options={'maxiter':50*p, 'disp': True})
+    return res_sample
+
+
+def get_counts(G, res_sample, p):
+    optimal_theta = res_sample['x']
+    qc = get_qaoa_circuit(G, optimal_theta[:p], optimal_theta[p:])
+    counts = invert_counts(execute(qc, backend).result().get_counts())
+    return  counts
+
+def get_optimal_solution_dicts():
+    # enumerate all possible optimal bitstrings 
+    optimal_solution_dict1={'100010001':1}
+    optimal_solution_dict2={'010001100':1}
+    optimal_solution_dict3={'001100010':1}
+    return optimal_solution_dict1, optimal_solution_dict2, optimal_solution_dict3
+
+
+
