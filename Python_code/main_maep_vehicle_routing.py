@@ -42,8 +42,12 @@ G.origin_destination_tuples=[(0,2)]
 
 qc=qc_circuit_vehicle_routing(G)
 
+directory = 'vehicle_routing_'+str(len(G.nodes))+'_'+str(len(G.edges))+'/'
+
+#N = 5
+#p_values = [10, 5, 1]
 N = 5
-p_values = [10, 5, 1]
+p_values = [10]
 A_p_values = []
 A_p_success_values = []
 for p in p_values:
@@ -54,16 +58,16 @@ for p in p_values:
         res_sample = run_qaoa(G, p)
         maxiter=50*p
         # pickle the res_sample
-        with open('maep_0_vehicle_routing_res_sample_p='+str(p)+'_maxiter='+str(maxiter)+'_H3vii.pickle', 'wb') as file_:
+        with open('maep_0_vehicle_routing_res_sample_p='+str(p)+'_maxiter='+str(maxiter)+'_H3vii_3_4.pickle', 'wb') as file_:
             cloudpickle.dump(res_sample, file_)
         print('get the histogram of the counts')
         counts = get_counts(G, res_sample, p)
-        x,y = get_histogram(G, counts, p)
-        with open(directory+"x_y_p="+str(p)+"_i="+str(i)+"_H3vii.pickle", "wb") as file_:
+        x,y = get_histogram(qc, G, counts, p, boolean_obj_vehicle_routing)
+        with open(directory+"x_y_p="+str(p)+"_i="+str(i)+"_H3vii_3_4.pickle", "wb") as file_:
             cloudpickle.dump(zip(x,y), file_)
 
         print('compute expected value of the histogram')
-        E_p = compute_energy(counts, G)
+        E_p = compute_energy(qc, G, counts)
         Expected_values_p.append(E_p)
        
     # get Expected value data point
@@ -73,7 +77,7 @@ for p in p_values:
     print('plot the data point: (A_p, p)')
     A_p_values.append(A_p)
     
-    with open(directory+"A_p="+str(p)+"_original.pickle", "wb") as file_:
+    with open(directory+"A_p="+str(p)+"_H3vii_3_4.pickle", "wb") as file_:
         cloudpickle.dump((A_p_values), file_)
 
         #optimal_solution_dict = get_optimal_solution_dict()

@@ -600,7 +600,7 @@ def compute_energy(qc, G, counts):
 def invert_counts(counts):
     return {k[::-1]:v for k, v in counts.items()}
 
-def get_black_box_objective(qc, G, p):
+def get_black_box_objective(G, p):
     backend = Aer.get_backend('aer_simulator_matrix_product_state')
     #backend.set_options(method='stabilizer')
     def f(theta):
@@ -618,10 +618,7 @@ def get_histogram(qc, G, counts, p, objective_function):
     energies = defaultdict(int)
     for k, v in counts.items():
         energies[objective_function(qc, G, k)] += v
-  
-    with open("energies_p="+str(p)+'_vehicle_routing.pickle', "wb") as file_:
-        cloudpickle.dump((energies), file_)
-            
+           
     obj_fn_values, counts = zip(*energies.items())
     return obj_fn_values, counts
 
@@ -637,6 +634,7 @@ def run_qaoa(G, p):
 def get_counts(G, res_sample, p):
     optimal_theta = res_sample['x']
     qc = get_qaoa_circuit(G, optimal_theta[:p], optimal_theta[p:])
+    backend = Aer.get_backend('aer_simulator_matrix_product_state')
     counts = invert_counts(execute(qc, backend).result().get_counts())
     return  counts
 
