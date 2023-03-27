@@ -90,12 +90,12 @@ def get_cost_operator_circuit(qc, G, gamma):
     sparse_pauli_H3ii = get_H3ii_vehicle_routing(qc, G, gamma)
     sparse_pauli_H3iii = get_H3iii_vehicle_routing(qc, G, gamma)
     sparse_pauli_H3iv = get_H3iv_vehicle_routing(qc, G, gamma)
-    #sparse_pauli_H3v = get_H3v_vehicle_routing(qc, G, gamma)
-    #sparse_pauli_H3vi = get_H3vi_vehicle_routing(qc, G, gamma)
-    #sparse_pauli_H3vii = get_H3vii_vehicle_routing(qc, G, gamma)
+    sparse_pauli_H3v = get_H3v_vehicle_routing(qc, G, gamma)
+    sparse_pauli_H3vi = get_H3vi_vehicle_routing(qc, G, gamma)
+    sparse_pauli_H3vii = get_H3vii_vehicle_routing(qc, G, gamma)
 
     # Here we can add penalties for the different constraints
-    sparse_pauli_result = sparse_pauli_H1 + sparse_pauli_H3i + sparse_pauli_H3ii + sparse_pauli_H3iii + sparse_pauli_H3iv #+ sparse_pauli_H3v + sparse_pauli_H3vi + sparse_pauli_H3vii
+    sparse_pauli_result = sparse_pauli_H1 + sparse_pauli_H3i + sparse_pauli_H3ii + sparse_pauli_H3iii + sparse_pauli_H3iv + sparse_pauli_H3v + sparse_pauli_H3vi + sparse_pauli_H3vii
 
     sparse_evo = PauliEvolutionGate(sparse_pauli_result.simplify(), time=gamma)
     qc.append(sparse_evo, range(qc.num_qubits))    
@@ -218,20 +218,14 @@ def get_H3vi_vehicle_routing(qc, G, gamma):
     for j, agent_o_d in enumerate(qc.origin_destination_tuples):
       origin = agent_o_d[0]
       destination = agent_o_d[1]
-      for i in range(qc.num_timesteps):
-        for v in G.nodes:
-          if i==0:
-            exclusion_dict_origin = {'i':0, 's':'None', 't':origin}
-            sum_s_t_sparse_pauli = get_sum_s_t(qc, i, j, exclusion_dicts=[exclusion_dict_origin], fix_source='None', fix_terminal=v)
+      for v in G.nodes:
+        exclusion_dict_origin = {'s':'None', 't':origin}
+        exclusion_dict_dest = {'s':'None', 't':destination}
+        sum_s_t_sparse_pauli = get_sum_s_t(qc, j, exclusion_dicts=[exclusion_dict_origin, exclusion_dict_dest], fix_source='None', fix_terminal=v)
   
-          elif i==qc.num_timesteps - 1:
-            exclusion_dict_dest = {'i':i, 's':'None', 't':destination}
-            sum_s_t_sparse_pauli = get_sum_s_t(qc, i, j, exclusion_dicts=[exclusion_dict_dest], fix_source='None', fix_terminal=v)
-          else:
-            sum_s_t_sparse_pauli = get_sum_s_t(qc, i, j, exclusion_dicts='None', fix_source='None', fix_terminal=v)
 
-          new_term = (sum_s_t_sparse_pauli.simplify() - sparse_pauli_I).compose(sum_s_t_sparse_pauli)
-          sparse_pauli_result = sparse_pauli_result + new_term
+        new_term = (sum_s_t_sparse_pauli.simplify() - sparse_pauli_I).compose(sum_s_t_sparse_pauli)
+        sparse_pauli_result = sparse_pauli_result + new_term
 
     return sparse_pauli_result.simplify()
 
@@ -244,24 +238,16 @@ def get_H3vii_vehicle_routing(qc, G, gamma):
     for j, agent_o_d in enumerate(qc.origin_destination_tuples):
       origin = agent_o_d[0]
       destination = agent_o_d[1]
-      for i in range(qc.num_timesteps-1):
-        for v in G.nodes:
-          if i==0:
-            exclusion_dict_origin = {'i':0, 's':'None', 't':origin}
-            sum_s_t_curr_sparse_pauli = get_sum_s_t(qc, i, j, exclusion_dicts=[exclusion_dict_origin], fix_source='None', fix_terminal=v)
-            exclusion_dict_origin = {'i':i+1, 's':origin, 't':'None'}
-            sum_s_t_next_sparse_pauli = get_sum_s_t(qc, i+1, j, exclusion_dicts=[exclusion_dict_origin], fix_source=v, fix_terminal='None')
-          # This is "i==qc.num_timesteps - 2" because we have "i+1" in the sum_s_t_next
-          elif i==qc.num_timesteps - 2:
-            exclusion_dict_dest = {'i':i, 's':destination, 't':'None'}
-            sum_s_t_curr_sparse_pauli = get_sum_s_t(qc, i, j, exclusion_dicts='None', fix_source='None', fix_terminal=v)
-            exclusion_dict_dest = {'i':i+1, 's':'None', 't':destination}
-            sum_s_t_curr_sparse_pauli = get_sum_s_t(qc, i+1, j, exclusion_dicts=[exclusion_dict_dest], fix_source=v, fix_terminal='None')
-          else:
-            sum_s_t_curr_sparse_pauli = get_sum_s_t(qc, i, j, exclusion_dicts='None', fix_source='None', fix_terminal=v)
-            sum_s_t_next_sparse_pauli = get_sum_s_t(qc, i+1, j, exclusion_dicts='None', fix_source=v, fix_terminal='None')
-  
-          sparse_pauli_result = sparse_pauli_result.simplify() + (sum_s_t_curr_sparse_pauli - sum_s_t_next_sparse_pauli)
+      for v in G.nodes:
+        exclusion_dict_origin = {'s':'None', 't':origin}
+        exclusion_dict_dest = {'s':'None', 't':destination}
+        sum_s_t_incoming_sparse_pauli = get_sum_s_t(qc, j, exclusion_dicts=[exclusion_dict_origin, exclusion_dict_dest], fix_source='None', fix_terminal=v)
+
+        exclusion_dict_origin = {'s':origin, 't':'None'}
+        exclusion_dict_dest = {'s':destination, 't':'None'}
+        sum_s_t_outgoing_sparse_pauli = get_sum_s_t(qc, j, exclusion_dicts=[exclusion_dict_origin, exclusion_dict_dest], fix_source=v, fix_terminal='None')
+
+       sparse_pauli_result = sparse_pauli_result.simplify() + (sum_s_t_incoming_sparse_pauli - sum_s_t_outgoing_sparse_pauli)
 
     return sparse_pauli_result.simplify()
 
@@ -354,9 +340,9 @@ def boolean_obj_vehicle_routing(qc, G, x):
   H3iii = H3iii_obj(qc, G, x)
   H3iv = H3iv_obj(qc, G, x)
   H3v = H3v_obj(qc, G, x)
-  #H3vi = H3vi_obj(qc, G, x)
+  H3vi = H3vi_obj(qc, G, x)
   #H3vii = H3vii_obj(qc, G, x)
-  return H1 + H3i + H3ii  + H3iii + H3iv + H3v #+ H3vi + H3vii
+  return H1 + H3i + H3ii  + H3iii + H3iv + H3v + H3vi #+ H3vii
 
 def H1_obj(qc, G, x):
   # check all arcs traversed
@@ -425,19 +411,12 @@ def H3vi_obj(qc, G, x):
   for j, agent_o_d in enumerate(qc.origin_destination_tuples):
     origin = agent_o_d[0]
     destination = agent_o_d[1]
-    for i in range(qc.num_timesteps):
-      for v in G.nodes:
-        if i==0:
-          exclusion_dict_origin = {'i':0, 's':origin, 't':'None'}
-          sum_s_t = sum_s_t_obj(qc, x, i, j, exclusion_dicts=[exclusion_dict_origin], fix_source='None', fix_terminal=v)
+    for v in G.nodes:
+      exclusion_dict_origin = {'s':origin, 't':'None'}
+      exclusion_dict_dest = {'s':destination, 't':'None'}
+      sum_s_t = sum_s_t_obj(qc, x, j, exclusion_dicts=[exclusion_dict_origin, exclusion_dict_dest], fix_source='None', fix_terminal=v)
 
-        elif i==qc.num_timesteps - 1:
-          exclusion_dict_dest = {'i':i, 's':destination, 't':'None'}
-          sum_s_t = sum_s_t_obj(qc, x, i, j, exclusion_dicts=[exclusion_dict_dest], fix_source='None', fix_terminal=v)
-        else:
-          sum_s_t = sum_s_t_obj(qc, x, i, j, exclusion_dicts='None', fix_source='None', fix_terminal=v)
-
-        running_sum = running_sum + (sum_s_t - 1)*sum_s_t
+      running_sum = running_sum + (sum_s_t - 1)*sum_s_t
   return running_sum
 
 def H3vii_obj(qc, G, x):
