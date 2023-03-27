@@ -95,7 +95,7 @@ def get_cost_operator_circuit(qc, G, gamma):
     #sparse_pauli_H3vii = get_H3vii_vehicle_routing(qc, G, gamma)
 
     # Here we can add penalties for the different constraints
-    sparse_pauli_result = sparse_pauli_H1 + sparse_pauli_H3i + sparse_pauli_H3ii + sparse_pauli_H3iii + sparse_pauli_H3iv + sparse_pauli_H3v + sparse_pauli_H3vi + sparse_pauli_H3vii
+    sparse_pauli_result = sparse_pauli_H1 + sparse_pauli_H3i + sparse_pauli_H3ii #+ sparse_pauli_H3iii + sparse_pauli_H3iv + sparse_pauli_H3v + sparse_pauli_H3vi + sparse_pauli_H3vii
 
     sparse_evo = PauliEvolutionGate(sparse_pauli_result.simplify(), time=gamma)
     qc.append(sparse_evo, range(qc.num_qubits))    
@@ -359,15 +359,14 @@ def get_qaoa_circuit(G, beta, gamma):
 
 def boolean_obj_vehicle_routing(qc, G, x):
   H1 = H1_obj(qc, G, x)
-  H2 = H2_obj(qc, G, x)
   H3i = H3i_obj(qc, G, x)
   H3ii = H3ii_obj(qc, G, x)
-  H3iii = H3iii_obj(qc, G, x)
-  H3iv = H3iv_obj(qc, G, x)
-  H3v = H3v_obj(qc, G, x)
-  H3vi = H3vi_obj(qc, G, x)
-  H3vii = H3vii_obj(qc, G, x)
-  return H1 + H2 + H3i + H3ii + H3iii + H3iv + H3v + H3vi + H3vii
+  #H3iii = H3iii_obj(qc, G, x)
+  #H3iv = H3iv_obj(qc, G, x)
+  #H3v = H3v_obj(qc, G, x)
+  #H3vi = H3vi_obj(qc, G, x)
+  #H3vii = H3vii_obj(qc, G, x)
+  return H1 + H3i + H3ii # + H3iii + H3iv + H3v + H3vi + H3vii
 
 def H1_obj(qc, G, x):
   # check all arcs traversed
@@ -375,19 +374,9 @@ def H1_obj(qc, G, x):
   for ix, s_t in enumerate(qc.s_t_tuples):
     s = s_t[0]
     t = s_t[1]
-    running_sum_i_j = sum_i_j_obj(qc, x, s, t) 
-    new_term = (1 - running_sum_i_j)**2
+    running_sum_j = sum_j_obj(qc, x, s, t) 
+    new_term = (1 - running_sum_j)**2
     running_sum = running_sum + new_term
-  return running_sum
-
-def H2_obj(qc, G, x):   
-  # check one arc per timestep, per agent 
-  running_sum = 0
-  for i in range(qc.num_timesteps):
-    for j in range(qc.num_agents):
-      sum_s_t = sum_s_t_obj(qc, x, i, j) 
-      new_term = (sum_s_t - 1)*sum_s_t
-      running_sum = running_sum + new_term
   return running_sum
 
 def H3i_obj(qc, G, x):   
@@ -395,8 +384,7 @@ def H3i_obj(qc, G, x):
   running_sum = 0
   for j, agent_o_d in enumerate(qc.origin_destination_tuples):
     origin = agent_o_d[0]
-    i = 0
-    sum_s_t = sum_s_t_obj(qc, x, i, j, fix_source=origin)
+    sum_s_t = sum_s_t_obj(qc, x, j, fix_source=origin)
     running_sum = running_sum + (sum_s_t - 1)**2
   return running_sum
 
@@ -405,12 +393,11 @@ def H3ii_obj(qc, G, x):
   running_sum = 0
   for j, agent_o_d in enumerate(qc.origin_destination_tuples):
     origin = agent_o_d[0]
-    i = 0
-    sum_s_t = sum_s_t_obj(qc, x, i, j, fix_terminal=origin)
-    running_sum = running_sum + sum_s_t 
+    sum_s_t = sum_s_t_obj(qc, x, j, fix_terminal=origin)
+    running_sum = running_sum + sum_s_t
   return running_sum
 
-def H3iii_obj(qc, G, x):   
+def H3iii_obj(qc, G, x):
   # Exactly one incoming arc *to destination* at time n for each agent 
   running_sum = 0
   for j, agent_o_d in enumerate(qc.origin_destination_tuples):
@@ -498,7 +485,7 @@ def H3vii_obj(qc, G, x):
         running_sum = running_sum + (sum_s_t_curr - sum_s_t_next)
   return running_sum
 
-def sum_s_t_obj(qc, x, i, j, exclusion_dicts='None', fix_source='None', fix_terminal='None'):
+def sum_s_t_obj(qc, x, j, exclusion_dicts='None', fix_source='None', fix_terminal='None'):
     running_sum_s_t = 0
     for tuple_ix, s_t in enumerate(qc.s_t_tuples):
       s = s_t[0]
@@ -520,7 +507,7 @@ def sum_s_t_obj(qc, x, i, j, exclusion_dicts='None', fix_source='None', fix_term
           continue
 
       if (s,t) in qc.s_t_tuples: 
-        ix = get_ix(qc, i, j, s, t)
+        ix = get_ix(qc, j, s, t)
       else:
         continue
 
@@ -544,13 +531,12 @@ def check_exclusions(i, s, t, exclusion_dicts):
         return continue_flag
   return continue_flag
 
-def sum_i_j_obj(qc, x, s, t):
-    running_sum_i_j = 0
-    for i in range(qc.num_timesteps):
-      for j in range(qc.num_agents):
-        ix = get_ix(qc, i,j,s,t)
-        running_sum_i_j = running_sum_i_j + int(x[ix]) 
-    return running_sum_i_j
+def sum_j_obj(qc, x, s, t):
+    running_sum_j = 0
+    for j in range(qc.num_agents):
+        ix = get_ix(qc, j, s, t)
+        running_sum_j = running_sum_j + int(x[ix]) 
+    return running_sum_j
 
 def compute_energy(qc, G, counts):
     energy = 0
