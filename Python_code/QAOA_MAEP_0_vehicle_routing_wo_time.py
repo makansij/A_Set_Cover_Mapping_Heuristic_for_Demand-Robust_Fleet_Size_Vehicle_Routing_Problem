@@ -88,14 +88,14 @@ def get_cost_operator_circuit(qc, G, gamma):
     sparse_pauli_H1 = get_H1_vehicle_routing(qc, G, gamma)
     sparse_pauli_H3i = get_H3i_vehicle_routing(qc, G, gamma)
     sparse_pauli_H3ii = get_H3ii_vehicle_routing(qc, G, gamma)
-    #sparse_pauli_H3iii = get_H3iii_vehicle_routing(qc, G, gamma)
-    #sparse_pauli_H3iv = get_H3iv_vehicle_routing(qc, G, gamma)
+    sparse_pauli_H3iii = get_H3iii_vehicle_routing(qc, G, gamma)
+    sparse_pauli_H3iv = get_H3iv_vehicle_routing(qc, G, gamma)
     #sparse_pauli_H3v = get_H3v_vehicle_routing(qc, G, gamma)
     #sparse_pauli_H3vi = get_H3vi_vehicle_routing(qc, G, gamma)
     #sparse_pauli_H3vii = get_H3vii_vehicle_routing(qc, G, gamma)
 
     # Here we can add penalties for the different constraints
-    sparse_pauli_result = sparse_pauli_H1 + sparse_pauli_H3i + sparse_pauli_H3ii #+ sparse_pauli_H3iii + sparse_pauli_H3iv + sparse_pauli_H3v + sparse_pauli_H3vi + sparse_pauli_H3vii
+    sparse_pauli_result = sparse_pauli_H1 + sparse_pauli_H3i + sparse_pauli_H3ii + sparse_pauli_H3iii + sparse_pauli_H3iv #+ sparse_pauli_H3v + sparse_pauli_H3vi + sparse_pauli_H3vii
 
     sparse_evo = PauliEvolutionGate(sparse_pauli_result.simplify(), time=gamma)
     qc.append(sparse_evo, range(qc.num_qubits))    
@@ -163,9 +163,8 @@ def get_H3iii_vehicle_routing(qc, G, gamma):
       # Exactly one incoming arc *to destination* at time n for each agent 
       destination = agent_o_d[1]
 
-      # for each agent, fix its origin at time 0 from the summation
-      i = qc.num_timesteps-1
-      sum_s_t_sparse_pauli = get_sum_s_t(qc, i, j, fix_terminal=destination)
+      # for each agent, fix terminal to be destination
+      sum_s_t_sparse_pauli = get_sum_s_t(qc, j, fix_terminal=destination)
 
       new_term = sum_s_t_sparse_pauli - sparse_pauli_I
       sparse_pauli_result = sparse_pauli_result + new_term.compose(new_term)
@@ -181,15 +180,13 @@ def get_H3iv_vehicle_routing(qc, G, gamma):
     for j, agent_o_d in enumerate(qc.origin_destination_tuples):
       origin = agent_o_d[0]
       destination = agent_o_d[1]
-      for i in range(qc.num_timesteps):
-        for v in G.nodes:
+      for v in G.nodes:
 
-          # for each agent, sum terminal=origin at time 0
-          i = qc.num_timesteps-1
-          sum_s_t_sparse_pauli = get_sum_s_t(qc, i, j, fix_source=destination)
+        # for each agent, no outgoing arcs from destination 
+        sum_s_t_sparse_pauli = get_sum_s_t(qc, j, fix_source=destination)
     
-          new_term = sum_s_t_sparse_pauli.simplify()
-          sparse_pauli_result = sparse_pauli_result + new_term
+        new_term = sum_s_t_sparse_pauli.simplify()
+        sparse_pauli_result = sparse_pauli_result + new_term
 
     return sparse_pauli_result.simplify()
 
@@ -361,12 +358,12 @@ def boolean_obj_vehicle_routing(qc, G, x):
   H1 = H1_obj(qc, G, x)
   H3i = H3i_obj(qc, G, x)
   H3ii = H3ii_obj(qc, G, x)
-  #H3iii = H3iii_obj(qc, G, x)
-  #H3iv = H3iv_obj(qc, G, x)
+  H3iii = H3iii_obj(qc, G, x)
+  H3iv = H3iv_obj(qc, G, x)
   #H3v = H3v_obj(qc, G, x)
   #H3vi = H3vi_obj(qc, G, x)
   #H3vii = H3vii_obj(qc, G, x)
-  return H1 + H3i + H3ii # + H3iii + H3iv + H3v + H3vi + H3vii
+  return H1 + H3i + H3ii  + H3iii + H3iv #+ H3v + H3vi + H3vii
 
 def H1_obj(qc, G, x):
   # check all arcs traversed
@@ -388,7 +385,7 @@ def H3i_obj(qc, G, x):
     running_sum = running_sum + (sum_s_t - 1)**2
   return running_sum
 
-def H3ii_obj(qc, G, x):   
+def H3ii_obj(qc, G, x):  
   # No incoming arcs to origin at time 0 for each agent 
   running_sum = 0
   for j, agent_o_d in enumerate(qc.origin_destination_tuples):
@@ -398,12 +395,11 @@ def H3ii_obj(qc, G, x):
   return running_sum
 
 def H3iii_obj(qc, G, x):
-  # Exactly one incoming arc *to destination* at time n for each agent 
+  # Exactly one incoming arc *to destination* at time n for each agent
   running_sum = 0
   for j, agent_o_d in enumerate(qc.origin_destination_tuples):
     destination = agent_o_d[1]
-    i = qc.num_timesteps-1
-    sum_s_t = sum_s_t_obj(qc, x, i, j, fix_terminal=destination)
+    sum_s_t = sum_s_t_obj(qc, x, j, fix_terminal=destination)
     running_sum = running_sum + (sum_s_t - 1)**2
   return running_sum
 
@@ -412,8 +408,7 @@ def H3iv_obj(qc, G, x):
   running_sum = 0
   for j, agent_o_d in enumerate(qc.origin_destination_tuples):
     destination = agent_o_d[1]
-    i = qc.num_timesteps - 1
-    sum_s_t = sum_s_t_obj(qc, x, i, j, fix_source=destination)
+    sum_s_t = sum_s_t_obj(qc, x, j, fix_source=destination)
     running_sum = running_sum + sum_s_t 
   return running_sum
 
