@@ -221,11 +221,7 @@ def get_H3vi_vehicle_routing(qc, G, gamma):
       for v in G.nodes:
         exclusion_dict_origin = {'s':'None', 't':origin}
         exclusion_dict_dest = {'s':'None', 't':destination}
-        try:
-          sum_s_t_sparse_pauli = get_sum_s_t(qc, j, exclusion_dicts=[exclusion_dict_origin, exclusion_dict_dest], fix_source='None', fix_terminal=v)
-        except:
-          import pdb
-          pdb.set_trace()
+        sum_s_t_sparse_pauli = get_sum_s_t(qc, j, exclusion_dicts=[exclusion_dict_origin, exclusion_dict_dest], fix_source='None', fix_terminal=v)
   
 
         new_term = (sum_s_t_sparse_pauli.simplify() - sparse_pauli_I).compose(sum_s_t_sparse_pauli)
@@ -278,8 +274,9 @@ def get_sum_s_t(qc, j, exclusion_dicts='None', fix_source='None', fix_terminal='
     pauli_string_I = 'I'*total_num_qubits
     sparse_pauli_I = SparsePauliOp([pauli_string_I], np.array([1]))
     sparse_pauli_result = SparsePauliOp([pauli_string_I], np.array([1]))
-    import pdb
-    pdb.set_trace()
+    if j==1:
+      import pdb
+      pdb.set_trace()
     for tuple_ix, s_t in enumerate(qc.s_t_tuples):
       s = s_t[0]
       t = s_t[1]
