@@ -353,10 +353,10 @@ def boolean_obj_vehicle_routing(qc, G, x):
   H3ii = H3ii_obj(qc, G, x)
   H3iii = H3iii_obj(qc, G, x)
   H3iv = H3iv_obj(qc, G, x)
-  #H3v = H3v_obj(qc, G, x)
+  H3v = H3v_obj(qc, G, x)
   #H3vi = H3vi_obj(qc, G, x)
   #H3vii = H3vii_obj(qc, G, x)
-  return H1 + H3i + H3ii  + H3iii + H3iv #+ H3v + H3vi + H3vii
+  return H1 + H3i + H3ii  + H3iii + H3iv + H3v #+ H3vi + H3vii
 
 def H1_obj(qc, G, x):
   # check all arcs traversed
@@ -397,7 +397,7 @@ def H3iii_obj(qc, G, x):
   return running_sum
 
 def H3iv_obj(qc, G, x):
-  # No outgoing arcs from destination at time n-1 for each agent 
+  # No outgoing arcs from destination for each agent 
   running_sum = 0
   for j, agent_o_d in enumerate(qc.origin_destination_tuples):
     destination = agent_o_d[1]
@@ -411,17 +411,10 @@ def H3v_obj(qc, G, x):
   for j, agent_o_d in enumerate(qc.origin_destination_tuples):
     origin = agent_o_d[0]
     destination = agent_o_d[1]
-    for i in range(qc.num_timesteps):
-      for v in G.nodes:
-        if i==0:
-          exclusion_dict_origin = {'i':0, 's':origin, 't':'None'}
-          sum_s_t = sum_s_t_obj(qc, x, i, j, exclusion_dicts=[exclusion_dict_origin], fix_source=v, fix_terminal='None')
-
-        elif i==qc.num_timesteps - 1:
-          exclusion_dict_dest = {'i':i, 's':destination, 't':'None'}
-          sum_s_t = sum_s_t_obj(qc, x, i, j, exclusion_dicts=[exclusion_dict_dest], fix_source=v, fix_terminal='None')
-        else:
-          sum_s_t = sum_s_t_obj(qc, x, i, j, exclusion_dicts='None', fix_source=v, fix_terminal='None')
+    for v in G.nodes:
+        exclusion_dict_origin = {'s':origin, 't':'None'}
+        exclusion_dict_dest = {'s':destination, 't':'None'}
+        sum_s_t = sum_s_t_obj(qc, x, j, exclusion_dicts=[exclusion_dict_origin, exclusion_dict_dest], fix_source=v, fix_terminal='None')
 
         running_sum = running_sum + (sum_s_t - 1)*sum_s_t
   return running_sum
@@ -490,7 +483,7 @@ def sum_s_t_obj(qc, x, j, exclusion_dicts='None', fix_source='None', fix_termina
 
       # check for exclusions
       if exclusion_dicts!='None':
-        continue_flag = check_exclusions(i,s,t,exclusion_dicts)
+        continue_flag = check_exclusions(s,t,exclusion_dicts)
         if continue_flag:
           continue
 
