@@ -52,17 +52,13 @@ def qc_circuit_vehicle_routing(G):
     # number of timesteps corresponds to number vertices visited
     # TODO:  set = number of edges, for now, just 2 arcs
     num_arcs = len(G.edges)
-    num_timesteps = num_arcs
     num_agents = 1
-    #num_timesteps = 6
-    #num_agents = 2
 
-    num_qubits = (num_arcs*num_timesteps)*num_agents
+    num_qubits = num_arcs*num_agents
     num_classical = num_qubits
     qc = QuantumCircuit(num_qubits, num_classical)
 
     qc.num_agents = num_agents
-    qc.num_timesteps = num_timesteps
     qc.num_arcs = num_arcs
     qc.num_classical = num_classical
     qc.num_vertices = num_vertices
@@ -71,18 +67,6 @@ def qc_circuit_vehicle_routing(G):
     qc.s_t_tuples = list(G.edges)
     qc.origin_destination_tuples = G.origin_destination_tuples
     return qc
-
-
-def generate_s_t_tuples(adjacency):
-    s_t_tuples = []
-    num_rows_num_cols = np.shape(adjacency)
-    num_rows = num_rows_num_cols[0]
-    num_cols = num_rows_num_cols[1]
-    for s in range(num_rows):
-        for t in range(num_cols):
-            if adjacency[s,t]:
-                s_t_tuples.append((s,t))
-    return s_t_tuples
 
 
 def get_s_t_ix(s_t_tuples, s, t):
@@ -95,28 +79,23 @@ def append_x_term(qc, q1, beta):
     qc.rx(beta, q1)
     return qc
 
-
 def get_mixer_operator_circuit(qc, beta):
-    # apply mixer only to solution qubits and ancilla qubits
     for n in range(qc.num_qubits):
         qc = append_x_term(qc, n, beta)
     return qc
 
-
 def get_cost_operator_circuit(qc, G, gamma):
     sparse_pauli_H1 = get_H1_vehicle_routing(qc, G, gamma)
-    sparse_pauli_H2 = get_H2_vehicle_routing(qc, G, gamma)
     sparse_pauli_H3i = get_H3i_vehicle_routing(qc, G, gamma)
     sparse_pauli_H3ii = get_H3ii_vehicle_routing(qc, G, gamma)
-    sparse_pauli_H3iii = get_H3iii_vehicle_routing(qc, G, gamma)
-    sparse_pauli_H3iv = get_H3iv_vehicle_routing(qc, G, gamma)
-    sparse_pauli_H3v = get_H3v_vehicle_routing(qc, G, gamma)
-    sparse_pauli_H3vi = get_H3vi_vehicle_routing(qc, G, gamma)
-    sparse_pauli_H3vii = get_H3vii_vehicle_routing(qc, G, gamma)
+    #sparse_pauli_H3iii = get_H3iii_vehicle_routing(qc, G, gamma)
+    #sparse_pauli_H3iv = get_H3iv_vehicle_routing(qc, G, gamma)
+    #sparse_pauli_H3v = get_H3v_vehicle_routing(qc, G, gamma)
+    #sparse_pauli_H3vi = get_H3vi_vehicle_routing(qc, G, gamma)
+    #sparse_pauli_H3vii = get_H3vii_vehicle_routing(qc, G, gamma)
 
     # Here we can add penalties for the different constraints
-    #sparse_pauli_result = sparse_pauli_H1 + sparse_pauli_H2 + sparse_pauli_H3i + sparse_pauli_H3ii + sparse_pauli_H3iii #+ sparse_pauli_H3iv + sparse_pauli_H3v + sparse_pauli_H3vi + sparse_pauli_H3vii
-    sparse_pauli_result = sparse_pauli_H1 + sparse_pauli_H2 + sparse_pauli_H3i + sparse_pauli_H3ii + sparse_pauli_H3iii + sparse_pauli_H3iv + sparse_pauli_H3v + sparse_pauli_H3vi + sparse_pauli_H3vii
+    sparse_pauli_result = sparse_pauli_H1 + sparse_pauli_H3i + sparse_pauli_H3ii + sparse_pauli_H3iii + sparse_pauli_H3iv + sparse_pauli_H3v + sparse_pauli_H3vi + sparse_pauli_H3vii
 
     sparse_evo = PauliEvolutionGate(sparse_pauli_result.simplify(), time=gamma)
     qc.append(sparse_evo, range(qc.num_qubits))    
@@ -131,28 +110,12 @@ def get_H1_vehicle_routing(qc, G, gamma):
     sparse_pauli_result = SparsePauliOp([pauli_string_I], np.array([1]))
     for s,t in qc.s_t_tuples:
       sparse_pauli_I = SparsePauliOp([pauli_string_I], np.array([1]))
-      sparse_pauli_sum_i_j = get_sum_i_j(qc, s, t)
-      sparse_pauli_result_s_t = sparse_pauli_I - sparse_pauli_sum_i_j
+      sparse_pauli_sum_j = get_sum_j(qc, s, t)
+      sparse_pauli_result_s_t = sparse_pauli_I - sparse_pauli_sum_j
       sparse_pauli_result = sparse_pauli_result + sparse_pauli_result_s_t.compose(sparse_pauli_result_s_t)
 
-
     return sparse_pauli_result.simplify()
 
-def get_H2_vehicle_routing(qc, G, gamma):
-    total_num_qubits = qc.num_qubits
-    pauli_string_I = 'I'*total_num_qubits
-    sparse_pauli_I = SparsePauliOp([pauli_string_I], np.array([1]))
-
-    sparse_pauli_result = SparsePauliOp([pauli_string_I], np.array([1]))
-    for i in range(qc.num_timesteps):
-      for j in range(qc.num_agents):
-        sparse_pauli_I = SparsePauliOp([pauli_string_I], np.array([1]))
-        sparse_pauli_sum_s_t = get_sum_s_t(qc, i, j, exclusion_dicts='None', fix_source='None', fix_terminal='None') 
-
-        sparse_pauli_result_s_t = sparse_pauli_sum_s_t - sparse_pauli_I 
-        sparse_pauli_result =  sparse_pauli_result.simplify() + sparse_pauli_result_s_t.compose(sparse_pauli_sum_s_t)
-
-    return sparse_pauli_result.simplify()
 
 def get_H3i_vehicle_routing(qc, G, gamma):
     total_num_qubits = qc.num_qubits
@@ -165,8 +128,7 @@ def get_H3i_vehicle_routing(qc, G, gamma):
       origin = agent_o_d[0]
 
       # for each agent, fix its origin at time 0 from the summation
-      i = 0
-      sum_s_t_sparse_pauli = get_sum_s_t(qc, i, j, fix_source=origin)
+      sum_s_t_sparse_pauli = get_sum_s_t(qc, j, fix_source=origin)
 
       new_term = sum_s_t_sparse_pauli - sparse_pauli_I
       sparse_pauli_result = sparse_pauli_result + new_term.compose(new_term)
@@ -180,12 +142,11 @@ def get_H3ii_vehicle_routing(qc, G, gamma):
 
     sparse_pauli_result = SparsePauliOp([pauli_string_I], np.array([1]))
     for j, agent_o_d in enumerate(qc.origin_destination_tuples):
-      # for each agent, ensure that exactly 1 outgoing arc from its origin is selected
+      # for each agent, no *incoming* arcs to origin
       origin = agent_o_d[0]
 
-      # for each agent, sum terminal=origin at time 0
-      i = 0
-      sum_s_t = get_sum_s_t(qc, i, j, fix_terminal=origin)
+      # for each agent, sum terminal=origin
+      sum_s_t = get_sum_s_t(qc, j, fix_terminal=origin)
 
       new_term = sum_s_t.simplify()
       sparse_pauli_result = sparse_pauli_result + new_term
@@ -314,25 +275,24 @@ def get_H3vii_vehicle_routing(qc, G, gamma):
 
     return sparse_pauli_result.simplify()
 
-def get_sum_i_j(qc, s, t):
+def get_sum_j(qc, s, t):
     total_num_qubits = qc.num_qubits
     pauli_string_I = 'I'*total_num_qubits
     sparse_pauli_I = SparsePauliOp([pauli_string_I], np.array([1]))
     sparse_pauli_result = SparsePauliOp([pauli_string_I], np.array([1]))
-    for i in range(qc.num_timesteps):
-      for j in range(qc.num_agents):
-        ix = get_ix(qc, i,j,s,t)
-        real_ix = total_num_qubits - ix - 1
-        pauli_string = pauli_string_I[:real_ix]+'Z' + pauli_string_I[(real_ix + 1):]
-        sparse_pauli_Z = SparsePauliOp([pauli_string], np.array([1]))
+    for j in range(qc.num_agents):
+      ix = get_ix(qc, j, s, t)
+      real_ix = total_num_qubits - ix - 1
+      pauli_string = pauli_string_I[:real_ix]+'Z' + pauli_string_I[(real_ix + 1):]
+      sparse_pauli_Z = SparsePauliOp([pauli_string], np.array([1]))
 
-        sparse_pauli_I = SparsePauliOp([pauli_string_I], np.array([1]))
-        sparse_pauli_Z = 0.5*(sparse_pauli_Z + sparse_pauli_I)
-        sparse_pauli_result = sparse_pauli_result.simplify() + sparse_pauli_Z
+      sparse_pauli_I = SparsePauliOp([pauli_string_I], np.array([1]))
+      sparse_pauli_Z = 0.5*(sparse_pauli_Z + sparse_pauli_I)
+      sparse_pauli_result = sparse_pauli_result.simplify() + sparse_pauli_Z
 
     return sparse_pauli_result.simplify()
    
-def get_sum_s_t(qc, i, j, exclusion_dicts='None', fix_source='None', fix_terminal='None'):
+def get_sum_s_t(qc, j, exclusion_dicts='None', fix_source='None', fix_terminal='None'):
     # exclude_o could be a tuple
     total_num_qubits = qc.num_qubits
     pauli_string_I = 'I'*total_num_qubits
@@ -357,7 +317,7 @@ def get_sum_s_t(qc, i, j, exclusion_dicts='None', fix_source='None', fix_termina
           continue
 
       if (s,t) in qc.s_t_tuples: 
-        ix = get_ix(qc, i, j, s, t)
+        ix = get_ix(qc, j, s, t)
       else:
         continue
 
@@ -372,9 +332,9 @@ def get_sum_s_t(qc, i, j, exclusion_dicts='None', fix_source='None', fix_termina
     return sparse_pauli_result.simplify()
 
 
-def get_ix(qc, i, j, s, t): 
+def get_ix(qc, j, s, t): 
     arc_ix = get_s_t_ix(qc.s_t_tuples, s, t)
-    qubit_ix = qc.num_agents*qc.num_arcs*i + qc.num_arcs*j + arc_ix
+    qubit_ix = qc.num_arcs*j + arc_ix
     return qubit_ix
 
 

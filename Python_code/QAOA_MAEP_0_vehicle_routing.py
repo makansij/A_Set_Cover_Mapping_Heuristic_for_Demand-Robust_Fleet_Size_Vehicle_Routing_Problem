@@ -42,6 +42,7 @@ from qiskit.circuit import Parameter
 #G.add_edges_from([(0,1),(1,2),(0,2),(2,0)])
 #
 ## for each agent, need to know origin and destination.
+## origin and destination must not be equal
 ## these are in the order of the agents (same order as "j")
 #G.origin_destination_tuples=[(0,2)]
 
@@ -54,10 +55,8 @@ def qc_circuit_vehicle_routing(G):
     num_arcs = len(G.edges)
     num_timesteps = num_arcs
     num_agents = 1
-    #num_timesteps = 6
-    #num_agents = 2
 
-    num_qubits = (num_arcs*num_timesteps)*num_agents
+    num_qubits = (num_arcs*num_agents)
     num_classical = num_qubits
     qc = QuantumCircuit(num_qubits, num_classical)
 
@@ -180,7 +179,7 @@ def get_H3ii_vehicle_routing(qc, G, gamma):
 
     sparse_pauli_result = SparsePauliOp([pauli_string_I], np.array([1]))
     for j, agent_o_d in enumerate(qc.origin_destination_tuples):
-      # for each agent, ensure that exactly 1 outgoing arc from its origin is selected
+      # for each agent, ensure that there are no incoming arcs to origin
       origin = agent_o_d[0]
 
       # for each agent, sum terminal=origin at time 0
