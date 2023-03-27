@@ -115,6 +115,7 @@ def get_cost_operator_circuit(qc, G, gamma):
     sparse_pauli_H3vii = get_H3vii_vehicle_routing(qc, G, gamma)
 
     # Here we can add penalties for the different constraints
+    #sparse_pauli_result = sparse_pauli_H1 + sparse_pauli_H2 + sparse_pauli_H3i + sparse_pauli_H3ii + sparse_pauli_H3iii #+ sparse_pauli_H3iv + sparse_pauli_H3v + sparse_pauli_H3vi + sparse_pauli_H3vii
     sparse_pauli_result = sparse_pauli_H1 + sparse_pauli_H2 + sparse_pauli_H3i + sparse_pauli_H3ii + sparse_pauli_H3iii + sparse_pauli_H3iv + sparse_pauli_H3v + sparse_pauli_H3vi + sparse_pauli_H3vii
 
     sparse_evo = PauliEvolutionGate(sparse_pauli_result.simplify(), time=gamma)
@@ -292,22 +293,22 @@ def get_H3vii_vehicle_routing(qc, G, gamma):
     for j, agent_o_d in enumerate(qc.origin_destination_tuples):
       origin = agent_o_d[0]
       destination = agent_o_d[1]
-      for i in range(qc.num_timesteps):
+      for i in range(qc.num_timesteps-1):
         for v in G.nodes:
           if i==0:
             exclusion_dict_origin = {'i':0, 's':'None', 't':origin}
-            sum_s_t_curr_sparse_pauli = get_sum_s_t(qc, x, i, j, exclusion_dicts=[exclusion_dict_origin], fix_source='None', fix_terminal=v)
+            sum_s_t_curr_sparse_pauli = get_sum_s_t(qc, i, j, exclusion_dicts=[exclusion_dict_origin], fix_source='None', fix_terminal=v)
             exclusion_dict_origin = {'i':i+1, 's':origin, 't':'None'}
-            sum_s_t_next_sparse_pauli = get_sum_s_t(qc, x, i+1, j, exclusion_dicts=[exclusion_dict_origin], fix_source=v, fix_terminal='None')
+            sum_s_t_next_sparse_pauli = get_sum_s_t(qc, i+1, j, exclusion_dicts=[exclusion_dict_origin], fix_source=v, fix_terminal='None')
           # This is "i==qc.num_timesteps - 2" because we have "i+1" in the sum_s_t_next
           elif i==qc.num_timesteps - 2:
             exclusion_dict_dest = {'i':i, 's':destination, 't':'None'}
-            sum_s_t_curr_sparse_pauli = get_sum_s_t(qc, x, i, j, exclusion_dicts='None', fix_source='None', fix_terminal=v)
+            sum_s_t_curr_sparse_pauli = get_sum_s_t(qc, i, j, exclusion_dicts='None', fix_source='None', fix_terminal=v)
             exclusion_dict_dest = {'i':i+1, 's':'None', 't':destination}
-            sum_s_t_curr_sparse_pauli = get_sum_s_t(qc, x, i+1, j, exclusion_dicts=[exclusion_dict_dest], fix_source=v, fix_terminal='None')
+            sum_s_t_curr_sparse_pauli = get_sum_s_t(qc, i+1, j, exclusion_dicts=[exclusion_dict_dest], fix_source=v, fix_terminal='None')
           else:
-            sum_s_t_curr_sparse_pauli = get_sum_s_t(qc, x, i, j, exclusion_dicts='None', fix_source='None', fix_terminal=v)
-            sum_s_t_next_sparse_pauli = get_sum_s_t(qc, x, i+1, j, exclusion_dicts='None', fix_source=v, fix_terminal='None')
+            sum_s_t_curr_sparse_pauli = get_sum_s_t(qc, i, j, exclusion_dicts='None', fix_source='None', fix_terminal=v)
+            sum_s_t_next_sparse_pauli = get_sum_s_t(qc, i+1, j, exclusion_dicts='None', fix_source=v, fix_terminal='None')
   
             sparse_pauli_result = sparse_pauli_result.simplify() + (sum_s_t_curr_sparse_pauli - sum_s_t_next_sparse_pauli)
 
@@ -487,7 +488,7 @@ def H3v_obj(qc, G, x):
         else:
           sum_s_t = sum_s_t_obj(qc, x, i, j, exclusion_dicts='None', fix_source=v, fix_terminal='None')
 
-          running_sum = running_sum + (sum_s_t - 1)*sum_s_t
+        running_sum = running_sum + (sum_s_t - 1)*sum_s_t
   return running_sum
 
 def H3vi_obj(qc, G, x):
@@ -508,7 +509,7 @@ def H3vi_obj(qc, G, x):
         else:
           sum_s_t = sum_s_t_obj(qc, x, i, j, exclusion_dicts='None', fix_source='None', fix_terminal=v)
 
-          running_sum = running_sum + (sum_s_t - 1)*sum_s_t
+        running_sum = running_sum + (sum_s_t - 1)*sum_s_t
   return running_sum
 
 def H3vii_obj(qc, G, x):
@@ -534,7 +535,7 @@ def H3vii_obj(qc, G, x):
           sum_s_t_curr = sum_s_t_obj(qc, x, i, j, exclusion_dicts='None', fix_source='None', fix_terminal=v)
           sum_s_t_next = sum_s_t_obj(qc, x, i+1, j, exclusion_dicts='None', fix_source=v, fix_terminal='None')
 
-          running_sum = running_sum + (sum_s_t_curr - sum_s_t_next)
+        running_sum = running_sum + (sum_s_t_curr - sum_s_t_next)
   return running_sum
 
 def sum_s_t_obj(qc, x, i, j, exclusion_dicts='None', fix_source='None', fix_terminal='None'):
