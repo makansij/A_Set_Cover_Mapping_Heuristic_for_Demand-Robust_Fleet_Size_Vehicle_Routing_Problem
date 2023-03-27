@@ -199,20 +199,13 @@ def get_H3v_vehicle_routing(qc, G, gamma):
     for j, agent_o_d in enumerate(qc.origin_destination_tuples):
       origin = agent_o_d[0]
       destination = agent_o_d[1]
-      for i in range(qc.num_timesteps):
-        for v in G.nodes:
-          if i==0:
-            exclusion_dict_origin = {'i':0, 's':origin, 't':'None'}
-            sum_s_t_sparse_pauli = get_sum_s_t(qc, i, j, exclusion_dicts=[exclusion_dict_origin], fix_source=v, fix_terminal='None')
-  
-          elif i==qc.num_timesteps - 1:
-            exclusion_dict_dest = {'i':i, 's':destination, 't':'None'}
-            sum_s_t_sparse_pauli = get_sum_s_t(qc, i, j, exclusion_dicts=[exclusion_dict_dest], fix_source=v, fix_terminal='None')
-          else:
-            sum_s_t_sparse_pauli = get_sum_s_t(qc, i, j, exclusion_dicts='None', fix_source=v, fix_terminal='None')
+      for v in G.nodes:
+        exclusion_dict_origin = {'s':origin, 't':'None'}
+        exclusion_dict_dest = {'s':destination, 't':'None'}
+        sum_s_t_sparse_pauli = get_sum_s_t(qc, j, exclusion_dicts=[exclusion_dict_origin, exclusion_dict_dest], fix_source=v, fix_terminal='None')
 
-          new_term = (sum_s_t_sparse_pauli.simplify() - sparse_pauli_I).compose(sum_s_t_sparse_pauli)
-          sparse_pauli_result = sparse_pauli_result + new_term
+        new_term = (sum_s_t_sparse_pauli.simplify() - sparse_pauli_I).compose(sum_s_t_sparse_pauli)
+        sparse_pauli_result = sparse_pauli_result + new_term
 
     return sparse_pauli_result.simplify()
 
@@ -309,7 +302,7 @@ def get_sum_s_t(qc, j, exclusion_dicts='None', fix_source='None', fix_terminal='
 
       # check for exclusions
       if exclusion_dicts!='None':
-        continue_flag = check_exclusions(i, s, t, exclusion_dicts)
+        continue_flag = check_exclusions(s, t, exclusion_dicts)
         if continue_flag:
           continue
 
@@ -509,19 +502,18 @@ def sum_s_t_obj(qc, x, j, exclusion_dicts='None', fix_source='None', fix_termina
       running_sum_s_t = running_sum_s_t + int(x[ix]) 
     return running_sum_s_t
 
-def check_exclusions(i, s, t, exclusion_dicts):
+def check_exclusions(s, t, exclusion_dicts):
   continue_flag=False
   for exclusion_dict in exclusion_dicts:
-    exclude_i = exclusion_dict['i']    
     exclude_s = exclusion_dict['s']    
     exclude_t = exclusion_dict['t']    
     if exclude_s!='None': 
-      if all([i==exclude_i, s==exclude_s]):
+      if s==exclude_s:
         continue_flag=True
         return continue_flag
 
     if exclude_t!='None': 
-      if all([i==exclude_i, t==exclude_t]):
+      if t==exclude_t:
         continue_flag=True
         return continue_flag
   return continue_flag
