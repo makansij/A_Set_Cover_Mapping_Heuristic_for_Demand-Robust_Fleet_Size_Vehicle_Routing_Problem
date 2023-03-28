@@ -302,7 +302,7 @@ def get_H3vii_vehicle_routing(qc, G, gamma):
           # This is "i==qc.num_timesteps - 2" because we have "i+1" in the sum_s_t_next
           elif i==qc.num_timesteps - 2:
             exclusion_dict_dest = {'i':i, 's':destination, 't':'None'}
-            sum_s_t_curr_sparse_pauli = get_sum_s_t(qc, i, j, exclusion_dicts='None', fix_source='None', fix_terminal=v)
+            sum_s_t_curr_sparse_pauli = get_sum_s_t(qc, i, j, exclusion_dicts=[exclusion_dict_dest], fix_source='None', fix_terminal=v)
             exclusion_dict_dest = {'i':i+1, 's':'None', 't':destination}
             sum_s_t_curr_sparse_pauli = get_sum_s_t(qc, i+1, j, exclusion_dicts=[exclusion_dict_dest], fix_source=v, fix_terminal='None')
           else:
@@ -407,6 +407,27 @@ def boolean_obj_vehicle_routing(qc, G, x):
   H3vi = H3vi_obj(qc, G, x)
   H3vii = H3vii_obj(qc, G, x)
   return H1 + H2 + H3i + H3ii + H3iii + H3iv + H3v + H3vi + H3vii
+
+def is_feasible_boolean_obj_vehicle_routing(qc, G, x):
+  H2 = H2_obj(qc, G, x)
+  H3i = H3i_obj(qc, G, x)
+  H3ii = H3ii_obj(qc, G, x)
+  H3iii = H3iii_obj(qc, G, x)
+  H3iv = H3iv_obj(qc, G, x)
+  H3v = H3v_obj(qc, G, x)
+  H3vi = H3vi_obj(qc, G, x)
+  H3vii = H3vii_obj(qc, G, x)
+  is_feasible = H2 + H3i + H3ii + H3iii + H3iv + H3v + H3vi + H3vii
+  if is_feasible==0:
+    return True
+  return False
+
+def is_optimal_boolean_obj_vehicle_routing(qc, G, x):
+  H1 = H1_obj(qc, G, x)
+  if H1==0:
+    return True
+  return False
+
 
 def H1_obj(qc, G, x):
   # check all arcs traversed
@@ -527,13 +548,12 @@ def H3vii_obj(qc, G, x):
         # This is "i==qc.num_timesteps - 2" because we have "i+1" in the sum_s_t_next
         elif i==qc.num_timesteps - 2:
           exclusion_dict_dest = {'i':i, 's':destination, 't':'None'}
-          sum_s_t_curr = sum_s_t_obj(qc, x, i, j, exclusion_dicts='None', fix_source='None', fix_terminal=v)
+          sum_s_t_curr = sum_s_t_obj(qc, x, i, j, exclusion_dicts=[exclusion_dict_dest], fix_source='None', fix_terminal=v)
           exclusion_dict_dest = {'i':i+1, 's':'None', 't':destination}
           sum_s_t_next = sum_s_t_obj(qc, x, i+1, j, exclusion_dicts=[exclusion_dict_dest], fix_source=v, fix_terminal='None')
         else:
           sum_s_t_curr = sum_s_t_obj(qc, x, i, j, exclusion_dicts='None', fix_source='None', fix_terminal=v)
           sum_s_t_next = sum_s_t_obj(qc, x, i+1, j, exclusion_dicts='None', fix_source=v, fix_terminal='None')
-
         running_sum = running_sum + (sum_s_t_curr - sum_s_t_next)
   return running_sum
 
