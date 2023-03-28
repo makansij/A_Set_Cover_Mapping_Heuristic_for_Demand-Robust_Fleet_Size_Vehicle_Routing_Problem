@@ -247,7 +247,7 @@ def get_H3vii_vehicle_routing(qc, G, gamma):
         exclusion_dict_dest = {'s':destination, 't':'None'}
         sum_s_t_outgoing_sparse_pauli = get_sum_s_t(qc, j, exclusion_dicts=[exclusion_dict_origin, exclusion_dict_dest], fix_source=v, fix_terminal='None')
 
-        sparse_pauli_result = sparse_pauli_result.simplify() + (sum_s_t_incoming_sparse_pauli - sum_s_t_outgoing_sparse_pauli)
+        sparse_pauli_result = sparse_pauli_result.simplify() + (sum_s_t_incoming_sparse_pauli - sum_s_t_outgoing_sparse_pauli).compose(sum_s_t_incoming_sparse_pauli - sum_s_t_outgoing_sparse_pauli)
 
     return sparse_pauli_result.simplify()
 
@@ -317,7 +317,7 @@ def get_ix(qc, j, s, t):
 def get_qaoa_circuit(G, beta, gamma):
     assert(len(beta) == len(gamma))
     p = len(beta) # infering number of QAOA steps from the parameters passed
-    qc = qc_circuit_vehicle_routing(G, )
+    qc = qc_circuit_vehicle_routing(G)
     qc.barrier()
     # second, apply p alternating operators
     for i in range(p):
@@ -343,6 +343,25 @@ def boolean_obj_vehicle_routing(qc, G, x):
   H3vi = H3vi_obj(qc, G, x)
   H3vii = H3vii_obj(qc, G, x)
   return H1 + H3i + H3ii  + H3iii + H3iv + H3v + H3vi + H3vii
+
+def is_feasible_boolean_obj_vehicle_routing_3_4_wo_time(qc, G, x):
+  H3i = H3i_obj(qc, G, x)
+  H3ii = H3ii_obj(qc, G, x)
+  H3iii = H3iii_obj(qc, G, x)
+  H3iv = H3iv_obj(qc, G, x)
+  H3v = H3v_obj(qc, G, x)
+  H3vi = H3vi_obj(qc, G, x)
+  H3vii = H3vii_obj(qc, G, x)
+  is_feasible = H3i + H3ii + H3iii + H3iv + H3v + H3vi + H3vii
+  if is_feasible==0:
+    return True
+  return False
+
+def is_optimal_boolean_obj_vehicle_routing_3_4_wo_time(qc, G, x):
+  H1 = H1_obj(qc, G, x)
+  if H1==2:
+    return True
+  return False
 
 def H1_obj(qc, G, x):
   # check all arcs traversed
@@ -434,7 +453,7 @@ def H3vii_obj(qc, G, x):
         exclusion_dict_dest = {'s':destination, 't':'None'}
         sum_s_t_outgoing = sum_s_t_obj(qc, x, j, exclusion_dicts=[exclusion_dict_origin, exclusion_dict_dest], fix_source=v, fix_terminal='None')
 
-        running_sum = running_sum + (sum_s_t_incoming - sum_s_t_outgoing)
+        running_sum = running_sum + (sum_s_t_incoming - sum_s_t_outgoing)**2
   return running_sum
 
 def sum_s_t_obj(qc, x, j, exclusion_dicts='None', fix_source='None', fix_terminal='None'):
