@@ -344,7 +344,7 @@ def boolean_obj_vehicle_routing(qc, G, x):
   H3vii = H3vii_obj(qc, G, x)
   return H1 + H3i + H3ii  + H3iii + H3iv + H3v + H3vi + H3vii
 
-def is_feasible_boolean_obj_vehicle_routing_3_4_wo_time(qc, G, x):
+def is_feasible_boolean_obj_vehicle_routing_wo_time(qc, G, x):
   H3i = H3i_obj(qc, G, x)
   H3ii = H3ii_obj(qc, G, x)
   H3iii = H3iii_obj(qc, G, x)
@@ -354,12 +354,6 @@ def is_feasible_boolean_obj_vehicle_routing_3_4_wo_time(qc, G, x):
   H3vii = H3vii_obj(qc, G, x)
   is_feasible = H3i + H3ii + H3iii + H3iv + H3v + H3vi + H3vii
   if is_feasible==0:
-    return True
-  return False
-
-def is_optimal_boolean_obj_vehicle_routing_3_4_wo_time(qc, G, x):
-  H1 = H1_obj(qc, G, x)
-  if H1==2:
     return True
   return False
 
