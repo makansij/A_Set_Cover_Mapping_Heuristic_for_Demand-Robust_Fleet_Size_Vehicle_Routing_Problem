@@ -95,7 +95,7 @@ def get_cost_operator_circuit(qc, G, gamma):
     sparse_pauli_H3vii = get_H3vii_vehicle_routing(qc, G, gamma)
 
     # Here we can add penalties for the different constraints
-    sparse_pauli_result = sparse_pauli_H1 + sparse_pauli_H3i + sparse_pauli_H3ii + sparse_pauli_H3iii + sparse_pauli_H3iv + sparse_pauli_H3v + sparse_pauli_H3vi + sparse_pauli_H3vii
+    sparse_pauli_result = sparse_pauli_H1 + G.penalty*(sparse_pauli_H3i + sparse_pauli_H3ii + sparse_pauli_H3iii + sparse_pauli_H3iv + sparse_pauli_H3v + sparse_pauli_H3vi + sparse_pauli_H3vii)
 
     sparse_evo = PauliEvolutionGate(sparse_pauli_result.simplify(), time=gamma)
     qc.append(sparse_evo, range(qc.num_qubits))    
@@ -333,7 +333,7 @@ def get_qaoa_circuit(G, beta, gamma):
     return qc
 
 
-def boolean_obj_vehicle_routing(qc, G, x):
+def boolean_obj_vehicle_routing(qc, G, x, penalty):
   H1 = H1_obj(qc, G, x)
   H3i = H3i_obj(qc, G, x)
   H3ii = H3ii_obj(qc, G, x)
@@ -342,7 +342,7 @@ def boolean_obj_vehicle_routing(qc, G, x):
   H3v = H3v_obj(qc, G, x)
   H3vi = H3vi_obj(qc, G, x)
   H3vii = H3vii_obj(qc, G, x)
-  return H1 + H3i + H3ii  + H3iii + H3iv + H3v + H3vi + H3vii
+  return H1 + penalty*(H3i + H3ii  + H3iii + H3iv + H3v + H3vi + H3vii)
 
 def is_feasible_boolean_obj_vehicle_routing_wo_time(qc, G, x):
   H3i = H3i_obj(qc, G, x)
@@ -505,8 +505,9 @@ def sum_j_obj(qc, x, s, t):
 def compute_energy(qc, G, counts):
     energy = 0
     total_counts = 0
+    penalty = G.penalty
     for meas, meas_count in counts.items():
-        obj_for_meas = boolean_obj_vehicle_routing(qc, G, meas)
+        obj_for_meas = boolean_obj_vehicle_routing(qc, G, meas, penalty)
         energy += obj_for_meas * meas_count
         total_counts += meas_count
     return energy / total_counts
