@@ -309,7 +309,7 @@ def get_H3vii_vehicle_routing(qc, G, gamma):
             sum_s_t_curr_sparse_pauli = get_sum_s_t(qc, i, j, exclusion_dicts='None', fix_source='None', fix_terminal=v)
             sum_s_t_next_sparse_pauli = get_sum_s_t(qc, i+1, j, exclusion_dicts='None', fix_source=v, fix_terminal='None')
   
-          sparse_pauli_result = sparse_pauli_result.simplify() + (sum_s_t_curr_sparse_pauli - sum_s_t_next_sparse_pauli)
+          sparse_pauli_result = sparse_pauli_result.simplify() + (sum_s_t_curr_sparse_pauli - sum_s_t_next_sparse_pauli).compose(sum_s_t_curr_sparse_pauli - sum_s_t_next_sparse_pauli)
 
     return sparse_pauli_result.simplify()
 
@@ -554,7 +554,7 @@ def H3vii_obj(qc, G, x):
         else:
           sum_s_t_curr = sum_s_t_obj(qc, x, i, j, exclusion_dicts='None', fix_source='None', fix_terminal=v)
           sum_s_t_next = sum_s_t_obj(qc, x, i+1, j, exclusion_dicts='None', fix_source=v, fix_terminal='None')
-        running_sum = running_sum + (sum_s_t_curr - sum_s_t_next)
+        running_sum = running_sum + (sum_s_t_curr - sum_s_t_next)**2
   return running_sum
 
 def sum_s_t_obj(qc, x, i, j, exclusion_dicts='None', fix_source='None', fix_terminal='None'):
