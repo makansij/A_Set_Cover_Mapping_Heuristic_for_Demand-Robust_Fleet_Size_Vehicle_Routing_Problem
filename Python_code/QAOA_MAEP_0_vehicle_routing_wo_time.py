@@ -555,9 +555,9 @@ def get_counts(G, res_sample, p):
 
 def get_optimal_solution_dicts():
     # enumerate all possible optimal bitstrings 
-    optimal_solution_dict1={'100010001':1}
-    optimal_solution_dict2={'010001100':1}
-    optimal_solution_dict3={'001100010':1}
+    optimal_solution_dict1={'1000':1}
+    optimal_solution_dict2={'0010':1}
+    optimal_solution_dict3={'1010':1}
     return optimal_solution_dict1, optimal_solution_dict2, optimal_solution_dict3
 
 

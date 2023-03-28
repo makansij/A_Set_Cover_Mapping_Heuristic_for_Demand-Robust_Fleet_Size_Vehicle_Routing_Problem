@@ -115,6 +115,12 @@ for G in scenarios:
         with open(directory+'maep_0_vehicle_routing_res_sample_p='+str(p)+'_i='+str(i)+'_maxiter='+str(maxiter)+'_H3vii_'+network_name+'_'+str(name)+'.pickle', 'wb') as file_:
             cloudpickle.dump(results, file_)
         
+      # get success probability using the parameters found previously
+      optimal_solution_dicts = get_optimal_solution_dicts()
+      success_prob = get_success_prob(G, res_sample, optimal_solution_dicts, p)
+      # save success probability
+      with open(directory+"feasible_prob_p="+str(p)+"_i="+str(i)+".pickle", "wb") as file_:
+          cloudpickle.dump(success_prob, file_)
+      Success_prob_p += [success_prob]
 
- 
 
