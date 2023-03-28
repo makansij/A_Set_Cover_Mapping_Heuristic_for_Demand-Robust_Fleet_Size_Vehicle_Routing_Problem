@@ -58,7 +58,7 @@ for p in p_values:
         res_sample = run_qaoa(G, p)
         maxiter=60*p
         # pickle the res_sample
-        with open('maep_0_vehicle_routing_res_sample_p='+str(p)+'_maxiter='+str(maxiter)+'_H3vii_'+network_name+'_wo_time_single_agent'+'.pickle', 'wb') as file_:
+        with open(directory+'maep_0_vehicle_routing_res_sample_p='+str(p)+'_i='+str(i)+'_maxiter='+str(maxiter)+'_H3vii_'+network_name+'_wo_time_single_agent'+'.pickle', 'wb') as file_:
             cloudpickle.dump(res_sample, file_)
         print('get the histogram of the counts')
         counts = get_counts(G, res_sample, p)
