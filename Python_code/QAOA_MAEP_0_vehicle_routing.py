@@ -54,9 +54,9 @@ def qc_circuit_vehicle_routing(G):
     # TODO:  set = number of edges, for now, just 2 arcs
     num_arcs = len(G.edges)
     num_timesteps = num_arcs
-    num_agents = 1
+    num_agents = len(G.origin_destination_tuples)
 
-    num_qubits = (num_arcs*num_agents)
+    num_qubits = (num_arcs*num_arcs*num_agents)
     num_classical = num_qubits
     qc = QuantumCircuit(num_qubits, num_classical)
 

@@ -52,7 +52,7 @@ def qc_circuit_vehicle_routing(G):
     # number of timesteps corresponds to number vertices visited
     # TODO:  set = number of edges, for now, just 2 arcs
     num_arcs = len(G.edges)
-    num_agents = 1
+    num_agents = len(G.origin_destination_tuples)
 
     num_qubits = num_arcs*num_agents
     num_classical = num_qubits
@@ -274,9 +274,6 @@ def get_sum_s_t(qc, j, exclusion_dicts='None', fix_source='None', fix_terminal='
     pauli_string_I = 'I'*total_num_qubits
     sparse_pauli_I = SparsePauliOp([pauli_string_I], np.array([1]))
     sparse_pauli_result = SparsePauliOp([pauli_string_I], np.array([1]))
-    if j==1:
-      import pdb
-      pdb.set_trace()
     for tuple_ix, s_t in enumerate(qc.s_t_tuples):
       s = s_t[0]
       t = s_t[1]
@@ -344,8 +341,8 @@ def boolean_obj_vehicle_routing(qc, G, x):
   H3iv = H3iv_obj(qc, G, x)
   H3v = H3v_obj(qc, G, x)
   H3vi = H3vi_obj(qc, G, x)
-  #H3vii = H3vii_obj(qc, G, x)
-  return H1 + H3i + H3ii  + H3iii + H3iv + H3v + H3vi #+ H3vii
+  H3vii = H3vii_obj(qc, G, x)
+  return H1 + H3i + H3ii  + H3iii + H3iv + H3v + H3vi + H3vii
 
 def H1_obj(qc, G, x):
   # check all arcs traversed
@@ -428,24 +425,16 @@ def H3vii_obj(qc, G, x):
   for j, agent_o_d in enumerate(qc.origin_destination_tuples):
     origin = agent_o_d[0]
     destination = agent_o_d[1]
-    for i in range(qc.num_timesteps-1):
-      for v in G.nodes:
-        if i==0:
-          exclusion_dict_origin = {'i':0, 's':'None', 't':origin}
-          sum_s_t_curr = sum_s_t_obj(qc, x, i, j, exclusion_dicts=[exclusion_dict_origin], fix_source='None', fix_terminal=v)
-          exclusion_dict_origin = {'i':i+1, 's':origin, 't':'None'}
-          sum_s_t_next = sum_s_t_obj(qc, x, i+1, j, exclusion_dicts=[exclusion_dict_origin], fix_source=v, fix_terminal='None')
-        # This is "i==qc.num_timesteps - 2" because we have "i+1" in the sum_s_t_next
-        elif i==qc.num_timesteps - 2:
-          exclusion_dict_dest = {'i':i, 's':destination, 't':'None'}
-          sum_s_t_curr = sum_s_t_obj(qc, x, i, j, exclusion_dicts='None', fix_source='None', fix_terminal=v)
-          exclusion_dict_dest = {'i':i+1, 's':'None', 't':destination}
-          sum_s_t_next = sum_s_t_obj(qc, x, i+1, j, exclusion_dicts=[exclusion_dict_dest], fix_source=v, fix_terminal='None')
-        else:
-          sum_s_t_curr = sum_s_t_obj(qc, x, i, j, exclusion_dicts='None', fix_source='None', fix_terminal=v)
-          sum_s_t_next = sum_s_t_obj(qc, x, i+1, j, exclusion_dicts='None', fix_source=v, fix_terminal='None')
+    for v in G.nodes:
+        exclusion_dict_origin = {'s':'None', 't':origin}
+        exclusion_dict_dest = {'s':'None', 't':destination}
+        sum_s_t_incoming = sum_s_t_obj(qc, x, j, exclusion_dicts=[exclusion_dict_origin, exclusion_dict_dest], fix_source='None', fix_terminal=v)
+       
+        exclusion_dict_origin = {'s':origin, 't':'None'}
+        exclusion_dict_dest = {'s':destination, 't':'None'}
+        sum_s_t_outgoing = sum_s_t_obj(qc, x, j, exclusion_dicts=[exclusion_dict_origin, exclusion_dict_dest], fix_source=v, fix_terminal='None')
 
-        running_sum = running_sum + (sum_s_t_curr - sum_s_t_next)
+        running_sum = running_sum + (sum_s_t_incoming - sum_s_t_outgoing)
   return running_sum
 
 def sum_s_t_obj(qc, x, j, exclusion_dicts='None', fix_source='None', fix_terminal='None'):
