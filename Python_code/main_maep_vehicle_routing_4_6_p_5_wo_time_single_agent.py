@@ -39,10 +39,15 @@ G.add_nodes_from([0,1,2,3])
 G.add_edges_from([(0,1),(1,2),(2,3),(3,0),(0,2),(2,0)])        
 nx.draw(G, with_labels=True, alpha=0.8, node_size=500)
 G.origin_destination_tuples=[(0,3)]
+G.penalty=1
 network_name=str(len(G.nodes))+'_'+str(len(G.edges))
 qc=qc_circuit_vehicle_routing(G)
 
-directory = 'vehicle_routing_'+network_name+'_wo_time_single_agent'+'/'
+
+if G.penalty!=1:
+  directory = 'vehicle_routing_'+network_name+'_wo_time_single_agent_penalty'+'/'
+else:
+  directory = 'vehicle_routing_'+network_name+'_wo_time_single_agent'+'/'
 
 #N = 5
 #p_values = [10, 5, 1]

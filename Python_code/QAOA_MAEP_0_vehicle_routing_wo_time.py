@@ -333,7 +333,7 @@ def get_qaoa_circuit(G, beta, gamma):
     return qc
 
 
-def boolean_obj_vehicle_routing(qc, G, x, penalty):
+def boolean_obj_vehicle_routing(qc, G, x):
   H1 = H1_obj(qc, G, x)
   H3i = H3i_obj(qc, G, x)
   H3ii = H3ii_obj(qc, G, x)
@@ -342,7 +342,7 @@ def boolean_obj_vehicle_routing(qc, G, x, penalty):
   H3v = H3v_obj(qc, G, x)
   H3vi = H3vi_obj(qc, G, x)
   H3vii = H3vii_obj(qc, G, x)
-  return H1 + penalty*(H3i + H3ii  + H3iii + H3iv + H3v + H3vi + H3vii)
+  return H1 + G.penalty*(H3i + H3ii  + H3iii + H3iv + H3v + H3vi + H3vii)
 
 def is_feasible_boolean_obj_vehicle_routing_wo_time(qc, G, x):
   H3i = H3i_obj(qc, G, x)
@@ -505,9 +505,8 @@ def sum_j_obj(qc, x, s, t):
 def compute_energy(qc, G, counts):
     energy = 0
     total_counts = 0
-    penalty = G.penalty
     for meas, meas_count in counts.items():
-        obj_for_meas = boolean_obj_vehicle_routing(qc, G, meas, penalty)
+        obj_for_meas = boolean_obj_vehicle_routing(qc, G, meas)
         energy += obj_for_meas * meas_count
         total_counts += meas_count
     return energy / total_counts
@@ -553,7 +552,58 @@ def get_counts(G, res_sample, p):
     counts = invert_counts(execute(qc, backend).result().get_counts())
     return  counts
 
-def get_optimal_solution_dicts():
+def state_num2str(basis_state_as_num, nqubits):
+    return '{0:b}'.format(basis_state_as_num).zfill(nqubits)
+
+def state_str2num(basis_state_as_str):
+    return int(basis_state_as_str, 2)
+
+def state_reverse(basis_state_as_num, nqubits):
+    basis_state_as_str = state_num2str(basis_state_as_num, nqubits)
+    new_str = basis_state_as_str[::-1]
+    return state_str2num(new_str)
+
+def get_adjusted_state(state):
+    nqubits = np.log2(state.shape[0])
+    if nqubits % 1:
+        raise ValueError("Input vector is not a valid statevector for qubits.")
+    nqubits = int(nqubits)
+
+    adjusted_state = np.zeros(2**nqubits, dtype=complex)
+    for basis_state in range(2**nqubits):
+         adjusted_state[state_reverse(basis_state, nqubits)] = state[basis_state]
+    return adjusted_state
+
+def compute_inner_product(state_vec, optimal_solution_dict):
+    # find common bitstrings in the two dictionaries
+    # multiply the amplitudes
+    # sum them
+    result = 0
+    for item in state_vec.items():
+        key=item[0]
+        if key in optimal_solution_dict.keys():
+            amp1=state_vec[key]
+            amp2=optimal_solution_dict[key]
+            result += amp1*amp2
+    return np.abs(result)
+
+def success_probability(state_vec, optimal_solution_dicts):
+    success_prob = 0
+    for dict in optimal_solution_dicts:
+      inner_product = compute_inner_product(state_vec, dict)
+      success_prob += inner_product**2
+    return success_prob
+
+def get_success_prob(G, res_sample, optimal_solution_dicts, p):
+    optimal_theta=res_sample['x']
+    backend = Aer.get_backend('statevector_simulator')
+    qc = get_qaoa_circuit(G, optimal_theta[:p], optimal_theta[p:], state_vector_flag=True)
+    sv = get_adjusted_state(execute(qc, backend).result().get_statevector())
+    state_vec = state_to_ampl_counts(sv)
+    success_prob = success_probability(state_vec, optimal_solution_dicts)
+    return success_prob
+
+def get_optimal_solution_dicts_3_4():
     # enumerate all possible optimal bitstrings 
     optimal_solution_dict1={'1000':1}
     optimal_solution_dict2={'0010':1}
