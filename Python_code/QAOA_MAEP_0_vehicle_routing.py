@@ -69,6 +69,9 @@ def qc_circuit_vehicle_routing(G):
     adjacency = nx.adjacency_matrix(G).todense()
     qc.s_t_tuples = list(G.edges)
     qc.origin_destination_tuples = G.origin_destination_tuples
+    if G.warm_start:
+      G.paths = get_paths(G)
+      qc = get_initial_state(qc,G)
     return qc
 
 
@@ -380,7 +383,7 @@ def get_ix(qc, i, j, s, t):
 def get_qaoa_circuit(G, beta, gamma):
     assert(len(beta) == len(gamma))
     p = len(beta) # infering number of QAOA steps from the parameters passed
-    qc = qc_circuit_vehicle_routing(G, )
+    qc = qc_circuit_vehicle_routing(G)
     qc.barrier()
     # second, apply p alternating operators
     for i in range(p):
@@ -669,4 +672,21 @@ def get_optimal_solution_dicts():
     return optimal_solution_dict1, optimal_solution_dict2, optimal_solution_dict3
 
 
+def get_paths(G):
+    paths=[]
+    for agent_o_d in G.origin_destination_tuples:
+        origin = agent_o_d[0]
+        dest = agent_o_d[1]
+        path = nx.dijkstra_path(G, origin, dest)
+        paths.append(path)
+    return paths
+
+def get_initial_state(qc, G):
+    for j,path in enumerate(G.paths):
+        for v_ix in range(len(path)-1):
+            s=path[v_ix]
+            t=path[v_ix+1]
+            ix=get_ix(qc, v_ix, j, s, t)
+            qc.x(ix)
+    return qc
 

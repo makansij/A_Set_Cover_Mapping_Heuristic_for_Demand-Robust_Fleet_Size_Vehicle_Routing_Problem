@@ -40,9 +40,14 @@ G.add_edges_from([(0,1),(1,2),(0,2),(2,0)])
 nx.draw(G, with_labels=True, alpha=0.8, node_size=500)
 G.origin_destination_tuples=[(0,2)]
 network_name=str(len(G.nodes))+'_'+str(len(G.edges))
+G.warm_start=True
 qc=qc_circuit_vehicle_routing(G)
 
-directory = 'vehicle_routing_'+network_name+'/'
+if G.warm_start:
+  directory = 'vehicle_routing_'+network_name+'_warm_start/'
+else:
+  directory = 'vehicle_routing_'+network_name+'/'
+
 
 #N = 5
 #p_values = [10, 5, 1]

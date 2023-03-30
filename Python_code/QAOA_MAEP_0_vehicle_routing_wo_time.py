@@ -66,6 +66,7 @@ def qc_circuit_vehicle_routing(G):
     adjacency = nx.adjacency_matrix(G).todense()
     qc.s_t_tuples = list(G.edges)
     qc.origin_destination_tuples = G.origin_destination_tuples
+    qc = qc_get_initial_state(G)
     return qc
 
 
