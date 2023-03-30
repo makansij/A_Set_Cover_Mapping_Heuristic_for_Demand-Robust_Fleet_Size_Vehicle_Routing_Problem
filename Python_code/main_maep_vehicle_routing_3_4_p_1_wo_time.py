@@ -41,12 +41,16 @@ nx.draw(G, with_labels=True, alpha=0.8, node_size=500)
 G.origin_destination_tuples=[(0,2)]
 G.penalty=10
 network_name=str(len(G.nodes))+'_'+str(len(G.edges))
+G.warm_start=False
 qc=qc_circuit_vehicle_routing(G)
 
+directory = 'vehicle_routing_'+network_name
+
+if G.warm_start:
+  directory = directory+'_warm_start'
 if G.penalty!=1:
-  directory = 'vehicle_routing_'+network_name+'_wo_time_penalty/'
-else:
-  directory = 'vehicle_routing_'+network_name+'_wo_time/'
+  directory = directory+'_penalty'
+directory = directory + '/'
 
 #N = 5
 #p_values = [10, 5, 1]

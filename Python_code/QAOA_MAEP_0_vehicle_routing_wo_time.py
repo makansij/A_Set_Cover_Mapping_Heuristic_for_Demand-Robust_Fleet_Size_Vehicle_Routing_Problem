@@ -66,7 +66,9 @@ def qc_circuit_vehicle_routing(G):
     adjacency = nx.adjacency_matrix(G).todense()
     qc.s_t_tuples = list(G.edges)
     qc.origin_destination_tuples = G.origin_destination_tuples
-    qc = qc_get_initial_state(G)
+    if G.warm_start:
+      G.paths = get_paths(G)
+      qc = qc_get_initial_state(qc,G)
     return qc
 
 
@@ -612,4 +614,21 @@ def get_optimal_solution_dicts_3_4():
     return optimal_solution_dict1, optimal_solution_dict2, optimal_solution_dict3
 
 
+def get_paths(G):
+    paths=[]
+    for agent_o_d in G.origin_destination_tuples:
+        origin = agent_o_d[0]
+        dest = agent_o_d[1]
+        path = nx.dijkstra_path(G, origin, dest)
+        paths.append(path)
+    return paths
+
+def qc_get_initial_state(qc, G):
+    for j,path in enumerate(G.paths):
+        for v_ix in range(len(path)-1):
+            s=path[v_ix]
+            t=path[v_ix+1]
+            ix=get_ix(qc, j, s, t)
+            qc.x(ix)
+    return qc
 

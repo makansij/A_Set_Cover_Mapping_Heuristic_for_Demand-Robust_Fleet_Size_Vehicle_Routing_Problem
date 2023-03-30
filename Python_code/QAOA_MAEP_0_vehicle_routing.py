@@ -71,7 +71,7 @@ def qc_circuit_vehicle_routing(G):
     qc.origin_destination_tuples = G.origin_destination_tuples
     if G.warm_start:
       G.paths = get_paths(G)
-      qc = get_initial_state(qc,G)
+      qc = qc_get_initial_state(qc,G)
     return qc
 
 
@@ -681,7 +681,7 @@ def get_paths(G):
         paths.append(path)
     return paths
 
-def get_initial_state(qc, G):
+def qc_get_initial_state(qc, G):
     for j,path in enumerate(G.paths):
         for v_ix in range(len(path)-1):
             s=path[v_ix]
