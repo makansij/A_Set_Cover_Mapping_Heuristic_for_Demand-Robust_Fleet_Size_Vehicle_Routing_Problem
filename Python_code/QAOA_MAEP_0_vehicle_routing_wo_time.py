@@ -66,9 +66,6 @@ def qc_circuit_vehicle_routing(G):
     adjacency = nx.adjacency_matrix(G).todense()
     qc.s_t_tuples = list(G.edges)
     qc.origin_destination_tuples = G.origin_destination_tuples
-    if G.warm_start:
-      G.paths = get_paths(G)
-      qc = qc_get_initial_state(qc,G)
     return qc
 
 
@@ -322,6 +319,11 @@ def get_qaoa_circuit(G, beta, gamma):
     p = len(beta) # infering number of QAOA steps from the parameters passed
     qc = qc_circuit_vehicle_routing(G)
     qc.barrier()
+    if G.warm_start:
+      G.paths = get_paths(G)
+      qc = qc_get_initial_state(qc,G)
+    else:
+      qc.h(range(qc.num_qubits))
     # second, apply p alternating operators
     for i in range(p):
         qc = get_cost_operator_circuit(qc, G, gamma[i])
