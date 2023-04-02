@@ -47,7 +47,7 @@ def qc_circuit_vehicle_routing(G):
     num_timesteps = num_arcs
     num_agents = G.m
 
-    num_qubits = (num_arcs*num_arcs*num_agents)
+    num_qubits = (num_arcs*num_agents)
     num_classical = num_qubits
     qc = QuantumCircuit(num_qubits, num_classical)
 
@@ -58,7 +58,6 @@ def qc_circuit_vehicle_routing(G):
     qc.num_vertices = num_vertices
 
     adjacency = nx.adjacency_matrix(G).todense()
-    qc.s_t_tuples = list(G.edges)
     if G.warm_start:
       G.paths = get_paths(G)
       qc = qc_get_initial_state(qc,G)
@@ -107,16 +106,15 @@ def get_cost_operator_circuit(qc, G, gamma):
 #    sparse_pauli_H3vii = get_H3vii_vehicle_routing(qc, G)
 
     # AND between all:
-    pauli_string_I = 'I'*total_num_qubits
+    pauli_string_I = 'I'*qc.num_qubits
     sparse_pauli_result = SparsePauliOp([pauli_string_I], np.array([1]))
 
     sparse_paulis = [sparse_pauli_H1]#, sparse_pauli_H2, sparse_pauli_H3i, sparse_pauli_H3ii, sparse_pauli_H3iii, sparse_pauli_H3iv, sparse_pauli_H3v, sparse_pauli_H3vi, sparse_pauli_H3vii]
     #sparse_paulis = [sparse_pauli_H1, sparse_pauli_H2, sparse_pauli_H3i, sparse_pauli_H3ii, sparse_pauli_H3iii, sparse_pauli_H3iv, sparse_pauli_H3v, sparse_pauli_H3vi, sparse_pauli_H3vii]
+    for sp in sparse_paulis:
+      sparse_pauli_result = sparse_pauli_result.compose(sp)
 
-    for sp in [sparse_paulis]:
-      sparse_pauli_result = sparse_pauli_result.compose(sparse_pauli_result).simplify()
-
-    sparse_evo = PauliEvolutionGate(sparse_pauli_result.simplify(), time=gamma).simplify()
+    sparse_evo = PauliEvolutionGate(sparse_pauli_result.simplify(), time=gamma)
     qc.append(sparse_evo, range(qc.num_qubits))    
     return qc
 
@@ -127,17 +125,27 @@ def get_H1_vehicle_routing(qc, G):
     sparse_pauli_I = SparsePauliOp([pauli_string_I], np.array([1]))
 
     sparse_pauli_result = SparsePauliOp([pauli_string_I], np.array([1]))
+    sparse_paulis=[] 
 
-    # check that exactly one outgoing arc from vertex 0 is 1
-    v = 0
-    outgoing_flag = True
-    sparse_pauli_result = get_XOR_between_arcs(qc, G, v, outgoing_flag)
-#    for v in qc.s_t_tuples:
-#      sparse_pauli_I = SparsePauliOp([pauli_string_I], np.array([1]))
-#      sparse_pauli_sum_i_j = get_sum_i_j(qc, s, t)
-#      sparse_pauli_result_s_t = sparse_pauli_I - sparse_pauli_sum_i_j
-#      sparse_pauli_result = sparse_pauli_result + sparse_pauli_result_s_t.compose(sparse_pauli_result_s_t)
+    for v in G.nodes:
+      outgoing_flag = True
+      # for each vertex, treat it as an origin and check that exactly one outgoing arc 
+      sparse_pauli_result_arc = get_XOR_between_arcs(qc, G, v, outgoing_flag)
+      sparse_paulis = sparse_paulis.append(sparse_pauli_result_arc)
 
+    sparse_pauli = get_XOR_btwn_sparse_paulis(qc, sparse_paulis)
+    return sparse_pauli
+
+def get_XOR_btwn_sparse_paulis(qc, sparse_paulis):
+    # generate Hamiltonian for the OR between functions represented by the sparse Paulis in the list
+    terms = []
+    total_num_qubits = qc.num_qubits
+    pauli_string_I = 'I'*total_num_qubits
+    sparse_pauli_I = SparsePauliOp([pauli_string_I], np.array([1]))
+    sparse_pauli_result = SparsePauliOp([pauli_string_I], np.array([1]))
+    for pauli in sparse_paulis:
+        sparse_pauli_result = sparse_pauli_result.compose(pauli)
+    sparse_pauli_result = 0.5*(sparse_pauli_I - sparse_pauli_result)
     return sparse_pauli_result.simplify()
 
 def get_XOR_between_arcs(qc, G, v, outgoing_flag=True):
@@ -151,15 +159,10 @@ def get_XOR_between_arcs(qc, G, v, outgoing_flag=True):
       s_t_index=0 # get all arcs with source = v
     else:
       s_t_index=1 # get all arcs with terminal = v
-    import pdb
-    pdb.set_trace()
     arcs_w_indices = [(ix, arc) for (ix, arc) in enumerate(G.edges)]
     filtered_arcs = [arc for arc in arcs_w_indices if arc[1][s_t_index]==v]
     filtered_arc_indices= [arc_ix[0] for arc_ix in filtered_arcs]
     
-    sp_I_XOR = SparsePauliOp([pauli_string_I], np.array([1]))
-
-    sp_Z_product = SparsePauliOp([pauli_string_I], np.array([1]))
     pauli_string = pauli_string_I
     # get XOR between all arc indices
     for ix in filtered_arc_indices:
@@ -473,8 +476,8 @@ def H1_obj(qc, G, x):
   filtered_arcs = [arc for arc in arcs_w_indices if arc[1][s_t_index]==v]
   filtered_arc_indices= [arc_ix[0] for arc_ix in filtered_arcs]
   running_sum = 0
-  for ix in enumerate(filtered_arc_indices):
-    new_term = x[ix]
+  for ix in filtered_arc_indices:
+    new_term = int(x[ix])
     running_sum = running_sum + new_term
   if running_sum == 1:
     return 0 
