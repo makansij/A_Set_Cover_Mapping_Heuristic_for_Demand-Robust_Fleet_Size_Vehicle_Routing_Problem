@@ -37,15 +37,6 @@ from qiskit.circuit import Parameter
 
 # ### Set up circuit
 
-#G = nx.DiGraph()
-#G.add_nodes_from([0,1,2])
-#G.add_edges_from([(0,1),(1,2),(0,2),(2,0)])
-#
-## for each agent, need to know origin and destination.
-## origin and destination must not be equal
-## these are in the order of the agents (same order as "j")
-#G.origin_destination_tuples=[(0,2)]
-
 
 def qc_circuit_vehicle_routing(G):
     # Input qubits
@@ -54,7 +45,7 @@ def qc_circuit_vehicle_routing(G):
     # TODO:  set = number of edges, for now, just 2 arcs
     num_arcs = len(G.edges)
     num_timesteps = num_arcs
-    num_agents = len(G.origin_destination_tuples)
+    num_agents = G.m
 
     num_qubits = (num_arcs*num_arcs*num_agents)
     num_classical = num_qubits
@@ -68,7 +59,6 @@ def qc_circuit_vehicle_routing(G):
 
     adjacency = nx.adjacency_matrix(G).todense()
     qc.s_t_tuples = list(G.edges)
-    qc.origin_destination_tuples = G.origin_destination_tuples
     if G.warm_start:
       G.paths = get_paths(G)
       qc = qc_get_initial_state(qc,G)
@@ -107,20 +97,21 @@ def get_mixer_operator_circuit(qc, beta):
 
 def get_cost_operator_circuit(qc, G, gamma):
     sparse_pauli_H1 = get_H1_vehicle_routing(qc, G)
-    sparse_pauli_H2 = get_H2_vehicle_routing(qc, G)
-    sparse_pauli_H3i = get_H3i_vehicle_routing(qc, G)
-    sparse_pauli_H3ii = get_H3ii_vehicle_routing(qc, G)
-    sparse_pauli_H3iii = get_H3iii_vehicle_routing(qc, G)
-    sparse_pauli_H3iv = get_H3iv_vehicle_routing(qc, G)
-    sparse_pauli_H3v = get_H3v_vehicle_routing(qc, G)
-    sparse_pauli_H3vi = get_H3vi_vehicle_routing(qc, G)
-    sparse_pauli_H3vii = get_H3vii_vehicle_routing(qc, G)
+#    sparse_pauli_H2 = get_H2_vehicle_routing(qc, G)
+#    sparse_pauli_H3i = get_H3i_vehicle_routing(qc, G)
+#    sparse_pauli_H3ii = get_H3ii_vehicle_routing(qc, G)
+#    sparse_pauli_H3iii = get_H3iii_vehicle_routing(qc, G)
+#    sparse_pauli_H3iv = get_H3iv_vehicle_routing(qc, G)
+#    sparse_pauli_H3v = get_H3v_vehicle_routing(qc, G)
+#    sparse_pauli_H3vi = get_H3vi_vehicle_routing(qc, G)
+#    sparse_pauli_H3vii = get_H3vii_vehicle_routing(qc, G)
 
     # AND between all:
     pauli_string_I = 'I'*total_num_qubits
     sparse_pauli_result = SparsePauliOp([pauli_string_I], np.array([1]))
 
-    sparse_paulis = [sparse_pauli_H1, sparse_pauli_H2, sparse_pauli_H3i, sparse_pauli_H3ii, sparse_pauli_H3iii, sparse_pauli_H3iv, sparse_pauli_H3v, sparse_pauli_H3vi, sparse_pauli_H3vii]
+    sparse_paulis = [sparse_pauli_H1]#, sparse_pauli_H2, sparse_pauli_H3i, sparse_pauli_H3ii, sparse_pauli_H3iii, sparse_pauli_H3iv, sparse_pauli_H3v, sparse_pauli_H3vi, sparse_pauli_H3vii]
+    #sparse_paulis = [sparse_pauli_H1, sparse_pauli_H2, sparse_pauli_H3i, sparse_pauli_H3ii, sparse_pauli_H3iii, sparse_pauli_H3iv, sparse_pauli_H3v, sparse_pauli_H3vi, sparse_pauli_H3vii]
 
     for sp in [sparse_paulis]:
       sparse_pauli_result = sparse_pauli_result.compose(sparse_pauli_result).simplify()
@@ -137,16 +128,20 @@ def get_H1_vehicle_routing(qc, G):
 
     sparse_pauli_result = SparsePauliOp([pauli_string_I], np.array([1]))
 
-    sp_result_
-    for v in qc.s_t_tuples:
-      sparse_pauli_I = SparsePauliOp([pauli_string_I], np.array([1]))
-      sparse_pauli_sum_i_j = get_sum_i_j(qc, s, t)
-      sparse_pauli_result_s_t = sparse_pauli_I - sparse_pauli_sum_i_j
-      sparse_pauli_result = sparse_pauli_result + sparse_pauli_result_s_t.compose(sparse_pauli_result_s_t)
+    # check that exactly one outgoing arc from vertex 0 is 1
+    v = 0
+    outgoing_flag = True
+    sparse_pauli_result = get_XOR_between_arcs(qc, G, v, outgoing_flag)
+#    for v in qc.s_t_tuples:
+#      sparse_pauli_I = SparsePauliOp([pauli_string_I], np.array([1]))
+#      sparse_pauli_sum_i_j = get_sum_i_j(qc, s, t)
+#      sparse_pauli_result_s_t = sparse_pauli_I - sparse_pauli_sum_i_j
+#      sparse_pauli_result = sparse_pauli_result + sparse_pauli_result_s_t.compose(sparse_pauli_result_s_t)
 
     return sparse_pauli_result.simplify()
 
-def get_XOR_between_arcs(qc, G, outgoing_flag=True, v):
+def get_XOR_between_arcs(qc, G, v, outgoing_flag=True):
+    total_num_qubits = qc.num_qubits
     # compute XOR between all incoming/outgoing arcs from vertex ="v"
     pauli_string_I = 'I'*total_num_qubits
     sparse_pauli_I = SparsePauliOp([pauli_string_I], np.array([1]))
@@ -156,6 +151,8 @@ def get_XOR_between_arcs(qc, G, outgoing_flag=True, v):
       s_t_index=0 # get all arcs with source = v
     else:
       s_t_index=1 # get all arcs with terminal = v
+    import pdb
+    pdb.set_trace()
     arcs_w_indices = [(ix, arc) for (ix, arc) in enumerate(G.edges)]
     filtered_arcs = [arc for arc in arcs_w_indices if arc[1][s_t_index]==v]
     filtered_arc_indices= [arc_ix[0] for arc_ix in filtered_arcs]
@@ -163,17 +160,17 @@ def get_XOR_between_arcs(qc, G, outgoing_flag=True, v):
     sp_I_XOR = SparsePauliOp([pauli_string_I], np.array([1]))
 
     sp_Z_product = SparsePauliOp([pauli_string_I], np.array([1]))
+    pauli_string = pauli_string_I
     # get XOR between all arc indices
     for ix in filtered_arc_indices:
         real_ix = total_num_qubits - ix - 1
-        pauli_string = pauli_string_I[:real_ix]+'Z' + pauli_string_I[(real_ix + 1):]
-        sparse_pauli_Z = SparsePauliOp([pauli_string], np.array([1]))
-        sp_Z_product =  sp_Z_product.compose(sparse_pauli_Z).simplify()
+        pauli_string = pauli_string[:real_ix]+'Z' + pauli_string[(real_ix + 1):]
     
+    sparse_pauli_Z = SparsePauliOp([pauli_string], np.array([1]))
     sparse_pauli_result = 0.5*(sparse_pauli_I - sparse_pauli_Z)
     return sparse_pauli_result.simplify()
 
-def get_XOR_between_origins(qc, G, outgoing_flag=True):
+#def get_XOR_between_origins(qc, G, outgoing_flag=True):
 
 
 def get_H2_vehicle_routing(qc, G):
@@ -437,15 +434,15 @@ def get_qaoa_circuit(G, beta, gamma):
 
 def boolean_obj_vehicle_routing(qc, G, x):
   H1 = H1_obj(qc, G, x)
-  H2 = H2_obj(qc, G, x)
-  H3i = H3i_obj(qc, G, x)
-  H3ii = H3ii_obj(qc, G, x)
-  H3iii = H3iii_obj(qc, G, x)
-  H3iv = H3iv_obj(qc, G, x)
-  H3v = H3v_obj(qc, G, x)
-  H3vi = H3vi_obj(qc, G, x)
-  H3vii = H3vii_obj(qc, G, x)
-  return H1 + H2 + H3i + H3ii + H3iii + H3iv + H3v + H3vi + H3vii
+#  H2 = H2_obj(qc, G, x)
+#  H3i = H3i_obj(qc, G, x)
+#  H3ii = H3ii_obj(qc, G, x)
+#  H3iii = H3iii_obj(qc, G, x)
+#  H3iv = H3iv_obj(qc, G, x)
+#  H3v = H3v_obj(qc, G, x)
+#  H3vi = H3vi_obj(qc, G, x)
+#  H3vii = H3vii_obj(qc, G, x)
+  return H1 # + H2 + H3i + H3ii + H3iii + H3iv + H3v + H3vi + H3vii
 
 def is_feasible_boolean_obj_vehicle_routing(qc, G, x):
   H2 = H2_obj(qc, G, x)
@@ -469,15 +466,20 @@ def is_optimal_boolean_obj_vehicle_routing(qc, G, x):
 
 
 def H1_obj(qc, G, x):
-  # check all arcs traversed
+  v=0
+  s_t_index=0 # get all arcs with source = v
+  arcs_w_indices = [(ix, arc) for (ix, arc) in enumerate(G.edges)]
+  
+  filtered_arcs = [arc for arc in arcs_w_indices if arc[1][s_t_index]==v]
+  filtered_arc_indices= [arc_ix[0] for arc_ix in filtered_arcs]
   running_sum = 0
-  for ix, s_t in enumerate(qc.s_t_tuples):
-    s = s_t[0]
-    t = s_t[1]
-    running_sum_i_j = sum_i_j_obj(qc, x, s, t) 
-    new_term = (1 - running_sum_i_j)**2
+  for ix in enumerate(filtered_arc_indices):
+    new_term = x[ix]
     running_sum = running_sum + new_term
-  return running_sum
+  if running_sum == 1:
+    return 0 
+  else:
+    return 1
 
 def H2_obj(qc, G, x):   
   # check one arc per timestep, per agent 
