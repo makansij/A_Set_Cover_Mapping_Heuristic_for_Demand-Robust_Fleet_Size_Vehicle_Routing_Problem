@@ -106,17 +106,16 @@ def get_mixer_operator_circuit(qc, beta):
 
 
 def get_cost_operator_circuit(qc, G, gamma):
-    sparse_pauli_H1 = get_H1_vehicle_routing(qc, G, gamma)
-    sparse_pauli_H2 = get_H2_vehicle_routing(qc, G, gamma)
-    sparse_pauli_H3i = get_H3i_vehicle_routing(qc, G, gamma)
-    sparse_pauli_H3ii = get_H3ii_vehicle_routing(qc, G, gamma)
-    sparse_pauli_H3iii = get_H3iii_vehicle_routing(qc, G, gamma)
-    sparse_pauli_H3iv = get_H3iv_vehicle_routing(qc, G, gamma)
-    sparse_pauli_H3v = get_H3v_vehicle_routing(qc, G, gamma)
-    sparse_pauli_H3vi = get_H3vi_vehicle_routing(qc, G, gamma)
-    sparse_pauli_H3vii = get_H3vii_vehicle_routing(qc, G, gamma)
+    sparse_pauli_H1 = get_H1_vehicle_routing(qc, G)
+    sparse_pauli_H2 = get_H2_vehicle_routing(qc, G)
+    sparse_pauli_H3i = get_H3i_vehicle_routing(qc, G)
+    sparse_pauli_H3ii = get_H3ii_vehicle_routing(qc, G)
+    sparse_pauli_H3iii = get_H3iii_vehicle_routing(qc, G)
+    sparse_pauli_H3iv = get_H3iv_vehicle_routing(qc, G)
+    sparse_pauli_H3v = get_H3v_vehicle_routing(qc, G)
+    sparse_pauli_H3vi = get_H3vi_vehicle_routing(qc, G)
+    sparse_pauli_H3vii = get_H3vii_vehicle_routing(qc, G)
 
-    # Here we can add penalties for the different constraints
     # AND between all:
     pauli_string_I = 'I'*total_num_qubits
     sparse_pauli_result = SparsePauliOp([pauli_string_I], np.array([1]))
@@ -131,22 +130,53 @@ def get_cost_operator_circuit(qc, G, gamma):
     return qc
 
 
-def get_H1_vehicle_routing(qc, G, gamma):
+def get_H1_vehicle_routing(qc, G):
     total_num_qubits = qc.num_qubits
     pauli_string_I = 'I'*total_num_qubits
     sparse_pauli_I = SparsePauliOp([pauli_string_I], np.array([1]))
 
     sparse_pauli_result = SparsePauliOp([pauli_string_I], np.array([1]))
-    for s,t in qc.s_t_tuples:
+
+    sp_result_
+    for v in qc.s_t_tuples:
       sparse_pauli_I = SparsePauliOp([pauli_string_I], np.array([1]))
       sparse_pauli_sum_i_j = get_sum_i_j(qc, s, t)
       sparse_pauli_result_s_t = sparse_pauli_I - sparse_pauli_sum_i_j
       sparse_pauli_result = sparse_pauli_result + sparse_pauli_result_s_t.compose(sparse_pauli_result_s_t)
 
-
     return sparse_pauli_result.simplify()
 
-def get_H2_vehicle_routing(qc, G, gamma):
+def get_XOR_between_arcs(qc, G, outgoing_flag=True, v):
+    # compute XOR between all incoming/outgoing arcs from vertex ="v"
+    pauli_string_I = 'I'*total_num_qubits
+    sparse_pauli_I = SparsePauliOp([pauli_string_I], np.array([1]))
+
+    sparse_pauli_result = SparsePauliOp([pauli_string_I], np.array([1]))
+    if outgoing_flag:
+      s_t_index=0 # get all arcs with source = v
+    else:
+      s_t_index=1 # get all arcs with terminal = v
+    arcs_w_indices = [(ix, arc) for (ix, arc) in enumerate(G.edges)]
+    filtered_arcs = [arc for arc in arcs_w_indices if arc[1][s_t_index]==v]
+    filtered_arc_indices= [arc_ix[0] for arc_ix in filtered_arcs]
+    
+    sp_I_XOR = SparsePauliOp([pauli_string_I], np.array([1]))
+
+    sp_Z_product = SparsePauliOp([pauli_string_I], np.array([1]))
+    # get XOR between all arc indices
+    for ix in filtered_arc_indices:
+        real_ix = total_num_qubits - ix - 1
+        pauli_string = pauli_string_I[:real_ix]+'Z' + pauli_string_I[(real_ix + 1):]
+        sparse_pauli_Z = SparsePauliOp([pauli_string], np.array([1]))
+        sp_Z_product =  sp_Z_product.compose(sparse_pauli_Z).simplify()
+    
+    sparse_pauli_result = 0.5*(sparse_pauli_I - sparse_pauli_Z)
+    return sparse_pauli_result.simplify()
+
+def get_XOR_between_origins(qc, G, outgoing_flag=True):
+
+
+def get_H2_vehicle_routing(qc, G):
     total_num_qubits = qc.num_qubits
     pauli_string_I = 'I'*total_num_qubits
     sparse_pauli_I = SparsePauliOp([pauli_string_I], np.array([1]))
@@ -162,7 +192,7 @@ def get_H2_vehicle_routing(qc, G, gamma):
 
     return sparse_pauli_result.simplify()
 
-def get_H3i_vehicle_routing(qc, G, gamma):
+def get_H3i_vehicle_routing(qc, G):
     total_num_qubits = qc.num_qubits
     pauli_string_I = 'I'*total_num_qubits
     sparse_pauli_I = SparsePauliOp([pauli_string_I], np.array([1]))
@@ -181,7 +211,7 @@ def get_H3i_vehicle_routing(qc, G, gamma):
 
     return sparse_pauli_result.simplify()
 
-def get_H3ii_vehicle_routing(qc, G, gamma):
+def get_H3ii_vehicle_routing(qc, G):
     total_num_qubits = qc.num_qubits
     pauli_string_I = 'I'*total_num_qubits
     sparse_pauli_I = SparsePauliOp([pauli_string_I], np.array([1]))
@@ -200,7 +230,7 @@ def get_H3ii_vehicle_routing(qc, G, gamma):
 
     return sparse_pauli_result.simplify()
 
-def get_H3iii_vehicle_routing(qc, G, gamma):
+def get_H3iii_vehicle_routing(qc, G):
     total_num_qubits = qc.num_qubits
     pauli_string_I = 'I'*total_num_qubits
     sparse_pauli_I = SparsePauliOp([pauli_string_I], np.array([1]))
@@ -219,7 +249,7 @@ def get_H3iii_vehicle_routing(qc, G, gamma):
 
     return sparse_pauli_result.simplify()
 
-def get_H3iv_vehicle_routing(qc, G, gamma):
+def get_H3iv_vehicle_routing(qc, G):
     total_num_qubits = qc.num_qubits
     pauli_string_I = 'I'*total_num_qubits
     sparse_pauli_I = SparsePauliOp([pauli_string_I], np.array([1]))
@@ -240,7 +270,7 @@ def get_H3iv_vehicle_routing(qc, G, gamma):
 
     return sparse_pauli_result.simplify()
 
-def get_H3v_vehicle_routing(qc, G, gamma):
+def get_H3v_vehicle_routing(qc, G):
     total_num_qubits = qc.num_qubits
     pauli_string_I = 'I'*total_num_qubits
     sparse_pauli_I = SparsePauliOp([pauli_string_I], np.array([1]))
@@ -266,7 +296,7 @@ def get_H3v_vehicle_routing(qc, G, gamma):
 
     return sparse_pauli_result.simplify()
 
-def get_H3vi_vehicle_routing(qc, G, gamma):
+def get_H3vi_vehicle_routing(qc, G):
     total_num_qubits = qc.num_qubits
     pauli_string_I = 'I'*total_num_qubits
     sparse_pauli_I = SparsePauliOp([pauli_string_I], np.array([1]))
@@ -292,7 +322,7 @@ def get_H3vi_vehicle_routing(qc, G, gamma):
 
     return sparse_pauli_result.simplify()
 
-def get_H3vii_vehicle_routing(qc, G, gamma):
+def get_H3vii_vehicle_routing(qc, G):
     total_num_qubits = qc.num_qubits
     pauli_string_I = 'I'*total_num_qubits
     sparse_pauli_I = SparsePauliOp([pauli_string_I], np.array([1]))
