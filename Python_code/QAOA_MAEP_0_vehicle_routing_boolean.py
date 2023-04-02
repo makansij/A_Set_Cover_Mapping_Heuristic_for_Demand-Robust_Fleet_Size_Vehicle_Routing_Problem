@@ -131,7 +131,7 @@ def get_H1_vehicle_routing(qc, G):
       outgoing_flag = True
       # for each vertex, treat it as an origin and check that exactly one outgoing arc 
       sparse_pauli_result_arc = get_XOR_between_arcs(qc, G, v, outgoing_flag)
-      sparse_paulis = sparse_paulis.append(sparse_pauli_result_arc)
+      sparse_paulis.append(sparse_pauli_result_arc)
 
     sparse_pauli = get_XOR_btwn_sparse_paulis(qc, sparse_paulis)
     return sparse_pauli
@@ -142,10 +142,9 @@ def get_XOR_btwn_sparse_paulis(qc, sparse_paulis):
     total_num_qubits = qc.num_qubits
     pauli_string_I = 'I'*total_num_qubits
     sparse_pauli_I = SparsePauliOp([pauli_string_I], np.array([1]))
-    sparse_pauli_result = SparsePauliOp([pauli_string_I], np.array([1]))
-    for pauli in sparse_paulis:
-        sparse_pauli_result = sparse_pauli_result.compose(pauli)
-    sparse_pauli_result = 0.5*(sparse_pauli_I - sparse_pauli_result)
+    sparse_pauli_result = sparse_paulis[0]
+    for pauli in sparse_paulis[1:]:
+        sparse_pauli_result = sparse_pauli_result + pauli - 2*sparse_pauli_result.compose(pauli)
     return sparse_pauli_result.simplify()
 
 def get_XOR_between_arcs(qc, G, v, outgoing_flag=True):
