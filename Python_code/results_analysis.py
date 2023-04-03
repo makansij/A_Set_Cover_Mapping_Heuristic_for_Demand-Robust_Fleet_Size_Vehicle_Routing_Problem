@@ -36,6 +36,11 @@ from main_maep_vehicle_routing import *
 
 ## utility functions
 
+
+def get_top_k(counts, k):
+    sorted_counts = sorted(counts.items(), key=lambda x:x[1])
+    return sorted_counts[-k:]
+    
 def get_counts(G, res_sample, p):
     optimal_theta = res_sample['x']
     backend = Aer.get_backend('qasm_simulator')
