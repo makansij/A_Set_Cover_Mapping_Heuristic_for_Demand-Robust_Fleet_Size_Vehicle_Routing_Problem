@@ -38,7 +38,7 @@ from qiskit.circuit import Parameter
 # ### Set up circuit
 
 
-def qc_circuit_vehicle_routing(G):
+def qc_circuit_wormhole(G):
     # Input qubits
     num_vertices = len(G.nodes)
     # number of timesteps corresponds to number vertices visited
@@ -47,7 +47,7 @@ def qc_circuit_vehicle_routing(G):
     num_timesteps = num_arcs
     num_agents = G.m
 
-    num_qubits = (num_arcs*num_arcs*num_agents)
+    num_qubits = (num_arcs*num_agents)
     num_classical = num_qubits
     qc = QuantumCircuit(num_qubits, num_classical)
 
@@ -720,4 +720,16 @@ def qc_get_initial_state(qc, G):
             ix=get_ix(qc, v_ix, j, s, t)
             qc.x(ix)
     return qc
+
+
+def get_path(x, G):
+    str_list = list(x)
+    int_list = [int(elm) for elm in str_list]
+    assert len(int_list)==len(G.edges)
+    arcs_prime = [y[1] for y in zip(int_list, G.edges) if y[0]]
+    # create sub-graph from the arcs.  we know an Eulerian path exists.
+    G_prime = nx.DiGraph()
+    G_prime.add_edges_from(arcs_prime)
+    return list(nx.eulerian_path(G_prime))
+    
 
