@@ -31,7 +31,7 @@ from qiskit.opflow import I, Z, X
 from qiskit import QuantumCircuit, ClassicalRegister, QuantumRegister
 from qiskit import Aer, execute
 from qiskit.circuit import Parameter
-from QAOA_MAEP_0_vehicle_routing import *
+from QAOA_MAEP_0_vehicle_routing_wo_time import *
 
 # ### Set up graph
 G = nx.DiGraph()                                                 
@@ -40,6 +40,7 @@ G.add_edges_from([(0,1),(1,2),(2,3),(3,0),(0,2),(2,0)])
 nx.draw(G, with_labels=True, alpha=0.8, node_size=500)
 G.origin_destination_tuples=[(0,3)]
 G.penalty=1
+G.warm_start=True
 network_name=str(len(G.nodes))+'_'+str(len(G.edges))
 qc=qc_circuit_vehicle_routing(G)
 
