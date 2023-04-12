@@ -542,10 +542,13 @@ def get_histogram(qc, G, counts, p, objective_function):
     return obj_fn_values, counts
 
 
-def run_qaoa(G, p):
+def run_qaoa(G, p, betas_gammas_init=None):
     # p is the number of QAOA alternating operators
     obj = get_black_box_objective(G, p)
-    betas_gammas_p = matlib.repmat([0.81069872, 2.2067517], 1, p)
+    if betas_gammas_init:
+      betas_gammas_p = betas_gammas_init
+    else:
+      betas_gammas_p = matlib.repmat([0.81069872, 2.2067517], 1, p)
     res_sample = minimize(obj, betas_gammas_p, method='Nelder-Mead', options={'maxiter':50*p, 'disp': True})
     return res_sample
 
@@ -602,7 +605,7 @@ def success_probability(state_vec, optimal_solution_dicts):
 def get_success_prob(G, res_sample, optimal_solution_dicts, p):
     optimal_theta=res_sample['x']
     backend = Aer.get_backend('statevector_simulator')
-    qc = get_qaoa_circuit(G, optimal_theta[:p], optimal_theta[p:], state_vector_flag=True)
+    qc = get_qaoa_circuit(G, optimal_theta[:p], optimal_theta[p:])
     sv = get_adjusted_state(execute(qc, backend).result().get_statevector())
     state_vec = state_to_ampl_counts(sv)
     success_prob = success_probability(state_vec, optimal_solution_dicts)
@@ -610,10 +613,8 @@ def get_success_prob(G, res_sample, optimal_solution_dicts, p):
 
 def get_optimal_solution_dicts_3_4():
     # enumerate all possible optimal bitstrings 
-    optimal_solution_dict1={'1000':1}
-    optimal_solution_dict2={'0010':1}
-    optimal_solution_dict3={'1010':1}
-    return optimal_solution_dict1, optimal_solution_dict2, optimal_solution_dict3
+    optimal_solution_dict={'1010':1}
+    return optimal_solution_dict
 
 
 def get_paths(G):
@@ -633,4 +634,20 @@ def qc_get_initial_state(qc, G):
             ix=get_ix(qc, j, s, t)
             qc.x(ix)
     return qc
+
+def state_to_ampl_counts(vec, eps=1e-15):
+    """Converts a statevector to a dictionary
+    of bitstrings and corresponding amplitudes
+    """
+    qubit_dims = np.log2(vec.shape[0])
+    if qubit_dims % 1:
+        raise ValueError("Input vector is not a valid statevector for qubits.")
+    qubit_dims = int(qubit_dims)
+    counts = {}
+    str_format = '0{}b'.format(qubit_dims)
+    for kk in range(vec.shape[0]):
+        val = vec[kk]
+        if val.real**2+val.imag**2 > eps:
+            counts[format(kk, str_format)] = val
+    return counts
 

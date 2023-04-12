@@ -60,12 +60,14 @@ if __name__ == "__main__":
     parser.add_argument('--warm_start', action=argparse.BooleanOptionalAction)
     parser.add_argument('--penalty', type=int, default=1, help='penalty ')
     parser.add_argument('--p', type=int, default=1, help=' circuit depth ')
-    
+    parser.add_argument('--grid', action=argparse.BooleanOptionalAction)
+   
     args = parser.parse_args()
     warm_start = args.warm_start
     penalty = args.penalty
     graph = args.graph
     p = args.p
+    grid = args.grid
     
     if graph=='3_4_1':
       G = G_3_4_1
@@ -87,20 +89,43 @@ if __name__ == "__main__":
     if not os.path.isdir(directory):
         os.mkdir(directory)
     
-    # run_qaoa   
-    res_sample = run_qaoa(G, p)
-    maxiter = 60*p
-    
-    # pickle the res_sample
-    with open(directory+'maep_0_vehicle_routing_res_sample_p='+str(p)+'_maxiter='+str(maxiter)+'_'+network_name+'_warm_start='+str(G.warm_start)+'_penalty='+str(G.penalty)+'.pickle', 'wb') as file_:
-        cloudpickle.dump(res_sample, file_)
-    
-    print('get the histogram of the counts')
-    counts = get_counts(G, res_sample, p)
-    qc=qc_circuit_vehicle_routing(G)
-    x, y = get_histogram(qc, G, counts, p, boolean_obj_vehicle_routing)
-    with open(directory+'x_y_p='+str(p)+'_'+network_name+'.pickle', 'wb') as file_:
-        cloudpickle.dump(zip(x,y), file_)
+    if grid:
+        # run_qaoa using a grid of starting points, and record the expectation and success prob for each one
+        grid = get_grid(p)
+        for betas_gammas_init in grid:
+             
+            res_sample = run_qaoa(G, p, betas_gammas_init=betas_gammas_init)
+            maxiter = 60*p
+            
+            # pickle the res_sample
+            file_name = directory+'betas_gammas_init_p='+str(p)+'_maxiter='+str(maxiter)+'_'+network_name+'_warm_start='+str(G.warm_start)+'_penalty='+str(G.penalty)+'.pickle'
+            with open(file_name, 'wb') as file_:
+                cloudpickle.dump(betas_gammas_init, file_)
+            
+            print('get expectation for the grid point')
+            counts = get_counts(G, res_sample, p)
+            energy = compute_energy(qc, G, counts)
+            with open(directory+'expectation_p='+str(p)+'_'+network_name+'.pickle', 'wb') as file_:
+                cloudpickle.dump(zip(x,y), file_)
+            print('get success prob for the grid point')
+            #with open(directory+'success_prob_p='+str(p)+'_'+network_name+'.pickle', 'wb') as file_:
+            #    cloudpickle.dump(zip(x,y), file_)
+  
+    else: 
+        # run_qaoa   
+        res_sample = run_qaoa(G, p)
+        maxiter = 60*p
+        
+        # pickle the res_sample
+        with open(directory+'maep_0_vehicle_routing_res_sample_p='+str(p)+'_maxiter='+str(maxiter)+'_'+network_name+'_warm_start='+str(G.warm_start)+'_penalty='+str(G.penalty)+'.pickle', 'wb') as file_:
+            cloudpickle.dump(res_sample, file_)
+        
+        print('get the histogram of the counts')
+        counts = get_counts(G, res_sample, p)
+        qc=qc_circuit_vehicle_routing(G)
+        x, y = get_histogram(qc, G, counts, p, boolean_obj_vehicle_routing)
+        with open(directory+'x_y_p='+str(p)+'_'+network_name+'.pickle', 'wb') as file_:
+            cloudpickle.dump(zip(x,y), file_)
     
 
 
