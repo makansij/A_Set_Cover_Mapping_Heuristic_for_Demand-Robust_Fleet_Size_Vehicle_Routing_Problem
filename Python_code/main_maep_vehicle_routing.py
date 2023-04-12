@@ -107,9 +107,11 @@ if __name__ == "__main__":
             energy = compute_energy(qc, G, counts)
             with open(directory+'expectation_p='+str(p)+'_'+network_name+'.pickle', 'wb') as file_:
                 cloudpickle.dump(zip(x,y), file_)
-            print('get success prob for the grid point')
-            #with open(directory+'success_prob_p='+str(p)+'_'+network_name+'.pickle', 'wb') as file_:
-            #    cloudpickle.dump(zip(x,y), file_)
+
+            print('get probability of optimal solution for the grid point (same as success prob)')
+            prob_optimal = get_prob_optimal_soln(qc, G, counts)
+            with open(directory+'success_prob_p='+str(p)+'_'+network_name+'.pickle', 'wb') as file_:
+                cloudpickle.dump(prob_optimal, file_)
   
     else: 
         # run_qaoa   

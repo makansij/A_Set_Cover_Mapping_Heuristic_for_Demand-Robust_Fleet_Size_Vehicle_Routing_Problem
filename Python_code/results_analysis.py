@@ -48,6 +48,16 @@ def get_counts(G, res_sample, p):
     counts = invert_counts(execute(qc, backend).result().get_counts())
     return  counts
 
+def get_prob_optimal_soln(qc, G, counts):
+    total = 0
+    total_optimal = 0
+    for item in counts.items():
+        if is_optimal_boolean_obj_vehicle_routing_wo_time_3_4_1(qc, G, item[0]):
+            total_optimal += item[1]
+        total += item[1]
+    prob_optimal = np.float64(total_optimal)/np.float64(total)
+    return prob_optimal
+
 def get_prob_feasible_soln(qc, G, counts):
     total = 0
     total_feasible = 0

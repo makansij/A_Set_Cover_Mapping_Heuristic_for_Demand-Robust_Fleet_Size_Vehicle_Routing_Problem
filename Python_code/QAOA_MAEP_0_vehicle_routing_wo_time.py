@@ -362,6 +362,12 @@ def is_feasible_boolean_obj_vehicle_routing_wo_time(qc, G, x):
     return True
   return False
 
+def is_optimal_boolean_obj_vehicle_routing_wo_time_3_4_1(qc, G, x):
+    optimal_solution_dict = get_optimal_solution_dicts_3_4()
+    if x==list(optimal_solution_dict.keys())[0]:
+      return True
+    return False
+
 def H1_obj(qc, G, x):
   # check all arcs traversed
   running_sum = 0
@@ -597,8 +603,8 @@ def compute_inner_product(state_vec, optimal_solution_dict):
 
 def success_probability(state_vec, optimal_solution_dicts):
     success_prob = 0
-    for dict in optimal_solution_dicts:
-      inner_product = compute_inner_product(state_vec, dict)
+    for dict_i in optimal_solution_dicts:
+      inner_product = compute_inner_product(state_vec, dict_i)
       success_prob += inner_product**2
     return success_prob
 
