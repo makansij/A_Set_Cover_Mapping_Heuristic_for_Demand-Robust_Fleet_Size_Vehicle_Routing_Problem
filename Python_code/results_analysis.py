@@ -112,26 +112,28 @@ if __name__ == "__main__":
     directory = 'vehicle_routing_'+network_name+'/'
  
     # read in the res_sample file
-    with open(directory+'maep_0_vehicle_routing_res_sample_p='+str(p)+'_maxiter='+str(maxiter)+'_'+network_name+'_warm_start='+str(G.warm_start)+'_penalty='+str(G.penalty)+'.pickle', 'rb') as file_:
-        res_sample = cloudpickle.load(file_)
+    file_name = directory+'maep_0_vehicle_routing_res_sample_p='+str(p)+'_maxiter='+str(maxiter)+'_'+network_name+'_warm_start='+str(G.warm_start)+'_penalty='+str(G.penalty)+'.pickle'
+    print(file_name)
+    #with open(file_name, 'rb') as file_:
+    #    res_sample = cloudpickle.load(file_)
    
-    # run circuit  
-    qc = qc_circuit_vehicle_routing(G)
-    counts = get_counts(G, res_sample, p)
+    ## run circuit  
+    #qc = qc_circuit_vehicle_routing(G)
+    #counts = get_counts(G, res_sample, p)
 
-    # Metrics
-    prob_feasible = get_prob_feasible_soln(qc, G, counts)
-    fible_solns = get_feasible_solns(qc, G, counts)
-    weighted_avg = get_weighted_avg_obj_fn_value_of_feasible_solns(qc, G, fible_solns)
-    # TODO: Approximation Ratio, Energy
+    ## Metrics
+    #prob_feasible = get_prob_feasible_soln(qc, G, counts)
+    #fible_solns = get_feasible_solns(qc, G, counts)
+    #weighted_avg = get_weighted_avg_obj_fn_value_of_feasible_solns(qc, G, fible_solns)
+    ## TODO: Approximation Ratio, Energy
 
 
-    results_names=['prob_feasible', 'weighted_avg']
-    results=[prob_feasible, weighted_avg]
-    results_w_names_zipped=zip(results_names, results)
-    for results_w_names in results_w_names_zipped:
-      name = results_w_names[0]
-      results = results_w_names[1]
-      with open(directory+str(name)+'_p='+str(p)+'_maxiter='+str(maxiter)+'_'+network_name+'_warm_start='+str(G.warm_start)+'_penalty='+str(G.penalty)+'.pickle', 'wb') as file_:
-          cloudpickle.dump(results, file_)
+    #results_names=['prob_feasible', 'weighted_avg']
+    #results=[prob_feasible, weighted_avg]
+    #results_w_names_zipped=zip(results_names, results)
+    #for results_w_names in results_w_names_zipped:
+    #  name = results_w_names[0]
+    #  results = results_w_names[1]
+    #  with open(directory+str(name)+'_p='+str(p)+'_maxiter='+str(maxiter)+'_'+network_name+'_warm_start='+str(G.warm_start)+'_penalty='+str(G.penalty)+'.pickle', 'wb') as file_:
+    #      cloudpickle.dump(results, file_)
       
