@@ -92,6 +92,8 @@ if __name__ == "__main__":
     if grid:
         # run_qaoa using a grid of starting points, and record the expectation and success prob for each one
         grid = get_grid(p)
+        energies = np.empty((3,3))
+        probabilities = np.empty((3,3))
         for betas_gammas_init in grid:
              
             res_sample = run_qaoa(G, p, betas_gammas_init=betas_gammas_init)
@@ -106,12 +108,14 @@ if __name__ == "__main__":
             counts = get_counts(G, res_sample, p)
             energy = compute_energy(qc, G, counts)
             with open(directory+'expectation_p='+str(p)+'_'+network_name+'.pickle', 'wb') as file_:
-                cloudpickle.dump(zip(x,y), file_)
+                cloudpickle.dump(energy, file_)
+            energies.append(energy)
 
             print('get probability of optimal solution for the grid point (same as success prob)')
             prob_optimal = get_prob_optimal_soln(qc, G, counts)
             with open(directory+'success_prob_p='+str(p)+'_'+network_name+'.pickle', 'wb') as file_:
                 cloudpickle.dump(prob_optimal, file_)
+            probabilities.append(prob_optimal)
   
     else: 
         # run_qaoa   

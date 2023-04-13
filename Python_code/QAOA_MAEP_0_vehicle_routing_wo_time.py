@@ -657,3 +657,9 @@ def state_to_ampl_counts(vec, eps=1e-15):
             counts[format(kk, str_format)] = val
     return counts
 
+def get_grid(p):
+  nx, ny = (50, 50)
+  gammas = np.linspace(0, np.pi, nx)
+  betas = np.linspace(0, np.pi, ny)
+  xv, yv = np.meshgrid(gammas, betas)
+
