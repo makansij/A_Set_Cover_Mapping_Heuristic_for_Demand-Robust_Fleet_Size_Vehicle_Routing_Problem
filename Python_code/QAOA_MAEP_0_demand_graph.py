@@ -37,14 +37,6 @@ from qiskit.circuit import Parameter
 
 # ### Set up circuit
 
-#G = nx.DiGraph()
-#G.add_nodes_from([0,1,2])
-#G.add_edges_from([(0,1),(1,2),(0,2),(2,0)])
-#
-## for each agent, need to know origin and destination.
-## these are in the order of the agents (same order as "j")
-#G.origin_destination_tuples=[(0,2)]
-
 
 def qc_demand_graph(G):
     # Input qubits
@@ -317,11 +309,16 @@ def get_ix(qc, j, s, t):
 def get_qaoa_circuit(G, beta, gamma):
     assert(len(beta) == len(gamma))
     p = len(beta) # infering number of QAOA steps from the parameters passed
-    qc = qc_circuit_vehicle_routing(G)
+    # create full graph from demand graph
+    G_full = get_full_graph(G)
+    # create circuit using full graph
+    qc = qc_demand_graph(G)
     qc.barrier()
     if G.warm_start:
-      G.paths = get_paths(G)
-      qc = qc_get_initial_state(qc,G)
+      # get arbitrary initial path that covers all arcs 
+      # Add as an attribute to G
+      G = get_initial_path(G)
+      qc = qc_get_initial_state(qc, G)
     else:
       qc.h(range(qc.num_qubits))
     # second, apply p alternating operators
@@ -663,3 +660,22 @@ def get_grid(p):
   betas = np.linspace(0, np.pi, ny)
   xv, yv = np.meshgrid(gammas, betas)
 
+def get_arc_dict_(G_full, G_demand):
+    arc_dict = {}
+    for arc in G_full.edges:
+        if arc in G_demand.edges:
+            arc_dict[arc] = 1       
+        else:
+            arc_dict[arc] = 0
+    return arc_dict
+
+# Create full graph
+def get_full_graph(G_demand):
+    # get new directed graph
+    G_full = nx.DiGraph()
+    G_full = nx.complete_graph(len(G_demand.nodes), nx.DiGraph())
+    # add attributes marking arcs that are demand arcs
+    arc_dict = get_arc_dict_(G_full, G_demand)
+    nx.set_edge_attributes(G_full, arc_dict, name='is_demand_arc')
+    return G_full 
+    
