@@ -663,3 +663,23 @@ def get_grid(p):
   betas = np.linspace(0, np.pi, ny)
   xv, yv = np.meshgrid(gammas, betas)
 
+def get_grid(p):
+    import numpy as np
+    # use it something like this:
+    '''grid=get_grid(1)
+    betas=grid[0]
+    gammas=grid[1]
+
+    betas[1][1]
+    gammas[1][1]'''
+    # num dimensions = p
+    dims = []
+    for dim in range(2*p):
+        new_dim = np.linspace(0., np.pi, 2)
+        dims.append(new_dim)
+
+    return np.meshgrid(*tuple(dims))
+
+#     assert np.all(x[:,0,0] == x_)
+#     assert np.all(y[0,:,0] == y_)
+#     assert np.all(z[0,0,:] == z_)
