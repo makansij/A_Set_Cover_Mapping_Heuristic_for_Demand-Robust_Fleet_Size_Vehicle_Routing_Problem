@@ -38,13 +38,13 @@ from qiskit.circuit import Parameter
 # ### Set up circuit
 
 
-def qc_demand_graph(G):
+def qc_full_graph(G_full):
     # Input qubits
-    num_vertices = len(G.nodes)
+    num_vertices = len(G_full.nodes)
     # number of timesteps corresponds to number vertices visited
     # TODO:  set = number of edges, for now, just 2 arcs
-    num_arcs = len(G.edges)
-    num_agents = G.m
+    num_arcs = len(G_full.edges)
+    num_agents = G_full.m
 
     num_qubits = num_arcs*num_agents
     num_classical = num_qubits
@@ -303,13 +303,13 @@ def get_qaoa_circuit(G_full, beta, gamma):
     p = len(beta) # infering number of QAOA steps from the parameters passed
     # create full graph from demand graph
     # create circuit using full graph
-    qc = qc_demand_graph(G_full)
+    qc = qc_full_graph(G_full)
     qc.barrier()
     if G.warm_start:
       # get arbitrary initial path that covers all arcs 
       # Add as an attribute to G
-      initial_path = get_initial_path(G_full)
-      qc = qc_set_initial_state(qc, G_full, initial_path)
+      initial_paths = get_initial_paths(G_full, G_demand)
+      qc = qc_set_initial_states(qc, G_full, initial_paths)
     else:
       qc.h(range(qc.num_qubits))
     # second, apply p alternating operators
@@ -622,12 +622,9 @@ def get_paths(G):
     return paths
 
 def qc_set_initial_state(qc, G_full, initial_path):
-    for j,path in enumerate(G.paths):
-        for v_ix in range(len(path)-1):
-            s=path[v_ix]
-            t=path[v_ix+1]
-            ix=get_ix(qc, j, s, t)
-            qc.x(ix)
+    for i,arc in enumerate(initial_path):
+      ix=get_ix(qc, j, s, t)
+      qc.x(ix)
     return qc
 
 def state_to_ampl_counts(vec, eps=1e-15):
@@ -666,15 +663,24 @@ def get_full_graph(G_demand):
     # get new directed graph
     G_full = nx.DiGraph()
     G_full = nx.complete_graph(len(G_demand.nodes), nx.DiGraph())
+    G_full.m = G_demand.m 
     # add attributes marking arcs that are demand arcs
     arc_dict = get_arc_dict_(G_full, G_demand)
     nx.set_edge_attributes(G_full, arc_dict, name='is_demand_arc')
     return G_full 
    
-def get_initial_path(G_full):
-    # start at arbitrary demand arc
+def get_initial_paths(G_full, G_demand):
+    # divide the arcs of the demand graph into "m" pieces
+    list_of_arcs = list(G_demand.edges)   
+    initial_paths = []
+    for agent_j_arcs in split(list_of_arcs, G_full.m):
+        initial_path = get_initial_path(G_full, agent_j_arcs)
+        initial_paths.append(initial_path)
+    return initial_paths
 
-    edge_list = list(G_demand.edges)
+def get_initial_path(G_full, agent_m_arcs):
+    # start at arbitrary demand arc
+    edge_list = agent_m_arcs
     path = []
     for ix, edge in enumerate(edge_list):
         if ix==0:
@@ -695,3 +701,12 @@ def get_initial_path(G_full):
 def connect_arcs(G_full, arc1, arc2):
     # given arc1, arc2 from demand graph, connect terminal of arc1 to source of arc2
     return arc1[1], arc2[0]
+
+def chunks(list_of_arcs, n):
+    """Yield successive n-sized chunks from lst."""
+    for i in range(0, len(list_of_arcs), n):
+        yield list_of_arcs[i:i + n]
+
+def split(a, n):
+    k, m = divmod(len(a), n)
+    return (a[i*k+min(i, m):(i+1)*k+min(i+1, m)] for i in range(n))
