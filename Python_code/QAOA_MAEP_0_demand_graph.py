@@ -44,20 +44,12 @@ def qc_demand_graph(G):
     # number of timesteps corresponds to number vertices visited
     # TODO:  set = number of edges, for now, just 2 arcs
     num_arcs = len(G.edges)
-    num_agents = len(G.origin_destination_tuples)
+    num_agents = G.m
 
     num_qubits = num_arcs*num_agents
     num_classical = num_qubits
     qc = QuantumCircuit(num_qubits, num_classical)
 
-    qc.num_agents = num_agents
-    qc.num_arcs = num_arcs
-    qc.num_classical = num_classical
-    qc.num_vertices = num_vertices
-
-    adjacency = nx.adjacency_matrix(G).todense()
-    qc.s_t_tuples = list(G.edges)
-    qc.origin_destination_tuples = G.origin_destination_tuples
     return qc
 
 
@@ -306,19 +298,18 @@ def get_ix(qc, j, s, t):
     return qubit_ix
 
 
-def get_qaoa_circuit(G, beta, gamma):
+def get_qaoa_circuit(G_full, beta, gamma):
     assert(len(beta) == len(gamma))
     p = len(beta) # infering number of QAOA steps from the parameters passed
     # create full graph from demand graph
-    G_full = get_full_graph(G)
     # create circuit using full graph
-    qc = qc_demand_graph(G)
+    qc = qc_demand_graph(G_full)
     qc.barrier()
     if G.warm_start:
       # get arbitrary initial path that covers all arcs 
       # Add as an attribute to G
-      G = get_initial_path(G)
-      qc = qc_get_initial_state(qc, G)
+      initial_path = get_initial_path(G_full)
+      qc = qc_set_initial_state(qc, G_full, initial_path)
     else:
       qc.h(range(qc.num_qubits))
     # second, apply p alternating operators
@@ -545,9 +536,10 @@ def get_histogram(qc, G, counts, p, objective_function):
     return obj_fn_values, counts
 
 
-def run_qaoa(G, p, betas_gammas_init=None):
+def run_qaoa(G_demand, p, betas_gammas_init=None):
+    G_full = get_full_graph(G_demand)
     # p is the number of QAOA alternating operators
-    obj = get_black_box_objective(G, p)
+    obj = get_black_box_objective(G_full, p)
     if betas_gammas_init:
       betas_gammas_p = betas_gammas_init
     else:
@@ -629,7 +621,7 @@ def get_paths(G):
         paths.append(path)
     return paths
 
-def qc_get_initial_state(qc, G):
+def qc_set_initial_state(qc, G_full, initial_path):
     for j,path in enumerate(G.paths):
         for v_ix in range(len(path)-1):
             s=path[v_ix]
@@ -678,4 +670,28 @@ def get_full_graph(G_demand):
     arc_dict = get_arc_dict_(G_full, G_demand)
     nx.set_edge_attributes(G_full, arc_dict, name='is_demand_arc')
     return G_full 
-    
+   
+def get_initial_path(G_full):
+    # start at arbitrary demand arc
+
+    edge_list = list(G_demand.edges)
+    path = []
+    for ix, edge in enumerate(edge_list):
+        if ix==0:
+            start_arc = edge
+            path.append(start_arc)
+        else:
+            # check if arcs are already connected
+            prev_edge = edge_list[ix-1]
+            if edge[0] == prev_edge[1]:
+                path.append(edge)
+            else:
+                new_arc = connect_arcs(G_full, prev_edge, edge)
+                # append both new_arc, and edge
+                path.append(new_arc)
+                path.append(edge)
+    return path
+
+def connect_arcs(G_full, arc1, arc2):
+    # given arc1, arc2 from demand graph, connect terminal of arc1 to source of arc2
+    return arc1[1], arc2[0]
