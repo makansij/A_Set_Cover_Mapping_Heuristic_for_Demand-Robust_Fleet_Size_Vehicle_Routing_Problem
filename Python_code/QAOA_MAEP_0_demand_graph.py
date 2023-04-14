@@ -306,7 +306,8 @@ def get_qaoa_circuit(G_full, beta, gamma):
     qc = qc_full_graph(G_full)
     qc.barrier()
     if G.warm_start:
-      # get arbitrary initial path that covers all arcs 
+      # get arbitrary initial paths for each agent.  
+      # The union of these paths covers all arcs in the demand graph
       # Add as an attribute to G
       initial_paths = get_initial_paths(G_full, G_demand)
       qc = qc_set_initial_states(qc, G_full, initial_paths)
