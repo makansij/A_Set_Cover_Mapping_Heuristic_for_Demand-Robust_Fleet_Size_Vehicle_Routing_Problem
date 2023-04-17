@@ -298,7 +298,7 @@ def get_ix(qc, G_full, j, edge):
     return qubit_ix
 
 
-def get_qaoa_circuit(G_full, assigned_arcs, beta, gamma):
+def get_qaoa_circuit(G_full, assigned_arcs, initial_path, beta, gamma):
     assert(len(beta) == len(gamma))
     p = len(beta) # infering number of QAOA steps from the parameters passed
     # create full graph from demand graph
@@ -306,7 +306,7 @@ def get_qaoa_circuit(G_full, assigned_arcs, beta, gamma):
     qc = qc_full_graph(G_full)
     qc.barrier()
     if G_full.warm_start:
-      qc = qc_set_initial_states(qc, G_full, initial_paths)
+      qc = qc_set_initial_states(qc, G_full, initial_path)
     else:
       qc.h(range(qc.num_qubits))
     # second, apply p alternating operators
@@ -532,9 +532,9 @@ def get_histogram(qc, G, counts, p, objective_function):
     return obj_fn_values, counts
 
 
-def run_qaoa_agent_j(subgraph_agent_j, assigned_arcs, p, betas_gammas_init=None):
+def run_qaoa_agent_j(subgraph_agent_j, assigned_arcs, initial_path, p, betas_gammas_init=None):
     # p is the number of QAOA alternating operators
-    obj = get_black_box_objective(subgraph_agent_j, assigned_arcs, p)
+    obj = get_black_box_objective(subgraph_agent_j, assigned_arcs, initial_path, p)
     if betas_gammas_init:
       betas_gammas_p = betas_gammas_init
     else:
@@ -616,9 +616,10 @@ def get_paths(G):
         paths.append(path)
     return paths
 
-def qc_set_initial_state(qc, G_full, initial_path):
+def qc_set_initial_states(qc, G_full, initial_path):
     for i,arc in enumerate(initial_path):
-      ix=get_ix(qc, j, s, t)
+      j = 0
+      ix=get_ix(qc, G_full, j, arc)
       qc.x(ix)
     return qc
 
@@ -727,7 +728,7 @@ def get_subgraph_agent_j(agent_arcs):
     nx.set_edge_attributes(G_subgraph, arc_dict, name='is_demand_arc')
     return G_subgraph
 
-def run_qaoa_all_agents(G_full, p):
+def run_qaoa_all_agents(G_full, G_demand, p):
     # get initial paths for all of the agents
     if G_full.warm_start:
       # get arbitrary initial paths for each agent.
@@ -742,7 +743,7 @@ def run_qaoa_all_agents(G_full, p):
       dest=initial_path[-1][1]
       origin_dest_tuple=[(origin, dest)]
       subgraph_agent_j.origin_destination_tuples=origin_dest_tuple
-      res_sample = run_qaoa_agent_j(subgraph_agent_j, agent_arcs[j], p, betas_gammas_init=None)
+      res_sample = run_qaoa_agent_j(subgraph_agent_j, agent_arcs[j], initial_path, p, betas_gammas_init=None)
     return 
 
 
