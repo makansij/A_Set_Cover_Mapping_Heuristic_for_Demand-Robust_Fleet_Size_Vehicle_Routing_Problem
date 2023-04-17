@@ -49,7 +49,7 @@ def qc_full_graph(G_full):
     num_qubits = num_arcs*num_agents
     num_classical = num_qubits
     qc = QuantumCircuit(num_qubits, num_classical)
-
+    qc.num_classical = num_classical
     return qc
 
 
@@ -70,31 +70,31 @@ def get_mixer_operator_circuit(qc, beta):
 
 def get_cost_operator_circuit(qc, G_full, gamma):
     sparse_pauli_H1 = get_H1_vehicle_routing(qc, G_full, gamma)
-    sparse_pauli_H3i = get_H3i_vehicle_routing(qc, G_full, gamma)
-    sparse_pauli_H3ii = get_H3ii_vehicle_routing(qc, G_full, gamma)
-    sparse_pauli_H3iii = get_H3iii_vehicle_routing(qc, G, gamma)
-    sparse_pauli_H3iv = get_H3iv_vehicle_routing(qc, G, gamma)
-    sparse_pauli_H3v = get_H3v_vehicle_routing(qc, G, gamma)
-    sparse_pauli_H3vi = get_H3vi_vehicle_routing(qc, G, gamma)
-    sparse_pauli_H3vii = get_H3vii_vehicle_routing(qc, G, gamma)
+    #sparse_pauli_H3i = get_H3i_vehicle_routing(qc, G_full, gamma)
+    #sparse_pauli_H3ii = get_H3ii_vehicle_routing(qc, G_full, gamma)
+    #sparse_pauli_H3iii = get_H3iii_vehicle_routing(qc, G, gamma)
+    #sparse_pauli_H3iv = get_H3iv_vehicle_routing(qc, G, gamma)
+    #sparse_pauli_H3v = get_H3v_vehicle_routing(qc, G, gamma)
+    #sparse_pauli_H3vi = get_H3vi_vehicle_routing(qc, G, gamma)
+    #sparse_pauli_H3vii = get_H3vii_vehicle_routing(qc, G, gamma)
 
     # Here we can add penalties for the different constraints
-    sparse_pauli_result = sparse_pauli_H1 + G.penalty*(sparse_pauli_H3i + sparse_pauli_H3ii + sparse_pauli_H3iii + sparse_pauli_H3iv + sparse_pauli_H3v + sparse_pauli_H3vi + sparse_pauli_H3vii)
+    sparse_pauli_result = sparse_pauli_H1 # + G.penalty*(sparse_pauli_H3i + sparse_pauli_H3ii + sparse_pauli_H3iii + sparse_pauli_H3iv + sparse_pauli_H3v + sparse_pauli_H3vi + sparse_pauli_H3vii)
 
     sparse_evo = PauliEvolutionGate(sparse_pauli_result.simplify(), time=gamma)
     qc.append(sparse_evo, range(qc.num_qubits))    
     return qc
 
 
-def get_H1_vehicle_routing(qc, G, gamma):
+def get_H1_vehicle_routing(qc, G_full, gamma):
     total_num_qubits = qc.num_qubits
     pauli_string_I = 'I'*total_num_qubits
     sparse_pauli_I = SparsePauliOp([pauli_string_I], np.array([1]))
 
     sparse_pauli_result = SparsePauliOp([pauli_string_I], np.array([1]))
-    for edge in G.edges:
+    for edge in G_full.edges:
       sparse_pauli_I = SparsePauliOp([pauli_string_I], np.array([1]))
-      sparse_pauli_sum_j = get_sum_j(qc, s, t)
+      sparse_pauli_sum_j = get_sum_j(qc, G_full, edge)
       sparse_pauli_result_s_t = sparse_pauli_I - sparse_pauli_sum_j
       sparse_pauli_result = sparse_pauli_result + sparse_pauli_result_s_t.compose(sparse_pauli_result_s_t)
 
@@ -235,13 +235,13 @@ def get_H3vii_vehicle_routing(qc, G, gamma):
 
     return sparse_pauli_result.simplify()
 
-def get_sum_j(qc, s, t):
+def get_sum_j(qc, G_full, edge):
     total_num_qubits = qc.num_qubits
     pauli_string_I = 'I'*total_num_qubits
     sparse_pauli_I = SparsePauliOp([pauli_string_I], np.array([1]))
     sparse_pauli_result = SparsePauliOp([pauli_string_I], np.array([1]))
-    for j in range(qc.num_agents):
-      ix = get_ix(qc, j, s, t)
+    for j in range(G_full.m):
+      ix = get_ix(qc, G_full, j, edge)
       real_ix = total_num_qubits - ix - 1
       pauli_string = pauli_string_I[:real_ix]+'Z' + pauli_string_I[(real_ix + 1):]
       sparse_pauli_Z = SparsePauliOp([pauli_string], np.array([1]))
@@ -309,7 +309,7 @@ def get_qaoa_circuit(G_full, beta, gamma):
       # get arbitrary initial paths for each agent.  
       # The union of these paths covers all arcs in the demand graph
       # Add as an attribute to G
-      initial_paths = get_initial_paths(G_full)
+      agent_arcs, initial_paths = get_initial_paths(G_full)
       qc = qc_set_initial_states(qc, G_full, initial_paths)
     else:
       qc.h(range(qc.num_qubits))
@@ -329,14 +329,14 @@ def get_qaoa_circuit(G_full, beta, gamma):
 
 def boolean_obj_vehicle_routing(qc, G, x):
   H1 = H1_obj(qc, G, x)
-  H3i = H3i_obj(qc, G, x)
-  H3ii = H3ii_obj(qc, G, x)
-  H3iii = H3iii_obj(qc, G, x)
-  H3iv = H3iv_obj(qc, G, x)
-  H3v = H3v_obj(qc, G, x)
-  H3vi = H3vi_obj(qc, G, x)
-  H3vii = H3vii_obj(qc, G, x)
-  return H1 + G.penalty*(H3i + H3ii  + H3iii + H3iv + H3v + H3vi + H3vii)
+  #H3i = H3i_obj(qc, G, x)
+  #H3ii = H3ii_obj(qc, G, x)
+  #H3iii = H3iii_obj(qc, G, x)
+  #H3iv = H3iv_obj(qc, G, x)
+  #H3v = H3v_obj(qc, G, x)
+  #H3vi = H3vi_obj(qc, G, x)
+  #H3vii = H3vii_obj(qc, G, x)
+  return H1  #+ G.penalty*(H3i + H3ii  + H3iii + H3iv + H3v + H3vi + H3vii)
 
 def is_feasible_boolean_obj_vehicle_routing_wo_time(qc, G, x):
   H3i = H3i_obj(qc, G, x)
@@ -498,7 +498,7 @@ def sum_j_obj(qc, G_full, x, edge):
     running_sum_j = 0
     for j in range(G_full.m):
         ix = get_ix(qc, G_full, j, edge)
-        running_sum_j = running_sum_j + int(x[ix]) 
+        running_sum_j = running_sum_j + int(x[ix])
     return running_sum_j
 
 def compute_energy(qc, G, counts):
@@ -536,8 +536,7 @@ def get_histogram(qc, G, counts, p, objective_function):
     return obj_fn_values, counts
 
 
-def run_qaoa(G_demand, p, betas_gammas_init=None):
-    G_full = get_full_graph(G_demand)
+def run_qaoa_agent_j(G_full, assigned_arcs, p, betas_gammas_init=None):
     # p is the number of QAOA alternating operators
     obj = get_black_box_objective(G_full, p)
     if betas_gammas_init:
@@ -664,6 +663,7 @@ def get_full_graph(G_demand):
     G_full = nx.DiGraph()
     G_full = nx.complete_graph(len(G_demand.nodes), nx.DiGraph())
     G_full.m = G_demand.m 
+    G_full.warm_start = G_demand.warm_start
     # add attributes marking arcs that are demand arcs
     arc_dict = get_arc_dict_(G_full, G_demand)
     nx.set_edge_attributes(G_full, arc_dict, name='is_demand_arc')
@@ -673,10 +673,12 @@ def get_initial_paths(G_full, G_demand):
     # divide the arcs of the demand graph into "m" pieces
     list_of_arcs = list(G_demand.edges)   
     initial_paths = []
+    agent_arcs = []
     for agent_j_arcs in split(list_of_arcs, G_full.m):
         initial_path = get_initial_path(G_full, agent_j_arcs)
         initial_paths.append(initial_path)
-    return initial_paths
+        agent_arcs.append(agent_j_arcs)
+    return agent_arcs, initial_paths
 
 def get_initial_path(G_full, agent_m_arcs):
     # start at arbitrary demand arc
@@ -714,3 +716,5 @@ def split(a, n):
 def get_demand_arcs(G_full, G_demand):
     demand_arcs=[1 if edge in list(G_demand.edges) else 0 for edge in list(G_full.edges)]
     return demand_arcs
+
+
