@@ -68,10 +68,10 @@ def get_mixer_operator_circuit(qc, beta):
         qc = append_x_term(qc, n, beta)
     return qc
 
-def get_cost_operator_circuit(qc, G, gamma):
-    sparse_pauli_H1 = get_H1_vehicle_routing(qc, G, gamma)
-    sparse_pauli_H3i = get_H3i_vehicle_routing(qc, G, gamma)
-    sparse_pauli_H3ii = get_H3ii_vehicle_routing(qc, G, gamma)
+def get_cost_operator_circuit(qc, G_full, gamma):
+    sparse_pauli_H1 = get_H1_vehicle_routing(qc, G_full, gamma)
+    sparse_pauli_H3i = get_H3i_vehicle_routing(qc, G_full, gamma)
+    sparse_pauli_H3ii = get_H3ii_vehicle_routing(qc, G_full, gamma)
     sparse_pauli_H3iii = get_H3iii_vehicle_routing(qc, G, gamma)
     sparse_pauli_H3iv = get_H3iv_vehicle_routing(qc, G, gamma)
     sparse_pauli_H3v = get_H3v_vehicle_routing(qc, G, gamma)
@@ -292,8 +292,8 @@ def get_sum_s_t(qc, j, exclusion_dicts='None', fix_source='None', fix_terminal='
     return sparse_pauli_result.simplify()
 
 
-def get_ix(qc, j, s, t): 
-    arc_ix = get_s_t_ix(qc.s_t_tuples, s, t)
+def get_ix(qc, G_full, j, s, t): 
+    arc_ix = list(G_full.edges).index((s,t))
     qubit_ix = qc.num_arcs*j + arc_ix
     return qubit_ix
 
@@ -305,17 +305,17 @@ def get_qaoa_circuit(G_full, beta, gamma):
     # create circuit using full graph
     qc = qc_full_graph(G_full)
     qc.barrier()
-    if G.warm_start:
+    if G_full.warm_start:
       # get arbitrary initial paths for each agent.  
       # The union of these paths covers all arcs in the demand graph
       # Add as an attribute to G
-      initial_paths = get_initial_paths(G_full, G_demand)
+      initial_paths = get_initial_paths(G_full)
       qc = qc_set_initial_states(qc, G_full, initial_paths)
     else:
       qc.h(range(qc.num_qubits))
     # second, apply p alternating operators
     for i in range(p):
-        qc = get_cost_operator_circuit(qc, G, gamma[i])
+        qc = get_cost_operator_circuit(qc, G_full, gamma[i])
         qc = get_mixer_operator_circuit(qc, beta[i])
         
     # Finally, do not forget to measure the solution qubits!
@@ -357,15 +357,14 @@ def is_optimal_boolean_obj_vehicle_routing_wo_time_3_4_1(qc, G, x):
       return True
     return False
 
-def H1_obj(qc, G, x):
-  # check all arcs traversed
+def H1_obj(qc, G_full, x):
+  # check all arcs in demand graph are traversed
   running_sum = 0
-  for ix, s_t in enumerate(qc.s_t_tuples):
-    s = s_t[0]
-    t = s_t[1]
-    running_sum_j = sum_j_obj(qc, x, s, t) 
-    new_term = (1 - running_sum_j)**2
-    running_sum = running_sum + new_term
+  for edge in enumerate(G_full.edges):
+    if G_full.edges[edge]['is_demand_arc']:
+       running_sum_j = sum_j_obj(qc, x, s, t) 
+       new_term = (1 - running_sum_j)**2
+       running_sum = running_sum + new_term
   return running_sum
 
 def H3i_obj(qc, G, x):   
