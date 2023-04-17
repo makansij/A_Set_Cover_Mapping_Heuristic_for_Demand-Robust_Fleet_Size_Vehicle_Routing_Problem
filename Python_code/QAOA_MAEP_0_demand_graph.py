@@ -532,9 +532,9 @@ def get_histogram(qc, G, counts, p, objective_function):
     return obj_fn_values, counts
 
 
-def run_qaoa_agent_j(G_full, assigned_arcs, p, betas_gammas_init=None):
+def run_qaoa_agent_j(subgraph_agent_j, assigned_arcs, p, betas_gammas_init=None):
     # p is the number of QAOA alternating operators
-    obj = get_black_box_objective(G_full, assigned_arcs, p)
+    obj = get_black_box_objective(subgraph_agent_j, assigned_arcs, p)
     if betas_gammas_init:
       betas_gammas_p = betas_gammas_init
     else:
@@ -735,10 +735,14 @@ def run_qaoa_all_agents(G_full, p):
       # Add as an attribute to G
       agent_arcs, initial_paths = get_initial_paths(G_full)
     for j in range(G_full.m):
-        origin_dest = get_origin_destination(agent_arcs[j])
-        subgraph_agent_j = get_subgraph_agent_j(agent_arcs[j])
-        assigned_arcs = agent_arcs[j]
-        res_sample = run_qaoa_agent_j(subgraph_agent_j, assigned_arcs, origin_dest, p, betas_gammas_init=None)
+      agent_arcs, initial_paths = get_initial_paths(G_full, G_demand)
+      subgraph_agent_j = get_subgraph_agent_j(agent_arcs[j])
+      initial_path = initial_paths[0]
+      origin=initial_path[0][0]
+      dest=initial_path[-1][1]
+      origin_dest_tuple=[(origin, dest)]
+      subgraph_agent_j.origin_destination_tuples=origin_dest_tuple
+      res_sample = run_qaoa_agent_j(subgraph_agent_j, agent_arcs[j], p, betas_gammas_init=None)
     return 
 
 
