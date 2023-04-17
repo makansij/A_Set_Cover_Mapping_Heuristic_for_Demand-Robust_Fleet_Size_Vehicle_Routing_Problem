@@ -298,7 +298,7 @@ def get_ix(qc, G_full, j, edge):
     return qubit_ix
 
 
-def get_qaoa_circuit(G_full, beta, gamma):
+def get_qaoa_circuit(G_full, assigned_arcs, beta, gamma):
     assert(len(beta) == len(gamma))
     p = len(beta) # infering number of QAOA steps from the parameters passed
     # create full graph from demand graph
@@ -306,10 +306,6 @@ def get_qaoa_circuit(G_full, beta, gamma):
     qc = qc_full_graph(G_full)
     qc.barrier()
     if G_full.warm_start:
-      # get arbitrary initial paths for each agent.  
-      # The union of these paths covers all arcs in the demand graph
-      # Add as an attribute to G
-      agent_arcs, initial_paths = get_initial_paths(G_full)
       qc = qc_set_initial_states(qc, G_full, initial_paths)
     else:
       qc.h(range(qc.num_qubits))
@@ -513,14 +509,14 @@ def compute_energy(qc, G, counts):
 def invert_counts(counts):
     return {k[::-1]:v for k, v in counts.items()}
 
-def get_black_box_objective(G, p):
+def get_black_box_objective(G, assigned_arcs, p):
     backend = Aer.get_backend('aer_simulator_matrix_product_state')
     #backend.set_options(method='stabilizer')
     def f(theta):
         # let's assume first half is betas, second half is gammas
         beta = theta[:p]
         gamma = theta[p:]
-        qc = get_qaoa_circuit(G, beta, gamma)
+        qc = get_qaoa_circuit(G, assigned_arcs, beta, gamma)
         counts = execute(qc, backend).result().get_counts()
         # return the energy.  notice we need to invert the counts before passing them to compute_energy
         return compute_energy(qc, G, invert_counts(counts))
@@ -538,7 +534,7 @@ def get_histogram(qc, G, counts, p, objective_function):
 
 def run_qaoa_agent_j(G_full, assigned_arcs, p, betas_gammas_init=None):
     # p is the number of QAOA alternating operators
-    obj = get_black_box_objective(G_full, p)
+    obj = get_black_box_objective(G_full, assigned_arcs, p)
     if betas_gammas_init:
       betas_gammas_p = betas_gammas_init
     else:
@@ -648,10 +644,10 @@ def get_grid(p):
   betas = np.linspace(0, np.pi, ny)
   xv, yv = np.meshgrid(gammas, betas)
 
-def get_arc_dict_(G_full, G_demand):
+def get_arc_dict_(G_full, agent_arcs):
     arc_dict = {}
     for arc in G_full.edges:
-        if arc in G_demand.edges:
+        if arc in agent_arcs:
             arc_dict[arc] = 1       
         else:
             arc_dict[arc] = 0
@@ -716,5 +712,33 @@ def split(a, n):
 def get_demand_arcs(G_full, G_demand):
     demand_arcs=[1 if edge in list(G_demand.edges) else 0 for edge in list(G_full.edges)]
     return demand_arcs
+
+def get_subgraph_agent_j(agent_arcs):
+    agent_nodes = []
+    for arc in agent_arcs:
+        agent_nodes.append(arc[0])
+        agent_nodes.append(arc[1])
+    agent_nodes = list(set(agent_nodes))
+    # get new directed graph
+    G_subgraph = nx.DiGraph()
+    G_subgraph = nx.complete_graph(len(agent_nodes), nx.DiGraph())
+    # add attributes marking arcs that are demand arcs
+    arc_dict = get_arc_dict_(G_subgraph, agent_arcs)
+    nx.set_edge_attributes(G_subgraph, arc_dict, name='is_demand_arc')
+    return G_subgraph
+
+def run_qaoa_all_agents(G_full, p):
+    # get initial paths for all of the agents
+    if G_full.warm_start:
+      # get arbitrary initial paths for each agent.
+      # The union of these paths covers all arcs in the demand graph
+      # Add as an attribute to G
+      agent_arcs, initial_paths = get_initial_paths(G_full)
+    for j in range(G_full.m):
+        origin_dest = get_origin_destination(agent_arcs[j])
+        subgraph_agent_j = get_subgraph_agent_j(agent_arcs[j])
+        assigned_arcs = agent_arcs[j]
+        res_sample = run_qaoa_agent_j(subgraph_agent_j, assigned_arcs, origin_dest, p, betas_gammas_init=None)
+    return 
 
 
