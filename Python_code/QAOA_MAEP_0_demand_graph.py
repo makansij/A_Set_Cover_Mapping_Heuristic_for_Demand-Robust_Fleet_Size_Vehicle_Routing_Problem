@@ -92,7 +92,7 @@ def get_H1_vehicle_routing(qc, G, gamma):
     sparse_pauli_I = SparsePauliOp([pauli_string_I], np.array([1]))
 
     sparse_pauli_result = SparsePauliOp([pauli_string_I], np.array([1]))
-    for s,t in qc.s_t_tuples:
+    for edge in G.edges:
       sparse_pauli_I = SparsePauliOp([pauli_string_I], np.array([1]))
       sparse_pauli_sum_j = get_sum_j(qc, s, t)
       sparse_pauli_result_s_t = sparse_pauli_I - sparse_pauli_sum_j
@@ -292,9 +292,9 @@ def get_sum_s_t(qc, j, exclusion_dicts='None', fix_source='None', fix_terminal='
     return sparse_pauli_result.simplify()
 
 
-def get_ix(qc, G_full, j, s, t): 
-    arc_ix = list(G_full.edges).index((s,t))
-    qubit_ix = qc.num_arcs*j + arc_ix
+def get_ix(qc, G_full, j, edge): 
+    arc_ix = list(G_full.edges).index(edge)
+    qubit_ix = len(G_full.edges)*j + arc_ix
     return qubit_ix
 
 
@@ -360,9 +360,9 @@ def is_optimal_boolean_obj_vehicle_routing_wo_time_3_4_1(qc, G, x):
 def H1_obj(qc, G_full, x):
   # check all arcs in demand graph are traversed
   running_sum = 0
-  for edge in enumerate(G_full.edges):
+  for ix, edge in enumerate(G_full.edges):
     if G_full.edges[edge]['is_demand_arc']:
-       running_sum_j = sum_j_obj(qc, x, s, t) 
+       running_sum_j = sum_j_obj(qc, G_full,  x, edge) 
        new_term = (1 - running_sum_j)**2
        running_sum = running_sum + new_term
   return running_sum
@@ -494,10 +494,10 @@ def check_exclusions(s, t, exclusion_dicts):
         return continue_flag
   return continue_flag
 
-def sum_j_obj(qc, x, s, t):
+def sum_j_obj(qc, G_full, x, edge):
     running_sum_j = 0
-    for j in range(qc.num_agents):
-        ix = get_ix(qc, j, s, t)
+    for j in range(G_full.m):
+        ix = get_ix(qc, G_full, j, edge)
         running_sum_j = running_sum_j + int(x[ix]) 
     return running_sum_j
 
@@ -710,3 +710,7 @@ def chunks(list_of_arcs, n):
 def split(a, n):
     k, m = divmod(len(a), n)
     return (a[i*k+min(i, m):(i+1)*k+min(i+1, m)] for i in range(n))
+
+def get_demand_arcs(G_full, G_demand):
+    demand_arcs=[1 if edge in list(G_demand.edges) else 0 for edge in list(G_full.edges)]
+    return demand_arcs
