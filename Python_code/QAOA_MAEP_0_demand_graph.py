@@ -751,10 +751,7 @@ def get_subgraph_agent_j(agent_arcs):
 
 def run_qaoa_all_agents(G_full, G_demand, p):
     # get initial paths for all of the agents
-    if G_full.warm_start:
-      # get arbitrary initial paths for each agent.
-      # The union of these paths covers all arcs in the demand graph
-      agent_arcs, initial_paths = get_initial_paths(G_full)
+    agent_arcs, initial_paths = get_initial_paths(G_full)
     for j in range(G_full.m):
       assigned_arcs = agent_arcs[j]
 
@@ -765,8 +762,8 @@ def run_qaoa_all_agents(G_full, G_demand, p):
 
       if not subgraph_agent_j.warm_start:
         initial_path = None
-        origin=subgraph_agent_j.nodes[0]
-        dest=subgraph_agent_j.nodes[1]
+        origin=list(subgraph_agent_j.nodes)[0]
+        dest=list(subgraph_agent_j.nodes)[1]
       else:
         initial_path = initial_paths[j]
         origin=initial_path[0][0]
