@@ -744,7 +744,7 @@ def get_subgraph_agent_j(agent_arcs, initial_path):
     G_subgraph = nx.DiGraph()
     G_subgraph = nx.complete_graph(len(agent_nodes), nx.DiGraph())
     G_subgraph.warm_start=True
-    G_subgraph.penalty=1
+    G_subgraph.penalty=0
     origin=initial_path[0][0]
     dest=initial_path[-1][1]
     G_subgraph.origin_destination_tuples=[(origin,dest)]
@@ -761,7 +761,6 @@ def run_qaoa_all_agents(G_full, G_demand, p):
       # Add as an attribute to G
       agent_arcs, initial_paths = get_initial_paths(G_full)
     for j in range(G_full.m):
-      agent_arcs, initial_paths = get_initial_paths(G_full, G_demand)
       subgraph_agent_j = get_subgraph_agent_j(agent_arcs[j], initial_paths[j])
       initial_path = initial_paths[0]
       origin=initial_path[0][0]
