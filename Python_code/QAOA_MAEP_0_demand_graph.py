@@ -70,8 +70,8 @@ def get_mixer_operator_circuit(qc, beta):
 
 def get_cost_operator_circuit(qc, G_full, gamma):
     sparse_pauli_H1 = get_H1_vehicle_routing(qc, G_full, gamma)
-    #sparse_pauli_H3i = get_H3i_vehicle_routing(qc, G_full, gamma)
-    #sparse_pauli_H3ii = get_H3ii_vehicle_routing(qc, G_full, gamma)
+    sparse_pauli_H3i = get_H3i_vehicle_routing(qc, G_full, gamma)
+    sparse_pauli_H3ii = get_H3ii_vehicle_routing(qc, G_full, gamma)
     #sparse_pauli_H3iii = get_H3iii_vehicle_routing(qc, G, gamma)
     #sparse_pauli_H3iv = get_H3iv_vehicle_routing(qc, G, gamma)
     #sparse_pauli_H3v = get_H3v_vehicle_routing(qc, G, gamma)
@@ -79,7 +79,8 @@ def get_cost_operator_circuit(qc, G_full, gamma):
     #sparse_pauli_H3vii = get_H3vii_vehicle_routing(qc, G, gamma)
 
     # Here we can add penalties for the different constraints
-    sparse_pauli_result = sparse_pauli_H1 # + G.penalty*(sparse_pauli_H3i + sparse_pauli_H3ii + sparse_pauli_H3iii + sparse_pauli_H3iv + sparse_pauli_H3v + sparse_pauli_H3vi + sparse_pauli_H3vii)
+    sparse_pauli_result = sparse_pauli_H1  + G_full.penalty*(sparse_pauli_H3i + sparse_pauli_H3ii)
+    #sparse_pauli_result = sparse_pauli_H1  + G.penalty*(sparse_pauli_H3i + sparse_pauli_H3ii + sparse_pauli_H3iii + sparse_pauli_H3iv + sparse_pauli_H3v + sparse_pauli_H3vi + sparse_pauli_H3vii)
 
     sparse_evo = PauliEvolutionGate(sparse_pauli_result.simplify(), time=gamma)
     qc.append(sparse_evo, range(qc.num_qubits))    
@@ -105,17 +106,17 @@ def get_H3i_vehicle_routing(qc, G, gamma):
     total_num_qubits = qc.num_qubits
     pauli_string_I = 'I'*total_num_qubits
     sparse_pauli_I = SparsePauliOp([pauli_string_I], np.array([1]))
-
     sparse_pauli_result = SparsePauliOp([pauli_string_I], np.array([1]))
-    for j, agent_o_d in enumerate(qc.origin_destination_tuples):
-      # for each agent, ensure that exactly 1 outgoing arc from its origin is selected
-      origin = agent_o_d[0]
 
-      # for each agent, fix its origin at time 0 from the summation
-      sum_s_t_sparse_pauli = get_sum_s_t(qc, j, fix_source=origin)
+    # only one agent
+    origin = G.origin_destination_tuples[0][0]
+    j = 0 
+    # for each agent, fix its origin at time 0 from the summation
+    sum_s_t_incoming = get_sum_s_t(qc,G,  j, fix_source=origin)
+    sum_s_t_outgoing = get_sum_s_t(qc,G,  j, fix_terminal=origin)
 
-      new_term = sum_s_t_sparse_pauli - sparse_pauli_I
-      sparse_pauli_result = sparse_pauli_result + new_term.compose(new_term)
+    new_term = sum_s_t_incoming - sum_s_t_outgoing + sparse_pauli_I
+    sparse_pauli_result = sparse_pauli_result + new_term.compose(new_term)
 
     return sparse_pauli_result.simplify()
 
@@ -123,19 +124,20 @@ def get_H3ii_vehicle_routing(qc, G, gamma):
     total_num_qubits = qc.num_qubits
     pauli_string_I = 'I'*total_num_qubits
     sparse_pauli_I = SparsePauliOp([pauli_string_I], np.array([1]))
-
     sparse_pauli_result = SparsePauliOp([pauli_string_I], np.array([1]))
-    for j, agent_o_d in enumerate(qc.origin_destination_tuples):
-      # for each agent, no *incoming* arcs to origin
-      origin = agent_o_d[0]
 
-      # for each agent, sum terminal=origin
-      sum_s_t = get_sum_s_t(qc, j, fix_terminal=origin)
+    # only one agent
+    dest = G.origin_destination_tuples[0][1]
+    j = 0 
+    # for each agent, fix its origin at time 0 from the summation
+    sum_s_t_incoming = get_sum_s_t(qc,G,  j, fix_source=dest)
+    sum_s_t_outgoing = get_sum_s_t(qc,G,  j, fix_terminal=dest)
 
-      new_term = sum_s_t.simplify()
-      sparse_pauli_result = sparse_pauli_result + new_term
+    new_term = sum_s_t_incoming - sum_s_t_outgoing - sparse_pauli_I
+    sparse_pauli_result = sparse_pauli_result + new_term.compose(new_term)
 
     return sparse_pauli_result.simplify()
+
 
 def get_H3iii_vehicle_routing(qc, G, gamma):
     total_num_qubits = qc.num_qubits
@@ -252,15 +254,16 @@ def get_sum_j(qc, G_full, edge):
 
     return sparse_pauli_result.simplify()
    
-def get_sum_s_t(qc, j, exclusion_dicts='None', fix_source='None', fix_terminal='None'):
+def get_sum_s_t(qc,  G, j, exclusion_dicts='None', fix_source='None', fix_terminal='None'):
     # exclude_o could be a tuple
     total_num_qubits = qc.num_qubits
     pauli_string_I = 'I'*total_num_qubits
     sparse_pauli_I = SparsePauliOp([pauli_string_I], np.array([1]))
     sparse_pauli_result = SparsePauliOp([pauli_string_I], np.array([1]))
-    for tuple_ix, s_t in enumerate(qc.s_t_tuples):
+    for tuple_ix, s_t in enumerate(G.edges):
       s = s_t[0]
       t = s_t[1]
+
       # check for fixing source and terminal:      
       if fix_source!='None':
         if s != fix_source:
@@ -276,8 +279,8 @@ def get_sum_s_t(qc, j, exclusion_dicts='None', fix_source='None', fix_terminal='
         if continue_flag:
           continue
 
-      if (s,t) in qc.s_t_tuples: 
-        ix = get_ix(qc, j, s, t)
+      if s_t in G.edges: 
+        ix = get_ix(qc, G, j, s_t)
       else:
         continue
 
@@ -325,7 +328,10 @@ def get_qaoa_circuit(G_full, assigned_arcs, initial_path, beta, gamma):
 
 def boolean_obj_vehicle_routing(qc, G, x):
   H1 = H1_obj(qc, G, x)
-  if G.origin_dest_equal_flag:
+  origin_dest=G.origin_destination_tuples[0]
+  origin=origin_dest[0]
+  dest=origin_dest[1]
+  if origin==dest:
     pass
     #H3i = H3i_obj(qc, G, x)
     #H3ii = H3ii_obj(qc, G, x)
@@ -335,15 +341,14 @@ def boolean_obj_vehicle_routing(qc, G, x):
     #H3vi = H3vi_obj(qc, G, x)
     #H3vii = H3vii_obj(qc, G, x)
   else:
-    pass
-    #H3i = H3i_obj(qc, G, x)
-    #H3ii = H3ii_obj(qc, G, x)
+    H3i = H3i_obj(qc, G, x)
+    H3ii = H3ii_obj(qc, G, x)
     #H3iii = H3iii_obj(qc, G, x)
     #H3iv = H3iv_obj(qc, G, x)
     #H3v = H3v_obj(qc, G, x)
     #H3vi = H3vi_obj(qc, G, x)
     #H3vii = H3vii_obj(qc, G, x)
-  return H1  #+ G.penalty*(H3i + H3ii  + H3iii + H3iv + H3v + H3vi + H3vii)
+  return H1  + G.penalty*(H3i + H3ii)
 
 def is_feasible_boolean_obj_vehicle_routing_wo_time(qc, G, x):
   H3i = H3i_obj(qc, G, x)
@@ -524,14 +529,14 @@ def compute_energy(qc, G, counts):
 def invert_counts(counts):
     return {k[::-1]:v for k, v in counts.items()}
 
-def get_black_box_objective(G, assigned_arcs, p):
+def get_black_box_objective(G, assigned_arcs, initial_path, p):
     backend = Aer.get_backend('aer_simulator_matrix_product_state')
     #backend.set_options(method='stabilizer')
     def f(theta):
         # let's assume first half is betas, second half is gammas
         beta = theta[:p]
         gamma = theta[p:]
-        qc = get_qaoa_circuit(G, assigned_arcs, beta, gamma)
+        qc = get_qaoa_circuit(G, assigned_arcs, initial_path, beta, gamma)
         counts = execute(qc, backend).result().get_counts()
         # return the energy.  notice we need to invert the counts before passing them to compute_energy
         return compute_energy(qc, G, invert_counts(counts))
@@ -729,15 +734,20 @@ def get_demand_arcs(G_full, G_demand):
     demand_arcs=[1 if edge in list(G_demand.edges) else 0 for edge in list(G_full.edges)]
     return demand_arcs
 
-def get_subgraph_agent_j(agent_arcs):
+def get_subgraph_agent_j(agent_arcs, initial_path):
     agent_nodes = []
     for arc in agent_arcs:
         agent_nodes.append(arc[0])
         agent_nodes.append(arc[1])
     agent_nodes = list(set(agent_nodes))
-    # get new directed graph
+    # get new directed subgraph for agent j
     G_subgraph = nx.DiGraph()
     G_subgraph = nx.complete_graph(len(agent_nodes), nx.DiGraph())
+    G_subgraph.warm_start=True
+    G_subgraph.penalty=1
+    origin=initial_path[0][0]
+    dest=initial_path[-1][1]
+    G_subgraph.origin_destination_tuples=[(origin,dest)]
     # add attributes marking arcs that are demand arcs
     arc_dict = get_arc_dict_(G_subgraph, agent_arcs)
     nx.set_edge_attributes(G_subgraph, arc_dict, name='is_demand_arc')
@@ -752,7 +762,7 @@ def run_qaoa_all_agents(G_full, G_demand, p):
       agent_arcs, initial_paths = get_initial_paths(G_full)
     for j in range(G_full.m):
       agent_arcs, initial_paths = get_initial_paths(G_full, G_demand)
-      subgraph_agent_j = get_subgraph_agent_j(agent_arcs[j])
+      subgraph_agent_j = get_subgraph_agent_j(agent_arcs[j], initial_paths[j])
       initial_path = initial_paths[0]
       origin=initial_path[0][0]
       dest=initial_path[-1][1]
