@@ -301,20 +301,20 @@ def get_ix(qc, G_full, j, edge):
     return qubit_ix
 
 
-def get_qaoa_circuit(G_full, assigned_arcs, initial_path, beta, gamma):
+def get_qaoa_circuit(subgraph_agent_j, assigned_arcs, beta, gamma, initial_path=None):
     assert(len(beta) == len(gamma))
     p = len(beta) # infering number of QAOA steps from the parameters passed
     # create full graph from demand graph
     # create circuit using full graph
-    qc = qc_full_graph(G_full)
+    qc = qc_full_graph(subgraph_agent_j)
     qc.barrier()
-    if G_full.warm_start:
-      qc = qc_set_initial_states(qc, G_full, initial_path)
+    if subgraph_agent_j.warm_start and initial_path!=None:
+      qc = qc_set_initial_states(qc, subgraph_agent_j, initial_path)
     else:
       qc.h(range(qc.num_qubits))
     # second, apply p alternating operators
     for i in range(p):
-        qc = get_cost_operator_circuit(qc, G_full, gamma[i])
+        qc = get_cost_operator_circuit(qc, subgraph_agent_j, gamma[i])
         qc = get_mixer_operator_circuit(qc, beta[i])
         
     # Finally, do not forget to measure the solution qubits!
@@ -529,14 +529,14 @@ def compute_energy(qc, G, counts):
 def invert_counts(counts):
     return {k[::-1]:v for k, v in counts.items()}
 
-def get_black_box_objective(G, assigned_arcs, initial_path, p):
+def get_black_box_objective(G, assigned_arcs, p, initial_path=None):
     backend = Aer.get_backend('aer_simulator_matrix_product_state')
     #backend.set_options(method='stabilizer')
     def f(theta):
         # let's assume first half is betas, second half is gammas
         beta = theta[:p]
         gamma = theta[p:]
-        qc = get_qaoa_circuit(G, assigned_arcs, initial_path, beta, gamma)
+        qc = get_qaoa_circuit(G, assigned_arcs, beta, gamma, initial_path)
         counts = execute(qc, backend).result().get_counts()
         # return the energy.  notice we need to invert the counts before passing them to compute_energy
         return compute_energy(qc, G, invert_counts(counts))
@@ -552,9 +552,9 @@ def get_histogram(qc, G, counts, p, objective_function):
     return obj_fn_values, counts
 
 
-def run_qaoa_agent_j(subgraph_agent_j, assigned_arcs, initial_path, p, betas_gammas_init=None):
+def run_qaoa_agent_j(subgraph_agent_j, assigned_arcs, p, initial_path=None, betas_gammas_init=None):
     # p is the number of QAOA alternating operators
-    obj = get_black_box_objective(subgraph_agent_j, assigned_arcs, initial_path, p)
+    obj = get_black_box_objective(subgraph_agent_j, assigned_arcs, p, initial_path)
     if betas_gammas_init:
       betas_gammas_p = betas_gammas_init
     else:
@@ -734,7 +734,7 @@ def get_demand_arcs(G_full, G_demand):
     demand_arcs=[1 if edge in list(G_demand.edges) else 0 for edge in list(G_full.edges)]
     return demand_arcs
 
-def get_subgraph_agent_j(agent_arcs, initial_path):
+def get_subgraph_agent_j(agent_arcs):
     agent_nodes = []
     for arc in agent_arcs:
         agent_nodes.append(arc[0])
@@ -743,11 +743,7 @@ def get_subgraph_agent_j(agent_arcs, initial_path):
     # get new directed subgraph for agent j
     G_subgraph = nx.DiGraph()
     G_subgraph = nx.complete_graph(len(agent_nodes), nx.DiGraph())
-    G_subgraph.warm_start=True
-    G_subgraph.penalty=0
-    origin=initial_path[0][0]
-    dest=initial_path[-1][1]
-    G_subgraph.origin_destination_tuples=[(origin,dest)]
+
     # add attributes marking arcs that are demand arcs
     arc_dict = get_arc_dict_(G_subgraph, agent_arcs)
     nx.set_edge_attributes(G_subgraph, arc_dict, name='is_demand_arc')
@@ -758,16 +754,28 @@ def run_qaoa_all_agents(G_full, G_demand, p):
     if G_full.warm_start:
       # get arbitrary initial paths for each agent.
       # The union of these paths covers all arcs in the demand graph
-      # Add as an attribute to G
       agent_arcs, initial_paths = get_initial_paths(G_full)
     for j in range(G_full.m):
-      subgraph_agent_j = get_subgraph_agent_j(agent_arcs[j], initial_paths[j])
-      initial_path = initial_paths[0]
-      origin=initial_path[0][0]
-      dest=initial_path[-1][1]
+      assigned_arcs = agent_arcs[j]
+
+      # create subgraph, and inherit the properties of the full graph
+      subgraph_agent_j = get_subgraph_agent_j(assigned_arcs)
+      subgraph_agent_j.warm_start = G_full.warm_start
+      subgraph_agent_j.penalty = G_full.penalty
+
+      if not subgraph_agent_j.warm_start:
+        initial_path = None
+        origin=subgraph_agent_j.nodes[0]
+        dest=subgraph_agent_j.nodes[1]
+      else:
+        initial_path = initial_paths[j]
+        origin=initial_path[0][0]
+        dest=initial_path[-1][1]
+
       origin_dest_tuple=[(origin, dest)]
       subgraph_agent_j.origin_destination_tuples=origin_dest_tuple
-      res_sample = run_qaoa_agent_j(subgraph_agent_j, agent_arcs[j], initial_path, p, betas_gammas_init=None)
+
+      res_sample = run_qaoa_agent_j(subgraph_agent_j, assigned_arcs, p, initial_path, betas_gammas_init=None)
     return 
 
 
