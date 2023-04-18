@@ -325,13 +325,24 @@ def get_qaoa_circuit(G_full, assigned_arcs, initial_path, beta, gamma):
 
 def boolean_obj_vehicle_routing(qc, G, x):
   H1 = H1_obj(qc, G, x)
-  #H3i = H3i_obj(qc, G, x)
-  #H3ii = H3ii_obj(qc, G, x)
-  #H3iii = H3iii_obj(qc, G, x)
-  #H3iv = H3iv_obj(qc, G, x)
-  #H3v = H3v_obj(qc, G, x)
-  #H3vi = H3vi_obj(qc, G, x)
-  #H3vii = H3vii_obj(qc, G, x)
+  if G.origin_dest_equal_flag:
+    pass
+    #H3i = H3i_obj(qc, G, x)
+    #H3ii = H3ii_obj(qc, G, x)
+    #H3iii = H3iii_obj(qc, G, x)
+    #H3iv = H3iv_obj(qc, G, x)
+    #H3v = H3v_obj(qc, G, x)
+    #H3vi = H3vi_obj(qc, G, x)
+    #H3vii = H3vii_obj(qc, G, x)
+  else:
+    pass
+    #H3i = H3i_obj(qc, G, x)
+    #H3ii = H3ii_obj(qc, G, x)
+    #H3iii = H3iii_obj(qc, G, x)
+    #H3iv = H3iv_obj(qc, G, x)
+    #H3v = H3v_obj(qc, G, x)
+    #H3vi = H3vi_obj(qc, G, x)
+    #H3vii = H3vii_obj(qc, G, x)
   return H1  #+ G.penalty*(H3i + H3ii  + H3iii + H3iv + H3v + H3vi + H3vii)
 
 def is_feasible_boolean_obj_vehicle_routing_wo_time(qc, G, x):
@@ -363,22 +374,24 @@ def H1_obj(qc, G_full, x):
        running_sum = running_sum + new_term
   return running_sum
 
-def H3i_obj(qc, G, x):   
-  # Exactly one outgoing arc *from its origin* at time 0 for each agent 
+def H3i_obj(qc, G, x):
+  # incoming - outgoing = -1 at origin
   running_sum = 0
-  for j, agent_o_d in enumerate(qc.origin_destination_tuples):
-    origin = agent_o_d[0]
-    sum_s_t = sum_s_t_obj(qc, x, j, fix_source=origin)
-    running_sum = running_sum + (sum_s_t - 1)**2
+  origin = G.origin_destination_tuples[0][0]
+  j = 0 # only one agent
+  sum_outgoing = sum_s_t_obj(qc, G, x, j, fix_source=origin)
+  sum_incoming = sum_s_t_obj(qc, G, x, j, fix_terminal=origin)
+  running_sum = running_sum + (sum_incoming - sum_outgoing + 1)**2
   return running_sum
 
-def H3ii_obj(qc, G, x):  
-  # No incoming arcs to origin at time 0 for each agent 
+def H3ii_obj(qc, G, x):
+  # incoming - outgoing = 1 at dest
   running_sum = 0
-  for j, agent_o_d in enumerate(qc.origin_destination_tuples):
-    origin = agent_o_d[0]
-    sum_s_t = sum_s_t_obj(qc, x, j, fix_terminal=origin)
-    running_sum = running_sum + sum_s_t
+  dest = G.origin_destination_tuples[0][1]
+  j = 0 # only one agent
+  sum_s_t_source = sum_s_t_obj(qc, G, x, j, fix_source=dest)
+  sum_s_t_terminal = sum_s_t_obj(qc, G, x, j, fix_terminal=dest)
+  running_sum = running_sum + (sum_s_t_terminal - sum_s_t_source - 1)**2
   return running_sum
 
 def H3iii_obj(qc, G, x):
@@ -445,9 +458,11 @@ def H3vii_obj(qc, G, x):
         running_sum = running_sum + (sum_s_t_incoming - sum_s_t_outgoing)**2
   return running_sum
 
-def sum_s_t_obj(qc, x, j, exclusion_dicts='None', fix_source='None', fix_terminal='None'):
+def sum_s_t_obj(qc, G, x, j, exclusion_dicts='None', fix_source='None', fix_terminal='None'):
     running_sum_s_t = 0
-    for tuple_ix, s_t in enumerate(qc.s_t_tuples):
+    edges = G.edges
+    for tuple_ix, edge in enumerate(edges):
+      s_t = edge
       s = s_t[0]
       t = s_t[1]
 
@@ -462,12 +477,12 @@ def sum_s_t_obj(qc, x, j, exclusion_dicts='None', fix_source='None', fix_termina
 
       # check for exclusions
       if exclusion_dicts!='None':
-        continue_flag = check_exclusions(s,t,exclusion_dicts)
+        continue_flag = check_exclusions(s, t, exclusion_dicts)
         if continue_flag:
           continue
 
-      if (s,t) in qc.s_t_tuples: 
-        ix = get_ix(qc, j, s, t)
+      if (s,t) in G.edges: 
+        ix = get_ix(qc, G, j, edge)
       else:
         continue
 
