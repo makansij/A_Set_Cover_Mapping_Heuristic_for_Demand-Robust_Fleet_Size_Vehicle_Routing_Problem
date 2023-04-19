@@ -589,14 +589,16 @@ def get_histogram(qc, G, counts, p, objective_function):
     return obj_fn_values, counts
 
 
-def run_qaoa_agent_j(subgraph_agent_j, assigned_arcs, p, initial_path=None, betas_gammas_init=None):
+def run_qaoa_agent_j(subgraph_agent_j, assigned_arcs, p, initial_path=None, maxiter=None,betas_gammas_init=None):
     # p is the number of QAOA alternating operators
     obj = get_black_box_objective(subgraph_agent_j, assigned_arcs, p, initial_path)
     if betas_gammas_init:
       betas_gammas_p = betas_gammas_init
     else:
       betas_gammas_p = matlib.repmat([0.81069872, 2.2067517], 1, p)
-    res_sample = minimize(obj, betas_gammas_p, method='Nelder-Mead', options={'maxiter':50*p, 'disp': True})
+    if maxiter==None:
+      maxiter=60*p
+    res_sample = minimize(obj, betas_gammas_p, method='Nelder-Mead', options={'maxiter':maxiter, 'disp': True})
     return res_sample
 
 
@@ -772,7 +774,7 @@ def get_demand_arcs(G_full, G_demand):
     demand_arcs=[1 if edge in list(G_demand.edges) else 0 for edge in list(G_full.edges)]
     return demand_arcs
 
-def get_subgraph_agent_j(G_demand, agent_arcs):
+def get_subgraph_agent_j(agent_arcs, warm_start, penalty):
     agent_nodes = []
     for arc in agent_arcs:
         agent_nodes.append(arc[0])
@@ -785,8 +787,8 @@ def get_subgraph_agent_j(G_demand, agent_arcs):
     # add attributes marking arcs that are demand arcs
     arc_dict = get_arc_dict_(G_subgraph, agent_arcs)
     nx.set_edge_attributes(G_subgraph, arc_dict, name='is_demand_arc')
-    G_subgraph.warm_start = G_demand.warm_start
-    G_subgraph.penalty = G_demand.penalty
+    G_subgraph.warm_start = warm_start
+    G_subgraph.penalty = penalty
     return G_subgraph
 
 
@@ -808,47 +810,43 @@ if __name__ == "__main__":
     p = args.p
     agent_ix = args.agent_ix
     arc_indices = args.arc_indices
-    
+
+    # get the **full graph** which is the scenario we're running this for
     if graph=='3_4_1':
       G = G_3_4_1
     if graph=='4_6_1':
       G = G_4_6_1
     if graph=='4_6_2':
       G = G_4_6_2
-    
-    maxiter=60*p
+ 
+    # Four major parts to this:
+    # 1) using arc indices, create subgraph for agent j
+    # 2) set origin and destination for agent j 
+    # 3) run qaoa for agent j
+    # save the res sample
 
-    # Add attributes to G
-    G.warm_start = warm_start
-    G.penalty = penalty
-    G.p = p
-    
-    network_name=str(len(G.nodes))+'_'+str(len(G.edges))+'_'+str(len(G.origin_destination_tuples))
-    directory = 'vehicle_routing_'+network_name+'/'
+    assigned_arcs = [list(G.edges)[ix] for ix in arc_indices]
+    # create subgraph, and inherit the properties of the graph G
+    subgraph_agent_j = get_subgraph_agent_j(assigned_arcs, warm_start, penalty)
 
-    # get initial paths for all of the agents
-    agent_arcs, initial_paths = get_initial_paths(G_full, G_demand)
-    res_samples=[]
-    for j in range(G_full.m):
-      assigned_arcs = agent_arcs[j]
+    if not subgraph_agent_j.warm_start:
+      initial_path = None
+      origin=list(subgraph_agent_j.nodes)[0]
+      dest=list(subgraph_agent_j.nodes)[1]
+    else:
+      initial_path = get_initial_path(subgraph_agent_j, assigned_arcs)
+      origin = initial_path[0][0]
+      dest = initial_path[-1][1]
 
-      # create subgraph, and inherit the properties of the full graph
-      subgraph_agent_j = get_subgraph_agent_j(G_demand, assigned_arcs)
+    origin_dest_tuple = [(origin, dest)]
+    subgraph_agent_j.origin_destination_tuples=origin_dest_tuple
 
-      if not subgraph_agent_j.warm_start:
-        initial_path = None
-        origin=list(subgraph_agent_j.nodes)[0]
-        dest=list(subgraph_agent_j.nodes)[1]
-      else:
-        initial_path = initial_paths[j]
-        origin = initial_path[0][0]
-        dest = initial_path[-1][1]
+    maxiter=70*p
 
-      origin_dest_tuple = [(origin, dest)]
-      subgraph_agent_j.origin_destination_tuples=origin_dest_tuple
+    network_name=str(len(G.nodes))+'_'+str(len(G.edges))+'_'+str(len(G.m))
+    directory = 'demand_graph__'+network_name+'/'
 
-      res_sample = run_qaoa_agent_j(subgraph_agent_j, assigned_arcs, p, initial_path, betas_gammas_init=None)
-      res_samples.append(res_sample)
-    return res_samples
+    res_sample = run_qaoa_agent_j(subgraph_agent_j, assigned_arcs, p, initial_path, maxiter=maxiter, betas_gammas_init=None)
 
+    file_name = directory+'maep_0_demand_graph_res_sample_p='+str(p)+'_'+network_name+'_agent_ix='+str(agent_ix)+'_warm_start='+str(G.warm_start)+'_penalty='+str(G.penalty)+'.pickle'
 
