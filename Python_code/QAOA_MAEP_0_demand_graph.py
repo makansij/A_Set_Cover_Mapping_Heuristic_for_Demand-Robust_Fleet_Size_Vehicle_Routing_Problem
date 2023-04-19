@@ -738,6 +738,15 @@ def get_initial_paths(G_full, G_demand):
         agent_arcs.append(agent_j_arcs)
     return agent_arcs, initial_paths
 
+def assign_arcs(G_demand):
+    # divide the arcs of the demand graph into "m" pieces
+    list_of_arcs = list(G_demand.edges)   
+    initial_paths = []
+    agent_arcs = []
+    for agent_j_arcs in split(list_of_arcs, G_demand.m):
+        agent_arcs.append(agent_j_arcs)
+    return agent_arcs 
+
 def get_initial_path(G_full, agent_m_arcs):
     # start at arbitrary demand arc
     edge_list = agent_m_arcs
