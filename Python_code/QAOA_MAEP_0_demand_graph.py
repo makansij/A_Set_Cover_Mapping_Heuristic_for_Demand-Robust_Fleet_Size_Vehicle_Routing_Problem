@@ -74,7 +74,13 @@ def get_cost_operator_circuit(qc, G_full, gamma):
     origin=origin_dest[0]
     dest=origin_dest[1]
     if origin==dest:
-      pass
+      sparse_pauli_H3v = get_H3v_vehicle_routing(qc, G_full, gamma)
+      sparse_pauli_H3vi = get_H3vi_vehicle_routing(qc, G_full, gamma)
+      sparse_pauli_H3vii = get_H3vii_vehicle_routing(qc, G_full, gamma)
+
+      # Here we can add penalties for the different constraints
+      sparse_pauli_result = G_full.penalty*(sparse_pauli_H3v + sparse_pauli_H3vi + sparse_pauli_H3vii)
+
     else:
       sparse_pauli_H3i = get_H3i_vehicle_routing(qc, G_full, gamma)
       sparse_pauli_H3ii = get_H3ii_vehicle_routing(qc, G_full, gamma)
@@ -190,16 +196,22 @@ def get_H3vii_vehicle_routing(qc, G, gamma):
     destination = G.origin_destination_tuples[0][1]
     j=0
     for v in G.nodes:
-        exclusion_dict_origin = {'s':'None', 't':origin}
-        exclusion_dict_dest = {'s':'None', 't':destination}
-        sum_s_t_incoming_sparse_pauli = get_sum_s_t(qc, G, j, exclusion_dicts=[exclusion_dict_origin, exclusion_dict_dest], fix_source='None', fix_terminal=v)
-
-        exclusion_dict_origin = {'s':origin, 't':'None'}
-        exclusion_dict_dest = {'s':destination, 't':'None'}
-        sum_s_t_outgoing_sparse_pauli = get_sum_s_t(qc, G, j, exclusion_dicts=[exclusion_dict_origin, exclusion_dict_dest], fix_source=v, fix_terminal='None')
-
+        if origin==destination:
+            exclusion_dict_origin = {'s':'None', 't':'None'}
+            exclusion_dict_dest = {'s':'None', 't':'None'}
+            sum_s_t_incoming_sparse_pauli = get_sum_s_t(qc, G, j, exclusion_dicts=[exclusion_dict_origin, exclusion_dict_dest], fix_source='None', fix_terminal=v)
+            sum_s_t_outgoing_sparse_pauli = get_sum_s_t(qc, G, j, exclusion_dicts=[exclusion_dict_origin, exclusion_dict_dest], fix_source=v, fix_terminal='None')
+    
+        else:
+            exclusion_dict_origin = {'s':'None', 't':origin}
+            exclusion_dict_dest = {'s':'None', 't':destination}
+            sum_s_t_incoming_sparse_pauli = get_sum_s_t(qc, G, j, exclusion_dicts=[exclusion_dict_origin, exclusion_dict_dest], fix_source='None', fix_terminal=v)
+    
+            exclusion_dict_origin = {'s':origin, 't':'None'}
+            exclusion_dict_dest = {'s':destination, 't':'None'}
+            sum_s_t_outgoing_sparse_pauli = get_sum_s_t(qc, G, j, exclusion_dicts=[exclusion_dict_origin, exclusion_dict_dest], fix_source=v, fix_terminal='None')
+    
         sparse_pauli_result = sparse_pauli_result.simplify() + (sum_s_t_incoming_sparse_pauli - sum_s_t_outgoing_sparse_pauli).compose(sum_s_t_incoming_sparse_pauli - sum_s_t_outgoing_sparse_pauli)
-
     return sparse_pauli_result.simplify()
 
 def get_sum_j(qc, G_full, edge):
@@ -415,19 +427,20 @@ def H3vii_obj(qc, G, x):
     if origin==destination:
       exclusion_dict_origin = {'s':'None', 't':'None'}
       exclusion_dict_dest = {'s':'None', 't':'None'}
+
+      sum_s_t_incoming = sum_s_t_obj(qc, G, x, j, exclusion_dicts=[exclusion_dict_origin, exclusion_dict_dest], fix_source='None', fix_terminal=v)
+      sum_s_t_outgoing = sum_s_t_obj(qc, G, x, j, exclusion_dicts=[exclusion_dict_origin, exclusion_dict_dest], fix_source=v, fix_terminal='None')
+
     else:
       exclusion_dict_origin = {'s':'None', 't':origin}
       exclusion_dict_dest = {'s':'None', 't':destination}
-    sum_s_t_incoming = sum_s_t_obj(qc, G, x, j, exclusion_dicts=[exclusion_dict_origin, exclusion_dict_dest], fix_source='None', fix_terminal=v)
+
+      sum_s_t_incoming = sum_s_t_obj(qc, G, x, j, exclusion_dicts=[exclusion_dict_origin, exclusion_dict_dest], fix_source='None', fix_terminal=v)
     
-    if origin==destination:
-      exclusion_dict_origin = {'s':'None', 't':'None'}
-      exclusion_dict_dest = {'s':'None', 't':'None'}
-    else:
       exclusion_dict_origin = {'s':origin, 't':'None'}
       exclusion_dict_dest = {'s':destination, 't':'None'}
 
-    sum_s_t_outgoing = sum_s_t_obj(qc, G, x, j, exclusion_dicts=[exclusion_dict_origin, exclusion_dict_dest], fix_source=v, fix_terminal='None')
+      sum_s_t_outgoing = sum_s_t_obj(qc, G, x, j, exclusion_dicts=[exclusion_dict_origin, exclusion_dict_dest], fix_source=v, fix_terminal='None')
 
     running_sum = running_sum + (sum_s_t_incoming - sum_s_t_outgoing)**2
   return running_sum
