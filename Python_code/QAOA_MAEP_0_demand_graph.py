@@ -35,18 +35,11 @@ from qiskit import QuantumCircuit, ClassicalRegister, QuantumRegister
 from qiskit import Aer, execute
 from qiskit.circuit import Parameter
 
-# ### Set up circuit
-
-
+# ### Set up circuit for agent subgraph
 def qc_full_graph(G_full):
-    # Input qubits
-    num_vertices = len(G_full.nodes)
-    # number of timesteps corresponds to number vertices visited
-    # TODO:  set = number of edges, for now, just 2 arcs
     num_arcs = len(G_full.edges)
-    num_agents = G_full.m
 
-    num_qubits = num_arcs*num_agents
+    num_qubits = num_arcs
     num_classical = num_qubits
     qc = QuantumCircuit(num_qubits, num_classical)
     qc.num_classical = num_classical
@@ -252,15 +245,15 @@ def get_sum_j(qc, G_full, edge):
     pauli_string_I = 'I'*total_num_qubits
     sparse_pauli_I = SparsePauliOp([pauli_string_I], np.array([1]))
     sparse_pauli_result = SparsePauliOp([pauli_string_I], np.array([1]))
-    for j in range(G_full.m):
-      ix = get_ix(qc, G_full, j, edge)
-      real_ix = total_num_qubits - ix - 1
-      pauli_string = pauli_string_I[:real_ix]+'Z' + pauli_string_I[(real_ix + 1):]
-      sparse_pauli_Z = SparsePauliOp([pauli_string], np.array([1]))
+    j = 0
+    ix = get_ix(qc, G_full, j, edge)
+    real_ix = total_num_qubits - ix - 1
+    pauli_string = pauli_string_I[:real_ix]+'Z' + pauli_string_I[(real_ix + 1):]
+    sparse_pauli_Z = SparsePauliOp([pauli_string], np.array([1]))
 
-      sparse_pauli_I = SparsePauliOp([pauli_string_I], np.array([1]))
-      sparse_pauli_Z = 0.5*(sparse_pauli_Z + sparse_pauli_I)
-      sparse_pauli_result = sparse_pauli_result.simplify() + sparse_pauli_Z
+    sparse_pauli_I = SparsePauliOp([pauli_string_I], np.array([1]))
+    sparse_pauli_Z = 0.5*(sparse_pauli_Z + sparse_pauli_I)
+    sparse_pauli_result = sparse_pauli_result.simplify() + sparse_pauli_Z
 
     return sparse_pauli_result.simplify()
    
@@ -335,8 +328,7 @@ def get_qaoa_circuit(subgraph_agent_j, assigned_arcs, beta, gamma, initial_path=
         qc.measure(i, j)
     return qc
 
-
-def boolean_obj_vehicle_routing(qc, G, x):
+def demand_graph_obj(qc, G, x):
   H1 = H1_obj(qc, G, x)
   origin_dest=G.origin_destination_tuples[0]
   origin=origin_dest[0]
@@ -356,22 +348,32 @@ def boolean_obj_vehicle_routing(qc, G, x):
     H3vi = H3vi_obj(qc, G, x)
     H3vii = H3vii_obj(qc, G, x)
     cost=0 
-    return cost + G.penalty*(H1  + H3i + H3ii + H3v + H3vi + H3vii)
+    return cost + G.penalty*(H1 + H3i + H3ii + H3v + H3vi + H3vii)
 
-def is_feasible_boolean_obj_vehicle_routing_wo_time(qc, G, x):
-  H3i = H3i_obj(qc, G, x)
-  H3ii = H3ii_obj(qc, G, x)
-  H3iii = H3iii_obj(qc, G, x)
-  H3iv = H3iv_obj(qc, G, x)
-  H3v = H3v_obj(qc, G, x)
-  H3vi = H3vi_obj(qc, G, x)
-  H3vii = H3vii_obj(qc, G, x)
-  is_feasible = H3i + H3ii + H3iii + H3iv + H3v + H3vi + H3vii
+def is_feasible_demand_graph(qc, G, x):
+  H1 = H1_obj(qc, G, x)
+  origin_dest=G.origin_destination_tuples[0]
+  origin=origin_dest[0]
+  dest=origin_dest[1]
+  if origin==dest:
+    H3v = H3v_obj(qc, G, x)
+    H3vi = H3vi_obj(qc, G, x)
+    H3vii = H3vii_obj(qc, G, x)
+    H3viii = H3viii_obj(qc, G, x)
+    H3ix = H3ix_obj(qc, G, x)
+    is_feasible= G.penalty*(H1 + H3v + H3vi + H3vii + H3viii + H3ix)
+  else:
+    H3i = H3i_obj(qc, G, x)
+    H3ii = H3ii_obj(qc, G, x)
+    H3v = H3v_obj(qc, G, x)
+    H3vi = H3vi_obj(qc, G, x)
+    H3vii = H3vii_obj(qc, G, x)
+    is_feasible= G.penalty*(H1  + H3i + H3ii + H3v + H3vi + H3vii)
   if is_feasible==0:
     return True
   return False
 
-def is_optimal_boolean_obj_vehicle_routing_wo_time_3_4_1(qc, G, x):
+def is_optimal_demand_graph_obj_wo_time_3_4_1(qc, G, x):
     optimal_solution_dict = get_optimal_solution_dicts_3_4()
     if x==list(optimal_solution_dict.keys())[0]:
       return True
@@ -382,8 +384,7 @@ def H1_obj(qc, G_full, x):
   running_sum = 0
   for ix, edge in enumerate(G_full.edges):
     if G_full.edges[edge]['is_demand_arc']:
-       running_sum_j = sum_j_obj(qc, G_full,  x, edge) 
-       new_term = (1 - running_sum_j)**2
+       new_term = (1 - int(x[ix]))**2
        running_sum = running_sum + new_term
   return running_sum
 
@@ -557,7 +558,7 @@ def compute_energy(qc, G, counts):
     energy = 0
     total_counts = 0
     for meas, meas_count in counts.items():
-        obj_for_meas = boolean_obj_vehicle_routing(qc, G, meas)
+        obj_for_meas = demand_graph_obj(qc, G, meas)
         energy += obj_for_meas * meas_count
         total_counts += meas_count
     return energy / total_counts
@@ -717,6 +718,7 @@ def get_full_graph(G_demand):
     G_full = nx.complete_graph(len(G_demand.nodes), nx.DiGraph())
     G_full.m = G_demand.m 
     G_full.warm_start = G_demand.warm_start
+    G_full.penalty = G_demand.penalty
     # add attributes marking arcs that are demand arcs
     arc_dict = get_arc_dict_(G_full, G_demand)
     nx.set_edge_attributes(G_full, arc_dict, name='is_demand_arc')
@@ -770,7 +772,7 @@ def get_demand_arcs(G_full, G_demand):
     demand_arcs=[1 if edge in list(G_demand.edges) else 0 for edge in list(G_full.edges)]
     return demand_arcs
 
-def get_subgraph_agent_j(agent_arcs):
+def get_subgraph_agent_j(G_demand, agent_arcs):
     agent_nodes = []
     for arc in agent_arcs:
         agent_nodes.append(arc[0])
@@ -783,19 +785,19 @@ def get_subgraph_agent_j(agent_arcs):
     # add attributes marking arcs that are demand arcs
     arc_dict = get_arc_dict_(G_subgraph, agent_arcs)
     nx.set_edge_attributes(G_subgraph, arc_dict, name='is_demand_arc')
+    G_subgraph.warm_start = G_demand.warm_start
+    G_subgraph.penalty = G_demand.penalty
     return G_subgraph
 
 def run_qaoa_all_agents(G_full, G_demand, p):
     # get initial paths for all of the agents
-    agent_arcs, initial_paths = get_initial_paths(G_full)
+    agent_arcs, initial_paths = get_initial_paths(G_full, G_demand)
     res_samples=[]
     for j in range(G_full.m):
       assigned_arcs = agent_arcs[j]
 
       # create subgraph, and inherit the properties of the full graph
-      subgraph_agent_j = get_subgraph_agent_j(assigned_arcs)
-      subgraph_agent_j.warm_start = G_full.warm_start
-      subgraph_agent_j.penalty = G_full.penalty
+      subgraph_agent_j = get_subgraph_agent_j(G_demand, assigned_arcs)
 
       if not subgraph_agent_j.warm_start:
         initial_path = None
@@ -803,10 +805,10 @@ def run_qaoa_all_agents(G_full, G_demand, p):
         dest=list(subgraph_agent_j.nodes)[1]
       else:
         initial_path = initial_paths[j]
-        origin=initial_path[0][0]
-        dest=initial_path[-1][1]
+        origin = initial_path[0][0]
+        dest = initial_path[-1][1]
 
-      origin_dest_tuple=[(origin, dest)]
+      origin_dest_tuple = [(origin, dest)]
       subgraph_agent_j.origin_destination_tuples=origin_dest_tuple
 
       res_sample = run_qaoa_agent_j(subgraph_agent_j, assigned_arcs, p, initial_path, betas_gammas_init=None)
