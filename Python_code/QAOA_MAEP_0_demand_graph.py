@@ -789,7 +789,43 @@ def get_subgraph_agent_j(G_demand, agent_arcs):
     G_subgraph.penalty = G_demand.penalty
     return G_subgraph
 
-def run_qaoa_all_agents(G_full, G_demand, p):
+
+if __name__ == "__main__":
+    # stuff only to run when not called via 'import' here
+    ##'python3 QAOA_MAEP_0_demand_graph.py  --graph 3_4_1 --arc_indices 0 2 9  --warm_start --penalty 10 --p 1'
+    parser = argparse.ArgumentParser(description='run maep vehicle routing.')
+    parser.add_argument('--graph', type=str, default='', help='which graph? ')
+    parser.add_argument('--arc_indices', type=int, default='', help=' which arc indices are assigned to this agent? ')
+    parser.add_argument('--warm_start', action=argparse.BooleanOptionalAction)
+    parser.add_argument('--penalty', type=int, default=1, help='penalty ')
+    parser.add_argument('--p', type=int, default=1, help=' circuit depth ')
+    parser.add_argument('--agent_ix', type=int, default=1, help=' agent index ')
+    
+    args = parser.parse_args()
+    warm_start = args.warm_start
+    penalty = args.penalty
+    graph = args.graph
+    p = args.p
+    agent_ix = args.agent_ix
+    arc_indices = args.arc_indices
+    
+    if graph=='3_4_1':
+      G = G_3_4_1
+    if graph=='4_6_1':
+      G = G_4_6_1
+    if graph=='4_6_2':
+      G = G_4_6_2
+    
+    maxiter=60*p
+
+    # Add attributes to G
+    G.warm_start = warm_start
+    G.penalty = penalty
+    G.p = p
+    
+    network_name=str(len(G.nodes))+'_'+str(len(G.edges))+'_'+str(len(G.origin_destination_tuples))
+    directory = 'vehicle_routing_'+network_name+'/'
+
     # get initial paths for all of the agents
     agent_arcs, initial_paths = get_initial_paths(G_full, G_demand)
     res_samples=[]
