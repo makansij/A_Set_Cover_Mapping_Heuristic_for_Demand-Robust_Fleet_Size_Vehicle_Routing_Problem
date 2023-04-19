@@ -22,7 +22,7 @@ from qiskit.quantum_info import PauliList
 from qiskit.circuit import QuantumCircuit
 from qiskit.circuit.library import PauliEvolutionGate
 from qiskit.opflow import I, Z, X
-from QAOA_MAEP_0_vehicle_routing_wo_time import *
+from QAOA_MAEP_0_demand_graph import *
 import os
 from qiskit import QuantumCircuit, ClassicalRegister, QuantumRegister
 from qiskit import Aer, execute
@@ -54,12 +54,13 @@ G_4_6_2.origin_destination_tuples=[(0,3),(0,3)]
 
 if __name__ == "__main__":
     # stuff only to run when not called via 'import' here
-    ##'python3 main_maep_vehicle_routing.py  --graph 3_4_1 --warm_start --penalty 10 --p 1'
+    ##'python3 main_maep_demand_graph.py  --graph 3_4_1 --warm_start --penalty 10 --p 1 -agent 1'
     parser = argparse.ArgumentParser(description='run maep vehicle routing.')
     parser.add_argument('--graph', type=str, default='', help='which graph? ')
     parser.add_argument('--warm_start', action=argparse.BooleanOptionalAction)
     parser.add_argument('--penalty', type=int, default=1, help='penalty ')
     parser.add_argument('--p', type=int, default=1, help=' circuit depth ')
+    parser.add_argument('--agent', type=int, default=0, help=' agent index starting at 0 ')
     parser.add_argument('--grid', action=argparse.BooleanOptionalAction)
    
     args = parser.parse_args()
@@ -83,56 +84,27 @@ if __name__ == "__main__":
     G.p = p
     
     network_name=str(len(G.nodes))+'_'+str(len(G.edges))+'_'+str(len(G.origin_destination_tuples))
-    directory = 'vehicle_routing_'+network_name+'/'
+    directory = 'demand_graph_'+network_name+'/'
     
     ##### Create directory if doesn't exist
     if not os.path.isdir(directory):
         os.mkdir(directory)
     
-    if grid:
-        # run_qaoa using a grid of starting points, and record the expectation and success prob for each one
-        grid = get_grid(p)
-        energies = np.empty((3,3))
-        probabilities = np.empty((3,3))
-        for betas_gammas_init in grid:
-             
-            res_sample = run_qaoa(G, p, betas_gammas_init=betas_gammas_init)
-            maxiter = 60*p
-            
-            # pickle the res_sample
-            file_name = directory+'betas_gammas_init_p='+str(p)+'_maxiter='+str(maxiter)+'_'+network_name+'_warm_start='+str(G.warm_start)+'_penalty='+str(G.penalty)+'.pickle'
-            with open(file_name, 'wb') as file_:
-                cloudpickle.dump(betas_gammas_init, file_)
-            
-            print('get expectation for the grid point')
-            counts = get_counts(G, res_sample, p)
-            energy = compute_energy(qc, G, counts)
-            with open(directory+'expectation_p='+str(p)+'_'+network_name+'.pickle', 'wb') as file_:
-                cloudpickle.dump(energy, file_)
-            energies.append(energy)
+    # run_qaoa for agent j
+    res_sample = run_qaoa_agent_j(G, p)
 
-            print('get probability of optimal solution for the grid point (same as success prob)')
-            prob_optimal = get_prob_optimal_soln(qc, G, counts)
-            with open(directory+'success_prob_p='+str(p)+'_'+network_name+'.pickle', 'wb') as file_:
-                cloudpickle.dump(prob_optimal, file_)
-            probabilities.append(prob_optimal)
-  
-    else: 
-        # run_qaoa   
-        res_sample = run_qaoa(G, p)
-        maxiter = 60*p
-        
-        # pickle the res_sample
-        with open(directory+'maep_0_vehicle_routing_res_sample_p='+str(p)+'_maxiter='+str(maxiter)+'_'+network_name+'_warm_start='+str(G.warm_start)+'_penalty='+str(G.penalty)+'.pickle', 'wb') as file_:
-            cloudpickle.dump(res_sample, file_)
-        
-        print('get the histogram of the counts')
-        counts = get_counts(G, res_sample, p)
-        qc=qc_circuit_vehicle_routing(G)
-        x, y = get_histogram(qc, G, counts, p, boolean_obj_vehicle_routing)
-        with open(directory+'x_y_p='+str(p)+'_'+network_name+'.pickle', 'wb') as file_:
+    maxiter = 60*p
+    
+    # pickle the res_sample
+    with open(directory+'maep_0_demand_graph_res_sample_p='+str(p)+'_maxiter='+str(maxiter)+'_'+network_name+'_warm_start='+str(G.warm_start)+'_penalty='+str(G.penalty)+'.pickle', 'wb') as file_:
+        cloudpickle.dump(res_sample, file_)
+    
+    print('get the histogram of the counts')
+    counts = get_counts(G, res_sample, p)
+    qc=qc_circuit_demand_graph(G)
+    x, y = get_histogram(qc, G, counts, p, boolean_obj_demand_graph)
+    with open(directory+'x_y_p='+str(p)+'_'+network_name+'.pickle', 'wb') as file_:
             cloudpickle.dump(zip(x,y), file_)
     
-
 
 
