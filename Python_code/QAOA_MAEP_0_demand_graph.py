@@ -77,9 +77,11 @@ def get_cost_operator_circuit(qc, G_full, gamma):
       sparse_pauli_H3v = get_H3v_vehicle_routing(qc, G_full, gamma)
       sparse_pauli_H3vi = get_H3vi_vehicle_routing(qc, G_full, gamma)
       sparse_pauli_H3vii = get_H3vii_vehicle_routing(qc, G_full, gamma)
-
+      sparse_pauli_H3viii = get_H3v_vehicle_routing(qc, G_full, gamma)
+      sparse_pauli_H3ix = get_H3vi_vehicle_routing(qc, G_full, gamma)
+ 
       # Here we can add penalties for the different constraints
-      sparse_pauli_result = G_full.penalty*(sparse_pauli_H3v + sparse_pauli_H3vi + sparse_pauli_H3vii)
+      sparse_pauli_result = G_full.penalty*(sparse_pauli_H3v + sparse_pauli_H3vi + sparse_pauli_H3vii + sparse_pauli_H3viii + sparse_pauli_H3ix)
 
     else:
       sparse_pauli_H3i = get_H3i_vehicle_routing(qc, G_full, gamma)
@@ -115,7 +117,6 @@ def get_H3i_vehicle_routing(qc, G, gamma):
     total_num_qubits = qc.num_qubits
     pauli_string_I = 'I'*total_num_qubits
     sparse_pauli_I = SparsePauliOp([pauli_string_I], np.array([1]))
-    sparse_pauli_result = SparsePauliOp([pauli_string_I], np.array([1]))
 
     # only one agent
     origin = G.origin_destination_tuples[0][0]
@@ -125,7 +126,39 @@ def get_H3i_vehicle_routing(qc, G, gamma):
     sum_s_t_outgoing = get_sum_s_t(qc,G,  j, fix_terminal=origin)
 
     new_term = sum_s_t_incoming - sum_s_t_outgoing + sparse_pauli_I
-    sparse_pauli_result = sparse_pauli_result + new_term.compose(new_term)
+    sparse_pauli_result = new_term.compose(new_term)
+
+    return sparse_pauli_result.simplify()
+
+def get_H3viii_vehicle_routing(qc, G, gamma):
+    total_num_qubits = qc.num_qubits
+    pauli_string_I = 'I'*total_num_qubits
+    sparse_pauli_I = SparsePauliOp([pauli_string_I], np.array([1]))
+
+    # only one agent, and origin == dest
+    origin = G.origin_destination_tuples[0][0]
+    j = 0 
+    # for each agent, fix its origin at time 0 from the summation
+    sum_s_t_incoming = get_sum_s_t(qc, G, j, fix_terminal=origin)
+
+    new_term = sum_s_t_incoming - sparse_pauli_I
+    sparse_pauli_result = new_term.compose(new_term)
+
+    return sparse_pauli_result.simplify()
+
+def get_H3ix_vehicle_routing(qc, G, gamma):
+    total_num_qubits = qc.num_qubits
+    pauli_string_I = 'I'*total_num_qubits
+    sparse_pauli_I = SparsePauliOp([pauli_string_I], np.array([1]))
+
+    # only one agent, and origin == dest
+    origin = G.origin_destination_tuples[0][0]
+    j = 0
+    # for each agent, fix its origin at time 0 from the summation
+    sum_s_t_incoming = get_sum_s_t(qc, G, j, fix_source=origin)
+
+    new_term = sum_s_t_incoming - sparse_pauli_I
+    sparse_pauli_result = new_term.compose(new_term)
 
     return sparse_pauli_result.simplify()
 
@@ -309,18 +342,21 @@ def boolean_obj_vehicle_routing(qc, G, x):
   origin=origin_dest[0]
   dest=origin_dest[1]
   if origin==dest:
-    pass
     H3v = H3v_obj(qc, G, x)
     H3vi = H3vi_obj(qc, G, x)
     H3vii = H3vii_obj(qc, G, x)
+    H3viii = H3viii_obj(qc, G, x)
+    H3ix = H3ix_obj(qc, G, x)
+    cost=0 
+    return cost + G.penalty*(H1 + H3v + H3vi + H3vii + H3viii + H3ix)
   else:
     H3i = H3i_obj(qc, G, x)
     H3ii = H3ii_obj(qc, G, x)
     H3v = H3v_obj(qc, G, x)
     H3vi = H3vi_obj(qc, G, x)
     H3vii = H3vii_obj(qc, G, x)
-  cost=0 
-  return cost + G.penalty*(H1  + H3i + H3ii + H3v + H3vi + H3vii)
+    cost=0 
+    return cost + G.penalty*(H1  + H3i + H3ii + H3v + H3vi + H3vii)
 
 def is_feasible_boolean_obj_vehicle_routing_wo_time(qc, G, x):
   H3i = H3i_obj(qc, G, x)
@@ -359,6 +395,24 @@ def H3i_obj(qc, G, x):
   sum_outgoing = sum_s_t_obj(qc, G, x, j, fix_source=origin)
   sum_incoming = sum_s_t_obj(qc, G, x, j, fix_terminal=origin)
   running_sum = running_sum + (sum_incoming - sum_outgoing + 1)**2
+  return running_sum
+
+def H3viii_obj(qc, G, x):
+  # if o==d, then number incoming = 1 at origin
+  running_sum = 0
+  origin = G.origin_destination_tuples[0][0]
+  j = 0 # only one agent
+  sum_incoming = sum_s_t_obj(qc, G, x, j, fix_terminal=origin)
+  running_sum = running_sum + (sum_incoming - 1)**2
+  return running_sum
+
+def H3ix_obj(qc, G, x):
+  # if o==d, then number outgoing = 1 at origin
+  running_sum = 0
+  origin = G.origin_destination_tuples[0][0]
+  j = 0 # only one agent
+  sum_outgoing = sum_s_t_obj(qc, G, x, j, fix_source=origin)
+  running_sum = running_sum + (sum_outgoing - 1)**2
   return running_sum
 
 def H3ii_obj(qc, G, x):
