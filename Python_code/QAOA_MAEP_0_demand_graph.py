@@ -27,13 +27,14 @@ from qiskit.quantum_info import PauliList
 from qiskit.circuit import QuantumCircuit
 from qiskit.circuit.library import PauliEvolutionGate
 from qiskit.opflow import I, Z, X
-
+import argparse
 
 # In[52]:
 
 from qiskit import QuantumCircuit, ClassicalRegister, QuantumRegister
 from qiskit import Aer, execute
 from qiskit.circuit import Parameter
+from main_maep_demand_graph import *
 
 # ### Set up circuit for agent subgraph
 def qc_full_graph(G_full):
@@ -797,7 +798,7 @@ if __name__ == "__main__":
     ##'python3 QAOA_MAEP_0_demand_graph.py  --graph 3_4_1 --arc_indices 0 2 9  --warm_start --penalty 10 --p 1'
     parser = argparse.ArgumentParser(description='run maep vehicle routing.')
     parser.add_argument('--graph', type=str, default='', help='which graph? ')
-    parser.add_argument('--arc_indices', type=int, default='', help=' which arc indices are assigned to this agent? ')
+    parser.add_argument('--arc_indices', nargs='+', type=int, default='', help=' which arc indices are assigned to this agent? ')
     parser.add_argument('--warm_start', action=argparse.BooleanOptionalAction)
     parser.add_argument('--penalty', type=int, default=1, help='penalty ')
     parser.add_argument('--p', type=int, default=1, help=' circuit depth ')
@@ -843,10 +844,17 @@ if __name__ == "__main__":
 
     maxiter=70*p
 
-    network_name=str(len(G.nodes))+'_'+str(len(G.edges))+'_'+str(len(G.m))
-    directory = 'demand_graph__'+network_name+'/'
+    network_name=str(len(G.nodes))+'_'+str(len(G.edges))+'_'+str(G.m)
+    directory = 'demand_graph_'+network_name+'/'
 
     res_sample = run_qaoa_agent_j(subgraph_agent_j, assigned_arcs, p, initial_path, maxiter=maxiter, betas_gammas_init=None)
 
-    file_name = directory+'maep_0_demand_graph_res_sample_p='+str(p)+'_'+network_name+'_agent_ix='+str(agent_ix)+'_warm_start='+str(G.warm_start)+'_penalty='+str(G.penalty)+'.pickle'
+    ##### Create directory if doesn't exist
+    if not os.path.isdir(directory):
+        os.mkdir(directory)
 
+    file_name = directory+'maep_0_demand_graph_res_sample_p='+str(p)+'_'+network_name+'_agent_ix='+str(agent_ix)+'_warm_start='+str(warm_start)+'_penalty='+str(penalty)+'.pickle'
+
+    with open(file_name, 'wb') as file_:
+        cloudpickle.dump(res_sample, file_)
+ 
