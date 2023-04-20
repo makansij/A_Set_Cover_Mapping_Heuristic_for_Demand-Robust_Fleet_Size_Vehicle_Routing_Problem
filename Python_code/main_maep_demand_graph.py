@@ -133,6 +133,7 @@ if __name__ == "__main__":
 
       ## write to the slurm script
       slurm_file_name = 'maep_0_demand_graph_'+str(graph)+'_p='+str(p)+'_warm_start='+str(warm_start)+'_penalty='+str(penalty)+'_agent_ix='+str(j)+'.slurm'
+      job_name='demand_graph_'+str(graph)+'_p='+str(p)+'_warm_start='+str(warm_start)+'_penalty='+str(penalty)+'_agent_ix='+str(j)
       # remove file if exists
       try:
         os.remove(slurm_file_name)
@@ -145,6 +146,7 @@ if __name__ == "__main__":
         file_.write('SBATCH --cpus-per-task=1\n')
         file_.write('SBATCH --time=168:00:00\n')
         file_.write('SBATCH --partition=oneweek\n')
+        file_.write('SBATCH --job-name='+job_name+'\n')
         file_.write('module purge\n')
         file_.write('eval "$(conda shell.bash hook)"\n')
         file_.write('conda activate first_mamba_session\n')
