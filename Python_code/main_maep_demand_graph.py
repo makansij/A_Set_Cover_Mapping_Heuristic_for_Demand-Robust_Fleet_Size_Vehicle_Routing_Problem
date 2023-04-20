@@ -1,0 +1,130 @@
+#!/usr/bin/env python
+# coding: utf-8
+
+# In[1]:
+
+import sys
+sys.path.append('/Users/jordanmakansi/opt/anaconda3/lib/python3.9/site-packages') 
+
+import numpy as np
+import numpy.matlib as matlib
+import networkx as nx
+import matplotlib.pyplot as plt
+from collections import defaultdict
+from operator import itemgetter
+import itertools
+from scipy.optimize import minimize
+from qiskit import QuantumCircuit, QuantumRegister, ClassicalRegister, execute, Aer
+import cloudpickle
+from qiskit.circuit import ParameterVector
+from qiskit.quantum_info import SparsePauliOp
+from qiskit.quantum_info import PauliList
+from qiskit.circuit import QuantumCircuit
+from qiskit.circuit.library import PauliEvolutionGate
+from qiskit.opflow import I, Z, X
+from QAOA_MAEP_0_demand_graph import *
+import os
+from qiskit import QuantumCircuit, ClassicalRegister, QuantumRegister
+from qiskit import Aer, execute
+from qiskit.circuit import Parameter
+
+import argparse
+import subprocess
+
+
+### Graphs
+### graph 3_4_1
+G_3_4_1 = nx.DiGraph()
+G_3_4_1.add_nodes_from([0,1,2])
+G_3_4_1.add_edges_from([(0,1),(1,2),(0,2),(2,0)])
+G_3_4_1.origin_destination_tuples=[(0,2)]
+G_3_4_1.m=1
+
+### graph 4_6_1
+# ### Set up graph
+G_4_6_1 = nx.DiGraph()                                                 
+G_4_6_1.add_nodes_from([0,1,2,3])                                    
+G_4_6_1.add_edges_from([(0,1),(1,2),(2,3),(3,0),(0,2),(2,0)])        
+G_4_6_1.origin_destination_tuples=[(0,3)]
+G_4_6_1.m=1
+
+### graph 4_6_2
+G_4_6_2 = nx.DiGraph()                                                 
+G_4_6_2.add_nodes_from([0,1,2,3])                                    
+G_4_6_2.add_edges_from([(0,1),(1,2),(2,3),(3,0),(0,2),(2,0)])        
+G_4_6_2.origin_destination_tuples=[(0,3),(0,3)]
+G_4_6_2.m=2
+
+
+if __name__ == "__main__":
+    # stuff only to run when not called via 'import' here
+    ##'python3 main_maep_demand_graph.py  --graph 3_4_1 --warm_start --penalty 10 --p 1'
+    parser = argparse.ArgumentParser(description='run maep vehicle routing.')
+    parser.add_argument('--graph', type=str, default='', help='which graph? ')
+    parser.add_argument('--warm_start', action=argparse.BooleanOptionalAction)
+    parser.add_argument('--penalty', type=int, default=1, help='penalty ')
+    parser.add_argument('--p', type=int, default=1, help=' circuit depth ')
+    parser.add_argument('--grid', action=argparse.BooleanOptionalAction)
+   
+    args = parser.parse_args()
+    warm_start = args.warm_start
+    penalty = args.penalty
+    graph = args.graph
+    p = args.p
+    grid = args.grid
+    
+    if graph=='3_4_1':
+      G = G_3_4_1
+    if graph=='4_6_1':
+      G = G_4_6_1
+    if graph=='4_6_2':
+      G = G_4_6_2
+    
+    
+    # Add attributes to G
+    G.warm_start = warm_start
+    G.penalty = penalty
+    G.p = p
+    assigned_arcs = assign_arcs(G)
+    for j in range(G.m):
+      # create subprocess
+      # pass in:
+      #   indices for assigned arcs (indices wrt the full graph)
+      #   arc 
+      #   p value, etc. 
+      #   run slurm script which launches using command line arguments
+      graph_string=' --graph '+graph
+      arc_indices = [list(G.edges).index(arc) for arc in assigned_arcs[j]]
+      arc_indices = ' '.join([str(ix) for ix in arc_indices])
+      arc_indices_string = '--arc_indices '+ arc_indices
+      if warm_start:
+         warm_start_string = '--warm_start'
+      else:
+         warm_start_string = '--no-warm_start'
+         
+      penalty_string = ' --penalty ' + str(penalty)
+      p_string = ' --p ' + str(p)
+      agent_ix_string = ' --agent_ix ' + str(j)
+      #process_string=['python3' QAOA_MAEP_0_demand_graph.py '+graph_string+arc_indices_string+warm_start_string+penalty_string+p_string
+      
+      #subprocess.call(['python3', 'QAOA_MAEP_0_demand_graph.py', graph_string, warm_start_string, penalty_string, p_string])
+      arg_names = ['--graph', warm_start_string, '--penalty', '--p', '--agent_ix', '--arc_indices']
+      arguments = [graph, '', str(penalty), str(p), str(j), arc_indices]
+      call_list = ['python3', 'QAOA_MAEP_0_demand_graph.py']
+      for arg_name, arg in zip(arg_names, arguments):
+        if arg_name=='--arc_indices':
+          arg=arg.split(' ')
+          call_list = call_list + [arg_name] + arg   
+        elif arg_name==warm_start_string:
+          call_list = call_list + [arg_name]   
+        else:
+          call_list = call_list + [arg_name, arg]   
+      print('**** running the following command ****')
+      print(' '.join(call_list))
+      result = subprocess.call(call_list)
+      
+      ## write to the slurm script
+      #with open('python_', 'a') as the_file:
+      #  the_file.write('Hello\n')
+      ##print(result)
+    
