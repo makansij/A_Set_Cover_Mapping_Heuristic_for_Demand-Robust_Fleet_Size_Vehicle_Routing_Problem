@@ -30,6 +30,7 @@ from qiskit.circuit import Parameter
 
 import argparse
 import subprocess
+import os
 
 
 ### Graphs
@@ -125,6 +126,11 @@ if __name__ == "__main__":
 
       ## write to the slurm script
       slurm_file_name = 'maep_0_demand_graph_'+str(graph)+'_p='+str(p)+'_warm_start='+str(warm_start)+'_penalty='+str(penalty)+'_agent_ix='+str(j)+'.slurm'
+      # remove file if exists
+      try:
+        os.remove(slurm_file_name)
+      except:
+        pass
       with open(slurm_file_name, 'a') as file_:
         file_.write('#!/bin/bash\n')
         file_.write('#SBATCH --ntasks=1\n')
