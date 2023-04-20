@@ -120,11 +120,28 @@ if __name__ == "__main__":
         else:
           call_list = call_list + [arg_name, arg]   
       print('**** running the following command ****')
+      command=' '.join(call_list)
       print(' '.join(call_list))
-      result = subprocess.call(call_list)
-      
+
       ## write to the slurm script
-      #with open('python_', 'a') as the_file:
-      #  the_file.write('Hello\n')
-      ##print(result)
-    
+      slurm_file_name = 'maep_0_demand_graph_'+str(graph)+'_p='+str(p)+'_warm_start='+str(warm_start)+'_penalty='+str(penalty)+'_agent_ix='+str(j)+'.slurm'
+      with open(slurm_file_name, 'a') as file_:
+        file_.write('#!/bin/bash\n')
+        file_.write('#SBATCH --ntasks=1\n')
+        file_.write('SBATCH --mem-per-cpu=200G\n')
+        file_.write('SBATCH --cpus-per-task=1\n')
+        file_.write('SBATCH --time=168:00:00\n')
+        file_.write('SBATCH --partition=oneweek\n')
+        file_.write('module purge\n')
+        file_.write('eval "$(conda shell.bash hook)"\n')
+        file_.write('conda activate first_mamba_session\n')
+        file_.write(command)
+      # run the slurm jobs
+      slurm_call_list = ['sbatch', slurm_file_name]
+      command=' '.join(slurm_call_list)
+      print('slurm will run the following:')
+      print(command)
+      result = subprocess.call(slurm_call_list)
+
+
+
