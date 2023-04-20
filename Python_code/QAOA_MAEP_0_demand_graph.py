@@ -807,7 +807,7 @@ if __name__ == "__main__":
     ##'python3 QAOA_MAEP_0_demand_graph.py  --graph 3_4_1 --arc_indices 0 2 9  --warm_start --penalty 10 --p 1'
     parser = argparse.ArgumentParser(description='run maep vehicle routing.')
     parser.add_argument('--graph', type=str, default='', help='which graph? ')
-    parser.add_argument('--arc_indices', nargs='+', type=int, default='', help=' which arc indices are assigned to this agent? ')
+    parser.add_argument('--arc_indices', nargs='+', default='', help=' which arc indices are assigned to this agent? ')
     parser.add_argument('--warm_start', action=argparse.BooleanOptionalAction)
     parser.add_argument('--penalty', type=int, default=1, help='penalty ')
     parser.add_argument('--p', type=int, default=1, help=' circuit depth ')
@@ -834,8 +834,7 @@ if __name__ == "__main__":
     # 2) set origin and destination for agent j 
     # 3) run qaoa for agent j
     # save the res sample
-
-    assigned_arcs = [list(G.edges)[ix] for ix in arc_indices]
+    assigned_arcs = [list(G.edges)[int(ix)] for ix in arc_indices]
     # create subgraph, and inherit the properties of the graph G
     subgraph_agent_j = get_subgraph_agent_j(assigned_arcs, warm_start, penalty)
 
