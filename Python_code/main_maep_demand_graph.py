@@ -23,7 +23,6 @@ from qiskit.circuit import QuantumCircuit
 from qiskit.circuit.library import PauliEvolutionGate
 from qiskit.opflow import I, Z, X
 from QAOA_MAEP_0_demand_graph import *
-import os
 from qiskit import QuantumCircuit, ClassicalRegister, QuantumRegister
 from qiskit import Aer, execute
 from qiskit.circuit import Parameter
@@ -87,6 +86,14 @@ if __name__ == "__main__":
     G.penalty = penalty
     G.p = p
     assigned_arcs = assign_arcs(G)
+
+    network_name=str(len(G.nodes))+'_'+str(len(G.edges))+'_'+str(G.m)
+    directory = 'demand_graph_'+network_name+'/'
+    ##### Create directory if doesn't exist
+    if not os.path.isdir(directory):
+        os.mkdir(directory)
+
+
     for j in range(G.m):
       # create subprocess
       # pass in:
@@ -148,6 +155,5 @@ if __name__ == "__main__":
       print('slurm will run the following:')
       print(command)
       result = subprocess.call(slurm_call_list)
-
 
 

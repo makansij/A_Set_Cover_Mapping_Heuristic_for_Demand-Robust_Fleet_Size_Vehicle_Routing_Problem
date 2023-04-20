@@ -312,6 +312,9 @@ def get_qaoa_circuit(subgraph_agent_j, assigned_arcs, beta, gamma, initial_path=
     # create circuit using full graph
     qc = qc_full_graph(subgraph_agent_j)
     qc.barrier()
+    #origin_eq_dest_flag=False
+    #if initial_path[0][0]==initial_path[len(initial_path)-1][1]:
+    #  origin_eq_dest_flag=True
     if subgraph_agent_j.warm_start and initial_path!=None:
       qc = qc_set_initial_states(qc, subgraph_agent_j, initial_path)
     else:
@@ -602,14 +605,6 @@ def run_qaoa_agent_j(subgraph_agent_j, assigned_arcs, p, initial_path=None, maxi
     res_sample = minimize(obj, betas_gammas_p, method='Nelder-Mead', options={'maxiter':maxiter, 'disp': True})
     return res_sample
 
-
-def get_counts(G, res_sample, p):
-    optimal_theta = res_sample['x']
-    qc = get_qaoa_circuit(G, optimal_theta[:p], optimal_theta[p:])
-    backend = Aer.get_backend('aer_simulator_matrix_product_state')
-    counts = invert_counts(execute(qc, backend).result().get_counts())
-    return  counts
-
 def state_num2str(basis_state_as_num, nqubits):
     return '{0:b}'.format(basis_state_as_num).zfill(nqubits)
 
@@ -854,6 +849,15 @@ if __name__ == "__main__":
 
     network_name=str(len(G.nodes))+'_'+str(len(G.edges))+'_'+str(G.m)
     directory = 'demand_graph_'+network_name+'/'
+
+    # pickle the arc assignment
+    with open(directory+'maep_0_demand_graph_assigned_arcs_p='+str(p)+'_'+network_name+'_warm_start='+str(subgraph_agent_j.warm_start)+'_penalty='+str(subgraph_agent_j.penalty)+'_agent_ix='+str(agent_ix)+'.pickle', 'wb') as file_:
+      cloudpickle.dump(assigned_arcs, file_)
+
+    # pickle the initial_path
+    with open(directory+'maep_0_demand_graph_initial_path_p='+str(p)+'_'+network_name+'_warm_start='+str(subgraph_agent_j.warm_start)+'_penalty='+str(subgraph_agent_j.penalty)+'_agent_ix='+str(agent_ix)+'.pickle', 'wb') as file_:
+      cloudpickle.dump(initial_path, file_)
+
 
     res_sample = run_qaoa_agent_j(subgraph_agent_j, assigned_arcs, p, initial_path, maxiter=maxiter, betas_gammas_init=None)
 
