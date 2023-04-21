@@ -299,7 +299,7 @@ def get_sum_s_t(qc,  G, j, exclusion_dicts='None', fix_source='None', fix_termin
     return sparse_pauli_result.simplify()
 
 
-def get_ix(qc, G_full, j, edge): 
+def get_ix(qc, G_full, j, edge):
     arc_ix = list(G_full.edges).index(edge)
     qubit_ix = len(G_full.edges)*j + arc_ix
     return qubit_ix
@@ -728,7 +728,7 @@ def get_initial_paths(G_full, G_demand):
     initial_paths = []
     agent_arcs = []
     for agent_j_arcs in split(list_of_arcs, G_full.m):
-        initial_path = get_initial_path(G_full, agent_j_arcs)
+        initial_path = get_initial_path(agent_j_arcs)
         initial_paths.append(initial_path)
         agent_arcs.append(agent_j_arcs)
     return agent_arcs, initial_paths
@@ -741,7 +741,7 @@ def assign_arcs(G_demand):
         agent_arcs.append(agent_j_arcs)
     return agent_arcs 
 
-def get_initial_path(G_full, agent_m_arcs):
+def get_initial_path(agent_m_arcs):
     # start at arbitrary demand arc
     edge_list = agent_m_arcs
     path = []
@@ -755,13 +755,13 @@ def get_initial_path(G_full, agent_m_arcs):
             if edge[0] == prev_edge[1]:
                 path.append(edge)
             else:
-                new_arc = connect_arcs(G_full, prev_edge, edge)
+                new_arc = connect_arcs(prev_edge, edge)
                 # append both new_arc, and edge
                 path.append(new_arc)
                 path.append(edge)
     return path
 
-def connect_arcs(G_full, arc1, arc2):
+def connect_arcs(arc1, arc2):
     # given arc1, arc2 from demand graph, connect terminal of arc1 to source of arc2
     return arc1[1], arc2[0]
 
@@ -838,7 +838,7 @@ if __name__ == "__main__":
       origin=list(subgraph_agent_j.nodes)[0]
       dest=list(subgraph_agent_j.nodes)[1]
     else:
-      initial_path = get_initial_path(subgraph_agent_j, assigned_arcs)
+      initial_path = get_initial_path(assigned_arcs)
       origin = initial_path[0][0]
       dest = initial_path[-1][1]
 
