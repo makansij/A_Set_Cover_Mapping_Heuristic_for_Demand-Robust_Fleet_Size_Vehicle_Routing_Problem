@@ -741,10 +741,24 @@ def assign_arcs(G_demand):
         agent_arcs.append(agent_j_arcs)
     return agent_arcs 
 
-def get_initial_path(agent_m_arcs):
+def get_start_arc(assigned_arcs):
+    terminal_vertices = [arc[1] for arc in assigned_arcs]
+    for arc in assigned_arcs:
+      if arc[0] in terminal_vertices:
+        continue
+      else:
+        return arc
+    return []
+
+
+def get_initial_path(assigned_arcs):
     # start at arbitrary demand arc
-    edge_list = agent_m_arcs
+    edge_list = assigned_arcs
     path = []
+    start_arc = get_start_arc(assigned_arcs)
+    if start_arc==[]:
+      # assigned arcs form a Directed Set Cover.  Done
+      return assigned_arcs
     for ix, edge in enumerate(edge_list):
         if ix==0:
             start_arc = edge
@@ -839,6 +853,9 @@ if __name__ == "__main__":
       dest=list(subgraph_agent_j.nodes)[1]
     else:
       initial_path = get_initial_path(assigned_arcs)
+      if set(initial_path)==set(assigned_arcs):
+        all_arcs_flag=True  
+      
       origin = initial_path[0][0]
       dest = initial_path[-1][1]
 
@@ -858,8 +875,10 @@ if __name__ == "__main__":
     with open(directory+'maep_0_demand_graph_initial_path_p='+str(p)+'_'+network_name+'_warm_start='+str(subgraph_agent_j.warm_start)+'_penalty='+str(subgraph_agent_j.penalty)+'_agent_ix='+str(agent_ix)+'.pickle', 'wb') as file_:
       cloudpickle.dump(initial_path, file_)
 
-
-    res_sample = run_qaoa_agent_j(subgraph_agent_j, assigned_arcs, p, initial_path, maxiter=maxiter, betas_gammas_init=None)
+    if all_arcs_flag:
+      res_sample = 0
+    else:
+      res_sample = run_qaoa_agent_j(subgraph_agent_j, assigned_arcs, p, initial_path, maxiter=maxiter, betas_gammas_init=None)
 
     ##### Create directory if doesn't exist
     if not os.path.isdir(directory):
