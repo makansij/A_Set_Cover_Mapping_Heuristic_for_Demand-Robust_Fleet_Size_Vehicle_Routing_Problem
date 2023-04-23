@@ -724,7 +724,7 @@ def get_full_graph(G_demand):
    
 def get_initial_paths(G_full, G_demand):
     # divide the arcs of the demand graph into "m" pieces
-    list_of_arcs = list(G_demand.edges)   
+    list_of_arcs = list(G_demand.edges)
     initial_paths = []
     agent_arcs = []
     for agent_j_arcs in split(list_of_arcs, G_full.m):
@@ -755,25 +755,41 @@ def get_initial_path(assigned_arcs):
     # start at arbitrary demand arc
     edge_list = assigned_arcs
     path = []
-    start_arc = get_start_arc(assigned_arcs)
-    if start_arc==[]:
-      # assigned arcs form a Directed Set Cover.  Done
-      return assigned_arcs
+    eulerian_path = is_eulerian_path(assigned_arcs)
+    if eulerian_path!=[]:
+      # assigned arcs form a Directed Set Cover. Done
+      return eulerian_path
     for ix, edge in enumerate(edge_list):
-        if ix==0:
+        if ix == 0:
             start_arc = edge
             path.append(start_arc)
         else:
-            # check if arcs are already connected
+            # check if there exists an outgoing arc that isn't already in the path
+            # if so --> take it
+            # else, add a connecting arc to the path, to connect to next assigned arc
+            # check if arcs are already connected, and if so, add next arc if not in the path
             prev_edge = edge_list[ix-1]
             if edge[0] == prev_edge[1]:
                 path.append(edge)
+            # if not connected, then connect them via connecting arc
             else:
                 new_arc = connect_arcs(prev_edge, edge)
                 # append both new_arc, and edge
                 path.append(new_arc)
                 path.append(edge)
     return path
+
+def is_eulerian_path(assigned_arcs):
+    # create graph from assigned arcs, and see if eulerian path exists
+    G_assigned_arcs = nx.DiGraph()    
+    G_assigned_arcs.add_edges_from(assigned_arcs)    
+    
+    if nx.has_eulerian_path(G_assigned_arcs):
+        eulerian_path = nx.eulerian_path(G_assigned_arcs, source=None, keys=False)
+    else:
+        eulerian_path = []
+    return eulerian_path
+
 
 def connect_arcs(arc1, arc2):
     # given arc1, arc2 from demand graph, connect terminal of arc1 to source of arc2
