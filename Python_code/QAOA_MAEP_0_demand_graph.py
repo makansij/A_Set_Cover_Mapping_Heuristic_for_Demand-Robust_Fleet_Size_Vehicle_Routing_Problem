@@ -180,18 +180,18 @@ def get_H3v_vehicle_routing(qc, G, gamma):
     sparse_pauli_result = SparsePauliOp([pauli_string_I], np.array([1]))
     origin = G.origin_destination_tuples[0][0]
     destination = G.origin_destination_tuples[0][1]
-    max_deg = G.max_deg
     j=0
     for v in G.nodes:
-      exclusion_dict_origin = {'s':origin, 't':'None'}
-      exclusion_dict_dest = {'s':destination, 't':'None'}
-      sum_s_t_sparse_pauli = get_sum_s_t(qc, G, j, exclusion_dicts=[exclusion_dict_origin, exclusion_dict_dest], fix_source=v, fix_terminal='None')
+      sum_s_t_sparse_pauli = get_sum_s_t(qc, G, j, fix_source=v, fix_terminal='None')
 
       product = sparse_pauli_I
+      max_deg = G.degree()[v]       
+      import pdb
+      pdb.set_trace()
       for k in range(1, max_deg+1):
-        new_factor_k=(sum_s_t_sparse_pauli - k*sparse_pauli_I)
-        new_factor=new_factor_k.compose(new_factor_k.simplify())
-        product = product.compose(new_factor)
+        new_factor_k = (sum_s_t_sparse_pauli - k*sparse_pauli_I)
+        new_factor = new_factor_k.compose(new_factor_k.simplify())
+        product = product.compose(new_factor.simplify())
 
       new_term = product.simplify()
       sparse_pauli_result = sparse_pauli_result + new_term
@@ -209,12 +209,10 @@ def get_H3vi_vehicle_routing(qc, G, gamma):
     max_deg = G.max_deg
     j=0
     for v in G.nodes:
-      exclusion_dict_origin = {'s':'None', 't':origin}
-      exclusion_dict_dest = {'s':'None', 't':destination}
-      sum_s_t_sparse_pauli = get_sum_s_t(qc, G, j, exclusion_dicts=[exclusion_dict_origin, exclusion_dict_dest], fix_source='None', fix_terminal=v)
-  
+      sum_s_t_sparse_pauli = get_sum_s_t(qc, G, j, fix_source='None', fix_terminal=v)
 
       product = sparse_pauli_I
+      max_deg=G.degree()[v]       
       for k in range(1, max_deg+1):
         new_factor_k=(sum_s_t_sparse_pauli - k*sparse_pauli_I)
         new_factor=new_factor_k.compose(new_factor_k.simplify())
@@ -463,26 +461,26 @@ def H3v_obj(qc, G, x):
   running_sum = 0
   origin = G.origin_destination_tuples[0][0]
   destination = G.origin_destination_tuples[0][1]
-  max_deg = G.max_deg
   for v in G.nodes:
       j = 0
       sum_s_t = sum_s_t_obj(qc, G, x, j, fix_source=v, fix_terminal='None')
       product = 1
+      max_deg = G.degree()[v]       
       for k in range(1, max_deg+1):
         product = product*(sum_s_t - k)**2
       running_sum = running_sum + product
   return running_sum
 
 def H3vi_obj(qc, G, x):
-  # at least 1 outgoing arc for all vertices except origin and destination 
+  # at least 1 incoming arc for all vertices  
   running_sum = 0
   origin = G.origin_destination_tuples[0][0]
   destination = G.origin_destination_tuples[0][1]
-  max_deg = G.max_deg
   for v in G.nodes:
       j = 0
-      sum_s_t = sum_s_t_obj(qc, G, x, j, exclusion_dicts=[exclusion_dict_origin, exclusion_dict_dest], fix_source='None', fix_terminal=v)
+      sum_s_t = sum_s_t_obj(qc, G, x, j, fix_source='None', fix_terminal=v)
       product = 1
+      max_deg = G.degree()[v]       
       for k in range(1, max_deg+1):
         product = product*(sum_s_t - k)**2
       running_sum = running_sum + product
