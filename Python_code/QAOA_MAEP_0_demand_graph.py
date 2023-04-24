@@ -459,6 +459,8 @@ def H3v_obj(qc, G, x):
   running_sum = 0
   origin = G.origin_destination_tuples[0][0]
   destination = G.origin_destination_tuples[0][1]
+  import pdb
+  pdb.set_trace()
   for v in G.nodes:
       j = 0
       sum_s_t = sum_s_t_obj(qc, G, x, j, fix_source=v, fix_terminal='None')
