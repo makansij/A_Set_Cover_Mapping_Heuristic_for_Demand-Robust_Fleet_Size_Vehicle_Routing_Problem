@@ -347,7 +347,7 @@ def demand_graph_obj(qc, G, x):
   dest=origin_dest[1]
   if origin==dest:
     H3v = H3v_obj(qc, G, x)
-    H3vi = H3vi_obj(qc, G, x)
+    #H3vi = H3vi_obj(qc, G, x)
     H3vii = H3vii_obj(qc, G, x)
     cost=0 
     return cost + G.penalty*(H1 + H3v + H3vi + H3vii)
@@ -355,31 +355,13 @@ def demand_graph_obj(qc, G, x):
     H3i = H3i_obj(qc, G, x)
     H3ii = H3ii_obj(qc, G, x)
     H3v = H3v_obj(qc, G, x)
-    H3vi = H3vi_obj(qc, G, x)
+    #H3vi = H3vi_obj(qc, G, x)
     H3vii = H3vii_obj(qc, G, x)
     cost=0 
     return cost + G.penalty*(H1 + H3i + H3ii + H3v + H3vi + H3vii)
 
 def is_feasible_demand_graph(qc, G, x):
-  H1 = H1_obj(qc, G, x)
-  origin_dest=G.origin_destination_tuples[0]
-  origin=origin_dest[0]
-  dest=origin_dest[1]
-  if origin==dest:
-    H3v = H3v_obj(qc, G, x)
-    H3vi = H3vi_obj(qc, G, x)
-    H3vii = H3vii_obj(qc, G, x)
-    H3viii = H3viii_obj(qc, G, x)
-    H3ix = H3ix_obj(qc, G, x)
-    is_feasible= G.penalty*(H1 + H3v + H3vi + H3vii + H3viii + H3ix)
-  else:
-    H3i = H3i_obj(qc, G, x)
-    H3ii = H3ii_obj(qc, G, x)
-    H3v = H3v_obj(qc, G, x)
-    H3vi = H3vi_obj(qc, G, x)
-    H3vii = H3vii_obj(qc, G, x)
-    is_feasible= G.penalty*(H1  + H3i + H3ii + H3v + H3vi + H3vii)
-  if is_feasible==0:
+  if demand_graph_obj(qc, G, x)==0:
     return True
   return False
 
@@ -459,15 +441,15 @@ def H3v_obj(qc, G, x):
   running_sum = 0
   origin = G.origin_destination_tuples[0][0]
   destination = G.origin_destination_tuples[0][1]
-  import pdb
-  pdb.set_trace()
   for v in G.nodes:
       j = 0
-      sum_s_t = sum_s_t_obj(qc, G, x, j, fix_source=v, fix_terminal='None')
+      sum_s_t_out = sum_s_t_obj(qc, G, x, j, fix_source=v, fix_terminal='None')
+      sum_s_t_in = sum_s_t_obj(qc, G, x, j, fix_source='None', fix_terminal=v)
       product = 1
-      max_deg = G.degree()[v]       
+      max_deg = G.degree()[v]
       for k in range(1, max_deg+1):
-        product = product*(sum_s_t - k)**2
+        product = product*(sum_s_t_out - k)
+        product = product*(sum_s_t_in - k)
       running_sum = running_sum + product
   return running_sum
 
