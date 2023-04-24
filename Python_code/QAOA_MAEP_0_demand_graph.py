@@ -186,8 +186,6 @@ def get_H3v_vehicle_routing(qc, G, gamma):
 
       product = sparse_pauli_I
       max_deg = G.degree()[v]       
-      import pdb
-      pdb.set_trace()
       for k in range(1, max_deg+1):
         new_factor_k = (sum_s_t_sparse_pauli - k*sparse_pauli_I)
         new_factor = new_factor_k.compose(new_factor_k.simplify())
