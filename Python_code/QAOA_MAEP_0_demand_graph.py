@@ -71,11 +71,9 @@ def get_cost_operator_circuit(qc, G_full, gamma):
       sparse_pauli_H3v = get_H3v_vehicle_routing(qc, G_full, gamma)
       sparse_pauli_H3vi = get_H3vi_vehicle_routing(qc, G_full, gamma)
       sparse_pauli_H3vii = get_H3vii_vehicle_routing(qc, G_full, gamma)
-      sparse_pauli_H3viii = get_H3v_vehicle_routing(qc, G_full, gamma)
-      sparse_pauli_H3ix = get_H3vi_vehicle_routing(qc, G_full, gamma)
  
       # Here we can add penalties for the different constraints
-      sparse_pauli_result = G_full.penalty*(sparse_pauli_H3v + sparse_pauli_H3vi + sparse_pauli_H3vii + sparse_pauli_H3viii + sparse_pauli_H3ix)
+      sparse_pauli_result = G_full.penalty*(sparse_pauli_H3v + sparse_pauli_H3vi + sparse_pauli_H3vii)
 
     else:
       sparse_pauli_H3i = get_H3i_vehicle_routing(qc, G_full, gamma)
@@ -182,13 +180,20 @@ def get_H3v_vehicle_routing(qc, G, gamma):
     sparse_pauli_result = SparsePauliOp([pauli_string_I], np.array([1]))
     origin = G.origin_destination_tuples[0][0]
     destination = G.origin_destination_tuples[0][1]
+    max_deg = G.max_deg
     j=0
     for v in G.nodes:
       exclusion_dict_origin = {'s':origin, 't':'None'}
       exclusion_dict_dest = {'s':destination, 't':'None'}
       sum_s_t_sparse_pauli = get_sum_s_t(qc, G, j, exclusion_dicts=[exclusion_dict_origin, exclusion_dict_dest], fix_source=v, fix_terminal='None')
 
-      new_term = (sum_s_t_sparse_pauli.simplify() - sparse_pauli_I).compose(sum_s_t_sparse_pauli)
+      product = sparse_pauli_I
+      for k in range(1, max_deg+1):
+        new_factor_k=(sum_s_t_sparse_pauli - k*sparse_pauli_I)
+        new_factor=new_factor_k.compose(new_factor_k.simplify())
+        product = product.compose(new_factor)
+
+      new_term = product.simplify()
       sparse_pauli_result = sparse_pauli_result + new_term
 
     return sparse_pauli_result.simplify()
