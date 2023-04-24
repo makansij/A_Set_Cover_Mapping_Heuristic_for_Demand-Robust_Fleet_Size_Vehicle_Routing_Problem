@@ -206,6 +206,7 @@ def get_H3vi_vehicle_routing(qc, G, gamma):
     sparse_pauli_result = SparsePauliOp([pauli_string_I], np.array([1]))
     origin = G.origin_destination_tuples[0][0]
     destination = G.origin_destination_tuples[0][1]
+    max_deg = G.max_deg
     j=0
     for v in G.nodes:
       exclusion_dict_origin = {'s':'None', 't':origin}
@@ -213,7 +214,13 @@ def get_H3vi_vehicle_routing(qc, G, gamma):
       sum_s_t_sparse_pauli = get_sum_s_t(qc, G, j, exclusion_dicts=[exclusion_dict_origin, exclusion_dict_dest], fix_source='None', fix_terminal=v)
   
 
-      new_term = (sum_s_t_sparse_pauli.simplify() - sparse_pauli_I).compose(sum_s_t_sparse_pauli)
+      product = sparse_pauli_I
+      for k in range(1, max_deg+1):
+        new_factor_k=(sum_s_t_sparse_pauli - k*sparse_pauli_I)
+        new_factor=new_factor_k.compose(new_factor_k.simplify())
+        product = product.compose(new_factor)
+
+      new_term = product.simplify()
       sparse_pauli_result = sparse_pauli_result + new_term
 
     return sparse_pauli_result.simplify()
