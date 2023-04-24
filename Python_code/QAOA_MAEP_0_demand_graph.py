@@ -341,10 +341,8 @@ def demand_graph_obj(qc, G, x):
     H3v = H3v_obj(qc, G, x)
     H3vi = H3vi_obj(qc, G, x)
     H3vii = H3vii_obj(qc, G, x)
-    H3viii = H3viii_obj(qc, G, x)
-    H3ix = H3ix_obj(qc, G, x)
     cost=0 
-    return cost + G.penalty*(H1 + H3v + H3vi + H3vii + H3viii + H3ix)
+    return cost + G.penalty*(H1 + H3v + H3vi + H3vii)
   else:
     H3i = H3i_obj(qc, G, x)
     H3ii = H3ii_obj(qc, G, x)
@@ -449,31 +447,33 @@ def H3iv_obj(qc, G, x):
   return running_sum
 
 def H3v_obj(qc, G, x):
-  # 0 or 1 outgoing arcs for all vertices except origin and destination 
+  # 1 or more  outgoing arcs for all vertices 
   running_sum = 0
   origin = G.origin_destination_tuples[0][0]
   destination = G.origin_destination_tuples[0][1]
+  max_deg = G.max_deg
   for v in G.nodes:
-      exclusion_dict_origin = {'s':origin, 't':'None'}
-      exclusion_dict_dest = {'s':destination, 't':'None'}
       j = 0
-      sum_s_t = sum_s_t_obj(qc, G, x, j, exclusion_dicts=[exclusion_dict_origin, exclusion_dict_dest], fix_source=v, fix_terminal='None')
-
-      running_sum = running_sum + (sum_s_t - 1)*sum_s_t
+      sum_s_t = sum_s_t_obj(qc, G, x, j, fix_source=v, fix_terminal='None')
+      product = 1
+      for k in range(1, max_deg+1):
+        product = product*(sum_s_t - k)**2
+      running_sum = running_sum + product
   return running_sum
 
 def H3vi_obj(qc, G, x):
-  # 0 or 1 outgoing arcs for all vertices except origin and destination 
+  # at least 1 outgoing arc for all vertices except origin and destination 
   running_sum = 0
   origin = G.origin_destination_tuples[0][0]
   destination = G.origin_destination_tuples[0][1]
+  max_deg = G.max_deg
   for v in G.nodes:
-      exclusion_dict_origin = {'s':origin, 't':'None'}
-      exclusion_dict_dest = {'s':destination, 't':'None'}
       j = 0
       sum_s_t = sum_s_t_obj(qc, G, x, j, exclusion_dicts=[exclusion_dict_origin, exclusion_dict_dest], fix_source='None', fix_terminal=v)
-
-      running_sum = running_sum + (sum_s_t - 1)*sum_s_t
+      product = 1
+      for k in range(1, max_deg+1):
+        product = product*(sum_s_t - k)**2
+      running_sum = running_sum + product
   return running_sum
 
 def H3vii_obj(qc, G, x):
@@ -824,6 +824,7 @@ def get_subgraph_agent_j(agent_arcs, warm_start, penalty):
     nx.set_edge_attributes(G_subgraph, arc_dict, name='is_demand_arc')
     G_subgraph.warm_start = warm_start
     G_subgraph.penalty = penalty
+    G_subgraph.max_deg=max([elm[1] for elm in list(G_subgraph.degree())])
     return G_subgraph
 
 
