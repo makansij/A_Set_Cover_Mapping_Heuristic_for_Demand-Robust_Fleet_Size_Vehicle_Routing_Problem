@@ -69,7 +69,7 @@ def get_cost_operator_circuit(qc, G_full, gamma):
     dest=origin_dest[1]
     if origin==dest:
       sparse_pauli_H3v = get_H3v_vehicle_routing(qc, G_full, gamma)
-      sparse_pauli_H3vi = get_H3vi_vehicle_routing(qc, G_full, gamma)
+      #sparse_pauli_H3vi = get_H3vi_vehicle_routing(qc, G_full, gamma)
       sparse_pauli_H3vii = get_H3vii_vehicle_routing(qc, G_full, gamma)
  
       # Here we can add penalties for the different constraints
@@ -79,7 +79,7 @@ def get_cost_operator_circuit(qc, G_full, gamma):
       sparse_pauli_H3i = get_H3i_vehicle_routing(qc, G_full, gamma)
       sparse_pauli_H3ii = get_H3ii_vehicle_routing(qc, G_full, gamma)
       sparse_pauli_H3v = get_H3v_vehicle_routing(qc, G_full, gamma)
-      sparse_pauli_H3vi = get_H3vi_vehicle_routing(qc, G_full, gamma)
+      #sparse_pauli_H3vi = get_H3vi_vehicle_routing(qc, G_full, gamma)
       sparse_pauli_H3vii = get_H3vii_vehicle_routing(qc, G_full, gamma)
 
       # Here we can add penalties for the different constraints
@@ -182,13 +182,15 @@ def get_H3v_vehicle_routing(qc, G, gamma):
     destination = G.origin_destination_tuples[0][1]
     j=0
     for v in G.nodes:
-      sum_s_t_sparse_pauli = get_sum_s_t(qc, G, j, fix_source=v, fix_terminal='None')
+      sum_s_t_sparse_pauli_out = get_sum_s_t(qc, G, j, fix_source=v, fix_terminal='None')
+      sum_s_t_sparse_pauli_in = get_sum_s_t(qc, G, j, fix_source='None', fix_terminal=v)
 
       product = sparse_pauli_I
-      max_deg = G.degree()[v]       
+      max_deg = G.degree()[v]
       for k in range(1, max_deg+1):
-        new_factor_k = (sum_s_t_sparse_pauli - k*sparse_pauli_I)
-        new_factor = new_factor_k.compose(new_factor_k.simplify())
+        new_factor_k_out = (sum_s_t_sparse_pauli_out - k*sparse_pauli_I)
+        new_factor_k_in = (sum_s_t_sparse_pauli_in - k*sparse_pauli_I)
+        new_factor = new_factor_k_out.compose(new_factor_k_in.simplify())
         product = product.compose(new_factor.simplify())
 
       new_term = product.simplify()
@@ -232,10 +234,8 @@ def get_H3vii_vehicle_routing(qc, G, gamma):
     j=0
     for v in G.nodes:
         if origin==destination:
-            exclusion_dict_origin = {'s':'None', 't':'None'}
-            exclusion_dict_dest = {'s':'None', 't':'None'}
-            sum_s_t_incoming_sparse_pauli = get_sum_s_t(qc, G, j, exclusion_dicts=[exclusion_dict_origin, exclusion_dict_dest], fix_source='None', fix_terminal=v)
-            sum_s_t_outgoing_sparse_pauli = get_sum_s_t(qc, G, j, exclusion_dicts=[exclusion_dict_origin, exclusion_dict_dest], fix_source=v, fix_terminal='None')
+            sum_s_t_incoming_sparse_pauli = get_sum_s_t(qc, G, j, fix_source='None', fix_terminal=v)
+            sum_s_t_outgoing_sparse_pauli = get_sum_s_t(qc, G, j, fix_source=v, fix_terminal='None')
     
         else:
             exclusion_dict_origin = {'s':'None', 't':origin}
