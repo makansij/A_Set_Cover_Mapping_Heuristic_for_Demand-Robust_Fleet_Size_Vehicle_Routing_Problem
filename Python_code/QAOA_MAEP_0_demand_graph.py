@@ -799,13 +799,15 @@ def get_ctgs_subgraphs_dict(G_subgraph):
     G_1 = nx.DiGraph() 
     G_1.add_edges_from([(0,1)])
     G_1.start_end=(0,1)
-    ctgs_subgraphs_dict[0] = G_1
+    node=0
+    ctgs_subgraphs_dict[node] = G_1
     
     # Graph (0,2)
     G_2 = nx.DiGraph() 
     G_2.add_edges_from([(0,2)])
     G_2.start_end=(0,2)
-    ctgs_subgraphs_dict[1] = G_2
+    node=1
+    ctgs_subgraphs_dict[node] = G_2
 
     return ctgs_subgraphs_dict
 
@@ -819,7 +821,7 @@ def get_subgraph_agent_j(agent_arcs, warm_start, penalty):
     subgraph_agent_j = nx.DiGraph()
     subgraph_nodes = list(ctgs_subgraphs_dict.keys())
     subgraph_agent_j.add_nodes_from(subgraph_nodes)
-    subgraph_agent_j.add_edges_from(itertools.permutations(agent_nodes, 2))
+    subgraph_agent_j.add_edges_from(itertools.permutations(subgraph_nodes, 2))
     nx.set_node_attributes(subgraph_agent_j, ctgs_subgraphs_dict, name='ctgs_subgraph')
    
     # inherit the other attributes
@@ -867,8 +869,8 @@ if __name__ == "__main__":
     all_arcs_flag=False  
     if not subgraph_agent_j.warm_start:
       initial_path = None
-      origin=list(subgraph_agent_j.nodes)[0]
-      dest=list(subgraph_agent_j.nodes)[1]
+      origin = list(subgraph_agent_j.nodes)[0]
+      dest = list(subgraph_agent_j.nodes)[1]
     else:
       initial_path = get_initial_path(assigned_arcs)
       if set(initial_path)==set(assigned_arcs):
