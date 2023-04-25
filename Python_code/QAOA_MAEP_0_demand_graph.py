@@ -751,24 +751,81 @@ def get_demand_arcs(G_full, G_demand):
     demand_arcs=[1 if edge in list(G_demand.edges) else 0 for edge in list(G_full.edges)]
     return demand_arcs
 
-def get_subgraph_agent_j(agent_arcs, warm_start, penalty):
-    agent_nodes = []
-    for arc in agent_arcs:
-        agent_nodes.append(arc[0])
-        agent_nodes.append(arc[1])
-    agent_nodes = list(set(agent_nodes))
-    # get new directed subgraph for agent j
-    G_subgraph = nx.DiGraph()
-    G_subgraph.add_nodes_from(agent_nodes)
-    G_subgraph.add_edges_from(itertools.permutations(agent_nodes, 2))
+# subgraph_agent_j is the complete graph constructed from the assigned arcs
+def get_ctgs_subgraphs(subgraph_agent_j):
+    # get contiguous paths
+    # for a single agent, and its assigned arcs
+    
+    # get collection of ctgs paths (hardcode for now), each with a starting node, and ending node
+    ctgs_subgraphs = []
+    
+    # Graph (0,1)
+    G_1 = nx.DiGraph() 
+    G_1.add_edges_from([(0,1)])
+    G_1.start_end=(0,1)
+    ctgs_subgraphs.append(G_1)
+    
+    # Graph (0,2)
+    G_2 = nx.DiGraph() 
+    G_2.add_edges_from([(0,2)])
+    G_2.start_end=(0,2)
+    ctgs_subgraphs.append(G_2)
+    
+    return ctgs_subgraphs
 
-    # add attributes marking arcs that are demand arcs
-    arc_dict = get_arc_dict_(G_subgraph, agent_arcs)
-    nx.set_edge_attributes(G_subgraph, arc_dict, name='is_demand_arc')
-    G_subgraph.warm_start = warm_start
-    G_subgraph.penalty = penalty
-    G_subgraph.max_deg=max([elm[1] for elm in list(G_subgraph.degree())])
-    return G_subgraph
+def get_connecting_arcs(start_end_tuple1, start_end_tuple2):
+    arc1=(start_end_tuple1[1], start_end_tuple2[0])
+    arc2=(start_end_tuple2[1], start_end_tuple1[0])
+    return arc1, arc2
+
+def get_connected_subgraph(ctgs_subgraphs):
+    # get "connecting arcs"
+    # for each pair of ctgs_subgraphs, with (start1, end1), (start2,end2) connect an arc from  end1 to start2 and end2 start1
+    G = nx.DiGraph()
+    combos=combinations(ctgs_subgraphs, 2)
+    for ix, pair in enumerate(combos):
+        existing_edges = list(pair[0].edges) + list(pair[1].edges)
+        G.add_edges_from(existing_edges)
+        new_connecting_arcs = get_connecting_arcs(pair[0].start_end, pair[1].start_end)
+        G.add_edges_from(new_connecting_arcs)
+    return G
+
+def get_ctgs_subgraphs_dict(G_subgraph):
+    ctgs_subgraphs_dict = {}
+
+    # Graph (0,1)
+    G_1 = nx.DiGraph() 
+    G_1.add_edges_from([(0,1)])
+    G_1.start_end=(0,1)
+    ctgs_subgraphs_dict[0] = G_1
+    
+    # Graph (0,2)
+    G_2 = nx.DiGraph() 
+    G_2.add_edges_from([(0,2)])
+    G_2.start_end=(0,2)
+    ctgs_subgraphs_dict[1] = G_2
+    
+    return ctgs_subgraphs_dict
+
+def get_subgraph_agent_j(agent_arcs, warm_start, penalty):
+    G_subgraph = nx.DiGraph()
+    G_subgraph.add_edges_from(agent_arcs)
+    ctgs_subgraphs = get_ctgs_subgraphs(G_subgraph)
+
+    # get new directed subgraph for agent j
+    subgraph_agent_j = nx.DiGraph()
+    subgraph_nodes = range(len(ctgs_subgraphs))
+    subgraph_agent_j.add_nodes_from(subgraph_nodes)
+    subgraph_agent_j.add_edges_from(itertools.permutations(agent_nodes, 2))
+
+    # add attributes to the nodes that tell us which ctgs path they represent
+    ctgs_subgraphs_dict = get_ctgs_subgraphs_dict(G_subgraph)
+    nx.set_edge_attributes(subgraph_agent_j, ctgs_subgraphs_dict, name='is_demand_arc')
+   
+    # inherit the other attributes
+    subgraph_agent_j.warm_start = warm_start
+    subgraph_agent_j.penalty = penalty
+    return subgraph_agent_j
 
 
 if __name__ == "__main__":
