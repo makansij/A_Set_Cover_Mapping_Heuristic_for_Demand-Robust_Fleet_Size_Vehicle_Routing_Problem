@@ -390,105 +390,74 @@ def H3ii_obj(qc, G, x):
   origin = G.origin_destination_tuples[0][0]
   j = 0 # only one agent
   sum_incoming = sum_s_t_obj(qc, G, x, j, fix_terminal=origin)
-  running_sum = running_sum + (sum_incoming - 1)**2
+  running_sum = running_sum + sum_incoming
   return running_sum
-
-def H3viii_obj(qc, G, x):
-  # if o==d, then number incoming = 1 at origin
-  running_sum = 0
-  origin = G.origin_destination_tuples[0][0]
-  j = 0 # only one agent
-  sum_incoming = sum_s_t_obj(qc, G, x, j, fix_terminal=origin)
-  running_sum = running_sum + (sum_incoming - 1)**2
-  return running_sum
-
-def H3ix_obj(qc, G, x):
-  # if o==d, then number outgoing = 1 at origin
-  running_sum = 0
-  origin = G.origin_destination_tuples[0][0]
-  j = 0 # only one agent
-  sum_outgoing = sum_s_t_obj(qc, G, x, j, fix_source=origin)
-  running_sum = running_sum + (sum_outgoing - 1)**2
-  return running_sum
-
 
 def H3iii_obj(qc, G, x):
-  # Exactly one incoming arc *to destination* at time n for each agent
+  # Exactly one incoming arc *to destination* at time 0  
   running_sum = 0
-  for j, agent_o_d in enumerate(qc.origin_destination_tuples):
-    destination = agent_o_d[1]
-    sum_s_t = sum_s_t_obj(qc, x, j, fix_terminal=destination)
-    running_sum = running_sum + (sum_s_t - 1)**2
+  dest = G.origin_destination_tuples[0][1]
+  j = 0 # only one agent
+  sum_incoming = sum_s_t_obj(qc, G, x, j, fix_terminal=dest)
+  running_sum = running_sum + (sum_incoming - 1)**2
   return running_sum
 
 def H3iv_obj(qc, G, x):
-  # No outgoing arcs from destination for each agent 
+  # No incoming arcs to origin at time 0 for each agent 
   running_sum = 0
-  for j, agent_o_d in enumerate(qc.origin_destination_tuples):
-    destination = agent_o_d[1]
-    sum_s_t = sum_s_t_obj(qc, x, j, fix_source=destination)
-    running_sum = running_sum + sum_s_t 
+  dest = G.origin_destination_tuples[0][1]
+  j = 0 # only one agent
+  sum_incoming = sum_s_t_obj(qc, G, x, j, fix_source=dest)
+  running_sum = running_sum + sum_incoming
   return running_sum
 
+
 def H3v_obj(qc, G, x):
-  # 1 or more  outgoing arcs for all vertices 
+  # 1 outgoing arcs for all vertices except origin and destination 
   running_sum = 0
-  origin = G.origin_destination_tuples[0][0]
-  destination = G.origin_destination_tuples[0][1]
+  j = 0
+  origin = agent_o_d[0]
+  destination = agent_o_d[1]
   for v in G.nodes:
-      j = 0
-      sum_s_t_out = sum_s_t_obj(qc, G, x, j, fix_source=v, fix_terminal='None')
-      sum_s_t_in = sum_s_t_obj(qc, G, x, j, fix_source='None', fix_terminal=v)
-      product = 1
-      max_deg = G.degree()[v]
-      for k in range(1, max_deg+1):
-        product = product*(sum_s_t_out - k)
-        product = product*(sum_s_t_in - k)
-      running_sum = running_sum + product
+      exclusion_dict_origin = {'s':origin, 't':'None'}
+      exclusion_dict_dest = {'s':destination, 't':'None'}
+      sum_s_t = sum_s_t_obj(qc, x, j, exclusion_dicts=[exclusion_dict_origin, exclusion_dict_dest], fix_source=v, fix_terminal='None')
+
+      running_sum = running_sum + (sum_s_t - 1)
   return running_sum
 
 def H3vi_obj(qc, G, x):
-  # at least 1 incoming arc for all vertices  
+  # 1 incoming arcs for all vertices except origin and destination 
   running_sum = 0
-  origin = G.origin_destination_tuples[0][0]
-  destination = G.origin_destination_tuples[0][1]
+  j=0
+  origin = agent_o_d[0]
+  destination = agent_o_d[1]
   for v in G.nodes:
-      j = 0
-      sum_s_t = sum_s_t_obj(qc, G, x, j, fix_source='None', fix_terminal=v)
-      product = 1
-      max_deg = G.degree()[v]       
-      for k in range(1, max_deg+1):
-        product = product*(sum_s_t - k)**2
-      running_sum = running_sum + product
+    exclusion_dict_origin = {'s':origin, 't':'None'}
+    exclusion_dict_dest = {'s':destination, 't':'None'}
+    sum_s_t = sum_s_t_obj(qc, x, j, exclusion_dicts=[exclusion_dict_origin, exclusion_dict_dest], fix_source='None', fix_terminal=v)
+
+    running_sum = running_sum + (sum_s_t - 1)
   return running_sum
 
 def H3vii_obj(qc, G, x):
   # Number incoming arcs = Number outgoing arcs at next timestep for all vertices except origin and destination 
   running_sum = 0
-  origin = G.origin_destination_tuples[0][0]
-  destination = G.origin_destination_tuples[0][1]
   j=0
+  origin = agent_o_d[0]
+  destination = agent_o_d[1]
   for v in G.nodes:
-    if origin==destination:
-      exclusion_dict_origin = {'s':'None', 't':'None'}
-      exclusion_dict_dest = {'s':'None', 't':'None'}
-
-      sum_s_t_incoming = sum_s_t_obj(qc, G, x, j, exclusion_dicts=[exclusion_dict_origin, exclusion_dict_dest], fix_source='None', fix_terminal=v)
-      sum_s_t_outgoing = sum_s_t_obj(qc, G, x, j, exclusion_dicts=[exclusion_dict_origin, exclusion_dict_dest], fix_source=v, fix_terminal='None')
-
-    else:
       exclusion_dict_origin = {'s':'None', 't':origin}
       exclusion_dict_dest = {'s':'None', 't':destination}
-
-      sum_s_t_incoming = sum_s_t_obj(qc, G, x, j, exclusion_dicts=[exclusion_dict_origin, exclusion_dict_dest], fix_source='None', fix_terminal=v)
-    
+      sum_s_t_incoming = sum_s_t_obj(qc, x, j, exclusion_dicts=[exclusion_dict_origin, exclusion_dict_dest], fix_source='None', fix_terminal=v)
+     
       exclusion_dict_origin = {'s':origin, 't':'None'}
       exclusion_dict_dest = {'s':destination, 't':'None'}
+      sum_s_t_outgoing = sum_s_t_obj(qc, x, j, exclusion_dicts=[exclusion_dict_origin, exclusion_dict_dest], fix_source=v, fix_terminal='None')
 
-      sum_s_t_outgoing = sum_s_t_obj(qc, G, x, j, exclusion_dicts=[exclusion_dict_origin, exclusion_dict_dest], fix_source=v, fix_terminal='None')
-
-    running_sum = running_sum + (sum_s_t_incoming - sum_s_t_outgoing)**2
+      running_sum = running_sum + (sum_s_t_incoming - sum_s_t_outgoing)**2
   return running_sum
+
 
 def sum_s_t_obj(qc, G, x, j, exclusion_dicts='None', fix_source='None', fix_terminal='None'):
     running_sum_s_t = 0
