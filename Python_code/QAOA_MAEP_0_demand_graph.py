@@ -46,7 +46,6 @@ def qc_full_graph(G_full):
     qc.num_classical = num_classical
     return qc
 
-
 def get_s_t_ix(s_t_tuples, s, t):
     for ix,s_t in enumerate(s_t_tuples):
       if all([s_t[0] == s,  s_t[1] == t]):
