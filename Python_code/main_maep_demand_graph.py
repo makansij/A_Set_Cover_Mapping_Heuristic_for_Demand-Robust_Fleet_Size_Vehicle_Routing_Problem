@@ -45,14 +45,14 @@ G_3_4_1.m=1
 G_4_6_1 = nx.DiGraph()                                                 
 G_4_6_1.add_nodes_from([0,1,2,3])                                    
 G_4_6_1.add_edges_from([(0,1),(1,2),(2,3),(3,0),(0,2),(2,0)])        
-G_4_6_1.origin_destination_tuples=[(0,3)]
+G_4_6_1.origin_destination_tuples=[(0,0)]
 G_4_6_1.m=1
 
 ### graph 4_6_2
 G_4_6_2 = nx.DiGraph()                                                 
 G_4_6_2.add_nodes_from([0,1,2,3])                                    
 G_4_6_2.add_edges_from([(0,1),(1,2),(2,3),(3,0),(0,2),(2,0)])        
-G_4_6_2.origin_destination_tuples=[(0,3),(0,3)]
+G_4_6_2.origin_destination_tuples=[(0,0),(0,0)]
 G_4_6_2.m=2
 
 
