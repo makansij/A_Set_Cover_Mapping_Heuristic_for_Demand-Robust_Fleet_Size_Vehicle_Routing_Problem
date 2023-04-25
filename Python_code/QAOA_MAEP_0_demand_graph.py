@@ -63,32 +63,23 @@ def get_mixer_operator_circuit(qc, beta):
     return qc
 
 def get_cost_operator_circuit(qc, G_full, gamma):
-    sparse_pauli_H1 = get_H1_vehicle_routing(qc, G_full, gamma)
     origin_dest=G_full.origin_destination_tuples[0]
     origin=origin_dest[0]
     dest=origin_dest[1]
-    if origin==dest:
-      sparse_pauli_H3v = get_H3v_vehicle_routing(qc, G_full, gamma)
-      #sparse_pauli_H3vi = get_H3vi_vehicle_routing(qc, G_full, gamma)
-      sparse_pauli_H3vii = get_H3vii_vehicle_routing(qc, G_full, gamma)
- 
-      # Here we can add penalties for the different constraints
-      sparse_pauli_result = G_full.penalty*(sparse_pauli_H3v + sparse_pauli_H3vii)
+    sparse_pauli_H3i = get_H3i_vehicle_routing(qc, G_full, gamma)
+    sparse_pauli_H3ii = get_H3ii_vehicle_routing(qc, G_full, gamma)
+    sparse_pauli_H3iii = get_H3iii_vehicle_routing(qc, G_full, gamma)
+    sparse_pauli_H3iv = get_H3iv_vehicle_routing(qc, G_full, gamma)
+    sparse_pauli_H3v = get_H3v_vehicle_routing(qc, G_full, gamma)
+    sparse_pauli_H3vi = get_H3vi_vehicle_routing(qc, G_full, gamma)
+    sparse_pauli_H3vii = get_H3vii_vehicle_routing(qc, G_full, gamma)
 
-    else:
-      sparse_pauli_H3i = get_H3i_vehicle_routing(qc, G_full, gamma)
-      sparse_pauli_H3ii = get_H3ii_vehicle_routing(qc, G_full, gamma)
-      sparse_pauli_H3v = get_H3v_vehicle_routing(qc, G_full, gamma)
-      #sparse_pauli_H3vi = get_H3vi_vehicle_routing(qc, G_full, gamma)
-      sparse_pauli_H3vii = get_H3vii_vehicle_routing(qc, G_full, gamma)
-
-      # Here we can add penalties for the different constraints
-      sparse_pauli_result = G_full.penalty*(sparse_pauli_H1  + sparse_pauli_H3i + sparse_pauli_H3ii + sparse_pauli_H3v + sparse_pauli_H3vii)
+    # Here we can add penalties for the different constraints
+    sparse_pauli_result = G_full.penalty*(sparse_pauli_H3i, sparse_pauli_H3ii, sparse_pauli_H3ii, sparse_pauli_H3iv, sparse_pauli_H3v, sparse_pauli_H3vi, sparse_pauli_H3vii)
 
     sparse_evo = PauliEvolutionGate(sparse_pauli_result.simplify(), time=gamma)
     qc.append(sparse_evo, range(qc.num_qubits))    
     return qc
-
 
 def get_H1_vehicle_routing(qc, G_full, gamma):
     total_num_qubits = qc.num_qubits
@@ -110,47 +101,16 @@ def get_H3i_vehicle_routing(qc, G, gamma):
     pauli_string_I = 'I'*total_num_qubits
     sparse_pauli_I = SparsePauliOp([pauli_string_I], np.array([1]))
 
-    # only one agent
-    origin = G.origin_destination_tuples[0][0]
-    j = 0 
+    sparse_pauli_result = SparsePauliOp([pauli_string_I], np.array([2]))
+    j=0
+    # for each agent, ensure that exactly 1 outgoing arc from its origin is selected
+    origin = agent_o_d[0]
+
     # for each agent, fix its origin at time 0 from the summation
-    sum_s_t_incoming = get_sum_s_t(qc,G,  j, fix_source=origin)
-    sum_s_t_outgoing = get_sum_s_t(qc,G,  j, fix_terminal=origin)
+    sum_s_t_sparse_pauli = get_sum_s_t(qc, j, fix_source=origin)
 
-    new_term = sum_s_t_incoming - sum_s_t_outgoing + sparse_pauli_I
-    sparse_pauli_result = new_term.compose(new_term)
-
-    return sparse_pauli_result.simplify()
-
-def get_H3viii_vehicle_routing(qc, G, gamma):
-    total_num_qubits = qc.num_qubits
-    pauli_string_I = 'I'*total_num_qubits
-    sparse_pauli_I = SparsePauliOp([pauli_string_I], np.array([1]))
-
-    # only one agent, and origin == dest
-    origin = G.origin_destination_tuples[0][0]
-    j = 0 
-    # for each agent, fix its origin at time 0 from the summation
-    sum_s_t_incoming = get_sum_s_t(qc, G, j, fix_terminal=origin)
-
-    new_term = sum_s_t_incoming - sparse_pauli_I
-    sparse_pauli_result = new_term.compose(new_term)
-
-    return sparse_pauli_result.simplify()
-
-def get_H3ix_vehicle_routing(qc, G, gamma):
-    total_num_qubits = qc.num_qubits
-    pauli_string_I = 'I'*total_num_qubits
-    sparse_pauli_I = SparsePauliOp([pauli_string_I], np.array([1]))
-
-    # only one agent, and origin == dest
-    origin = G.origin_destination_tuples[0][0]
-    j = 0
-    # for each agent, fix its origin at time 0 from the summation
-    sum_s_t_incoming = get_sum_s_t(qc, G, j, fix_source=origin)
-
-    new_term = sum_s_t_incoming - sparse_pauli_I
-    sparse_pauli_result = new_term.compose(new_term)
+    new_term = sum_s_t_sparse_pauli - sparse_pauli_I
+    sparse_pauli_result = sparse_pauli_result + new_term.compose(new_term)
 
     return sparse_pauli_result.simplify()
 
@@ -158,17 +118,54 @@ def get_H3ii_vehicle_routing(qc, G, gamma):
     total_num_qubits = qc.num_qubits
     pauli_string_I = 'I'*total_num_qubits
     sparse_pauli_I = SparsePauliOp([pauli_string_I], np.array([1]))
+
     sparse_pauli_result = SparsePauliOp([pauli_string_I], np.array([1]))
+    j=0
+    # for each agent, no *incoming* arcs to origin
+    origin = agent_o_d[0]
 
-    # only one agent
-    dest = G.origin_destination_tuples[0][1]
-    j = 0 
-    # for each agent, fix its origin at time 0 from the summation
-    sum_s_t_incoming = get_sum_s_t(qc,G,  j, fix_source=dest)
-    sum_s_t_outgoing = get_sum_s_t(qc,G,  j, fix_terminal=dest)
+    # for each agent, sum terminal=origin
+    sum_s_t = get_sum_s_t(qc, j, fix_terminal=origin)
 
-    new_term = sum_s_t_incoming - sum_s_t_outgoing - sparse_pauli_I
+    new_term = sum_s_t.simplify()
+    sparse_pauli_result = sparse_pauli_result + new_term
+
+    return sparse_pauli_result.simplify()
+
+def get_H3iii_vehicle_routing(qc, G, gamma):
+    total_num_qubits = qc.num_qubits
+    pauli_string_I = 'I'*total_num_qubits
+    sparse_pauli_I = SparsePauliOp([pauli_string_I], np.array([1]))
+
+    sparse_pauli_result = SparsePauliOp([pauli_string_I], np.array([1]))
+    j=0
+    # Exactly one incoming arc *to destination* at time n for each agent 
+    destination = agent_o_d[1]
+
+    # for each agent, fix terminal to be destination
+    sum_s_t_sparse_pauli = get_sum_s_t(qc, j, fix_terminal=destination)
+
+    new_term = sum_s_t_sparse_pauli - sparse_pauli_I
     sparse_pauli_result = sparse_pauli_result + new_term.compose(new_term)
+
+    return sparse_pauli_result.simplify()
+
+def get_H3iv_vehicle_routing(qc, G, gamma):
+    total_num_qubits = qc.num_qubits
+    pauli_string_I = 'I'*total_num_qubits
+    sparse_pauli_I = SparsePauliOp([pauli_string_I], np.array([1]))
+
+    sparse_pauli_result = SparsePauliOp([pauli_string_I], np.array([1]))
+    j=0
+    origin = agent_o_d[0]
+    destination = agent_o_d[1]
+    for v in G.nodes:
+
+      # for each agent, no outgoing arcs from destination 
+      sum_s_t_sparse_pauli = get_sum_s_t(qc, j, fix_source=destination)
+    
+      new_term = sum_s_t_sparse_pauli.simplify()
+      sparse_pauli_result = sparse_pauli_result + new_term
 
     return sparse_pauli_result.simplify()
 
@@ -178,22 +175,15 @@ def get_H3v_vehicle_routing(qc, G, gamma):
     sparse_pauli_I = SparsePauliOp([pauli_string_I], np.array([1]))
 
     sparse_pauli_result = SparsePauliOp([pauli_string_I], np.array([1]))
-    origin = G.origin_destination_tuples[0][0]
-    destination = G.origin_destination_tuples[0][1]
     j=0
+    origin = agent_o_d[0]
+    destination = agent_o_d[1]
     for v in G.nodes:
-      sum_s_t_sparse_pauli_out = get_sum_s_t(qc, G, j, fix_source=v, fix_terminal='None')
-      sum_s_t_sparse_pauli_in = get_sum_s_t(qc, G, j, fix_source='None', fix_terminal=v)
+      exclusion_dict_origin = {'s':origin, 't':'None'}
+      exclusion_dict_dest = {'s':destination, 't':'None'}
+      sum_s_t_sparse_pauli = get_sum_s_t(qc, j, exclusion_dicts=[exclusion_dict_origin, exclusion_dict_dest], fix_source=v, fix_terminal='None')
 
-      product = sparse_pauli_I
-      max_deg_min_3 = min(G.degree()[v], 3)
-      for k in range(1, max_deg_min_3+1):
-        new_factor_k_out = (sum_s_t_sparse_pauli_out - k*sparse_pauli_I)
-        new_factor_k_in = (sum_s_t_sparse_pauli_in - k*sparse_pauli_I)
-        new_factor = new_factor_k_out.compose(new_factor_k_in.simplify())
-        product = product.compose(new_factor.simplify())
-
-      new_term = product.simplify()
+      new_term = (sum_s_t_sparse_pauli.simplify() - sparse_pauli_I)
       sparse_pauli_result = sparse_pauli_result + new_term
 
     return sparse_pauli_result.simplify()
@@ -204,24 +194,20 @@ def get_H3vi_vehicle_routing(qc, G, gamma):
     sparse_pauli_I = SparsePauliOp([pauli_string_I], np.array([1]))
 
     sparse_pauli_result = SparsePauliOp([pauli_string_I], np.array([1]))
-    origin = G.origin_destination_tuples[0][0]
-    destination = G.origin_destination_tuples[0][1]
-    max_deg = G.max_deg
     j=0
+    origin = agent_o_d[0]
+    destination = agent_o_d[1]
     for v in G.nodes:
-      sum_s_t_sparse_pauli = get_sum_s_t(qc, G, j, fix_source='None', fix_terminal=v)
+      exclusion_dict_origin = {'s':'None', 't':origin}
+      exclusion_dict_dest = {'s':'None', 't':destination}
+      sum_s_t_sparse_pauli = get_sum_s_t(qc, j, exclusion_dicts=[exclusion_dict_origin, exclusion_dict_dest], fix_source='None', fix_terminal=v)
+  
 
-      product = sparse_pauli_I
-      max_deg=G.degree()[v]       
-      for k in range(1, max_deg+1):
-        new_factor_k=(sum_s_t_sparse_pauli - k*sparse_pauli_I)
-        new_factor=new_factor_k.compose(new_factor_k.simplify())
-        product = product.compose(new_factor)
-
-      new_term = product.simplify()
+      new_term = (sum_s_t_sparse_pauli.simplify() - sparse_pauli_I)
       sparse_pauli_result = sparse_pauli_result + new_term
 
     return sparse_pauli_result.simplify()
+
 
 def get_H3vii_vehicle_routing(qc, G, gamma):
     total_num_qubits = qc.num_qubits
@@ -229,25 +215,22 @@ def get_H3vii_vehicle_routing(qc, G, gamma):
     sparse_pauli_I = SparsePauliOp([pauli_string_I], np.array([1]))
 
     sparse_pauli_result = SparsePauliOp([pauli_string_I], np.array([1]))
-    origin = G.origin_destination_tuples[0][0]
-    destination = G.origin_destination_tuples[0][1]
     j=0
+    origin = agent_o_d[0]
+    destination = agent_o_d[1]
     for v in G.nodes:
-        if origin==destination:
-            sum_s_t_incoming_sparse_pauli = get_sum_s_t(qc, G, j, fix_source='None', fix_terminal=v)
-            sum_s_t_outgoing_sparse_pauli = get_sum_s_t(qc, G, j, fix_source=v, fix_terminal='None')
-    
-        else:
-            exclusion_dict_origin = {'s':'None', 't':origin}
-            exclusion_dict_dest = {'s':'None', 't':destination}
-            sum_s_t_incoming_sparse_pauli = get_sum_s_t(qc, G, j, exclusion_dicts=[exclusion_dict_origin, exclusion_dict_dest], fix_source='None', fix_terminal=v)
-    
-            exclusion_dict_origin = {'s':origin, 't':'None'}
-            exclusion_dict_dest = {'s':destination, 't':'None'}
-            sum_s_t_outgoing_sparse_pauli = get_sum_s_t(qc, G, j, exclusion_dicts=[exclusion_dict_origin, exclusion_dict_dest], fix_source=v, fix_terminal='None')
-    
-        sparse_pauli_result = sparse_pauli_result.simplify() + (sum_s_t_incoming_sparse_pauli - sum_s_t_outgoing_sparse_pauli).compose(sum_s_t_incoming_sparse_pauli - sum_s_t_outgoing_sparse_pauli)
+      exclusion_dict_origin = {'s':'None', 't':origin}
+      exclusion_dict_dest = {'s':'None', 't':destination}
+      sum_s_t_incoming_sparse_pauli = get_sum_s_t(qc, j, exclusion_dicts=[exclusion_dict_origin, exclusion_dict_dest], fix_source='None', fix_terminal=v)
+
+      exclusion_dict_origin = {'s':origin, 't':'None'}
+      exclusion_dict_dest = {'s':destination, 't':'None'}
+      sum_s_t_outgoing_sparse_pauli = get_sum_s_t(qc, j, exclusion_dicts=[exclusion_dict_origin, exclusion_dict_dest], fix_source=v, fix_terminal='None')
+
+      sparse_pauli_result = sparse_pauli_result.simplify() + (sum_s_t_incoming_sparse_pauli - sum_s_t_outgoing_sparse_pauli).compose(sum_s_t_incoming_sparse_pauli - sum_s_t_outgoing_sparse_pauli)
+
     return sparse_pauli_result.simplify()
+
 
 def get_sum_j(qc, G_full, edge):
     total_num_qubits = qc.num_qubits
