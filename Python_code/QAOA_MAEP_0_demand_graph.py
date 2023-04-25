@@ -341,24 +341,19 @@ def get_qaoa_circuit(subgraph_agent_j, assigned_arcs, beta, gamma, initial_path=
     return qc
 
 def demand_graph_obj(qc, G, x):
-  H1 = H1_obj(qc, G, x)
+  #H1 = H1_obj(qc, G, x)
   origin_dest=G.origin_destination_tuples[0]
   origin=origin_dest[0]
   dest=origin_dest[1]
-  if origin==dest:
-    H3v = H3v_obj(qc, G, x)
-    #H3vi = H3vi_obj(qc, G, x)
-    H3vii = H3vii_obj(qc, G, x)
-    cost=0 
-    return cost + G.penalty*(H1 + H3v + H3vii)
-  else:
-    H3i = H3i_obj(qc, G, x)
-    H3ii = H3ii_obj(qc, G, x)
-    H3v = H3v_obj(qc, G, x)
-    #H3vi = H3vi_obj(qc, G, x)
-    H3vii = H3vii_obj(qc, G, x)
-    cost=0 
-    return cost + G.penalty*(H1 + H3i + H3ii + H3v + H3vii)
+  H3i = H3i_obj(qc, G, x)
+  H3ii = H3ii_obj(qc, G, x)
+  H3iii = H3iii_obj(qc, G, x)
+  H3iv = H3iv_obj(qc, G, x)
+  H3v = H3v_obj(qc, G, x)
+  H3vi = H3vi_obj(qc, G, x)
+  H3vii = H3vii_obj(qc, G, x)
+  cost=0 
+  return cost + G.penalty*(H1 + H3i + H3ii + H3v + H3vii)
 
 def is_feasible_demand_graph(qc, G, x):
   if demand_graph_obj(qc, G, x)==0:
@@ -381,13 +376,21 @@ def H1_obj(qc, G_full, x):
   return running_sum
 
 def H3i_obj(qc, G, x):
-  # incoming - outgoing = -1 at origin
+  # Exactly one outgoing arc *from its origin* at time 0  
   running_sum = 0
   origin = G.origin_destination_tuples[0][0]
   j = 0 # only one agent
   sum_outgoing = sum_s_t_obj(qc, G, x, j, fix_source=origin)
+  running_sum = running_sum + (sum_outgoing - 1)**2
+  return running_sum
+
+def H3ii_obj(qc, G, x):
+  # No incoming arcs to origin at time 0 for each agent 
+  running_sum = 0
+  origin = G.origin_destination_tuples[0][0]
+  j = 0 # only one agent
   sum_incoming = sum_s_t_obj(qc, G, x, j, fix_terminal=origin)
-  running_sum = running_sum + (sum_incoming - sum_outgoing + 1)**2
+  running_sum = running_sum + (sum_incoming - 1)**2
   return running_sum
 
 def H3viii_obj(qc, G, x):
@@ -408,15 +411,6 @@ def H3ix_obj(qc, G, x):
   running_sum = running_sum + (sum_outgoing - 1)**2
   return running_sum
 
-def H3ii_obj(qc, G, x):
-  # incoming - outgoing = 1 at dest
-  running_sum = 0
-  dest = G.origin_destination_tuples[0][1]
-  j = 0 # only one agent
-  sum_s_t_source = sum_s_t_obj(qc, G, x, j, fix_source=dest)
-  sum_s_t_terminal = sum_s_t_obj(qc, G, x, j, fix_terminal=dest)
-  running_sum = running_sum + (sum_s_t_terminal - sum_s_t_source - 1)**2
-  return running_sum
 
 def H3iii_obj(qc, G, x):
   # Exactly one incoming arc *to destination* at time n for each agent
