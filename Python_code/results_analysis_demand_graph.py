@@ -35,6 +35,22 @@ from QAOA_MAEP_0_demand_graph import *
 
 ## utility functions
 
+def get_edges_from_x(x, subgraph_agent_j):
+    edge_list = []
+    edges = list(subgraph_agent_j.edges)
+    for ix, bit in enumerate(x):
+        if bit=='1':
+            edge_list.append(edges[ix])
+    return edge_list
+
+def get_x_from_path(path, subgraph_agent_j):
+    x =''
+    for ix, arc in enumerate(list(subgraph_agent_j.edges)):
+        if arc in path:
+            x=x+'1'
+        else:
+            x=x+'0'
+    return x    
 
 def get_top_k(counts, k):
     sorted_counts = sorted(counts.items(), key=lambda x:x[1])
