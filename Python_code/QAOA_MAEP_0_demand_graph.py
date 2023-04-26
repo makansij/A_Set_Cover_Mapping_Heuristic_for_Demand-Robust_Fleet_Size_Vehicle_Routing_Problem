@@ -330,6 +330,7 @@ def demand_graph_obj(qc, G, x):
   origin_dest=G.origin_destination_tuples[0]
   origin=origin_dest[0]
   dest=origin_dest[1]
+  H1 = H1_obj(qc, G_full, x)
   H3i = H3i_obj(qc, G, x)
   H3ii = H3ii_obj(qc, G, x)
   H3iii = H3iii_obj(qc, G, x)
@@ -337,8 +338,8 @@ def demand_graph_obj(qc, G, x):
   H3v = H3v_obj(qc, G, x)
   H3vi = H3vi_obj(qc, G, x)
   H3vii = H3vii_obj(qc, G, x)
-  cost=0 
-  return cost + G.penalty*(H3i + H3ii+ H3iii+ H3iv+ H3v+ H3vi+ H3vii)
+  cost = 0 
+  return cost + G.penalty*(H1 + H3i + H3ii+ H3iii+ H3iv+ H3v+ H3vi+ H3vii)
 
 def is_feasible_demand_graph(qc, G, x):
   if demand_graph_obj(qc, G, x)==0:
@@ -352,12 +353,15 @@ def is_optimal_demand_graph_obj_wo_time_3_4_1(qc, G, x):
     return False
 
 def H1_obj(qc, G_full, x):
-  # check all arcs in demand graph are traversed
+  # discourage cycles
   running_sum = 0
-  for ix, edge in enumerate(G_full.edges):
-    if G_full.edges[edge]['is_demand_arc']:
-       new_term = (1 - int(x[ix]))**2
-       running_sum = running_sum + new_term
+  for ix, combo in enumerate(itertools.combinations(G_full.nodes, 2)):
+      edge1 = (combo[0], combo[1])
+      edge2 = (combo[1], combo[0])
+      ix1=get_ix(qc, G_full, j, edge1)
+      ix2=get_ix(qc, G_full, j, edge2)
+      new_term = int(x[ix1])*int(x[ix2])
+      running_sum = running_sum + new_term
   return running_sum
 
 def H3i_obj(qc, G, x):
@@ -398,33 +402,35 @@ def H3iv_obj(qc, G, x):
 
 
 def H3v_obj(qc, G, x):
-  # 1 outgoing arcs for all vertices except origin and destination 
+  # 0 or 1 outgoing arcs for all vertices except origin destination 
   running_sum = 0
   j = 0
   origin_dest = G.origin_destination_tuples[0]
   origin = origin_dest[0]
   destination = origin_dest[1]
   for v in G.nodes:
-      exclusion_dict_origin = {'s':origin, 't':'None'}
-      exclusion_dict_dest = {'s':destination, 't':'None'}
-      sum_s_t = sum_s_t_obj(qc, G, x, j, exclusion_dicts=[exclusion_dict_origin, exclusion_dict_dest], fix_source=v, fix_terminal='None')
+    if any([v==origin, v==destination]):
+      continue
+    else:
+      sum_s_t = sum_s_t_obj(qc, G, x, j, fix_source=v, fix_terminal='None')
 
-      running_sum = running_sum + (sum_s_t - 1)
+      running_sum = running_sum + (sum_s_t - 1)**2
   return running_sum
 
 def H3vi_obj(qc, G, x):
-  # 1 incoming arcs for all vertices except origin and destination 
+  # 0 or 1 incoming arcs for all vertices except origin destination 
   running_sum = 0
-  j=0
+  j = 0
   origin_dest = G.origin_destination_tuples[0]
   origin = origin_dest[0]
   destination = origin_dest[1]
   for v in G.nodes:
-    exclusion_dict_origin = {'s':origin, 't':'None'}
-    exclusion_dict_dest = {'s':destination, 't':'None'}
-    sum_s_t = sum_s_t_obj(qc, G, x, j, exclusion_dicts=[exclusion_dict_origin, exclusion_dict_dest], fix_source='None', fix_terminal=v)
+    if any([v==origin, v==destination]):
+      continue
+    else:
+      sum_s_t = sum_s_t_obj(qc, G, x, j, fix_source='None', fix_terminal=v)
 
-    running_sum = running_sum + (sum_s_t - 1)
+      running_sum = running_sum + (sum_s_t - 1)**2
   return running_sum
 
 def H3vii_obj(qc, G, x):
@@ -435,13 +441,11 @@ def H3vii_obj(qc, G, x):
   origin = origin_dest[0]
   destination = origin_dest[1]
   for v in G.nodes:
-      exclusion_dict_origin = {'s':'None', 't':origin}
-      exclusion_dict_dest = {'s':'None', 't':destination}
-      sum_s_t_incoming = sum_s_t_obj(qc, G, x, j, exclusion_dicts=[exclusion_dict_origin, exclusion_dict_dest], fix_source='None', fix_terminal=v)
-     
-      exclusion_dict_origin = {'s':origin, 't':'None'}
-      exclusion_dict_dest = {'s':destination, 't':'None'}
-      sum_s_t_outgoing = sum_s_t_obj(qc, G, x, j, exclusion_dicts=[exclusion_dict_origin, exclusion_dict_dest], fix_source=v, fix_terminal='None')
+    if any([v==origin, v==destination]):
+      continue
+    else:
+      sum_s_t_incoming = sum_s_t_obj(qc, G, x, j, fix_source='None', fix_terminal=v)
+      sum_s_t_outgoing = sum_s_t_obj(qc, G, x, j,  fix_source=v, fix_terminal='None')
 
       running_sum = running_sum + (sum_s_t_incoming - sum_s_t_outgoing)**2
   return running_sum
@@ -544,7 +548,7 @@ def run_qaoa_agent_j(subgraph_agent_j, assigned_arcs, p, initial_path=None, maxi
     else:
       betas_gammas_p = matlib.repmat([0.81069872, 2.2067517], 1, p)
     if maxiter==None:
-      maxiter=60*p
+      maxiter=80*p
     res_sample = minimize(obj, betas_gammas_p, method='Nelder-Mead', options={'maxiter':maxiter, 'disp': True})
     return res_sample
 
@@ -864,7 +868,7 @@ if __name__ == "__main__":
     origin_dest_tuple = [(origin, dest)]
     subgraph_agent_j.origin_destination_tuples = origin_dest_tuple
 
-    maxiter=70*p
+    maxiter=80*p
 
     network_name=str(len(G.nodes))+'_'+str(len(G.edges))+'_'+str(G.m)
     directory = 'demand_graph_'+network_name+'/'
