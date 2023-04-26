@@ -752,27 +752,6 @@ def get_demand_arcs(G_full, G_demand):
     return demand_arcs
 
 # subgraph_agent_j is the complete graph constructed from the assigned arcs
-def get_ctgs_subgraphs(subgraph_agent_j):
-    # get contiguous paths
-    # for a single agent, and its assigned arcs
-    
-    # get collection of ctgs paths (hardcode for now), each with a starting node, and ending node
-    ctgs_subgraphs = []
-    
-    # Graph (0,1)
-    G_1 = nx.DiGraph() 
-    G_1.add_edges_from([(0,1)])
-    G_1.start_end=(0,1)
-    ctgs_subgraphs.append(G_1)
-    
-    # Graph (0,2)
-    G_2 = nx.DiGraph() 
-    G_2.add_edges_from([(0,2)])
-    G_2.start_end=(0,2)
-    ctgs_subgraphs.append(G_2)
-    
-    return ctgs_subgraphs
-
 def get_connecting_arcs(start_end_tuple1, start_end_tuple2):
     arc1=(start_end_tuple1[1], start_end_tuple2[0])
     arc2=(start_end_tuple2[1], start_end_tuple1[0])
@@ -790,33 +769,23 @@ def get_connected_subgraph(ctgs_subgraphs):
         G.add_edges_from(new_connecting_arcs)
     return G
 
-def get_ctgs_subgraphs_dict(G_subgraph):
+def get_ctgs_subgraphs_dict(agent_arcs):
+    # G_subgraph is the graph with ONLY the agent's assigned arcs
     # eventually we will need G_subgraph as input so that we can find ctgs subgraphs using it
-    print(G_subgraph)
+    # e.g. we could use Hierholtzer or something
     ctgs_subgraphs_dict = {}
-
-    # Graph (0,1)
-    G_1 = nx.DiGraph() 
-    G_1.add_edges_from([(0,1)])
-    G_1.start_end=(0,1)
-    node=0
-    ctgs_subgraphs_dict[node] = G_1
-    
-    # Graph (0,2)
-    G_2 = nx.DiGraph() 
-    G_2.add_edges_from([(0,2)])
-    G_2.start_end=(0,2)
-    node=1
-    ctgs_subgraphs_dict[node] = G_2
+    for ix, edge in enumerate(agent_arcs):
+        # Graph (0,1)
+        ctgs_subgraph = nx.DiGraph() 
+        ctgs_subgraph.add_edges_from([edge])
+        ctgs_subgraphs_dict[ix] = ctgs_subgraph
 
     return ctgs_subgraphs_dict
 
 def get_subgraph_agent_j(agent_arcs, warm_start, penalty):
-    G_subgraph = nx.DiGraph()
-    G_subgraph.add_edges_from(agent_arcs)
 
     # add attributes to the nodes that tell us which ctgs path they represent
-    ctgs_subgraphs_dict  = get_ctgs_subgraphs_dict(G_subgraph)
+    ctgs_subgraphs_dict  = get_ctgs_subgraphs_dict(agent_arcs)
     # get new directed subgraph for agent j
     subgraph_agent_j = nx.DiGraph()
     subgraph_nodes = list(ctgs_subgraphs_dict.keys())
@@ -839,7 +808,7 @@ if __name__ == "__main__":
     parser.add_argument('--warm_start', action=argparse.BooleanOptionalAction)
     parser.add_argument('--penalty', type=int, default=1, help='penalty ')
     parser.add_argument('--p', type=int, default=1, help=' circuit depth ')
-    parser.add_argument('--agent_ix', type=int, default=1, help=' agent index ')
+    parser.add_argument('--agent_ix', type=int, default=0, help=' agent index ')
     
     args = parser.parse_args()
     warm_start = args.warm_start
@@ -865,22 +834,35 @@ if __name__ == "__main__":
     assigned_arcs = [list(G.edges)[int(ix)] for ix in arc_indices]
     # create subgraph, and inherit the properties of the graph G
     subgraph_agent_j = get_subgraph_agent_j(assigned_arcs, warm_start, penalty)
-
+   
+    one_arc_flag = False
+    # if only one arc, then nothing to optimize 
+    if len(subgraph_agent_j.nodes)==1:
+      one_arc_flag = True
+    
     all_arcs_flag=False  
     if not subgraph_agent_j.warm_start:
       initial_path = None
-      origin = list(subgraph_agent_j.nodes)[0]
-      dest = list(subgraph_agent_j.nodes)[1]
+      if not one_arc_flag:
+        origin = list(subgraph_agent_j.nodes)[0]
+        dest = list(subgraph_agent_j.nodes)[1]
+      else:
+        origin=list(subgraph_agent_j.nodes)[0]
+        dest=list(subgraph_agent_j.nodes)[0]
     else:
       initial_path = get_initial_path(assigned_arcs)
       if set(initial_path)==set(assigned_arcs):
         all_arcs_flag=True  
-      
-      origin = initial_path[0][0]
-      dest = initial_path[-1][1]
+
+      if not one_arc_flag:
+        origin = initial_path[0][0]
+        dest = initial_path[-1][1]
+      else:
+        origin=list(subgraph_agent_j.nodes)[0]
+        dest=list(subgraph_agent_j.nodes)[0]
 
     origin_dest_tuple = [(origin, dest)]
-    subgraph_agent_j.origin_destination_tuples=origin_dest_tuple
+    subgraph_agent_j.origin_destination_tuples = origin_dest_tuple
 
     maxiter=70*p
 
@@ -897,6 +879,9 @@ if __name__ == "__main__":
 
     if all_arcs_flag:
       res_sample = 0
+    if one_arc_flag:
+      print('one_arc_flag = True, not runninsg QAOA')
+      res_sample = assigned_arcs
     else:
       res_sample = run_qaoa_agent_j(subgraph_agent_j, assigned_arcs, p, initial_path, maxiter=maxiter, betas_gammas_init=None)
 
