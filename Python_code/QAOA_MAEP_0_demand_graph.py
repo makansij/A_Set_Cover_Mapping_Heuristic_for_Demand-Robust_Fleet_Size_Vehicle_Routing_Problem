@@ -65,6 +65,7 @@ def get_cost_operator_circuit(qc, G_full, gamma):
     origin_dest=G_full.origin_destination_tuples[0]
     origin=origin_dest[0]
     dest=origin_dest[1]
+    sparse_pauli_H1 = get_H1_demand_graph(qc, G_full, gamma)
     sparse_pauli_H3i = get_H3i_demand_graph(qc, G_full, gamma)
     sparse_pauli_H3ii = get_H3ii_demand_graph(qc, G_full, gamma)
     sparse_pauli_H3iii = get_H3iii_demand_graph(qc, G_full, gamma)
@@ -84,13 +85,25 @@ def get_H1_demand_graph(qc, G_full, gamma):
     total_num_qubits = qc.num_qubits
     pauli_string_I = 'I'*total_num_qubits
     sparse_pauli_I = SparsePauliOp([pauli_string_I], np.array([1]))
-
     sparse_pauli_result = SparsePauliOp([pauli_string_I], np.array([1]))
-    for edge in G_full.edges:
-      sparse_pauli_I = SparsePauliOp([pauli_string_I], np.array([1]))
-      sparse_pauli_sum_j = get_sum_j(qc, G_full, edge)
-      sparse_pauli_result_s_t = sparse_pauli_I - sparse_pauli_sum_j
-      sparse_pauli_result = sparse_pauli_result + sparse_pauli_result_s_t.compose(sparse_pauli_result_s_t)
+    for ix, combo in enumerate(itertools.combinations(G_full.nodes, 2)):
+      edge1 = (combo[0], combo[1])
+      edge2 = (combo[1], combo[0])
+      ix1=get_ix(qc, G_full, j, edge1)
+      ix2=get_ix(qc, G_full, j, edge2)
+      new_term = int(x[ix1])*int(x[ix2])
+
+      real_ix1 = total_num_qubits - ix1 - 1
+      pauli_string_1 = pauli_string_I[:real_ix1]+'Z' + pauli_string_I[(real_ix1 + 1):]
+      sparse_pauli_Z_1 = SparsePauliOp([pauli_string_1], np.array([1]))
+      sparse_pauli_Z_1 = 0.5*(sparse_pauli_Z_1 + sparse_pauli_I)
+
+      real_ix2 = total_num_qubits - ix2 - 1
+      pauli_string_2 = pauli_string_I[:real_ix2]+'Z' + pauli_string_I[(real_ix2 + 1):]
+      sparse_pauli_Z_2 = SparsePauliOp([pauli_string_2], np.array([1]))
+      sparse_pauli_Z_2 = 0.5*(sparse_pauli_Z_2 + sparse_pauli_I)
+
+      sparse_pauli_result = sparse_pauli_result + sparse_pauli_Z_1.compose(sparse_pauli_Z_2)
 
     return sparse_pauli_result.simplify()
 
@@ -159,13 +172,11 @@ def get_H3iv_demand_graph(qc, G, gamma):
     origin_dest=G.origin_destination_tuples[0]
     origin = origin_dest[0]
     destination = origin_dest[1]
-    for v in G.nodes:
-
-      # for each agent, no outgoing arcs from destination 
-      sum_s_t_sparse_pauli = get_sum_s_t(qc, G,  j, fix_source=destination)
+    # for each agent, no outgoing arcs from destination 
+    sum_s_t_sparse_pauli = get_sum_s_t(qc, G,  j, fix_source=destination)
     
-      new_term = sum_s_t_sparse_pauli.simplify()
-      sparse_pauli_result = sparse_pauli_result + new_term
+    new_term = sum_s_t_sparse_pauli.simplify()
+    sparse_pauli_result = sparse_pauli_result + new_term
 
     return sparse_pauli_result.simplify()
 
@@ -180,12 +191,13 @@ def get_H3v_demand_graph(qc, G, gamma):
     origin = origin_dest[0]
     destination = origin_dest[1]
     for v in G.nodes:
-      exclusion_dict_origin = {'s':origin, 't':'None'}
-      exclusion_dict_dest = {'s':destination, 't':'None'}
-      sum_s_t_sparse_pauli = get_sum_s_t(qc, G, j, exclusion_dicts=[exclusion_dict_origin, exclusion_dict_dest], fix_source=v, fix_terminal='None')
-
-      new_term = (sum_s_t_sparse_pauli.simplify() - sparse_pauli_I)
-      sparse_pauli_result = sparse_pauli_result + new_term
+      if any([v==origin, v==destination]):
+        continue
+      else:
+        sum_s_t_sparse_pauli = get_sum_s_t(qc, G, j, fix_source=v, fix_terminal='None')
+  
+        new_term = (sum_s_t_sparse_pauli.simplify() - sparse_pauli_I)
+        sparse_pauli_result = sparse_pauli_result + new_term.compose(new_term)
 
     return sparse_pauli_result.simplify()
 
@@ -200,13 +212,13 @@ def get_H3vi_demand_graph(qc, G, gamma):
     origin = origin_dest[0]
     destination = origin_dest[1]
     for v in G.nodes:
-      exclusion_dict_origin = {'s':'None', 't':origin}
-      exclusion_dict_dest = {'s':'None', 't':destination}
-      sum_s_t_sparse_pauli = get_sum_s_t(qc, G, j, exclusion_dicts=[exclusion_dict_origin, exclusion_dict_dest], fix_source='None', fix_terminal=v)
-  
+      if any([v==origin, v==destination]):
+        continue
+      else:
+        sum_s_t_sparse_pauli = get_sum_s_t(qc, G, j, fix_source='None', fix_terminal=v)
 
-      new_term = (sum_s_t_sparse_pauli.simplify() - sparse_pauli_I)
-      sparse_pauli_result = sparse_pauli_result + new_term
+        new_term = (sum_s_t_sparse_pauli.simplify() - sparse_pauli_I)
+        sparse_pauli_result = sparse_pauli_result + new_term.compose(new_term)
 
     return sparse_pauli_result.simplify()
 
@@ -222,15 +234,14 @@ def get_H3vii_demand_graph(qc, G, gamma):
     origin = origin_dest[0]
     destination = origin_dest[1]
     for v in G.nodes:
-      exclusion_dict_origin = {'s':'None', 't':origin}
-      exclusion_dict_dest = {'s':'None', 't':destination}
-      sum_s_t_incoming_sparse_pauli = get_sum_s_t(qc, G,  j, exclusion_dicts=[exclusion_dict_origin, exclusion_dict_dest], fix_source='None', fix_terminal=v)
-
-      exclusion_dict_origin = {'s':origin, 't':'None'}
-      exclusion_dict_dest = {'s':destination, 't':'None'}
-      sum_s_t_outgoing_sparse_pauli = get_sum_s_t(qc, G, j, exclusion_dicts=[exclusion_dict_origin, exclusion_dict_dest], fix_source=v, fix_terminal='None')
-
-      sparse_pauli_result = sparse_pauli_result.simplify() + (sum_s_t_incoming_sparse_pauli - sum_s_t_outgoing_sparse_pauli).compose(sum_s_t_incoming_sparse_pauli - sum_s_t_outgoing_sparse_pauli)
+      if any([v==origin, v==destination]):
+        continue
+      else:
+        sum_s_t_incoming_sparse_pauli = get_sum_s_t(qc, G,  j, fix_source='None', fix_terminal=v)
+  
+        sum_s_t_outgoing_sparse_pauli = get_sum_s_t(qc, G, j, fix_source=v, fix_terminal='None')
+  
+        sparse_pauli_result = sparse_pauli_result.simplify() + (sum_s_t_incoming_sparse_pauli - sum_s_t_outgoing_sparse_pauli).compose(sum_s_t_incoming_sparse_pauli - sum_s_t_outgoing_sparse_pauli)
 
     return sparse_pauli_result.simplify()
 
