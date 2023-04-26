@@ -35,7 +35,7 @@ from QAOA_MAEP_0_demand_graph import *
 
 ## utility functions
 
-def get_edges_from_x(x, subgraph_agent_j):
+def get_path_from_x(x, subgraph_agent_j):
     edge_list = []
     edges = list(subgraph_agent_j.edges)
     for ix, bit in enumerate(x):
