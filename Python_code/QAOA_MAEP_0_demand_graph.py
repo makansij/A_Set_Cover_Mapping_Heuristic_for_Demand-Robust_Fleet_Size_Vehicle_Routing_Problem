@@ -75,7 +75,7 @@ def get_cost_operator_circuit(qc, G_full, gamma):
     sparse_pauli_H3vii = get_H3vii_demand_graph(qc, G_full, gamma)
 
     # Here we can add penalties for the different constraints
-    sparse_pauli_result = G_full.penalty*(sparse_pauli_H3i+ sparse_pauli_H3ii+ sparse_pauli_H3ii+ sparse_pauli_H3iv+ sparse_pauli_H3v+ sparse_pauli_H3vi+ sparse_pauli_H3vii)
+    sparse_pauli_result = G_full.penalty*(sparse_pauli_H1 + sparse_pauli_H3i + sparse_pauli_H3ii+ sparse_pauli_H3ii+ sparse_pauli_H3iv+ sparse_pauli_H3v+ sparse_pauli_H3vi+ sparse_pauli_H3vii)
 
     sparse_evo = PauliEvolutionGate(sparse_pauli_result.simplify(), time=gamma)
     qc.append(sparse_evo, range(qc.num_qubits))    
@@ -86,12 +86,12 @@ def get_H1_demand_graph(qc, G_full, gamma):
     pauli_string_I = 'I'*total_num_qubits
     sparse_pauli_I = SparsePauliOp([pauli_string_I], np.array([1]))
     sparse_pauli_result = SparsePauliOp([pauli_string_I], np.array([1]))
+    j=0
     for ix, combo in enumerate(itertools.combinations(G_full.nodes, 2)):
       edge1 = (combo[0], combo[1])
       edge2 = (combo[1], combo[0])
       ix1=get_ix(qc, G_full, j, edge1)
       ix2=get_ix(qc, G_full, j, edge2)
-      new_term = int(x[ix1])*int(x[ix2])
 
       real_ix1 = total_num_qubits - ix1 - 1
       pauli_string_1 = pauli_string_I[:real_ix1]+'Z' + pauli_string_I[(real_ix1 + 1):]
@@ -341,7 +341,7 @@ def demand_graph_obj(qc, G, x):
   origin_dest=G.origin_destination_tuples[0]
   origin=origin_dest[0]
   dest=origin_dest[1]
-  H1 = H1_obj(qc, G_full, x)
+  H1 = H1_obj(qc, G, x)
   H3i = H3i_obj(qc, G, x)
   H3ii = H3ii_obj(qc, G, x)
   H3iii = H3iii_obj(qc, G, x)
@@ -366,6 +366,7 @@ def is_optimal_demand_graph_obj_wo_time_3_4_1(qc, G, x):
 def H1_obj(qc, G_full, x):
   # discourage cycles
   running_sum = 0
+  j=0
   for ix, combo in enumerate(itertools.combinations(G_full.nodes, 2)):
       edge1 = (combo[0], combo[1])
       edge2 = (combo[1], combo[0])
