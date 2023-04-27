@@ -70,12 +70,12 @@ def get_cost_operator_circuit(qc, G_full, gamma):
     sparse_pauli_H3ii = get_H3ii_demand_graph(qc, G_full, gamma)
     sparse_pauli_H3iii = get_H3iii_demand_graph(qc, G_full, gamma)
     sparse_pauli_H3iv = get_H3iv_demand_graph(qc, G_full, gamma)
-    #sparse_pauli_H3v = get_H3v_demand_graph(qc, G_full, gamma)
-    #sparse_pauli_H3vi = get_H3vi_demand_graph(qc, G_full, gamma)
+    sparse_pauli_H3v = get_H3v_demand_graph(qc, G_full, gamma)
+    sparse_pauli_H3vi = get_H3vi_demand_graph(qc, G_full, gamma)
     #sparse_pauli_H3vii = get_H3vii_demand_graph(qc, G_full, gamma)
 
     # Here we can add penalties for the different constraints
-    sparse_pauli_result = G_full.penalty*(sparse_pauli_H1 + sparse_pauli_H3i + sparse_pauli_H3ii + sparse_pauli_H3iii+ sparse_pauli_H3iv)#+ sparse_pauli_H3v+ sparse_pauli_H3vi+ sparse_pauli_H3vii)
+    sparse_pauli_result = G_full.penalty*(sparse_pauli_H1 + sparse_pauli_H3i + sparse_pauli_H3ii + sparse_pauli_H3iii+ sparse_pauli_H3iv+ sparse_pauli_H3v+ sparse_pauli_H3vi)#+ sparse_pauli_H3vii)
     #sparse_pauli_result = G_full.penalty*(sparse_pauli_H1 + sparse_pauli_H3i + sparse_pauli_H3ii+ sparse_pauli_H3iii+ sparse_pauli_H3iv+ sparse_pauli_H3v+ sparse_pauli_H3vi+ sparse_pauli_H3vii)
 
     sparse_evo = PauliEvolutionGate(sparse_pauli_result.simplify(), time=gamma)
@@ -211,7 +211,6 @@ def get_H3vi_demand_graph(qc, G, gamma):
         new_term = (sum_s_t_sparse_pauli.simplify() - sparse_pauli_I)
         sparse_pauli_result = sparse_pauli_result.simplify() + new_term.compose(new_term)
 
-
     return sparse_pauli_result.simplify()
 
 
@@ -261,7 +260,7 @@ def get_sum_s_t(qc,  G, j, exclusion_dicts='None', fix_source='None', fix_termin
     total_num_qubits = qc.num_qubits
     pauli_string_I = 'I'*total_num_qubits
     sparse_pauli_I = SparsePauliOp([pauli_string_I], np.array([1]))
-    sparse_pauli_result = SparsePauliOp([pauli_string_I], np.array([1]))
+    sparse_pauli_result = SparsePauliOp([pauli_string_I], np.array([0]))
     for tuple_ix, s_t in enumerate(G.edges):
       s = s_t[0]
       t = s_t[1]
@@ -339,12 +338,12 @@ def demand_graph_obj(qc, G, x):
   H3ii = H3ii_obj(qc, G, x)
   H3iii = H3iii_obj(qc, G, x)
   H3iv = H3iv_obj(qc, G, x)
-  #H3v = H3v_obj(qc, G, x)
-  #H3vi = H3vi_obj(qc, G, x)
+  H3v = H3v_obj(qc, G, x)
+  H3vi = H3vi_obj(qc, G, x)
   #H3vii = H3vii_obj(qc, G, x)
   cost = 0 
   #return cost + G.penalty*(H1 + H3i + H3ii+ H3iii+ H3iv+ H3v+ H3vi+ H3vii)
-  return cost + G.penalty*(H1 + H3i+ H3ii+ H3iii + H3iv) #+ H3v+ H3vi+ H3vii)
+  return cost + G.penalty*(H1 + H3i+ H3ii+ H3iii + H3iv+ H3v+ H3vi) #+ H3vii)
 
 def is_feasible_demand_graph(qc, G, x):
   if demand_graph_obj(qc, G, x)==0:
