@@ -69,13 +69,13 @@ def get_cost_operator_circuit(qc, G_full, gamma):
     sparse_pauli_H3i = get_H3i_demand_graph(qc, G_full, gamma)
     sparse_pauli_H3ii = get_H3ii_demand_graph(qc, G_full, gamma)
     sparse_pauli_H3iii = get_H3iii_demand_graph(qc, G_full, gamma)
-    #sparse_pauli_H3iv = get_H3iv_demand_graph(qc, G_full, gamma)
+    sparse_pauli_H3iv = get_H3iv_demand_graph(qc, G_full, gamma)
     #sparse_pauli_H3v = get_H3v_demand_graph(qc, G_full, gamma)
     #sparse_pauli_H3vi = get_H3vi_demand_graph(qc, G_full, gamma)
     #sparse_pauli_H3vii = get_H3vii_demand_graph(qc, G_full, gamma)
 
     # Here we can add penalties for the different constraints
-    sparse_pauli_result = G_full.penalty*(sparse_pauli_H1 + sparse_pauli_H3i + sparse_pauli_H3ii + sparse_pauli_H3iii)#+ sparse_pauli_H3iv+ sparse_pauli_H3v+ sparse_pauli_H3vi+ sparse_pauli_H3vii)
+    sparse_pauli_result = G_full.penalty*(sparse_pauli_H1 + sparse_pauli_H3i + sparse_pauli_H3ii + sparse_pauli_H3iii+ sparse_pauli_H3iv)#+ sparse_pauli_H3v+ sparse_pauli_H3vi+ sparse_pauli_H3vii)
     #sparse_pauli_result = G_full.penalty*(sparse_pauli_H1 + sparse_pauli_H3i + sparse_pauli_H3ii+ sparse_pauli_H3iii+ sparse_pauli_H3iv+ sparse_pauli_H3v+ sparse_pauli_H3vi+ sparse_pauli_H3vii)
 
     sparse_evo = PauliEvolutionGate(sparse_pauli_result.simplify(), time=gamma)
@@ -338,13 +338,13 @@ def demand_graph_obj(qc, G, x):
   H3i = H3i_obj(qc, G, x)
   H3ii = H3ii_obj(qc, G, x)
   H3iii = H3iii_obj(qc, G, x)
-  #H3iv = H3iv_obj(qc, G, x)
+  H3iv = H3iv_obj(qc, G, x)
   #H3v = H3v_obj(qc, G, x)
   #H3vi = H3vi_obj(qc, G, x)
   #H3vii = H3vii_obj(qc, G, x)
   cost = 0 
   #return cost + G.penalty*(H1 + H3i + H3ii+ H3iii+ H3iv+ H3v+ H3vi+ H3vii)
-  return cost + G.penalty*(H1 + H3i+ H3ii+ H3iii ) #+ H3iv+ H3v+ H3vi+ H3vii)
+  return cost + G.penalty*(H1 + H3i+ H3ii+ H3iii + H3iv) #+ H3v+ H3vi+ H3vii)
 
 def is_feasible_demand_graph(qc, G, x):
   if demand_graph_obj(qc, G, x)==0:
