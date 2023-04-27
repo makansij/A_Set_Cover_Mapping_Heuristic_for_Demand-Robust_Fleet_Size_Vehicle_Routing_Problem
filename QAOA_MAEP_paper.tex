@@ -1,0 +1,1110 @@
+\documentclass{article}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath}
+\usepackage{geometry}
+\usepackage{makecell} 
+\usepackage{cleveref} 
+\usepackage{graphicx}
+\usepackage{multirow}
+\usepackage[utf8]{inputenc}
+\usepackage[english]{babel}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+
+\usepackage{amsthm}
+\usepackage{amssymb}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\crefname{lemma}{Lemma}{Lemmas}
+\usepackage{booktabs}
+\usepackage{subcaption}
+\usepackage{tabularx}
+\usepackage{siunitx}
+
+\usepackage{{makecell}}
+\setcellgapes{3pt}\makegapedcells
+
+\usepackage{array,collcell}
+\newcommand\AddLabel[1]{%
+  \refstepcounter{equation}% increment equation counter
+  (\theequation)% print equation number
+  \label{#1}% give the equation a \label
+}
+\newcolumntype{M}{>{\hfil$\displaystyle}X<{$\hfil}} % mathematics column
+\newcolumntype{L}{>{\collectcell\AddLabel}r<{\endcollectcell}} % label column
+
+
+\geometry{legalpaper, landscape, margin=0.5in}
+\title{Quantum MAEP }
+\author{makansi }
+\date{June 2021}
+
+\newcommand{\norm}[1]{\lVert#1\rVert_2}
+
+\begin{document}
+
+\maketitle
+\section{Introduction}
+This problem is important and is sufficiently new\\
+\\
+\\
+\cite{bertsimas2021online}.   First we present the Problem Formulation, then the Algorithm used to solve, the Theoretical and Simulation Results, and finally we Conclude.
+\\
+\section{Problem Formulation}
+\begin{equation} \tag{MAEP-0}
+\begin{split}
+\min_{{G'_1}, \ldots, G'_m} & \, \, \max_{j \in \{1,\ldots,m\}} \, \, c(G'_j)
+\\
+& \text{s.t. } \, \, P'_1 \cup \ldots \cup P'_m = E'
+\\
+& \,\, \, \,  P_j=\{e_{i,j}\} \subseteq G \qquad \forall j=1\dots m
+\end{split}
+\label{eq:maep-0}
+\end{equation}
+\begin{table}
+\caption {Input Data} \label{tab:title} 
+\begin{center}
+ \begin{tabular}{||c c||}
+ \hline
+ Input & Description \\ [0.9ex]
+ \hline\hline
+ $P=(N\cup L)$                  & Power network $P$ with set of $N$ busses and $L$ lines \\
+ $D\subseteq P$                  & Set $D$ of damaged items \\
+ $R\subseteq D$                  & Set $R$ of items to restore \\
+ $g_{nm}, b_{nm}$           & admittance and susceptance \\
+ $p_{n}^{gl}, p_{n}^{gu}$   & active generation bounds \\
+ $q_{n}^{gl}, q_{n}^{gu}$   & reactive generation bounds \\
+ $p_{n}^{d}, q_{n}^{d}$     & active and reactive desired loads \\
+ $v_{n}^{l}, v_{n}^{u}$     & voltage magnitude limits \\
+ $s_{nm}^{u}$                &  loading limit \\
+ $\bar{\theta}_{\Delta}^{o}$  & desired bound on phase angle difference\\
+ $v_t$  & nominal operating voltage \\ 
+ $h$  & Number of hyperplanes in LPAC polyhedral approximation \\
+\hline
+\end{tabular}
+\end{center}
+\end{table}
+The table shown below is all of the decision variables for time index $k$
+
+
+\begin{table}
+\caption {Decision Variables} \label{tab:dec_vars} 
+\begin{center}
+ \begin{tabular}{||c c||}
+ \hline
+ Variable & Description \\ [0.9ex]
+ \hline\hline
+ $y_{ki} \in {0,1}$                  & Indicator for item $i$ active \\
+ $z_{ki} \in {0,1}$                  & Indicator for item $i$ operational \\
+ $\theta_{kn} \in [0, 2\pi) $         & Phase angle of bus $n$\\
+ $v_{kn} \in (v_n^l, v_n^u)$         & Voltage magnitude of bus $n$ \\
+ $p_{kn}^g \in (p_{kn}^{gl}, p_{kn}^{gu})$ & active generation of bus $n$ \\
+ $q_{kn}^g \in (q_{kn}^{gl}, q_{kn}^{gu})$ & reactive generation of bus $n$ \\
+ $l_{kn} \in (0,1)$                  & percentage load served at bus $n$ \\
+ $p_{k, nm} \in (-s_{nm}^u, s_{nm}^u)$                  & line active power for line $nm$ \\
+ $q_{k, nm} \in (-s_{nm}^u, s_{nm}^u)$                  & line reactive power for line $nm$\\
+ $\widehat{\cos}_{k, nm} \in (\cos(\bar{\theta}_{\Delta}^{o}), 1)$                  & approximation of $\cos(\theta_n - \theta_m)$\\
+ \hline
+\end{tabular}
+\end{center}
+\end{table}
+The objective function was chosen to maximize the amount of power restored to the entire network over all time. 
+\begin{subequations}
+\begin{alignat}{2}
+&\!\max_{\alpha}        & \sum_{k=1}^{|R|} \sum_{n \in N} p_n^d \alpha_{l_{kn}} &\qquad \label{eq:optProb_alpha}\\
+&\text{subject to}       & A\alpha \le b  &\qquad \alpha_{y_{k,i}}, \alpha_{z_{k,i}} \in \{0,1\} \qquad  \forall k \in \{1...|R|\},  i \in (N,L)   \label{eq:ineq_alpha}\\
+& \qquad      & C\alpha =  d &\qquad \alpha_{\delta_{k,w}} \in \{0,1\}\qquad \forall k \in \{1...|R|\}, w \in \{1...W\} \label{eq:eq_alpha}\\
+\end{alignat}
+\end{subequations}
+where $A, b, C$ and $d$ are defined by the constraints in tables \ref{tab:constraint_table_each_k} and \ref{tab:constraint_table_all_k}, and $w$ is the index for the logical constraint, with total number of logical constraints, $W$.   
+The decision variable, $\alpha$ has binary and continuous variables, with $\alpha_{y_{k,i}}, \alpha_{z_{k,i}}, \alpha_{\delta_{k,w}}$ (also defined below)  binary variables, and the rest continuous.   Notice that the logical constraints can be converted to inequalities. 
+The table shown below is all of the decision variables for a single time index $k$.  These constraints are replicated for each value
+of $k$.  These constraints are in addition to the upper and lower bounds.
+\\
+The auxiliary variable $\alpha_{delta} \in \{0,1\}$ enforces the logical constraints. Those constraints are not shown here, for brevity.  In the tables below, the decision variables are the subscripts of $\alpha$ in problem \label{eq:optProb}.
+\begin{table}[]
+\caption {Constraints for each $k$} \label{tab:constraint_table_each_k} 
+ \begin{tabularx}\textwidth{@{}lML@{}}
+ \toprule
+ \textbf{Constraint} & \textbf{Description}
+                              & \multicolumn{1}{c}{}\\ \midrule
+ $y_{kn} = z_{kn} \forall n \in N, $                  & \text{Bus $n$ at time $k$ is active IFF it is operational} & eq:y_z \\
+ $z_{k, nm} = y_{k, nm} \wedge y_{kn}\wedge y_{km} \forall nm \in L$                  & \text{Line $nm$ is operational IFF it is active, and the busses connected to it are also active} & eq:z_y_iff  \\
+ $p_{n}^g - p_n^d l_n = \sum_{m \in N}^{n \neq m} p_{nm}\,\, \forall n \in N$                  & \text{Kirchoff laws for active power bus $n$} & eq:active_energy_cons\\
+ $q_{n}^g - q_n^d l_n = \sum_{m \in N}^{n \neq m} q_{nm}\,\, \forall n \in N$                  & \text{Kirchoff laws for reactive power bus $n$} & eq:reactive_energy_cons \\
+ $\lnot z_{n} \rightarrow p_{n}^g, q_{n}^g, l_n =0 \,\, \forall n \in N$                  & \text{If bus $n$ not operational, then power generation is $0$} & eq:inactive_bus \\
+ $\lnot z_{nm} \rightarrow p_{nm}=0, q_{nm}=0\,\, \forall nm \in L$                  & \text{If line $nm$ not operational, then power across it is $0$ } & \\
+ $z_{nm} \rightarrow p_{nm}= g_{nm} - g_{nm} \widehat{\cos}_{nm} - b_{nm} (\theta_n - \theta_m) \,\, \forall nm \in L$                  & \text{LPAC power flow constraints } & \\
+ $z_{nm} \rightarrow q_{nm}= -b_{nm} + b_{nm} \widehat{\cos}_{nm} - g_{nm} (\theta_n - \theta_m)- b_{nm} (\phi_n - \phi_m) \,\, \forall nm \in L$                  & \text{LPAC power flow constraints } & \\
+ $\widehat{\cos}_{nm} \ge \cos(\bar{\theta}_{\Delta}^{o})$                  & \text{LPAC power flow constraints } & \\
+ $\widehat{\cos}_{nm} \le -\sin(t*d - \bar{\theta}_{\Delta}^{o})((\theta_n - \theta_m) - t*d + \bar{\theta}_{\Delta}^{o}) + \cos(t*d - \bar{\theta}_{\Delta}^{o}), \,\, \forall t \in {1,2,...,h}$                  & \text{LPAC power flow polyhedral approximation } & \\
+  \bottomrule
+  \end{tabularx}
+\end{table}
+The LPAC power flow constraints are a polyhedral approximation of the non-linear AC power flow constraints.  They provide an accurate approximation, while still being linear constraints \cite{vanhentenryk_lpac}.  In the constraints shown in the above table, $d=\frac{2\bar{\theta}_{\Delta}^{o}}{(h+1)}$.
+\begin{table}[]
+\caption {Constraints for all $k$} \label{tab:constraint_table_all_k} 
+ \begin{tabularx}\textwidth{@{}lML@{}}
+ \toprule
+ \textbf{Constraint} & \multicolumn{1}{c}{\textbf{Description}}
+                              & \multicolumn{1}{l}{}\\ \midrule
+ $y_{ki} = 1, \forall i \in P \setminus D$                   & \text{Items which are not damaged before beginning restoration should be set to active } & eq:initial_active \\
+ $\sum_{i \in R} y_{ki} = k \label{eq:constraint1}$                  & \text{Only one item $i$ is restored at each index $k$ } & eq:one_item_per_time\\
+ $y_{(k-1)i} \le y_{ki} \forall i \in R \label{eq:constraint1}$                  & \text{Active items stay active for next time index $k$ } & eq:stay_active \\
+ \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Well-posedness}
+For our purposes we assume that the linear approximations of AC power, as implemented by the constraints above, lead to feasible AC power solutions.
+\begin{lemma} \label{milp}
+The restoration ordering problem \cref{eq:optProb_alpha} is a mixed-integer linear program (MILP).
+\end{lemma}
+\begin{proof}
+Observe, in \cref{eq:optProb_alpha}:
+\begin{itemize}
+\item The decision variable $\alpha$ contains integral and continuous variables.
+\item The constraints are linear and integral.
+\item The objective function is linear in $\alpha$.
+\end{itemize}
+The above properties make this problem an MILP.\\
+\end{proof}
+
+\begin{lemma} \label{lp}
+If $|R|=1$ then \cref{eq:optProb_alpha} is a linear program (LP).
+\end{lemma}
+
+\begin{proof}
+Since $|R|=1$, then we only need to consider $k=1$.  By constraint \ref{eq:one_item_per_time}, $\alpha_{y_{1i}} =k=1$.
+%If $\alpha_{y_{1,i}} = 0$ then the inequalities in \label{tab:lit_aux_assignment} would cause $l_i=0$, and the objective function would remain the same.  So, consider $\alpha_{y_{1,i}} = 1$. 
+The item $i$ to restore is either a bus, or a line.  We will show that in both of these cases, the integer variables are constrained to be either $0$ or $1$.
+\begin{itemize}
+  \item If $i$ is a bus, there are 2 logical constraints that apply in table \ref{tab:logical_constraints}:
+  \begin{itemize}
+    \item $y_{n}[k] = 1 \iff z_{n}[k] = 1 $ implies $\alpha_{z_{1,i}} = 1$.  % reference lit_aux table
+    \item $\lnot z_{n} \rightarrow p_{n}^g, q_{n}^g, l_n =0 $: Since $\delta_{z,n} [k] =1$, then $\delta_{p,n}[k]=0$ and similarly for $q_n^g$ and $l_n$.
+  \end{itemize}
+  Thus, if $i$ is a bus, all of the integer variables are constrained to be either $1$ or $0$.  
+  \item If $i$ is a line, there are 4 logical constraints:
+  \begin{itemize}
+    \item $z_{nm} [k] = 1   \iff (y_{nm}[k] = 1 \wedge y_{n}[k] =1 \wedge y_{m}[k] = 1 )$:  $y_{nm} [k] =1$, and there are two subcases:
+    \begin{itemize}
+      \item If either  $y_{n}[k] =0$ or $ y_{m}[k] = 0$, then  $\alpha_{z_{nm}} [k] = \delta_{z_{nm}} [k]= 0$, and  $\delta_{p,nm}[k]=1$, similarly for $q_{nm}$.
+      \item If neither, then  $\alpha_{z_{nm}} [k] =\delta_{z_{nm}} [k]= 1$, and and  $\delta_{p,nm}[k]=0$, similarly for $q_{nm}$.
+    \end{itemize}
+    \item $\lnot z_{nm} \rightarrow p_{nm}=0, q_{nm}=0\,\, \forall nm \in L$:  Similar argument can be made as above.
+    \item $z_{nm} \rightarrow p_{nm}= g_{nm} - g_{nm} \widehat{\cos}_{nm} - b_{nm} (\theta_n - \theta_m) \,\, \forall nm \in L$:  Similar argument can be made as above.
+  \end{itemize}
+  Thus, if $i$ is a line, all of the integer variables are constrained to be either $0$ or $1$.  
+  \end{itemize}
+Because $|R|=k=1$, then constraints in table \ref{tab:constraint_table_all_k} are trivially satisfied.
+Since all of the integral variables are constrained to be either $0$ or $1$, the problem is equivalent to a relaxed problem, with the integral constraints relaxed to vary between $0$ and $1$, making the problem a linear program.  
+\end{proof}
+
+\begin{lemma} \label{feasible}
+If $|R|=1$ then a solution to \cref{eq:optProb_alpha} is feasible, if and only if it is a feasible solution to the corresponding relaxed problem, with the integral constraints relaxed to vary between $0$ and $1$.
+\end{lemma}
+\begin{proof}
+The proof follows immediately from lemma \cref{lp}.
+
+\end{proof}
+
+\begin{lemma} \label{single_step}
+If \cref{eq:optProb_alpha} for a single restoration step, i.e. $|R|=1$ is feasible, then any $|R|$ is feasible.
+\end{lemma}
+\begin{proof}
+Since $|R|=1$ is feasible, then there exist values for the decision variables which satisfy all constraints in tables \ref{tab:constraint_table_each_k} and \ref{tab:constraint_table_all_k}.  There are 2 cases:
+\begin{itemize}
+  \item $k=2$ is a bus:  The demand $l_n$ can always be $0$, and the solution from $k=1$ is still feasible. Similarly, $p_n^g$ and $q_n^g$ can be $=0$.
+  \item $k=2$ is a line: The power $p_{nm}$ and $q_{nm}$ can always be $=0$, and the solution from $k=1$ is still feasible.
+\end{itemize}
+We showed that if $k=1$ is feasible, then $k=2$ is feasible.  So, inductively any $|R|$ is feasible.
+\end{proof}
+
+\begin{lemma}
+The feasibility of \cref{eq:optProb_alpha} is determined by the feasibility of a single restoration step.
+\end{lemma}
+\begin{proof}
+The result follows immediately from lemma \cref{single_step}.
+\end{proof}
+
+%\section{Simulation Results}
+%We solve \label{eq:optProb} in three different ways.  First, by fixing the restoration order as in \cite{vanhentenryk}.  Then, solve as it has been presented above in Problem Formulation, allowing the restoration order to be determined by the optimization.  In future work, we solve by sampling the parameter space and solving for each combination of parameters.
+%\begin{itemize}
+%  \item{Fixed Restoration Order, Deterministic}
+%  \item{Variable Restoration Order, Deterministic}
+%  \item{Variable Restoration Order, Sampled}
+%\end{itemize}
+%
+%The test problem to demonstrate the results is shown below.\\
+%\includegraphics[scale=0.4]{4N-4L.jpg}\\
+%For this problem we have the following input data:\\
+%\begin{center}
+% \begin{tabular}{||c c||}
+% \hline
+% Input & Value \\ [0.9ex]
+% \hline\hline
+% $P$   & ${a,b,c,d,a\_b,a\_c,b\_d, c\_d}$                  \\
+% $D\subseteq P$                  & ${a,b,c,d,a\_b,a\_c,b\_d, c\_d}$ \\
+% $R\subseteq D$                  & ${a,b,c,d,a\_b, a\_c,b\_d, c\_d}$ \\
+%\end{tabular}
+%\end{center}
+%
+%\begin{center}
+% \begin{tabular}{||c c c c c c c c c c||}
+% \hline
+% Bus & $p_{n}^{d}$ & $q_{n}^{d}$ & $p_{n}^{gl}$ & $p_{n}^{gu}$ & $q_{n}^{gl}$ & $q_{n}^{gu}$ & $v_{n}^{l}$ & $v_{n}^{u}$ & $v_t$ \\ [0.9ex] 
+% $a$ & $0$ & $0$ & $-1.1$ & $1.1$ & $-1.1$ & $1.1$ & $-100$ & $100$ & $345000$  \\
+% $b$ & $1$ & $1$ & $0$ & $0$ & $0$ & $0$ & $-100$ & $100$ & $345000$  \\
+% $c$ & $0$ & $0$ & $-1.1$ & $1.1$ & $-1.1$ & $1.1$ & $-100$ & $100$ & $345000$  \\
+% $d$ & $1$ & $1$ & $0$ & $0$ & $0$ & $0$ & $-100$ & $100$ & $345000$  \\
+% \hline
+%\end{tabular}
+%\end{center}
+%
+%\begin{center}
+% \begin{tabular}{||c c c c||}
+% \hline
+% Line & $b\_nm$ & $g\_nm$ & $s^u_{nm}$ \\ [0.9ex] 
+% $a\_b$ & $0.5$ & $-0.5$ & $100$ \\  
+% $a\_c$ & $0.5$ & $-0.5$ & $100$ \\ 
+% $b\_d$ & $0.5$ & $-0.5$ & $100$ \\ 
+% $c\_d$ & $0.5$ & $-0.5$ & $100$ \\ 
+% \hline
+%\end{tabular}
+%\end{center}
+%
+%\subsection{Fixed Restoration Order, Deterministic}
+%
+%Solving this problem adds an extra constraint to enforce the ordering of the restoration.  This constraint is used to ensure item $i$ gets fixed at time $k$.
+%
+%$$y_{ki} = 1 \,\,  i \in {R}$$
+%
+%The fixed ordering used for this problem is to repair the lines first, and then the busses.  More formally, the ordering is: $R=[c\_d,b\_d, a\_c, ,a\_b , d, c, b, a] $. \\
+%The variables of interest for lines and busses are shown below, across time index "$k$".  The negative values imply that the power is flowing from bus $m$ to bus $n$, and positive values indicate the power is flowing from bus $n$ to bus $m$.
+%\begin{center}
+%\begin{tabular}{ |c|c|c|c|c|c|c|c|c|c| } 
+%\hline
+%line & property & k =1& k =2&  k =3& k =4& k =5& k =6& k =7& k =8  \\
+%\hline
+%\multirow{2}{4em}{a\_b} & $p_{nm}$ & 0 & 0 & 0& 0 & 0& 0 & 0& 0.29 \\ 
+%                        & $q_{nm}$ & 0 & 0 & 0& 0 & 0& 0 & 0& 0.42 \\ 
+%\hline
+%\multirow{2}{4em}{a\_c} & $p_{nm}$ & 0 & 0 & 0& 0 & 0& 0 & 0& 0.29 \\ 
+%                        & $q_{nm}$ & 0 & 0 & 0& 0 & 0& 0 & 0& 0.68 \\
+%\hline
+%\multirow{2}{4em}{b\_d} & $p_{nm}$ & 0 & 0 & 0& 0 & 0& 0 & -0.29 & 0.29 \\ 
+%                        & $q_{nm}$ & 0 & 0 & 0& 0 & 0& 0 & -0.29 & 0.42 \\
+%\hline
+%\multirow{2}{4em}{c\_d} & $p_{nm}$ & 0 & 0 & 0& 0 & 0 & 0.29 & 0.29 & 0.29 \\ 
+%                        & $q_{nm}$ & 0 & 0 & 0& 0 & 0 & 0.29 & 0.29 & 0.15 \\
+%\hline
+%\end{tabular}
+%\end{center}
+%Similarly for the busses, the percent of desired load that has been met, $l_n$, is displayed along with the desired load, $p^d_n$, in the table below. \\
+%\begin{center}
+%\begin{tabular}{ |c|c|c|c|c|c|c|c|c|c| } 
+%\hline
+%bus & property & k =1& k =2&  k =3& k =4& k =5& k =6& k =7& k =8  \\
+%\hline
+%\multirow{1}{8em}{a ($p^d_n = 0$)} & $l_n$ & 0 & 0 & 0& 0 & 0& 0 & 0 & 0 \\ 
+%\hline
+%\multirow{1}{8em}{b ($p^d_n = 1$)} & $l_n$ & 0 & 0 & 0& 0 & 0& 0 & 0.29 & 0 \\ 
+%\hline
+%\multirow{1}{8em}{c ($p^d_n = 0$)} & $l_n$ & 0 & 0 & 0& 0 & 0& 0 & 0 & 0 \\ 
+%\hline
+%\multirow{1}{8em}{d ($p^d_n = 1$)} & $l_n$ & 0 & 0 & 0& 0 & 0 & 0.29 & 0 & 0.57 \\ 
+%\hline
+%\end{tabular}
+%\end{center}
+%For $k \le 5$, we see that there is no power flowing on any of the lines because the busses that generate power, bus $a$ and $c$, are not restored yet.  
+%\\
+%The objective function value is 
+%$$\sum_{k=1}^{|R|} \sum_{n \in N} p_n^d l_{kn} = 0.29 + 0.29 + 0.57 = 1.15 $$.
+%\subsubsection{Discussion: Fixed Restoration Order, Deterministic}
+%For iterations $k=6,7,8$, we see the power begins to be restored:
+%\begin{itemize}
+%  \item When $k=6$, bus $c$ and bus $d$ are restored, and also the line between them, so we see that there is power flowing on the line $p_{cd}=0.29$
+%  \item When $k=7$, bus $b$ is also fixed, so we see that the power generated by bus $c$ bypasses bus $d$, and is absorbed by bus $b$, as indicated by the negative value for $p_{bd}=-0.29$, and the nonzero value for $l_d=0.29$.
+%  \item When $k=8$, all items are restored, and we see all of the power generated is flowing to bus $d$, as indicated by the signs of $p_{nm}$ for all of the lines, $l_d=0.57$.
+%\end{itemize}
+%
+%\subsection{Variable Restoration Order, Deterministic}
+%Using the same network topology and input data as above, an exhaustive search was done on all possible orderings of restoring the 8 components.  Unsurprisingly, the optimal costs all correspond to an ordering of restoring a single path from a generator to a bus demanding power, first, and then restoring the lines to other busses connected to that generator until all of the power that the generator can produce is consumed.  Then, it moves on to another generator, and does the same.   
+%\\
+%The cost was recorded for each of the orderings.  For many of the orderings, the cost function is the same, because the same amount of desired load is met.  However, the interesting scenarios are when the cost decreases.  So, the restoration order and corresponding costs were ordered by cost.  The specific cases were uncovered where a change in the order caused a decrease in the cost.  Table \ref{tab:ordering_cost_change} shows the order of restoration, the cost, and qualitatively what changes when the cost decreases.
+% 
+%
+%\begin{table}
+%\caption {Changes in Restoration Order with Changes in Cost} \label{tab:ordering_cost_change} 
+%\begin{center}
+% \begin{tabular}{||c c c||}
+%% \hline
+%% Order Change & Cost & Reason \\ [0.9ex]
+%% $(8,5,4,3,2,1,7,6) \rightarrow (8,5,4,3,2,1,7,6)$ & $(8,5,4,3,2,1,7,6) \rightarrow (8,5,4,3,2,1,7,6)$ & 
+%% \hline
+% \hline
+%\end{tabular}
+%\end{center}
+%\end{table}
+%
+%
+% 
+%\subsection{Variable Restoration Order, Sampled}
+\section{Controls Problem Formulation}
+\subsection{Problem Equivalence}
+First, we show that the original optimization problem is equivalent to the problem of finding an open-loop control that optimizes the same objective, by describing the system as a mixed logical dynamical system.  The problem of finding the optimal open-loop control is a mixed integer linear program.  Then we state the problem of finding a state feedback control as a multi-parametric mixed integer linear program (mp-MILP) by finding $u$ as a function of the state $\theta$: $u=f(\theta[k])$.  More specifically, for practical reasons we seek a static state feedback solution, i.e. $u[k]=f(\theta[k])$.  Finally, by relaxing the integral constraints in the mp-MILP problem, we convert the problem to a multi-parametric linear program (mp-LP), and using results from [Borrelli] we show that the optimal static state feedback control for current time $k$, i.e. $u[k]^*$ is a piece-wise affine (PWA) function of the current state $\theta[k]$.
+\begin{lemma}
+The problem of finding the optimal $\alpha$ to solve \cref{eq:optProb_alpha} is equivalent to finding the optimal control of a mixed logical dynamical system, seeking to maximize the same objective function.
+\end{lemma}
+
+\begin{proof}
+The optimization we wish to solve is shown in \cref{eq:optProb_alpha}.  We use $\alpha$ as the decision vector, and its subscript to denote the corresponding decision variable in table \ref{tab:dec_vars}, and the auxiliary variables for logical constraints.
+\\
+Next, we define a new variable and make an observation:
+\begin{itemize}
+  \item Define a decision variable $s_{i,k}$ to be the switch for turning on item $i$, so that $y_{i,k+1} = y_{i,k} + s_{i,k}$.  
+  \item Because the $z_{i,k}$ is logically dependent on the values of $y_{i,k}$, for one or more items, as indicated in table \ref{tab:constraint_table_each_k} it is redundant and need not be a decision variable. 
+  \item Change the new decision vector to $u$
+\end{itemize}
+So, the optimization problem becomes the following:
+\begin{subequations}
+\begin{alignat}{2}
+&\!\max_{u}        & \sum_{k=1}^{|R|} \sum_{n \in N} p_n^d u_{l_{kn}} &\qquad \label{eq:optProb_u}\\
+&\text{subject to}       & Au \le b  &\qquad u_{y_{k,i}} \in \{0,1\} \qquad  \forall k \in \{1...|R|\},  i \in (N,L)   \label{eq:ineq_u}\\
+& \qquad      & Cu =  d &\qquad u_{\delta_{k,w}} \in \{0,1\}\qquad \forall k \in \{1...|R|\}, w \in \{1...W\} \label{eq:eq_u}\\
+\end{alignat}
+\end{subequations}
+where again $A, b, C, $and $d$ will be modified in according to the variable substitution and removing $z_{i,k}$ from the decision variables.
+\\
+Using our definition of $s_{i,k}$ and letting $s_i[k] = s_{i,k}$, we will write the equality constraints of all decision variables indexed by $k$ in by relating them to variables indexed by $k+1$, e.g.   $y_i [k+1] = y_i [k] + s_i [k]$.  Constraint \ref{eq:one_item_per_time} becomes  $\sum_{i \in R} s_i [k] = 1 \qquad \forall k$.
+\\
+Let $x[k] = [y[k]^T, z[k]^T]$ where $y[k]$ is all $y_i$ for restoration step $k$.  Since only $y[k+1]$ has dependence on the previous $y[k]$, and since $z$ is dependent on $y$ because of the $\iff$ conditions in table \ref{tab:constraint_table_each_k} in then we can write the constraints in terms of $x[k+1]$ and $x[k]$, and $s[k]$.  Because we apply the control at time $0$, but not at time $|R|$, we also shift our time horizon to be from $0$ to $|R|-1$.
+
+\begin{subequations}
+\begin{alignat}{2}
+&\!\max_{u=[u[0], u[1],...u[k],...,u[|R|-1]]}        &\qquad& \sum_{k=0}^{|R|-1} \sum_{n \in N} p_n^d u_{l_{n}}[k] \label{eq:optProb_MLD_cost}\\
+&\text{subject to} &      & x[k+1] = A x[k] + B u[k]  \label{eq:dyn_MLD}\\
+& &      & C x[k] +D u[k] = d , \qquad u_{s_{i}}[k],  u_{\delta_{w}}[k] \in \{0,1\},  \qquad  \forall k \in \{0,...,|R|\},  i \in (N,L), w \in \{1...W\}  \label{eq:eq_MLD}\\ 
+& &      &  E u[k] + F x[k] \le G,\qquad x[k] \in \{0,1\}\qquad \forall k \in \{0,...,|R|-1\}  \label{eq:ineq_MLD}\\
+\end{alignat}
+\end{subequations}
+where $u[k]$ is a vector of the decision variables at time $k$ enumerated in section \ref{control_vars}
+The matrices in \cref{eq:dyn_MLD},\cref{eq:eq_MLD} and \cref{eq:ineq_MLD} are fixed for a given power restoration problem.
+The equality constraints that depend on the same time index, e.g. constraints on the control variable, are in \cref{eq:eq_MLD}.  
+\end{proof}
+
+\begin{lemma} The system described by \cref{eq:dyn_MLD}, \cref{eq:eq_MLD}, and \cref{eq:ineq_MLD} is a mixed-logical dynamical system.
+\end{lemma}
+\begin{proof} 
+Observe:
+\begin{itemize}
+  \item The dynamics are linear.
+  \item The inequalities involve both binary and continuous variables.
+\end{itemize}
+The above qualities make this hybrid system a mixed logical dynamical (MLD) system \cite{BEMPORAD1999407}.
+\end{proof}
+\subsubsection{Optimal Control and Feedback Control Design}
+The optimal control problem we wish to solve is \cref{eq:optProb_MLD_cost}.  Solving for the open loop control $u$ shown in \cref{eq:optProb_MLD_cost} is not practical because it would not capture uncertainties and disturbances as the state of the network changes.  It is well-known that feedback control can reduce the effects of modeling uncertainties.  Thus, we desire to find $u$ as a function of the parameters of the optimization problem, $\theta$.  
+\\
+$$u=f(\theta)$$
+In \cref{eq:optProb_MLD_cost}, the parameters of the optimization $\theta = (x[1], x[2]..., x[|R|])$. To formulate as an mp-MILP, we will use  $\theta = (\theta[1], \theta[2]..., \theta[|R|])$.  In practice, to avoid the need to store past values, we seek a \textit{static} state feedback solution, i.e.  for each $k$, 
+$$u[k]=f(\theta[k])$$
+\begin{lemma}  The problem of finding optimal $u^*(\theta)$ is a multi-parametric MILP (mp-MILP).  
+\end{lemma}
+\begin{proof}
+We wish to find the optimal $u$ to \cref{eq:optProb_MLD_cost} as a function of $\theta[k]$, and use that to find the state state feedback:
+
+\begin{subequations}
+\begin{alignat}{2}
+u^* (\theta) =\qquad &\!\max_{u=[u[0], u[1],...u[k],...,u[|R|-1]]}        &\qquad& \sum_{k=0}^{|R|-1} \sum_{n \in N} p_n^d u_{l_{n}}[k] \label{eq:mp-MILP}\\
+&\text{subject to} &      & \theta[k+1] = A \theta[k] +B u[k]  \label{eq:mp-MILP_dyn}\\
+& &      & C \theta[k] +D u[k] = d, \qquad u_{s_{i}}[k], u_{\delta_{w}}[k] \in \{0,1\},  \qquad  \forall k \in \{0...|R|-1\},  i \in (N,L), w \in \{1...W\} \label{eq:mp-MILP_eq}\\ 
+& &      &  E u[k] + F \theta[k] \le G,\qquad \theta[k] \in \{0,1\}\qquad \forall k \in \{0...|R|-1\}    \label{eq:mp-MILP_ineq}\\
+\end{alignat}
+\end{subequations}  
+Observe, in \cref{eq:mp-MILP}:
+\begin{itemize}
+\item The parameters $\theta$ are integral.
+\item The parameters $\theta$ only appear in the constraints and not in the objective function.
+\item The constraints are only linear and integral.
+\item The decision variable $u$ contains both integer and continuous variables.
+\end{itemize}
+The above properties make this problem an mp-MILP.
+\end{proof}
+To convert the solution $u$ into a \textit{static} state feedback solution, instead of implementing the control $u^*$ for all time steps $k$, we implement only the control pertaining to the current time $k$, i.e. $u^k$, and re-solve the mp-MILP at each time step $k$.  This involves solving $N$ mp-MILP problems.  
+\begin{theorem}  
+Consider the following multi-parametric linear program
+
+\begin{subequations}
+\begin{alignat}{2}
+J^* (\theta) =\qquad &\!\max_{z}        & c^T z \label{eq:mp-LP_Borrelli_obj}\\
+&\text{subject to} &      & Wz \le G + S\theta, \qquad \theta \in \Omega_{\theta} \subset \mathbb{R}^m  \label{eq:mp-LP_Borrelli_ineq}\\
+\end{alignat}
+\end{subequations}
+where $z \in \mathbb{R}^n$ is the vector of decision variables and $\theta \in \mathbb{R}^m$ is a parameter vector, $\Omega_{\theta}$ is a closed polyhedral set and $c, W, G, S$ are constant matrices.  Let $\Omega_{\theta}^*$ denote the region of parameters $\theta$ such that \cref{eq:mp-LP_Borrelli_obj} is feasible.  Then, there exists an optimizer $z^* (\theta): \Omega_{\theta}^* \rightarrow \mathbb{R}^n $ which is continuous and piecewise affine function of $\theta$, that is:
+
+\begin{subequations}
+\begin{alignat}{2}
+z^*  = &\,\, pwa(\theta) \label{eq:pwa_theta}\\
+&L_i \theta + l_i, \qquad \text{if}\,\, \theta \in R_i, \qquad i \in \mathbb{R}_p \label{eq:pwa_i}\\
+\end{alignat}
+\end{subequations}  
+where $R_i^k = \{\theta \in \Omega_{\theta}^* | \Pi_i \theta \le \eta_i \}, i \in \mathbb{N}_{p^k}\}$ form a polyhedral partition of $\Omega_{\theta}^*$ $p$ is the number of polyhedral sets, $L_i, l_i, \Pi_i, \eta_i$ are constant matrices, and $pwa(\dot)$ is a generic symbol for piecewise affine functions on polyhedral sets.  Moreover, the value function $J^*(\theta): \Omega_{\theta}^* \rightarrow \mathbb{R}$ is a continuous, convex, and piecewise affine function of $\theta$. 
+\end{theorem}
+\begin{proof}
+The proof can be found in [Borrelli].
+\end{proof}
+%\begin{lemma}
+%System \cref{eq:mp-MILP_dyn} is a constrained piecewise-affine system (CPWA).
+%\end{lemma}
+%\begin{proof}
+%Proposition 1, from \cite{880987}, states that a mixed-logical dynamical (MLD) system is equivalent to a PWA system.  Because of the additional constraints on the state and control variables, this is a constrained piecewise-affine system (CPWA).
+%\end{proof}
+\begin{theorem}
+The solution to the relaxed mp-LP of \cref{eq:mp-MILP} can be expressed in the form of a continuous piecewise affine static feedback law on polyhedra of the state vector:
+\begin{subequations}
+\begin{alignat}{2}
+u[k]^*  = &\,\, pwa^k \label{eq:pwa_static}\\
+&F_i^k \theta[k] + f_i^k, \qquad \text{if}\,\, \theta[k] \in R_i^k \label{eq:pwa_static_ineq}\\
+\end{alignat}
+\end{subequations}  
+where $R_i^k = \{\theta \in \mathbb{R}^n | H_i^k \theta \le h_i^k \}, i \in \mathbb{N}_{p^k}\}$ is the $i$th polyhedral partition, and $p^k$ is the number of polyhedral partitions at time $k$.
+
+\end{theorem}
+\begin{proof}
+We form the relaxed mp-LP of \cref{eq:mp-MILP}:
+\begin{subequations}
+\begin{alignat}{2}
+u^* (\theta [k]) =\qquad &\!\max_{[u (\theta [k]), u (\theta [k+1]), u (\theta [|R|-1])]}        &\qquad& \sum_{k=0}^{|R|-1} \sum_{n \in N} p_n^d u_{l_{n}}[k] \label{eq:mp-LP}\\
+&\text{subject to} &      & \theta[k+1] = A \theta[k] +B u[k] \qquad  \forall k \in \{0...|R|-1\}  \label{eq:mp-LP_dyn}\\
+& &      & C \theta[k] +D u[k] = d \qquad u_{s_{i}}[k], u_{\delta_{w}}[k] \in [0,1],  \qquad  \forall k \in \{0...|R|-1\},  i \in (N,L), w \in \{1...W\} \label{eq:mp-LP_ineq}\\ 
+& &      &  E u[k] + F \theta[k] \le G, \qquad \theta[k] \in [0,1], \qquad \forall k \in \{0...|R|-1\}    \label{eq:mp-LP_eq}\\
+\end{alignat}
+\end{subequations}
+The closed-form solution to \cref{eq:mp-LP_dyn} starting with initial $\theta[0]$ is 
+\begin{subequations}
+\begin{alignat}{2}
+\theta [k] = A^{k} \theta [0] + \sum_{i=0}^{k-1} A^{i} B u[k-1-i] \label{eq:dyn_soln}\\
+\end{alignat}
+\end{subequations}
+By using \cref{eq:dyn_soln}, we can express the mp-LP entirely in terms of $\theta[0]$: 
+
+\begin{subequations}
+\begin{alignat}{2}
+u^* (\theta[0]) =\qquad   & \!\max_{u=[u (\theta [0]),..., u (\theta [k]), u (\theta [k+1]),..., u (\theta [|R|-1]) ]}         & \sum_{k=0}^{|R|-1} \sum_{n \in N} p_n^d u_{l_{n}}[k] & \label{eq:mp-LP_j=0}\\
+&\text{subject to} &    \qquad  C \theta[0] + D u[0] = d &  \qquad   \label{eq:mp-LP_eq_j=0}\\
+& &    \qquad  E u[0] + F \theta [0] \le G &  \qquad   \label{eq:mp-LP_ineq_j=0}\\
+& &    \qquad  C A^k \theta[0] + C \sum_{i=0}^{k-1} A^i B u[k-1-i] + D u[k] = d & \qquad u_{s_{i}}[k], u_{\delta_{w}}[k] \in [0,1],  \qquad  \forall k \in \{1...|R|-1\},  i \in (N,L), w \in \{1...W\} \label{eq:mp-LP_ineq_j=1}\\
+&      & \qquad E u[k] + F A^{k} \theta [0] + F \sum_{i=0}^{k-1} A^{i} B u[k-1-i] \le G &\qquad \theta[k] \in [0,1], \qquad \forall k \in \{1...|R|-1\}    \label{eq:mp-LP_eq_j=1}\\
+\end{alignat}
+\end{subequations}  
+
+
+The objective function is linear, and the remaining constraints in \cref{eq:mp-LP_ineq_j=1} and \cref{eq:mp-LP_eq_j=1} can both be expressed in the form  $W u[k] \le G + S \theta[0] $.  This allows us to know the form of the solution to \cref{eq:mp-LP_j=0} over each time step $k$. Let $j=0$.  Applying the result from \cref{eq:mp-LP_Borrelli_obj}, we can express the optimal control as a set of piecewise affine functions, one for each time step $j$ for the horizon $j=0,...,|R|-1$, which depend on the region, $\eta_i$, in which $\theta[0]$ lies:
+\begin{equation}   \label{eq:PWA_controller_j=0}
+(u^*)^0 = 
+     \begin{cases}
+       u^* [0] = L_{0i} \theta[0] + l_{0i} \\
+       \vdots \\
+       u^* [j] = L_{ji} \theta[0] + l_{ji}\, \qquad \qquad \qquad \qquad \qquad \text{if} \qquad \Pi_i \theta[0] \le \eta_i\\
+       \vdots   \\
+       u^* [|R|-1] = L_{(|R|-1)i} \theta[0] + l_{(|R|-1)i}\\
+     \end{cases}
+\end{equation}   
+Only the portion of the solution corresponding to the index $k$ provides a static state feedback solution, so only $u^* [0] = L_{0i} \theta[0] + l_{0i}$ is retained, and the parameters of the optimal feedback controller at time $k=0$ are 
+\begin{subequations}
+\begin{alignat}{2}
+ F_i^0 = L_{0i}, f_i^0 = l_{0i}, H_i^0 = \Pi_{0i}, h_i^0 = \eta_{0i}  \label{eq:opt_param}\\
+\end{alignat}
+\end{subequations}
+This procedure is repeated by solving an mp-LP for all $j=0,...,|R|-1$, by using the general closed form solution,
+
+\begin{subequations}
+\begin{alignat}{2}
+\theta [k] = A^{k-j} \theta [j] + \sum_{t=0}^{k-(j+1)} A^{t} B u[k-1-t] \label{eq:dyn_soln_general}\\
+\end{alignat}
+\end{subequations}
+
+and by solving the general mp-LP for $j$, where $j$ is the current time and $k \ge j$,
+\begin{subequations} \label{eq:mp-LP_general}
+\begin{alignat}{2}
+u^* (\theta[j]) =\qquad   & \!\max_{u=[u (\theta [j]),..., u (\theta [k]), u (\theta [k+1]),..., u (\theta [|R|-1]) ]}         & \sum_{k=j}^{|R|-1} \sum_{n \in N} p_n^d u_{l_{n}}[k] & \\
+&\text{subject to} &    \qquad  C \theta[k] + D u[k] = d &  \qquad \text{if}\, k=j   \label{eq:mp-LP_eq_k=j}\\
+& &    \qquad  E u[k] + F \theta [k] \le G &  \qquad \text{if}\, k=j   \label{eq:mp-LP_ineq_k=j}\\
+& &    \qquad  C A^k \theta[j] + C \sum_{t=0}^{k-(j+1)} A^t B u[k-1-t] + D u[k] = d & \qquad u_{s_{m}}[k], u_{\delta_{w}}[k] \in [0,1],  \qquad  \forall k \in \{j+1,...,|R|-1\},  m \in (N,L), w \in \{1,...,W\} \\
+&      & \qquad E u[k] + F A^{k} \theta [j] + F \sum_{t=0}^{k-(j+1)} A^{t} B u[k-1-t] \le G &\qquad \theta[k] \in [0,1], \qquad \forall k \in \{j+1,...,|R|-1\}    \label{eq:mp-LP_ineq_general}\\
+\end{alignat}
+\end{subequations}
+
+to obtain the optimal feedback controller as shown in \cref{eq:pwa_static} for all $j=0,...,|R|-1$:
+\begin{equation} \label{eq:PWA_controller_general}
+{(u^*)}_i^j = 
+     \begin{cases}
+       u^* [j] = L_{i,j} \theta[j] + l_{i,j} \\
+       \vdots \\
+       u^* [k] = L_{i,k} \theta[j] + l_{i,k}\, \qquad \qquad \qquad \qquad \qquad \text{if} \qquad \theta[j] \in R^j_i \\
+       \vdots   \\
+       u^* [|R|-1] = L_{i,(|R|-1)} \theta[j] + l_{i, (|R|-1)}\\
+     \end{cases}
+\end{equation}
+
+\end{proof}
+\subsection{Optimization over $\hat{L}_{i,k}^j$}
+Suppose we wish to modify the matrices $L_{i,k}^j$, where $i$ is the partition in which $\theta[j]$ lies, and $j$ is the current time index, and $k$ is the future time index starting at $k=j$. For example, we wish to find a more sparse matrix  $\hat{L}_{i,k}^j$, where sparsity is measured by $g(\hat{L}_{i,k}^j)$.  First, we'll form an optimization over modified matrices $\hat{L}_{i,k}^j$, disregarding the function $g(\hat{L}_{i,k}^j)$.  
+In order to maintain the control gains $\hat{L}_{i,k}^j$ for every possible $\theta[j]$ within a certain partition $R_i^j$, we eliminate these dependencies by analyzing the "worst case", which results in a max-min optimization problem.\\
+Noticing that this problem resembles a robust optimization problem, we show that by considering some of the parameters in the max-min problem to be uncertain, the problem is of a form that we can utilize tools from robust optimization.   Finally, we'll consider  $g(\hat{L}_{i,k}^j)$ as part of the objective function, and construct the problem we wish to solve, in order to achieve sparse controller $\hat{L}_{i,k}^j$ .  \\ 
+
+\subsubsection{Removing dependence on $\theta[j]$, disregarding $g(\hat{L}_{i,k}^j)$}
+The notation for this section is concisely in section \ref{Notation} . We denote the modified matrices as $\hat{L}_{i,k}^j$, and their collection as $\hat{L}^j = \{\hat{L}^j_{i,k}: \forall i,k\}$.  The corresponding modified controller as shown in \cref{eq:PWA_controller_modified}.
+\begin{equation} \label{eq:PWA_controller_modified}
+\hat{u}_i^j = 
+     \begin{cases}
+       \hat{u}_i^j [j] = \hat{L}_{i,j}^j \theta[j] + l_{i,j}^j \\
+       \vdots \\
+       \hat{u}_i^j [k] = \hat{L}_{i,k}^j \theta[j] + l_{i,k}^j\, \qquad \qquad \qquad \qquad \qquad \text{if} \qquad \theta[k] \in R^j_i \\
+       \vdots \\
+       \hat{u}_i^j [|R|-1] = \hat{L}_{i,(|R|-1)}^j \theta[j] + l_{i,(|R|-1)}^j\\
+     \end{cases}
+\end{equation}
+
+Notice that this controller is no longer guaranteed to be optimal, so we denote it as $\hat{u}^j$ instead of $(u^*)^j$ as shown in \ref{eq:PWA_controller_general}. 
+We will modify the matrices by solving an optimization problem over $L_{i,k}^j$, for the current time $j$.  By using the closed form solution of the dynamics in \cref{eq:dyn_soln_general}, we can again express all future states $\theta[k]$ in terms of the current state $\theta[j]$.  However, the control in \cref{eq:dyn_soln_general} will be replaced with the modified piecewise affine controller shown in \cref{eq:PWA_controller_modified}, to get the equation shown in \ref{eq:dyn_soln_modified}:
+
+\begin{subequations}
+\begin{alignat}{2}
+\theta [k] = A^{k-j} \theta [j] + \sum_{t=0}^{k-(j+1)} A^{t} B \hat{u}^j [k-1-t] \label{eq:dyn_soln_modified}\\
+\end{alignat}
+\end{subequations}
+
+As shown in \cref{eq:PWA_controller_modified}, the sequence of controls to be implemented into the future times $k$, depend on the partition $R^j_i$, in which the current state $\theta[j]$ lies.  Since, both the objective function and the constraints depend on the partition $R^j_i$, then we first minimize over $\theta[j]$, which also gives the corresponding partition.
+
+The optimization problem over $\hat{L}_{i,k}^j$, for the current time $j$ is shown in \cref{eq:mp-LP_general}.  As shown previously in \cref{eq:mp-LP_general} the constraints can be written as linear inequalities on $\theta[j]$. \\
+\\
+Substituting $\hat{u}_i^j=[\hat{L}_{i,j}^j \theta[j] + l_{i,j}^j,...,\hat{L}_{i,k}^j \theta[j] + l_{i,k}^j,...\hat{L}_{i,(|R|-1)}^j \theta[j] + l_{i,(|R|-1)}^j]$ into the objective function in \ref{eq:mp-LP_general} we get the expression shown in \cref{eq:obj_modified}. \\
+
+\begin{subequations}
+\begin{alignat}{2}
+& \sum_{k=j}^{|R|-1} \sum_{n \in N} p_n^d \left[{(\hat{L}_{i,k}^j \theta[j] + l_{i,k}^j)}_{l_{n}} \right] & \qquad \text{ if } \theta[j] \in R_i^j \label{eq:obj_modified}\\
+\end{alignat}
+\end{subequations}
+
+We make the same substitution in the constraints, as shown in equation \ref{eq:constraints_modified}, noting that these constraints must hold for all $\theta[j]$ in a particular partition $R_i^j$:
+\begin{subequations} \label{eq:constraints_modified}
+\begin{alignat}{2}
+&\text{for all } \theta[j] \in R_i^j &    \qquad  C \theta[k] + D \left[\hat{L}_{i,k}^j \theta[j] + l_{i,k}^j \right] = d &  \qquad \text{if}\, k=j  \label{eq:constraints_partition}\\
+& &    \qquad  E \left[\hat{L}_{i,k}^j \theta[j] + l_{i,k}^j \right] + F \theta [k] \le G &  \qquad \text{if}\, k=j  \\
+& &    \qquad  C A^k \theta[j] + C \sum_{t=0}^{k-(j+1)} A^t B \left[\hat{L}_{i,k-1-t}^j \theta[j] + l_{i,k-1-t}^j \right] + D \left[\hat{L}_{i,j}^j \theta[j] + l_{i,j}^j \right] = d & \qquad u_{s_{m}}[k], u_{\delta_{w}}[k] \in [0,1],  \qquad  \forall k \in \{j+1,...,|R|-1\},  m \in (N,L), w \in \{1,...,W\} \\
+&      & \qquad E \left[\hat{L}_{i,k}^j \theta[j] + l_{i,k}^j \right] + F A^{k} \theta [j] + F \sum_{t=0}^{k-(j+1)} A^{t} B \left[\hat{L}_{i,k-1-t}^j \theta[j] + l_{i,k-1-t}^j \right] \le G &\qquad \theta[k] \in [0,1], \qquad \forall k \in \{j+1,...,|R|-1\}    \\
+\end{alignat}
+\end{subequations}
+For notational convenience, the constraints in equation \ref{eq:constraints_modified}, will be concisely summarized in a single inequality shown in \cref{eq:constraints_ineq}.  We introduce $\tilde{L}^j$ in the constraints, which depends on both $\hat{L}^j$ and $\theta[j]$ in the objective function.
+
+\begin{subequations} \label{eq:constraints_ineq}
+\begin{alignat}{2}
+& \qquad  0 \le G_i + S \theta[j] + P \tilde{L}^j_{i} \theta[j] & \qquad \text{ if } \theta[j] \in R_i^j \\
+\end{alignat}
+\end{subequations}
+and $\tilde{L}^j$ depends on both the partition $i$, and the decision variable $\hat{L}^j$.
+$$ \tilde{L}^j = \hat{L}^j_1, \qquad \text{ if } i=1 $$
+$$ \tilde{L}^j = \hat{L}^j_2, \qquad \text{ if } i=2 $$
+$$ \vdots $$
+$$ \tilde{L}^j = \hat{L}^j_{N_{P_j}}, \qquad \text{ if } i=N_{P_j} $$
+
+where $G_i$ denotes the dependence of parameter $l^j_{i,k}$ on the partition $i$.\\
+We notice that the objective function shown in \ref{eq:obj_modified} and constraints shown in \ref{eq:constraints_ineq} depend on $\theta[j]$ and its partition $R_i^j$ at time $j$. To remove this dependence, we consider the "worst-case" $\theta[j]$ by minimizing over all $\theta[j]$, as shown in \ref{eq:opt_max_min_coupled}.
+\subsubsection{Max-Min Problem with Logical Constraints}
+The problem shown in \ref{eq:opt_max_min_coupled} is what we wish to solve in order to remove the dependence on $\theta[j]$, for a fixed $j$:
+
+\begin{subequations} \label{eq:opt_max_min_coupled}
+\begin{alignat}{2}
+\qquad    \!\max_{\hat{L}^j} \qquad & \!\min_{\theta[j]}    \left[ F(\theta[j], \hat{L}^j): 0 \le G^j + S^j \theta[j] + P^j \tilde{L}^j \theta[j] \right] \\
+\end{alignat}
+\end{subequations}
+where 
+$$F(\theta[j], \hat{L}^j) =
+      \begin{cases}
+       \sum_{k=j}^{|R|-1} \sum_{n \in N} p_n^d \left[{(\hat{L}_{1,k}^j \theta[j] + l_{1,k}^j)}_{l_{n}} \right]  \qquad \qquad \qquad  \text{if} \qquad i=1 \\
+       \vdots   \\
+       \sum_{k=j}^{|R|-1} \sum_{n \in N} p_n^d \left[{(\hat{L}_{N_{P_j},k}^j \theta[j] + l_{N_{P_j},k}^j)}_{l_{n}} \right]  \qquad \qquad \qquad  \text{if} \qquad i=N_{P_j} \\
+     \end{cases}
+$$
+where $\hat{L}^j$ depends on the partition $i$.
+$$ \hat{L}^j = \{\hat{L}_{1,k}^j:\forall k\}, \qquad \qquad \text{ if } i=1 $$
+$$ \hat{L}^j = \{\hat{L}_{2,k}^j:\forall k\}, \qquad \qquad \text{ if } i=2 $$
+$$\vdots$$
+$$ \hat{L}^j = \{\hat{L}_{N_{P_j},k}^j:\forall k\}, \qquad \qquad \text{ if } i=N_{P_j} $$
+and
+$$ G^j = G^j_1, \qquad \text{ if }  i=1 $$
+$$ G^j = G^j_2, \qquad \text{ if }  i=2 $$
+$$ \vdots $$
+$$ G^j = G^j_{N_{P_j}}, \qquad \text{ if }  i=N_{P_j} $$
+and $\tilde{L}^j$ depends on both the partition $i$, and the decision variable $\hat{L}^j$.
+$$ \tilde{L}^j = \hat{L}^j_1, \qquad \text{ if } i=1 $$
+$$ \tilde{L}^j = \hat{L}^j_2, \qquad \text{ if } i=2 $$
+$$ \vdots $$
+$$ \tilde{L}^j = \hat{L}^j_{N_{P_j}}, \qquad \text{ if } i=N_{P_j} $$
+Notice that $S^j$, and $P^j$, are not dependent on the partition, because the only parameter that depends on the partitions is $l^j_{i,k}$ which is not multiplied by $\theta[j]$ nor $\hat{L}^j_{i,k}$ in equation \ref{eq:constraints_modified}.
+
+\newpage
+\subsubsection{Max-Min Problem with Mixed Integer Inequalities}
+The logical statements in problem \ref{eq:opt_max_min_coupled} depend on the value of the index of the partition $i$, and can be expressed using mixed integer inequalities, by introducing binary variables $\delta_i \in \{0,1\}$.  We claim that these binary variables can be used in a mixed integer inequality to express the logical relations, as shown in \ref{eq:opt_max_min_coupled_mii}.
+
+\begin{subequations} \label{eq:opt_max_min_coupled_mii}
+\begin{alignat}{2}
+\qquad    \!\max_{\hat{L}^j} \qquad & \!\min_{\theta[j], \delta}    \left[ F(\theta[j], \hat{L}^j):  W^j \hat{L}^j \le G^j + S^j \theta + P^j \tilde{L} \theta + M^j \delta + Q^j \tilde{L} \delta + U^j \hat{L} \delta \right]   \\
+\end{alignat}
+\end{subequations}
+where 
+$$F(\theta[j], \hat{L}^j) = \sum_{k=j}^{|R|-1} \sum_{n \in N} p_n^d \left[{(\hat{L}_k^j \theta[j] + l_k^j)}_{l_{n}} \right]  $$
+and
+\begin{itemize}
+  \item $\delta = \left[ \delta_1, \delta_2,...\delta_i,...\delta_{B} \right]^T$, and $\delta_i \in \{0,1\}$, where $B$ is the total number of binary variables.
+  \item Unlike in the problem with the logical constraints, $W^j \hat{L}^j$ appears in the constraints for the mixed integer inequalities shown in \ref{eq:opt_max_min_coupled_mii}
+\end{itemize}
+and $\hat{L}^j$ is as before in \ref{eq:opt_max_min_coupled}, and $W^j, G^j, S^j, M$ and $ Q$ need not be indexed by the partition, because $l^j$ is a decision variable and the parameters $l^j_{i,k}$ for all partitions $i$ and all intermediate times $k$ are part of $G^j$.
+
+
+%Inputs, and variables for this optimization are in table \ref{tab:inputs_vars_L}.
+%
+%\begin{table}[!htb] 
+%    \caption{Inputs and variables for optimization over $\hat{L}_{i,k}^j$} \label{tab:inputs_vars_L}
+%    \begin{subtable}{.5\linewidth}
+%      \centering
+%        \caption{Inputs} 
+%        \begin{tabular}{ll}
+%            (All of the inputs from table \ref{tab:title}) &   \\
+%            $\{R^j_i\},\qquad \forall j,i $ & The set of partitions of $\theta[j]$ space for all times $j$  \\
+%            $l_{i,k},\qquad \forall i,k $ & Vector from the optimal controller in PWA form \\
+%            $W_i, G_i, S_i$ & Matrices for constraints and dynamics, for all partitions $i$ \\
+%            $\theta[j]$ & The current state \\
+%        \end{tabular}
+%    \end{subtable}%
+%    \begin{subtable}{.5\linewidth}
+%      \centering
+%        \caption{Variables}
+%        \begin{tabular}{ll}
+%            $\hat{L}_{i}^j=[\hat{L}_{i,j}^j,... \hat{L}_{i,k}^j,...,\hat{L}_{i, |R|-1}^j]$ \qquad & Modified $L_{i}^j$ matrices for when $\theta[j]\, \in \,  R^j_i$\\
+%        \end{tabular}
+%    \end{subtable} 
+%\end{table}
+\newpage
+\subsubsection{Transformation of Logical Constraints into Mixed Integer Inequalities}
+
+We claim that the problem shown in \ref{eq:opt_max_min_coupled} can be transformed into a mixed integer linear program by introducing binary variables, and  mixed integer inequalities.  
+\begin{lemma}
+The problem shown in \ref{eq:opt_max_min_coupled} is equivalent to a mixed integer linear program shown in \ref{eq:opt_max_min_coupled_mii}.
+\end{lemma}
+\begin{proof}
+To be completed.
+\end{proof}
+This claim will first  be shown for a small example.\\
+Consider the following special case of \ref{eq:opt_max_min_coupled}:
+
+Here, all variables are for the same current time, so we omit the superscript $j$.  There is only one time step, i.e. $|R|=1$, and 2 partitions, i.e. $N_p =2$. The problem parameters are shown in  \ref{eq:Problem_parameters}
+\begin{subequations} \label{eq:Problem_parameters}
+\begin{alignat}{2}
+N=1\\
+|R|=k=1\\
+N_p =2\\
+\theta \in [0,2] \\
+R_{1,1} = \{\theta : 0 \le \theta \le 1 \} \\
+R_{2,1} = \{\theta : 1 \le \theta \le 2 \} \\
+\end{alignat}
+\end{subequations}
+
+Writing the corresponding matrices, objective function, and constraints for each partition, we obtain the following optimization problem:
+\begin{subequations} \label{eq:opt_max_min_coupled_example}
+\begin{alignat}{2}
+\qquad    \!\max_{\hat{L}} \qquad & \!\min_{\theta}    \left[ F(\theta, \hat{L}): 0 \le G + S \theta + P \tilde{L} \theta \right] \\
+\end{alignat}
+\end{subequations}
+where 
+\begin{subequations} \label{eq:opt_max_min_coupled_example_details}
+\begin{alignat}{2}
+&F(\theta, \hat{L}) =
+      \begin{cases}
+        p_n^d \left[{(\hat{L}_{1,1} \theta + l_{1,1}^j)}_{l_{n}} \right]  \qquad \qquad \qquad  \text{if} \qquad i=1 \\
+        p_n^d \left[{(\hat{L}_{2,1} \theta + l_{2,1}^j)}_{l_{n}} \right]  \qquad \qquad \qquad  \text{if} \qquad i=2 \\
+     \end{cases}
+\\
+&\hat{L} = \hat{L}_{1,1}, \qquad \text{ if } i=1\\
+&\hat{L} = \hat{L}_{2,1}, \qquad \text{ if } i=2\\
+&\hat{G} = \hat{G}_{1,1}, \qquad \text{ if } i=1\\
+&\hat{G} = \hat{G}_{2,1}, \qquad \text{ if } i=2\\
+&\tilde{L} = \hat{L}_{1,1}, \qquad \text{ if } i=1\\
+&\tilde{L} = \hat{L}_{2,1}, \qquad \text{ if } i=2\\
+\end{alignat}
+\end{subequations}
+
+Recall $\hat{L}^j_i= \{\hat{L}^j_{i,k}:\forall k\}$, so in this case $\hat{L}_1 = \hat{L}_{1,1}$ and $\hat{L}_2= \hat{L}_{2,1}$.  Also notice that since $\theta$ is a scalar, $P$, $\tilde{L}$, and $S$ are scalars as well.  
+\begin{lemma}
+The problem shown in \ref{eq:opt_max_min_coupled_example} is equivalent to the mixed integer linear program shown in \ref{eq:opt_max_min_min_mii_concise}.
+\end{lemma} 
+\begin{proof}
+The outline of the proof will be as follows:  First we will explicitly write the logical relations that must be expressed in section \ref{logical_relations_sec} on page \pageref{logical_relations_sec}. Then, with the introduction of a auxiliary parameters, each will be expressed using mixed integer inequalities.  And finally the mixed integer linear program will be presented.
+\end{proof}
+\newpage
+There are logical relations which affect the objective function, and the constraints.  \\
+\\
+\textbf{Objective Function}\\
+Since $\hat{L}_{i,k}$ matrices depend on the partition, we use a general $\hat{L}$ and $l$ in the objective function, and constraints, and construct the logic to allow $\hat{L}$ and $l$ to equal the appropriate matrix/vector based on the partition in which $\theta$ lies.\\
+Let 
+$$F(\theta, \hat{L})= p^d_n {\left[\hat{L}\theta + l \right]}_{ln}$$
+.  The following implications are used to express the objective function based on the partition in which $\theta$ lies. 
+\begin{subequations} \label{eq:hat_L_implication}
+\begin{alignat}{2}
+\theta \in R_{1,1} \rightarrow \hat{L} = \hat{L}_{1,1} \label{eq:L_1} \\
+\theta \in R_{2,1} \rightarrow \hat{L} = \hat{L}_{2,1} \label{eq:L_2} \\
+\theta \in R_{1,1} \rightarrow l = l_{1,1} \label{eq:l_1} \\
+\theta \in R_{2,1} \rightarrow l = l_{2,1} \label{eq:l_2} \\
+\end{alignat}
+\end{subequations}
+Notice that $\hat{L}$ is a decision variable, whereas $l$ is a parameter.  Also, $l_{1,1}$ and $l_{2,1}$ are both inputs, which come from the PWA form of the optimal controller as shown in\ref{eq:PWA_controller_general}, whereas $L_{1,1}$, and $L_{2,1}$ are decision variables.\\
+\\
+\textbf{Constraints}\\
+The inequality from \ref{eq:opt_max_min_coupled_example} will still be present in this formulation, same as before in \ref{eq:opt_max_min_coupled_example}, with the additional implications: 
+\begin{subequations} \label{eq:constraints_implication}
+\begin{alignat}{2}
+\theta \in R_{1,1} \rightarrow G= G_1 \\
+\theta \in R_{2,1} \rightarrow G= G_2 \\
+\theta \in R_{1,1} \rightarrow \tilde{L}= \hat{L}_{1,1} \\
+\theta \in R_{2,1} \rightarrow \tilde{L}= \hat{L}_{2,1} \\
+\end{alignat}
+\end{subequations}
+
+We introduce binary decision variable $\delta_1 \in \{0,1\}$, which indicates whether $\theta \in R_{1,1}$.
+\begin{subequations} \label{eq:delta_iff}
+\begin{alignat}{2}
+\theta \in R_{1,1} \iff \delta_1=1 \\
+\end{alignat}
+\end{subequations}
+Since partitions $R_{i,k}$ are non-overlapping, the above also implies $\theta \in R_{2,1} \iff \delta_1 =0$.\\
+Using Table 1 from \cite{BEMPORAD1999407}, we list the constraints to enforce the implications shown above:
+\begin{table}[]
+\caption {Constraints for Logical Relations} \label{tab:constraint_table_each_k} 
+ \begin{tabularx}\textwidth{@{}lML@{}}
+ \toprule
+ \textbf{Logical Relations} & \textbf{Constraints}
+                              & \multicolumn{1}{c}{}\\ \midrule
+ $\theta \le 1 \iff \delta_1 =1 $         & \theta -1 \le 1 - \delta_1 & eq:theta_iff_delta \\
+               $\,$                           &  \theta -1 \ge  - \delta_1  & eq:theta_iff_delta_2 \\
+\hline
+ $\delta_1 = 1 \implies \hat{L} =\hat{L}_{1,1} $         & (\hat{L} - \hat{L}_{1,1})\delta_1 = 0  & eq:theta_obj \\
+\hline
+ $\delta_1 = 0 \implies \hat{L} =\hat{L}_{2,1} $         & (\hat{L} - \hat{L}_{2,1})(1-\delta_1) = 0  & eq:theta_obj_2 \\
+\hline
+ $\delta_1 = 1 \implies l=l_{1,1} $         & (l - l_{1,1})\delta_1 = 0  & eq:l_obj \\
+\hline
+ $\delta_1 = 0 \implies l=l_{2,1} $         & (l - l_{2,1})(1-\delta_1) = 0  & eq:l_obj_2 \\
+\hline
+ $\delta_1 = 1 \implies G = G_1 $         & (G - G_1)\delta_1 = 0  & eq:G_obj \\
+\hline
+ $\delta_1 = 0 \implies G = G_2 $         & (G - G_2)(1 - \delta_1) = 0  & eq:G_obj \\
+\hline
+ $\delta_1 = 1 \implies \tilde{L} =\hat{L}_{1,1} $         & (\tilde{L} - \hat{L}_{1,1})\delta_1 = 0  & eq:tilde_obj \\
+\hline
+ $\delta_1 = 0 \implies \tilde{L} =\hat{L}_{2,1} $         & (\tilde{L} - \hat{L}_{2,1})(1-\delta_1) = 0  & eq:tilde_obj_2 \\
+  \bottomrule
+  \end{tabularx}
+\end{table}
+Recall that $\theta \in [0,2]$, and $\delta_1 \in \{0,1\}$.  Considering the constraints in \ref{tab:constraint_table_each_k}, we can write the optimization problem as follows:
+
+\begin{subequations} \label{eq:opt_max_min_min_mii}
+\begin{alignat}{2}
+\qquad    \!\max_{\hat{L}, \hat{L}_{1,1}, \hat{L}_{2,1}} \qquad  & \!\min_{\theta, \delta_1} &  p_n^d {\left[\hat{L} \theta + l \right]}_{l_n} & \\
+&\text{subject to} &  \theta -1 \le 1 - \delta_1, & \qquad \theta \in [0,2] \label{eq:opt_max_min_min_mii_theta}   \\
+& &  \theta -1 \ge  - \delta_1,  & \qquad \delta_1 \in \{0,1\} \\
+& &  0 \le G + S \theta + P \tilde{L} \theta &\\
+& & (\hat{L} - \hat{L}_{1,1})\delta_1 = 0 &\\
+& & (\hat{L} - \hat{L}_{2,1})(1-\delta_1) = 0&\\
+& & (l - l_{1,1})\delta_1 = 0& \\ 
+& & (l - l_{2,1})(1-\delta_1) = 0  &\\
+& & (G - G_{1,1})\delta_1 = 0& \\ 
+& & (G - G_{2,1})(1-\delta_1) = 0  &\\
+& & (\tilde{L} - \hat{L}_{1,1})\delta_1 = 0& \\ 
+& & (\tilde{L} - \hat{L}_{2,1})(1-\delta_1) = 0  &\\
+\end{alignat}
+\end{subequations}
+Written more concisely, use matrix inequalities, and generalizing $G$ to include sub-matrices $G, G_{1,1}, G_{2,1}$, and similarly for matrices $W, S, P, M, Q$ and $U$:
+
+\begin{subequations} \label{eq:opt_max_min_min_mii_concise}
+\begin{alignat}{2}
+\qquad    \!\max_{\hat{L}, \hat{L}_{1,1}, \hat{L}_{2,1}} \qquad  & \!\min_{\theta, \delta_1} &  \left[ F(\theta, \hat{L}): W \hat{L} \le G + S \theta + P \tilde{L} \theta + M \delta + Q\tilde{L} \delta + U \hat{L} \delta \right] & \\
+\end{alignat}
+\end{subequations}
+where 
+$$\delta \in \{0,1\}$$
+$$F(\theta, \hat{L}) =p^d_n {\left[\hat{L}\theta + l \right]}_{ln} $$
+The problem shown in \ref{eq:opt_max_min_min_mii_concise} is a max-min  mixed integer linear program.
+
+%By substituting \cref{eq:dyn_soln}, the following mp-LP is solved at each iteration $j$:
+%\begin{subequations}
+%\begin{alignat}{2}
+%u^* (\theta[j]) =\qquad &\!\max_{u}        &\qquad& \el{eq:mp-LP}\\
+%&\text{subject to} &      & \theta[k+1] = A \theta[k] +B u[k]  \label{eq:mp-LP_dyn}\\
+%& &      & C \theta[k] +D u[k] = d \qquad u_{s_{i}}[k], u_{\delta_{w}}[k] \in [0,1],  \qquad  \forall k \in \{1...|R|\},  i \in (N,L), w \in \{1...W\} \label{eq:mp-LP_ineq}\\ 
+%& &      &  E u[k] + F \theta[k] \le G,\qquad \theta[k] \in [0,1], \qquad \forall k \in \{1...|R|\}    \label{eq:mp-LP_eq}\\
+%\end{alignat}
+%\end{subequations}
+
+%\subsubsection{Algorithm}
+%
+%The offline algorithm to obtain the PWA form of the static state feedback controller is shown in \cref{alg:alg_pwa_controller}.
+%%% write the algorithm/pseudocode for obtainin the PWA form here
+%\begin{algorithm}
+%\caption{Offline algorithm to obtain PWA form of the controller}\label{alg:alg_pwa_controller}
+%\begin{algorithmic}
+%\State $j \gets 0$
+%\State $k \gets 1$
+%\For{$j = 0,...,|R|-1$}
+%\For{$k = j+1,...,|R|-1$}\\
+%  $\qquad \,\, u^* (\theta[j]) \gets \text{Solve \cref{eq:mp-LP_general}} $ \\    
+%  $\qquad \,\, \text{Retain \,\,\,} u^* (\theta[j])[0] $ \\    
+%\EndFor
+%\EndFor
+%\end{algorithmic}
+%\end{algorithm}
+%The algorithm used for applying the PWA form of the controller is shown in \cref{alg:alg_pwa_controller_online}.
+%\begin{algorithm}
+%\caption{Online algorithm to implement PWA form of the controller} \label{alg:alg_pwa_controller_online}
+% \hspace*{\algorithmicindent} \textbf{Input:}  $\theta[0]$ \\
+% \hspace*{\algorithmicindent} \textbf{Output:} $J(u)$   % Bad notation - fix that
+%\begin{algorithmic}
+%\For{$j = 0,...,|R|-1$}\\
+%  $\qquad \,\, \text{Find the partition\,\,} i \text{\,\,that \,\,} \theta[j] \text{  lies in  } $\\    
+%  $\qquad \,\, \text{Implement\,\,} u^*[j]=L_{0i} \theta[j] + l_{0i} $\\
+%  $\qquad \,\, \text{Get\,\,} \theta[j+1]  $\\    
+%\EndFor
+%\end{algorithmic}
+%\end{algorithm}
+
+
+%\begin{lemma} \label{obj_linear}
+%The objective function \cref{eq:optProb_MLD_cost} can be expressed as 
+%\begin{subequations}
+%\begin{alignat}{2}
+%  J(\theta, u) = \sum_{k=0}^{T-1} ||Ru(k)||_1 \label{eq:1_norm_obj_fn}
+%\end{alignat}
+%\end{subequations}
+%\end{lemma}
+%\begin{proof}
+%Let $R=[0,...,p_1^d,...p_N^d,...0]$.  Since $p_n^d > 0$, and $u_{l_{kn}} > 0$, then $||Ru(k)||_1 = \sum_{n \in N}^{} p_n^d, u_{l_{kn}}$.
+%\end{proof}
+
+%\begin{lemma}
+%The continuous part of the optimal solution to the optimal control problem \cref{eq:mp-MILP} is polyhedral piecewise-affine (PWA) state feedback control law of the form 
+%\begin{equation}
+%u^*(\theta [k]) = F_i^k \theta[k] + G_i^k \qquad \text{if}\, \theta [k] \in \mathcal{R}_i^k  \label{eq:PWA_feedback}\\
+%\end{equation}  
+%where $\mathcal{R}_i^k, \,\, i=1,...N_i$ is a partition of the set of feasible states.
+%\end{lemma}
+%\begin{proof}
+%Theorem 5 from \cite{101007354045873511}.
+%\end{proof}
+
+\subsubsection{State Variables}
+First we define the states and controls for time index $k$:
+\\
+States represent whether the items are active and/or operational:
+\begin{itemize}
+\item $y_{i}[k], \qquad \forall i \in (N, L)$
+\item $z_{i}[k], \qquad \forall i \in (N, L)$
+\end{itemize}
+The initial state, $x[0]$, will describe the items which are damaged upon beginning restoration.  This represents the first constraint over all time indices.
+\\
+\subsubsection{Control Variables} \label{control_vars}
+Controls are mostly the continuous decision variables, and a variable to switch inactive items to be active, $s_{i}$.
+\begin{itemize}
+\item $s_{i}[k], \qquad \forall i \in (N, L)$
+\item $\theta_{n}[k], \qquad \forall n \in N$
+\item $v_{i}[k], \qquad \forall n \in N$
+\item $p_{n}^g[k], \qquad \forall n \in N$
+\item $q_{n}^g[k], \qquad \forall n \in N$
+\item $l_{n}[k], \qquad \forall n \in N$
+\item $p_{nm}[k],\qquad \forall nm \in L$
+\item $q_{nm}[k],\qquad \forall nm \in L$
+\item $\widehat{\cos}_{nm}[k], ,\qquad \forall nm \in L$
+\end{itemize}
+\subsubsection{State-Dependent Constraints on Control Variables}
+\begin{itemize}
+  \item  $\sum_{i \in R} s_i[k] = 1 $  (switch on only one item per iteration $k$).                  
+  \item  $y_{(k-1)i} \le y_{ki} \forall i \in R $                  
+\end{itemize}
+
+\subsubsection{State-Independent Constraints on Control Variables}
+\begin{itemize}
+  \item  $p_{n}^g [k] - p_n^d l_n [k] = \sum_{m \in N}^{n \neq m} p_{nm}[k], \qquad \forall n \in N$                  
+  \item  $q_{n}^g [k]- q_n^d l_n[k] = \sum_{m \in N}^{n \neq m} q_{nm}[k], \qquad \forall n \in N$                  
+  \item  $\widehat{\cos}_{nm}[k] \ge \cos(\bar{\theta}_{\Delta}^{o}$                  
+  \item  $\widehat{\cos}_{nm}[k] \le -\sin(t*d - \bar{\theta}_{\Delta}^{o})((\theta_n [k] - \theta_m [k]) - t*d + \bar{\theta}_{\Delta}^{o}) + \cos(t*d - \bar{\theta}_{\Delta}^{o}), \,\, \forall t \in {1,2,...,h}$   
+\end{itemize}
+
+\subsubsection{Logical Constraints}
+Because this problem has logical constraints on the control variables, we cannot use methods for continuous or discrete sytems, but we can describe the system as hybrid systems called mixed logical dynamical (MLD) system \cite{BEMPORAD1999407}.  For each literal, we define auxiliary variables $\delta_i$ and $f_i$:
+
+\begin{table}[]
+\caption {Literal to Auxiliary Variable Assignment} \label{tab:lit_aux_assignment}
+ \begin{tabularx}\textwidth{@{}MML@{}}
+ \toprule
+ \textbf{Literal} & \textbf{Auxiliary Variable} & \multicolumn{1}{c}{\textbf{Label}}\\ 
+\midrule
+ y_{i}[k] = 1                    & \delta_{i}[k], \qquad \forall i \in (N\cup L) & eq:y_k_lit \\
+ z_{i}[k] = 1                    & \delta_{z,i}[k], \qquad \forall i \in (N\cup L) & eq:z_k_lit\\
+ p_{n}^g[k] = 0                    & \delta_{p,n}[k], \qquad \forall n \in N & eq:p_n_g_lit \\
+ q_{n}^g[k] = 0                    & \delta_{q,n}[k], \qquad \forall n \in N  & eq:q_n_g_lit \\
+ l_{n}[k] = 0                    & \delta_{l,n}[k], \qquad \forall n \in N & eq:l_n_lit \\
+ p_{nm}[k] = 0                    & \delta_{p,nm}[k], \qquad \forall nm \in L & eq:p_nm_lit \\
+ q_{nm}[k] = 0                    & \delta_{q,nm}[k], \qquad \forall nm \in L  & eq:q_nm_lit \\
+ p_{nm}= g_{nm} - g_{nm} \widehat{\cos}_{nm} - b_{nm} (\theta_n - \theta_m) \,\,  & \delta_{p2,nm} [k] \qquad \forall nm \in L & eq:LPAC_p_nm_lit \\
+ q_{nm}= -b_{nm} + b_{nm} \widehat{\cos}_{nm} - g_{nm} (\theta_n - \theta_m)- b_{nm} (\phi_n - \phi_m)  & \delta_{q2,nm} [k] \qquad \forall nm \in L & eq:LPAC_q_nm_lit \\
+ \bottomrule
+\end{tabularx}
+\end{table}
+
+%\begin{table}
+%\caption{Literal to Auxiliary Variable Assignment} \label{tab:lit_aux_assignment}
+%\begin{center}
+% \begin{tabular}{||c c||}
+% \hline
+% Literal  & Auxiliary Variable  \\ [0.9ex]
+% \hline\hline
+% $y_{i}[k] = 1  $                  & $\delta_{i}[k], \qquad \forall i \in (N\cup L)$  \\
+% $z_{i}[k] = 1  $                  & $\delta_{z,i}[k], \qquad \forall i \in (N\cup L)$  \\
+% $p_{n}^g[k] = 0  $                  & $\delta_{p,n}[k], \qquad \forall n \in N$  \\
+% $q_{n}^g[k] = 0  $                  & $\delta_{q,n}[k], \qquad \forall n \in N$  \\
+% $l_{n}[k] = 0  $                  & $\delta_{l,n}[k], \qquad \forall n \in N$  \\
+% $p_{nm}[k] = 0  $                  & $\delta_{p,nm}[k], \qquad \forall nm \in L$  \\
+% $q_{nm}[k] = 0  $                  & $\delta_{q,nm}[k], \qquad \forall nm \in L$  \\
+% $p_{nm}= g_{nm} - g_{nm} \widehat{\cos}_{nm} - b_{nm} (\theta_n - \theta_m) \,\, $ & $\delta_{p2,nm} [k] \forall nm \in L$ \\
+% $q_{nm}= -b_{nm} + b_{nm} \widehat{\cos}_{nm} - g_{nm} (\theta_n - \theta_m)- b_{nm} (\phi_n - \phi_m)$  & $\delta_{q2,nm} [k] \forall nm \in L$ \\
+%\hline
+%\end{tabular}
+%\end{center}
+%\end{table}
+To convert the logical constraints into mixed-integer inequalities, we use Table 1 from \cite{880987}. The logical constraint, the conversion in Table 1,  and the corresponding mixed integer inequality  using the Auxiliary variables, is shown below:
+\\
+\begin{table}
+\caption {Logical Constraints and Corresponding Inequalities} \label{tab:logical_constraints} 
+\begin{center}
+ \begin{tabular}{||c c c||}
+ \hline
+ Logical Constraint & Label/Conversion & Mixed Integer Inequality  \\ [0.9ex]
+ \hline\hline
+ $y_{n}[k] = 1 \iff z_{n}[k] = 1 $  &    (1), P11   & $\delta_{n}[k] - \delta_{z,n}[k] = 0, \qquad \forall n \in N$  \\
+ \hline
+ $(y_{n} [k] = 1 \wedge y_{m}[k] = 1)  \iff \delta_{d,nm} [k] = 1$ &    (2), P2   & \makecell{ $-\delta_n [k] + \delta_{d,nm}[k] \le 0$ \\
+                                                                                                      $ -\delta_m [k] + \delta_{d,nm}[k] \le 0$ \\ 
+                                                                                                      $\delta_n [k] - \delta_m [k] + \delta_{d,nm}[k] \le 1$}  \\
+ \hline
+ $z_{nm} [k] = 1   \iff (y_{nm}[k] = 1 \wedge \delta_{d, nm} [k])$ &    (3), P2   & \makecell{ $-\delta_{d,nm}[k] + \delta_{z,nm}[k] \le 0$ \\
+                                                                                                      $ -\delta_{nm}[k] + \delta_{z,nm}[k] \le 0$ \\ 
+                                                                                                      $\delta_{d,nm}[k] - \delta_{nm}[k] + \delta_{z,nm}[k] \le 1$}  \\
+ \hline
+ $\lnot z_{n} \rightarrow p_{n}^g, q_{n}^g, l_n =0 \,\, \forall n \in N$   & (4), P8 & \makecell{ $1-\delta_{z,n}[k] - \delta_{p,n}[k] \le 0$ \\
+                                                                                               $1- \delta_{z,n}[k] - \delta_{q,n}[k] \le 0$ \\ 
+                                                                                                      $1- \delta_{z,n}[k] - \delta_{l,n}[k] \le 0$}  \\
+ \hline
+ $\lnot z_{nm} \rightarrow p_{nm}=0, q_{nm}=0\,\, \forall nm \in L$   & (5), P8 & \makecell{ $1-\delta_{z,nm}[k] - \delta_{p,nm}[k] \le 0$ \\
+                                                                                               $1- \delta_{z,nm}[k] - \delta_{q,nm}[k] \le 0$}  \\
+ \hline
+ $z_{nm} \rightarrow p_{nm}= g_{nm} - g_{nm} \widehat{\cos}_{nm} - b_{nm} (\theta_n - \theta_m) \,\, \forall nm \in L$   & (6), P8 & \makecell{ $\delta_{z,nm}[k] - \delta_{p2,nm}[k] \le 0$}  \\
+ \hline
+ $z_{nm} \rightarrow q_{nm}= -b_{nm} + b_{nm} \widehat{\cos}_{nm} - g_{nm} (\theta_n - \theta_m)- b_{nm} (\phi_n - \phi_m)  $   & (7), P8 & \makecell{ $\delta_{z,nm}[k] - \delta_{q2,nm}[k] \le 0$}  \\
+
+\hline
+\end{tabular}
+\end{center}
+\end{table}
+The general MLD form is \cite{880987}: 
+\\
+$$x[k+1] = A x[k] +B_1 u[k] + B_2 \delta[k] $$
+$$y[k] = C x[k] +D_1 u[k] + D_2 \delta[k]  $$
+$$E_2 \delta [k] \le E_1 u[k] + E_4 x[k] + E_5 $$
+Future work will involve solving the optimization problem shown in \label{eq:optProb_MLD}, using the above definitions for control and state.
+
+\section{Conclusion}
+\section{Appendix}
+\subsection{Notation} \label{Notation}
+
+Notation is shown in table \ref{tab:optimization_over_L_notation} for optimization over $\hat{L}_{i,k}^j$.
+\begin{table}[]
+\caption {Notation for Optimization over $\hat{L}_{i,k}^j$} \label{tab:optimization_over_L_notation} 
+ \begin{tabularx}\textwidth{@{}lML@{}}
+ \toprule
+ \textbf{Notation} & \textbf{Description}
+                              & \multicolumn{1}{c}{}\\ \midrule
+ $j$                  & \text{current time index} & eq:current_time \\
+ $k$                  & \text{future time index, starting at current time $j$} & eq:future_time  \\
+ $i$                  & \text{partition index} & eq:partition index\\
+ ${N_P}_j$                  & \text{Number of partitions at time $j$} & eq:partition index\\
+ $R^j_i$                  & \text{Partition/Region $i$ of state space $\theta[j]$} & eq:partition\\
+ $\hat{u}^j$                  & \text{Modified piecewise affine controller to be implemented starting at time $j$} & eq:modified_PWA_R_j_i\\
+ $\hat{u}^j_i$                  & \text{Modified piecewise affine controller if $\theta[j] \in R^j_i$} & eq:modified_PWA_R_j_i\\
+  \bottomrule
+  \end{tabularx}
+\end{table}
+The PWA controller to be implemented starting at time $j$, for all future times $k$ is denoted by $\hat{u}^j$ and is shown in \cref{eq:PWA_controller_partitions}:
+
+\begin{equation} \label{eq:PWA_controller_partitions}
+\hat{u}^j = 
+     \begin{cases}
+       \hat{u}_i^j  \qquad \qquad \qquad  \text{if} \qquad \theta[j] \in R^j_i \\
+       \vdots   \\
+       \hat{u}_{N_{P_j}}^j \qquad \qquad \qquad \text{if} \qquad \theta[j] \in R^j_{N_{P_j}} \\
+     \end{cases}
+\end{equation}
+
+A case of equation \ref{eq:PWA_controller_partitions} for when $\theta[j] \in R^j_i$  is shown in equation \ref{eq:PWA_controller_partition_i}.  Notice that $|R|$, the number of restoration steps, i.e. the size of the set $R$ of items to restore, is not to be confused with $R^j_i$, the region in which $\theta[j]$ lies at time $j$.
+  \begin{align}  \label{eq:PWA_controller_partition_i}
+    \hat{u}^j_i &= \begin{bmatrix}
+           {\hat{L}_{i,j}}^j \theta[j] + {l_{i,j}}^j \\
+           {\hat{L}_{i,j+1}}^j \theta[j] + {l_{i,j+1}}^j \\
+           \vdots \\
+           {\hat{L}_{i,k}}^j \theta[j] + {l_{i,k}}^j \\
+           \vdots \\
+           {\hat{L}_{i,|R|-1}}^j \theta[j] + {l_{i,|R|-1}}^j 
+         \end{bmatrix}
+   \end{align}
+  
+ \label{eq:L_hat_j_i}
+  \begin{align}
+    \hat{L}_i^j &= \begin{bmatrix}
+           {\hat{L}_{i,j}}^j \\
+           {\hat{L}_{i,j+1}}^j \\
+           \vdots \\
+           {\hat{L}_{i,k}}^j \\
+           \vdots \\
+           {\hat{L}_{i,|R|-1}}^j \\
+         \end{bmatrix}
+  \end{align}
+
+ \label{eq:l_j_i}
+  \begin{align}
+    l_i^j &= \begin{bmatrix}
+           {l_{i,j}}^j \\
+           {l_{i,j+1}}^j \\
+           \vdots \\
+           {l_{i,k}}^j \\
+           \vdots \\
+           {l_{i,|R|-1}}^j \\
+         \end{bmatrix}
+  \end{align}
+
+ 
+\label{eq:theta_vec}
+  \begin{align}
+    \theta[j]*\boldsymbol{1} &= \begin{bmatrix}
+           \theta[j] \\
+           \vdots \\
+           \theta[j] \\
+           \vdots \\
+           \theta[j] \\
+         \end{bmatrix}
+  \end{align}
+
+
+\bibliographystyle{plain} % We choose the "plain" reference style
+\bibliography{refs}  
+\end{document}
+
