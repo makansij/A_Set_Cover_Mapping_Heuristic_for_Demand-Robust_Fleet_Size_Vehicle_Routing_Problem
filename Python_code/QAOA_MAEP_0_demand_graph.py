@@ -894,8 +894,6 @@ if __name__ == "__main__":
     with open(directory+'maep_0_demand_graph_initial_path_p='+str(p)+'_'+network_name+'_warm_start='+str(subgraph_agent_j.warm_start)+'_penalty='+str(subgraph_agent_j.penalty)+'_agent_ix='+str(agent_ix)+'.pickle', 'wb') as file_:
       cloudpickle.dump(initial_path, file_)
 
-    import pdb
-    pdb.set_trace()
     if all_arcs_flag:
       res_sample = 0
     if one_arc_flag:
@@ -908,7 +906,7 @@ if __name__ == "__main__":
     if not os.path.isdir(directory):
         os.mkdir(directory)
 
-    file_name = directory+'maep_0_demand_graph_res_sample_p='+str(p)+'_'+network_name+'_agent_ix='+str(agent_ix)+'_warm_start='+str(warm_start)+'_penalty='+str(penalty)+'.pickle'
+    file_name = directory+'maep_0_demand_graph_res_sample_p='+str(p)+'_'+network_name+'_agent_ix='+str(agent_ix)+'_warm_start='+str(warm_start)+'_penalty='+str(penalty)+'_vertex_based='+str(vertex_based_flag)+'.pickle'
 
     with open(file_name, 'wb') as file_:
         cloudpickle.dump(res_sample, file_)

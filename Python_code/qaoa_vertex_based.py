@@ -126,8 +126,6 @@ def add_weights(subgraph_agent_j, weight_dict):
     return subgraph_agent_j
 
 def run_qaoa_vertex_based_agent_j(subgraph_agent_j, p, initial_path=None, maxiter=None, betas_gammas_init=None):
-    import pdb
-    pdb.set_trace()
     # subgraph_agent_j must already have the edges, with weights added as attributes
     qp = get_qp(subgraph_agent_j)
 
