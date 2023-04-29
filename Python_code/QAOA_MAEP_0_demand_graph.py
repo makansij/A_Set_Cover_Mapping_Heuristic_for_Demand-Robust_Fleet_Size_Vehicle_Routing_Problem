@@ -35,6 +35,7 @@ from qiskit import QuantumCircuit, ClassicalRegister, QuantumRegister
 from qiskit import Aer, execute
 from qiskit.circuit import Parameter
 from main_maep_demand_graph import *
+from qaoa_vertex_based import * 
 
 # ### Set up circuit for agent subgraph
 def qc_full_graph(G_full):
