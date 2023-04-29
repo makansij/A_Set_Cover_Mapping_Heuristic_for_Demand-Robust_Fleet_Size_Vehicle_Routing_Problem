@@ -22,10 +22,6 @@ from qiskit.circuit import Parameter
 from qiskit_optimization import QuadraticProgram
 
 
-# copied from https://github.com/QAOAKit/QAOAKit/blob/722304af4a09f8dfc2753726f3c7b1577154ccd1/QAOAKit/qaoa.py#L60
-
-from qiskit_optimization import QuadraticProgram
-
 
 def add_create_quadratic_dict(qp, num_vertices, num_positions):
     qp.quadratic_dict={}
@@ -115,7 +111,23 @@ def get_qp(subgraph_agent_j):
             qp.binary_var("x_{}_{}".format(i,p))
     return qp
 
+
+def get_weight_dict():
+    edge_list = [(0,1),(1,2),(2,3),(3,0),(0,2),(2,0),(0,3),(1,3),(3,1),(3,2),(2,1),(1,0)]
+    weight_list = [10,20,4,2,23,65,3,4,5,6,90,8]
+    weight_dict={}
+    for edge, weight in zip(edge_list, weight_list):
+        weight_dict[edge] = {'weight': weight}
+    return weight_dict
+    
+
+def add_weights(subgraph_agent_j, weight_dict):
+    nx.set_edge_attributes(subgraph_agent_j, weight_dict)
+    return subgraph_agent_j
+
 def run_qaoa_vertex_based_agent_j(subgraph_agent_j, p, initial_path=None, maxiter=None, betas_gammas_init=None):
+    import pdb
+    pdb.set_trace()
     # subgraph_agent_j must already have the edges, with weights added as attributes
     qp = get_qp(subgraph_agent_j)
 
@@ -140,3 +152,5 @@ def run_qaoa_vertex_based_agent_j(subgraph_agent_j, p, initial_path=None, maxite
     result = meo.solve(qp)
     
     return result
+
+

@@ -546,7 +546,7 @@ def get_histogram(qc, G, counts, p, objective_function):
 
 def run_qaoa_agent_j(subgraph_agent_j, assigned_arcs, p, initial_path=None, maxiter=None,betas_gammas_init=None, vertex_based_flag=False):
     if vertex_based_flag:
-      res_sample = 'blah'
+      res_sample = run_qaoa_vertex_based_agent_j(subgraph_agent_j, p, initial_path=None, maxiter=None, betas_gammas_init=None)
     else:
       # p is the number of QAOA alternating operators
       obj = get_black_box_objective(subgraph_agent_j, assigned_arcs, p, initial_path)
@@ -819,7 +819,8 @@ if __name__ == "__main__":
     parser.add_argument('--penalty', type=int, default=1, help='penalty ')
     parser.add_argument('--p', type=int, default=1, help=' circuit depth ')
     parser.add_argument('--agent_ix', type=int, default=0, help=' agent index ')
-    
+    parser.add_argument('--vertex_based', action=argparse.BooleanOptionalAction)
+
     args = parser.parse_args()
     warm_start = args.warm_start
     penalty = args.penalty
@@ -827,6 +828,7 @@ if __name__ == "__main__":
     p = args.p
     agent_ix = args.agent_ix
     arc_indices = args.arc_indices
+    vertex_based_flag = args.vertex_based
 
     # get the **full graph** which is the scenario we're running this for
     if graph=='3_4_1':
@@ -842,8 +844,13 @@ if __name__ == "__main__":
     # 3) run qaoa for agent j
     # save the res sample
     assigned_arcs = [list(G.edges)[int(ix)] for ix in arc_indices]
+
     # create subgraph, and inherit the properties of the graph G
     subgraph_agent_j = get_subgraph_agent_j(assigned_arcs, warm_start, penalty)
+    # add weights as attributes
+    weight_dict = get_weight_dict()
+    subgraph_agent_j = add_weights(subgraph_agent_j, weight_dict)
+    
    
     one_arc_flag = False
     # if only one arc, then nothing to optimize 
@@ -887,13 +894,15 @@ if __name__ == "__main__":
     with open(directory+'maep_0_demand_graph_initial_path_p='+str(p)+'_'+network_name+'_warm_start='+str(subgraph_agent_j.warm_start)+'_penalty='+str(subgraph_agent_j.penalty)+'_agent_ix='+str(agent_ix)+'.pickle', 'wb') as file_:
       cloudpickle.dump(initial_path, file_)
 
+    import pdb
+    pdb.set_trace()
     if all_arcs_flag:
       res_sample = 0
     if one_arc_flag:
-      print('one_arc_flag = True, not runninsg QAOA')
+      print('one_arc_flag = True, not running QAOA')
       res_sample = assigned_arcs
     else:
-      res_sample = run_qaoa_agent_j(subgraph_agent_j, assigned_arcs, p, initial_path, maxiter=maxiter, betas_gammas_init=None)
+      res_sample = run_qaoa_agent_j(subgraph_agent_j, assigned_arcs, p, initial_path, maxiter=maxiter, betas_gammas_init=None, vertex_based_flag=vertex_based_flag)
 
     ##### Create directory if doesn't exist
     if not os.path.isdir(directory):
