@@ -45,7 +45,7 @@ def add_constraint_1(qp, subgraph_agent_j, penalty_1):
     qp.quadratic_dict[(dest_str, dest_str)] = -1*penalty_1
     return qp
 
-def add_constraint_1i(qp, subgraph_agent_j, penalty_1i):            
+def add_constraint_1i(qp, subgraph_agent_j, num_vertices, num_positions, penalty_1i):            
     for i in range(num_vertices):
         for p in range(num_positions):
             x_i_p = "x_{}_{}".format(i,p)
@@ -53,7 +53,7 @@ def add_constraint_1i(qp, subgraph_agent_j, penalty_1i):
             qp.quadratic_dict[(x_i_p, x_i_p)]= curr_entry - 2*penalty_1i
     return qp
 
-def add_constraint_1ii(qp, subgraph_agent_j, penalty_1ii):
+def add_constraint_1ii(qp, subgraph_agent_j, num_vertices, num_positions, penalty_1ii):
     for i in range(num_vertices):
         for p in range(num_positions):
             for q in range(num_positions):
@@ -152,8 +152,8 @@ def run_qaoa_vertex_based_agent_j(subgraph_agent_j, p, initial_path=None, maxite
     num_vertices = len(subgraph_agent_j.nodes)
 
     qp = add_create_quadratic_dict(qp, num_vertices, num_positions)
-    qp = add_constraint_1i(qp, subgraph_agent_j, penalty_1i)
-    qp = add_constraint_1ii(qp, subgraph_agent_j, penalty_1ii)
+    qp = add_constraint_1i(qp, subgraph_agent_j, num_vertices, num_positions, penalty_1i)
+    qp = add_constraint_1ii(qp, subgraph_agent_j, num_vertices, num_positions, penalty_1ii)
     qp = add_constraint_2i(qp, subgraph_agent_j, num_vertices, num_positions, penalty_2i)
     qp = add_constraint_2ii(qp, subgraph_agent_j, num_vertices, num_positions, penalty_2ii)
     qp = add_obj_fn(qp, subgraph_agent_j, num_vertices, num_positions)
