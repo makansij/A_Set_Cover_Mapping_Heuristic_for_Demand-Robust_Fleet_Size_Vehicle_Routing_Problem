@@ -45,25 +45,37 @@ def add_constraint_1(qp, subgraph_agent_j, penalty_1):
     qp.quadratic_dict[(dest_str, dest_str)] = -1*penalty_1
     return qp
 
-def add_constraint_2i(qp, subgraph_agent_j, num_vertices, num_positions, penalty_2i):
+def add_constraint_1i(qp, subgraph_agent_j, penalty_1i):            
     for i in range(num_vertices):
         for p in range(num_positions):
             x_i_p = "x_{}_{}".format(i,p)
             curr_entry = qp.quadratic_dict[(x_i_p, x_i_p)]
-            qp.quadratic_dict[(x_i_p, x_i_p)]= curr_entry - 1*penalty_2i
+            qp.quadratic_dict[(x_i_p, x_i_p)]= curr_entry - 2*penalty_1i
+    return qp
+
+def add_constraint_1ii(qp, subgraph_agent_j, penalty_1ii):
+    for i in range(num_vertices):
+        for p in range(num_positions):
+            for q in range(num_positions):
+                x_i_p = "x_{}_{}".format(i,p)
+                x_i_q = "x_{}_{}".format(i,q)
+                curr_entry = qp.quadratic_dict[(x_i_p, x_i_q)]
+                qp.quadratic_dict[(x_i_p, x_i_q)]= curr_entry + 1*penalty_1ii
+    return qp
+
+def add_constraint_2i(qp, subgraph_agent_j, num_vertices, num_positions, penalty_2i):
+    # same as 1i
+    qp = add_constraint_1i(qp, subgraph_agent_j, penalty_2i)
     return qp
 
 def add_constraint_2ii(qp,  subgraph_agent_j, num_vertices, num_positions, penalty_2ii):
     for p in range(num_positions):
         for i in range(num_vertices):
             for j in range(num_vertices):
-                if i==j:
-                    continue
-                else:
-                    x_i_p = "x_{}_{}".format(i,p)
-                    x_j_p = "x_{}_{}".format(j,p)
-                    curr_entry = qp.quadratic_dict[(x_i_p, x_j_p)]
-                    qp.quadratic_dict[(x_i_p, x_j_p)]= curr_entry + 2*penalty_2ii
+                x_i_p = "x_{}_{}".format(i,p)
+                x_j_p = "x_{}_{}".format(j,p)
+                curr_entry = qp.quadratic_dict[(x_i_p, x_j_p)]
+                qp.quadratic_dict[(x_i_p, x_j_p)]= curr_entry + penalty_2ii
     return qp
 
 def add_constraint_3(qp,  subgraph_agent_j, num_vertices, num_positions, penalty_3):
@@ -80,7 +92,7 @@ def add_constraint_3(qp,  subgraph_agent_j, num_vertices, num_positions, penalty
     return qp
 
 
-def add_constraint_4(qp,  subgraph_agent_j, num_vertices, num_positions):
+def add_obj_fn(qp,  subgraph_agent_j, num_vertices, num_positions):
     for p in range(num_positions-1):
         for i in range(num_vertices):
             for j in range(num_vertices):
@@ -138,17 +150,16 @@ def run_qaoa_vertex_based_agent_j(subgraph_agent_j, p, initial_path=None, maxite
     num_vertices = len(subgraph_agent_j.nodes)
 
     qp = add_create_quadratic_dict(qp, num_vertices, num_positions)
-    # qp = add_constraint_1(qp, subgraph_agent_j, penalty_1)
+    qp = add_constraint_1i(qp, subgraph_agent_j, penalty_1)
+    qp = add_constraint_1ii(qp, subgraph_agent_j, penalty_1)
     qp = add_constraint_2i(qp, subgraph_agent_j, num_vertices, num_positions, penalty_2i)
     qp = add_constraint_2ii(qp, subgraph_agent_j, num_vertices, num_positions, penalty_2ii)
-    qp = add_constraint_3(qp, subgraph_agent_j, num_vertices, num_positions, penalty_3)
-    qp = add_constraint_4(qp, subgraph_agent_j, num_vertices, num_positions)
+    qp = add_obj_fn(qp, subgraph_agent_j, num_vertices, num_positions)
 
     qp.minimize(quadratic=qp.quadratic_dict)
     
     meo = MinimumEigenOptimizer(QAOA(sampler=Sampler(), optimizer=COBYLA(maxiter=maxiter), reps=p))
     result = meo.solve(qp)
-    
-    return result
+    return result.min_eigen_solver_result.optimal_point 
 
 
