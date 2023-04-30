@@ -96,7 +96,7 @@ def add_constraint_4(qp,  subgraph_agent_j, num_vertices, num_positions):
                     except:
                         import pdb
                         pdb.set_trace()
-                    qp.quadratic_dict[(x_i_p, x_j_next_p)]= curr_entry + (-1*w_i_j)
+                    qp.quadratic_dict[(x_i_p, x_j_next_p)]= curr_entry + (w_i_j)
     return qp
 
 
@@ -130,10 +130,9 @@ def run_qaoa_vertex_based_agent_j(subgraph_agent_j, p, initial_path=None, maxite
     # subgraph_agent_j must already have the edges, with weights added as attributes
     qp = get_qp(subgraph_agent_j)
 
-    penalty_1 = 10
-    penalty_2i = 1
-    penalty_2ii = 1
-    penalty_3 = 1
+    penalty_2i = 10
+    penalty_2ii = 10
+    penalty_3 = 10
 
     num_positions = len(subgraph_agent_j.nodes)
     num_vertices = len(subgraph_agent_j.nodes)
