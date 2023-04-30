@@ -113,6 +113,7 @@ def get_qp(subgraph_agent_j):
 
 
 def get_weight_dict():
+    # hard-coded 
     edge_list = [(0,1),(1,2),(2,3),(3,0),(0,2),(2,0),(0,3),(1,3),(3,1),(3,2),(2,1),(1,0)]
     weight_list = [10,20,4,2,23,65,3,4,5,6,90,8]
     weight_dict={}

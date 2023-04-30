@@ -65,6 +65,7 @@ if __name__ == "__main__":
     parser.add_argument('--penalty', type=int, default=1, help='penalty ')
     parser.add_argument('--p', type=int, default=1, help=' circuit depth ')
     parser.add_argument('--grid', action=argparse.BooleanOptionalAction)
+    parser.add_argument('--vertex_based', action=argparse.BooleanOptionalAction)
    
     args = parser.parse_args()
     warm_start = args.warm_start
@@ -72,6 +73,7 @@ if __name__ == "__main__":
     graph = args.graph
     p = args.p
     grid = args.grid
+    vertex_based_flag = args.vertex_based
     
     if graph=='3_4_1':
       G = G_3_4_1
@@ -109,6 +111,10 @@ if __name__ == "__main__":
          warm_start_string = '--warm_start'
       else:
          warm_start_string = '--no-warm_start'
+      if vertex_based_flag:
+         vertex_based_string = '--vertex_based'
+      else:
+         vertex_based_string = '--no-vertex_based'
          
       penalty_string = ' --penalty ' + str(penalty)
       p_string = ' --p ' + str(p)
@@ -116,14 +122,14 @@ if __name__ == "__main__":
       #process_string=['python3' QAOA_MAEP_0_demand_graph.py '+graph_string+arc_indices_string+warm_start_string+penalty_string+p_string
       
       #subprocess.call(['python3', 'QAOA_MAEP_0_demand_graph.py', graph_string, warm_start_string, penalty_string, p_string])
-      arg_names = ['--graph', warm_start_string, '--penalty', '--p', '--agent_ix', '--arc_indices']
-      arguments = [graph, '', str(penalty), str(p), str(j), arc_indices]
+      arg_names = ['--graph', warm_start_string, '--penalty', '--p', '--agent_ix', '--arc_indices', vertex_based_string]
+      arguments = [graph, '', str(penalty), str(p), str(j), arc_indices, '']
       call_list = ['python3', 'QAOA_MAEP_0_demand_graph.py']
       for arg_name, arg in zip(arg_names, arguments):
         if arg_name=='--arc_indices':
           arg=arg.split(' ')
-          call_list = call_list + [arg_name] + arg   
-        elif arg_name==warm_start_string:
+          call_list = call_list + [arg_name] + arg
+        elif any([arg_name==warm_start_string, arg_name==vertex_based_string]):
           call_list = call_list + [arg_name]   
         else:
           call_list = call_list + [arg_name, arg]   
@@ -133,7 +139,7 @@ if __name__ == "__main__":
 
       ## write to the slurm script
       slurm_file_name = 'maep_0_demand_graph_'+str(graph)+'_p='+str(p)+'_warm_start='+str(warm_start)+'_penalty='+str(penalty)+'_agent_ix='+str(j)+'.slurm'
-      job_name='demand_graph_'+str(graph)+'_p='+str(p)+'_warm_start='+str(warm_start)+'_penalty='+str(penalty)+'_agent_ix='+str(j)
+      job_name='demand_graph_'+str(graph)+'_p='+str(p)+'_warm_start='+str(warm_start)+'_penalty='+str(penalty)+'_agent_ix='+str(j)+'_vertex_based='+str(vertex_based_flag)
       # remove file if exists
       try:
         os.remove(slurm_file_name)
