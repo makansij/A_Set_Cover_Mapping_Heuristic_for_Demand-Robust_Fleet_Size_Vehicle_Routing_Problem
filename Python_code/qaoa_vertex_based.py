@@ -142,6 +142,8 @@ def run_qaoa_vertex_based_agent_j(subgraph_agent_j, p, initial_path=None, maxite
     # subgraph_agent_j must already have the edges, with weights added as attributes
     qp = get_qp(subgraph_agent_j)
 
+    penalty_1i = 10
+    penalty_1ii = 10
     penalty_2i = 10
     penalty_2ii = 10
     penalty_3 = 10
@@ -150,8 +152,8 @@ def run_qaoa_vertex_based_agent_j(subgraph_agent_j, p, initial_path=None, maxite
     num_vertices = len(subgraph_agent_j.nodes)
 
     qp = add_create_quadratic_dict(qp, num_vertices, num_positions)
-    qp = add_constraint_1i(qp, subgraph_agent_j, penalty_1)
-    qp = add_constraint_1ii(qp, subgraph_agent_j, penalty_1)
+    qp = add_constraint_1i(qp, subgraph_agent_j, penalty_1i)
+    qp = add_constraint_1ii(qp, subgraph_agent_j, penalty_1ii)
     qp = add_constraint_2i(qp, subgraph_agent_j, num_vertices, num_positions, penalty_2i)
     qp = add_constraint_2ii(qp, subgraph_agent_j, num_vertices, num_positions, penalty_2ii)
     qp = add_obj_fn(qp, subgraph_agent_j, num_vertices, num_positions)
