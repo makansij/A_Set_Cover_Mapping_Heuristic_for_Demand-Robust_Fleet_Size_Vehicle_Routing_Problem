@@ -762,7 +762,6 @@ def get_demand_arcs(G_full, G_demand):
     demand_arcs=[1 if edge in list(G_demand.edges) else 0 for edge in list(G_full.edges)]
     return demand_arcs
 
-# subgraph_agent_j is the complete graph constructed from the assigned arcs
 def get_connecting_arcs(start_end_tuple1, start_end_tuple2):
     arc1=(start_end_tuple1[1], start_end_tuple2[0])
     arc2=(start_end_tuple2[1], start_end_tuple1[0])
@@ -796,12 +795,12 @@ def get_ctgs_subgraphs_dict(agent_arcs):
 
     return ctgs_subgraphs_dict, start_end_dict
 
-def get_start_end_dict(subgraph_agent_j):
-    start_end_dict = {}
-    for ix, node in enumerate(subgraph_agent_j.nodes):
-        start_end_dict[ix] = ctgs_subgraph
-
-    return start_end_dict
+#def get_start_end_dict(subgraph_agent_j):
+#    start_end_dict = {}
+#    for ix, node in enumerate(subgraph_agent_j.nodes):
+#        start_end_dict[ix] = ctgs_subgraph
+#
+#    return start_end_dict
 
 def get_subgraph_agent_j(graph, agent_arcs, warm_start, penalty):
 

@@ -40,7 +40,9 @@ G_4_2_1.edge_list = list(G_4_2_1.edges)
 # the weights_dict can contain arcs from the complete graph, and they'll be added later
 #G_4_2_1.weights_dict = dict(zip(G_4_2_1.edge_list, [1 for i in range(len(G_4_2_1.edge_list))]))
 complete_graph_arcs=[(1,2),(1,3), (0,3),(0,2),(3,1),(2,1),(3,0)]
-G_4_2_1.weights_dict = dict(zip(complete_graph_arcs, [c]*len(complete_graph_arcs)))
+#G.c=5
+#G_4_2_1.weights_dict = dict(zip(complete_graph_arcs, [G.c]*len(complete_graph_arcs)))
+G_4_2_1.weights_dict = dict(zip(complete_graph_arcs, [3,4,3,4,5,2,23,6,90,4]))
 G_4_2_1.m = 1
 
 ### graph 3_4_1

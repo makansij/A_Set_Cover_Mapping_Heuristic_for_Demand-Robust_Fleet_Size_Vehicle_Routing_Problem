@@ -191,15 +191,43 @@ def get_weight_dict(G_str):
 
     if G_str=='4_2_1':
       weights_dict = main_maep_demand_graph.G_4_2_1.weights_dict 
+    return weights_dict
 
-    weight_dict={}
-    for edge, weight in weights_dict.items():
-        weight_dict[edge] = {'weight': weight}
-    return weight_dict
+#    weight_dict={}
+#    for edge, weight in weights_dict.items():
+#        weight_dict[edge] = {'weight': weight}
+#    return weight_dict
     
 
 def add_weights(subgraph_agent_j, weight_dict):
-    nx.set_edge_attributes(subgraph_agent_j, weight_dict)
+    # for each combination of two ctgs_subgraphs/nodes in subgraph_agent_j, 
+    # get start_end
+    # get the weight for arc from  end1 to start2, update the weight dict: (node1,node2):
+    # get the weight for arc from  end2 to start1
+    import pdb
+    pdb.set_trace()
+    weight_attr_dict={}
+    combos = combinations(list(subgraph_agent_j.nodes), 2)
+    for ix, pair in enumerate(combos):
+       node1 = pair[0]
+       node2 = pair[1]
+       start_end_1 = subgraph_agent_j.nodes[node1]['start_end']
+       start_1 = start_end_1[0]
+       end_1 = start_end_1[1]
+
+       start_end_2 = subgraph_agent_j.nodes[node2]['start_end']
+       start_2 = start_end_2[0]
+       end_2 = start_end_2[1]
+
+       weight1 = weights_dict[(end_1, start_2)]       
+       subgraph_agent_j_arc1=(node1, node2)
+       weight_attr_dict[subgraph_agent_j_arc1] = {'weight': weight1}
+
+       weight2 = weights_dict[(end_2, start_1)]       
+       subgraph_agent_j_arc2=(node2, node1)
+       weight_attr_dict[subgraph_agent_j_arc2] = {'weight': weight2}
+
+    nx.set_edge_attributes(subgraph_agent_j, weight_attr_dict)
     return subgraph_agent_j
 
 def get_cost_operator(subgraph_agent_j):    
