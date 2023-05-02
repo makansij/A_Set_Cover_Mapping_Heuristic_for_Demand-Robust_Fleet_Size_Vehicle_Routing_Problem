@@ -772,7 +772,7 @@ def get_connected_subgraph(ctgs_subgraphs):
     # get "connecting arcs"
     # for each pair of ctgs_subgraphs, with (start1, end1), (start2,end2) connect an arc from  end1 to start2 and end2 start1
     G = nx.DiGraph()
-    combos=combinations(ctgs_subgraphs, 2)
+    combos = combinations(ctgs_subgraphs, 2)
     for ix, pair in enumerate(combos):
         existing_edges = list(pair[0].edges) + list(pair[1].edges)
         G.add_edges_from(existing_edges)
@@ -783,6 +783,7 @@ def get_connected_subgraph(ctgs_subgraphs):
 def get_ctgs_subgraphs_dict(agent_arcs):
     # eventually we will need G_subgraph as input so that we can find ctgs subgraphs using it
     # e.g. we could use Hierholtzer or something
+    # for now, each ctgs_subgraph is just a single edge from the assigned arcs
     ctgs_subgraphs_dict = {}
     for ix, edge in enumerate(agent_arcs):
         # Graph (0,1)
@@ -831,6 +832,8 @@ if __name__ == "__main__":
     vertex_based_flag = args.vertex_based
 
     # get the **full graph** which is the scenario we're running this for
+    if graph=='4_2_1':
+      G = G_4_2_1
     if graph=='3_4_1':
       G = G_3_4_1
     if graph=='4_6_1':
@@ -844,11 +847,12 @@ if __name__ == "__main__":
     # 3) run qaoa for agent j
     # save the res sample
     assigned_arcs = [list(G.edges)[int(ix)] for ix in arc_indices]
-
+    import pdb
+    pdb.set_trace()
     # create subgraph, and inherit the properties of the graph G
     subgraph_agent_j = get_subgraph_agent_j(assigned_arcs, warm_start, penalty)
     # add weights as attributes
-    weight_dict = get_weight_dict()
+    weight_dict = get_weight_dict(graph)
     subgraph_agent_j = add_weights(subgraph_agent_j, weight_dict)
    
     one_arc_flag = False
@@ -885,6 +889,11 @@ if __name__ == "__main__":
     network_name=str(len(G.nodes))+'_'+str(len(G.edges))+'_'+str(G.m)
     directory = 'demand_graph_'+network_name+'/'
 
+    ##### Create directory if doesn't exist
+    if not os.path.isdir(directory):
+        os.mkdir(directory)
+
+
     # pickle the arc assignment
     with open(directory+'maep_0_demand_graph_assigned_arcs_p='+str(p)+'_'+network_name+'_warm_start='+str(subgraph_agent_j.warm_start)+'_penalty='+str(subgraph_agent_j.penalty)+'_agent_ix='+str(agent_ix)+'.pickle', 'wb') as file_:
       cloudpickle.dump(assigned_arcs, file_)
@@ -900,10 +909,6 @@ if __name__ == "__main__":
       res_sample = assigned_arcs
     else:
       res_sample = run_qaoa_agent_j(subgraph_agent_j, assigned_arcs, p, initial_path, maxiter=maxiter, betas_gammas_init=None, vertex_based_flag=vertex_based_flag)
-
-    ##### Create directory if doesn't exist
-    if not os.path.isdir(directory):
-        os.mkdir(directory)
 
     file_name = directory+'maep_0_demand_graph_res_sample_p='+str(p)+'_'+network_name+'_agent_ix='+str(agent_ix)+'_warm_start='+str(warm_start)+'_penalty='+str(penalty)+'_vertex_based='+str(vertex_based_flag)+'.pickle'
 

@@ -67,7 +67,7 @@ def get_counts(G, assigned_arcs, res_sample, p, initial_path):
     counts = invert_counts(execute(qc, backend).result().get_counts())
     return  counts
 
-def get_counts_vertex_based(C, p, result)
+def get_counts_vertex_based(C, p, result):
     ansatz = QAOAAnsatz(C, p).decompose()
     angles = result
     qc = ansatz.bind_parameters(angles)

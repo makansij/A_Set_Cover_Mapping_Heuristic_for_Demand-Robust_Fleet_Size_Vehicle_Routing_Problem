@@ -37,7 +37,7 @@ import os
 G_4_2_1 = nx.DiGraph()
 G_4_2_1.add_edges_from([(0,1),(2,3)])
 G_4_2_1.edge_list = list(G_4_2_1.edges)
-G_4_2_1.weights_dict = dict(zip(G_4_2_1.edge_list, np.ones(1,len(G_4_2_1.edge_list))))
+G_4_2_1.weights_dict = dict(zip(G_4_2_1.edge_list, [1 for i in range(len(G_4_2_1.edge_list))]))
 G_4_2_1.m = 1
 
 ### graph 3_4_1
@@ -51,7 +51,7 @@ G_3_4_1.m=1
 # ### Set up graph
 G_4_6_1 = nx.DiGraph()                                                 
 G_4_6_1.add_nodes_from([0,1,2,3])                                    
-G_4_6_1.add_edges_from([(0,1),(1,2),(2,3),(3,0),(0,2),(2,0)])        
+G_4_6_1.add_edges_from([(0,1),(1,2),(2,3),(3,0),(0,2),(2,0)])
 G_4_6_1.origin_destination_tuples=[(0,0)]
 G_4_6_1.m=1
 
