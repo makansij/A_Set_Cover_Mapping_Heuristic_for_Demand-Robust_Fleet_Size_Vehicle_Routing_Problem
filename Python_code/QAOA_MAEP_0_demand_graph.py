@@ -847,8 +847,6 @@ if __name__ == "__main__":
     # 3) run qaoa for agent j
     # save the res sample
     assigned_arcs = [list(G.edges)[int(ix)] for ix in arc_indices]
-    import pdb
-    pdb.set_trace()
     # create subgraph, and inherit the properties of the graph G
     subgraph_agent_j = get_subgraph_agent_j(assigned_arcs, warm_start, penalty)
     # add weights as attributes
