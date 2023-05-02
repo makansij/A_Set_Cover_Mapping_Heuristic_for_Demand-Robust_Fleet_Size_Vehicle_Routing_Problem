@@ -161,8 +161,8 @@ def add_obj_fn(qp,  subgraph_agent_j, num_vertices, num_positions):
                         # get the start and end for each subtrail
                         # get the *end* of node i
                         # get the *start* of node j
-                        # start_end_i = subgraph_agent_j.nodes[i]['start_end']
-                        # start_end_j = subgraph_agent_j.nodes[j]['start_end']
+                        start_end_i = subgraph_agent_j.nodes[i]['start_end']
+                        start_end_j = subgraph_agent_j.nodes[j]['start_end']
                         start = start_end_i[1]
                         end = start_end_j[0]
                         w_i_j = subgraph_agent_j.edges[(start,end)]['weight']
@@ -185,7 +185,6 @@ def get_qp(subgraph_agent_j):
             qp.binary_var("x_{}_{}".format(i,p))
     return qp
 
-
 def get_weight_dict(G_str):
     # These are mappings from edge to weight.
     # weights exist for all edges, and we only use entries in the dictionary corresponding to edges in the reduced graph subgraph_agent_j
@@ -202,7 +201,6 @@ def get_weight_dict(G_str):
 def add_weights(subgraph_agent_j, weight_dict):
     nx.set_edge_attributes(subgraph_agent_j, weight_dict)
     return subgraph_agent_j
-
 
 def get_cost_operator(subgraph_agent_j):    
     qp = get_qp(subgraph_agent_j)

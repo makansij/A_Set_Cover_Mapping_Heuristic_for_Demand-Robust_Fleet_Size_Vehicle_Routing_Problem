@@ -785,18 +785,28 @@ def get_ctgs_subgraphs_dict(agent_arcs):
     # e.g. we could use Hierholtzer or something
     # for now, each ctgs_subgraph is just a single edge from the assigned arcs
     ctgs_subgraphs_dict = {}
+    start_end_dict = {}
     for ix, edge in enumerate(agent_arcs):
         # Graph (0,1)
         ctgs_subgraph = nx.DiGraph() 
         ctgs_subgraph.add_edges_from([edge])
         ctgs_subgraphs_dict[ix] = ctgs_subgraph
+        start_end = (edge[0], edge[1])
+        start_end_dict[ix] = start_end
 
-    return ctgs_subgraphs_dict
+    return ctgs_subgraphs_dict, start_end_dict
 
-def get_subgraph_agent_j(agent_arcs, warm_start, penalty):
+def get_start_end_dict(subgraph_agent_j):
+    start_end_dict = {}
+    for ix, node in enumerate(subgraph_agent_j.nodes):
+        start_end_dict[ix] = ctgs_subgraph
+
+    return start_end_dict
+
+def get_subgraph_agent_j(graph, agent_arcs, warm_start, penalty):
 
     # add attributes to the nodes that tell us which ctgs path they represent
-    ctgs_subgraphs_dict  = get_ctgs_subgraphs_dict(agent_arcs)
+    ctgs_subgraphs_dict, start_end_dict = get_ctgs_subgraphs_dict(agent_arcs)
 
     # get new directed subgraph for agent j
     subgraph_agent_j = nx.DiGraph()
@@ -807,9 +817,11 @@ def get_subgraph_agent_j(agent_arcs, warm_start, penalty):
    
     # also set attribute 'start_end' for each node/ctgs subgraph
     # 'start_end' are the start and end nodes in the demand graph
-    subgraph_agent_j = nx.DiGraph()
-    start_end_dict = get_start_end_dict(subgraph_agent_j)
     nx.set_node_attributes(subgraph_agent_j, start_end_dict, name='start_end')
+
+    # add the weights to the arcs:
+    weight_dict = get_weight_dict(graph)
+    subgraph_agent_j = add_weights(subgraph_agent_j, weight_dict)
 
     # inherit the other attributes
     subgraph_agent_j.warm_start = warm_start
@@ -855,7 +867,7 @@ if __name__ == "__main__":
     # save the res sample
     assigned_arcs = [list(G.edges)[int(ix)] for ix in arc_indices]
     # create subgraph, and inherit the properties of the graph G
-    subgraph_agent_j = get_subgraph_agent_j(assigned_arcs, warm_start, penalty)
+    subgraph_agent_j = get_subgraph_agent_j(graph, assigned_arcs, warm_start, penalty)
     # add weights as attributes
     weight_dict = get_weight_dict(graph)
     subgraph_agent_j = add_weights(subgraph_agent_j, weight_dict)
