@@ -20,6 +20,7 @@ from qiskit import QuantumCircuit, ClassicalRegister, QuantumRegister
 from qiskit import Aer, execute
 from qiskit.circuit import Parameter
 from qiskit_optimization import QuadraticProgram
+from main_maep_demand_graph import *
 
 def get_ix_i_p(subgraph_agent_j, i,p):
     num_pos = len(subgraph_agent_j.nodes)
@@ -172,16 +173,12 @@ def get_qp(subgraph_agent_j):
 
 
 def get_weight_dict(G_str):
-    # G should be the full graph
-    # hard-coded 
-    if G_str=='G_3_4_1':
-      edge_list = [(0,1),(1,2),(2,3),(3,0),(0,2),(2,0),(0,3),(1,3),(3,1),(3,2),(2,1),(1,0)]
-      weight_list = np.ones((1, len(edge_list))
-      weight_dict={}
-      for edge, weight in zip(edge_list, weight_list):
-          weight_dict[edge] = {'weight': weight}
-
-    for edge, weight in zip(edge_list, weight_list):
+    # These are mappings from edge to weight.
+    # weights exist for all edges, and we only use entries in the dictionary to get the edges whose weights we need
+    if G_str='4_2_1':
+      weights_dict=G_4_2_1.weights_dict 
+    weight_dict={}
+    for edge, weight in weights_dict.items():
         weight_dict[edge] = {'weight': weight}
     return weight_dict
     

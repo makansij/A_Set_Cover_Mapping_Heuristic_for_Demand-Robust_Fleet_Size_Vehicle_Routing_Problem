@@ -850,7 +850,6 @@ if __name__ == "__main__":
     # add weights as attributes
     weight_dict = get_weight_dict()
     subgraph_agent_j = add_weights(subgraph_agent_j, weight_dict)
-    
    
     one_arc_flag = False
     # if only one arc, then nothing to optimize 
