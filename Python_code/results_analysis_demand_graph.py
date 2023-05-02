@@ -55,6 +55,10 @@ def get_x_from_path(path, subgraph_agent_j):
 def get_top_k(counts, k):
     sorted_counts = sorted(counts.items(), key=lambda x:x[1])
     return sorted_counts[-k:]
+
+def get_last_k(counts, k):
+    sorted_counts = sorted(counts.items(), key=lambda x:x[1])
+    return sorted_counts[:k]
     
 def get_counts(G, assigned_arcs, res_sample, p, initial_path):
     optimal_theta = res_sample['x']
@@ -62,6 +66,16 @@ def get_counts(G, assigned_arcs, res_sample, p, initial_path):
     qc = get_qaoa_circuit(G, assigned_arcs, optimal_theta[:p], optimal_theta[p:], initial_path)
     counts = invert_counts(execute(qc, backend).result().get_counts())
     return  counts
+
+def get_counts_vertex_based(C, p, result)
+    ansatz = QAOAAnsatz(C, p).decompose()
+    angles = result
+    qc = ansatz.bind_parameters(angles)
+    qc.measure_all()
+    backend = Aer.get_backend('qasm_simulator')
+    counts = invert_counts(execute(qc, backend).result().get_counts())
+    return counts 
+
 
 def get_prob_feasible_soln(qc, G, counts):
     total = 0

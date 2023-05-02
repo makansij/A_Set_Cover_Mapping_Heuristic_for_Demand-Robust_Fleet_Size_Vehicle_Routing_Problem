@@ -21,6 +21,53 @@ from qiskit import Aer, execute
 from qiskit.circuit import Parameter
 from qiskit_optimization import QuadraticProgram
 
+def get_ix_i_p(subgraph_agent_j, i,p):
+    num_pos = len(subgraph_agent_j.nodes)
+    return i*(num_pos - 1) + p
+
+def get_bit_at_ix(subgraph_agent_j, bitstring, i,p):
+    ix = get_ix_i_p(subgraph_agent_j, i,p)
+    return str(bitstring[ix])
+
+def constraint_1i(subgraph_agent_j, x):
+    num_positions = len(subgraph_agent_j.nodes)
+    num_vertices = len(subgraph_agent_j.nodes)
+    running_sum = 0 
+    for i in range(num_vertices):
+        for p in range(num_positions):
+            x_i_p = get_bit_at_ix(subgraph_agent_j, x, i,p)
+            if x_i_p=='1':
+                print(i,p)
+            running_sum = running_sum + int(x_i_p)
+    return -2*running_sum
+
+def constraint_1ii(subgraph_agent_j, x):
+    num_positions = len(subgraph_agent_j.nodes)
+    num_vertices = len(subgraph_agent_j.nodes)
+    running_sum = 0 
+    for i in range(num_vertices):
+        for p in range(num_positions):
+            x_i_p = get_bit_at_ix(subgraph_agent_j, bitstring, i,p)
+            running_sum = running_sum + x_i_p
+    return -2*running_sum
+
+def vertex_based_obj(qc, subgraph_agent_j, x):
+  origin_dest=G.origin_destination_tuples[0]
+  origin=origin_dest[0]
+  dest=origin_dest[1]
+  #c1 = constraint_1i(qc, G, x)
+  #c1 = constraint_1ii(qc, G, x)
+  #c1 = constraint_2i(qc, G, x)
+  #c1 = constraint_2ii(qc, G, x)
+  qp = add_constraint_1i(qp, subgraph_agent_j, num_vertices, num_positions, penalty_1i)
+  qp = add_constraint_1ii(qp, subgraph_agent_j, num_vertices, num_positions, penalty_1ii)
+  qp = add_constraint_2i(qp, subgraph_agent_j, num_vertices, num_positions, penalty_2i)
+  qp = add_constraint_2ii(qp, subgraph_agent_j, num_vertices, num_positions, penalty_2ii)
+  H3vii = H3vii_obj(qc, G, x)
+  cost = 0 
+  return cost + G.penalty*(H3vii) #H1 + H3i + H3ii+ H3iii+ H3iv+ H3v+ H3vi+ H3vii)
+  #return cost + G.penalty*(H1 + H3i+ H3ii+ H3iii + H3iv+ H3v+ H3vi+ H3vii)
+
 
 
 def add_create_quadratic_dict(qp, num_vertices, num_positions):
@@ -65,7 +112,7 @@ def add_constraint_1ii(qp, subgraph_agent_j, num_vertices, num_positions, penalt
 
 def add_constraint_2i(qp, subgraph_agent_j, num_vertices, num_positions, penalty_2i):
     # same as 1i
-    qp = add_constraint_1i(qp, subgraph_agent_j, penalty_2i)
+    qp = add_constraint_1i(qp, subgraph_agent_j, num_vertices, num_positions, penalty_2i)
     return qp
 
 def add_constraint_2ii(qp,  subgraph_agent_j, num_vertices, num_positions, penalty_2ii):
@@ -138,6 +185,30 @@ def add_weights(subgraph_agent_j, weight_dict):
     nx.set_edge_attributes(subgraph_agent_j, weight_dict)
     return subgraph_agent_j
 
+
+def get_cost_operator(subgraph_agent_j):    
+    qp = get_qp(subgraph_agent_j)
+
+    penalty_1i = 10
+    penalty_1ii = 10
+    penalty_2i = 10
+    penalty_2ii = 10
+    penalty_3 = 10
+
+    num_positions = len(subgraph_agent_j.nodes)
+    num_vertices = len(subgraph_agent_j.nodes)
+
+    qp = add_create_quadratic_dict(qp, num_vertices, num_positions)
+    qp = add_constraint_1i(qp, subgraph_agent_j, num_vertices, num_positions, penalty_1i)
+    qp = add_constraint_1ii(qp, subgraph_agent_j, num_vertices, num_positions, penalty_1ii)
+    qp = add_constraint_2i(qp, subgraph_agent_j, num_vertices, num_positions, penalty_2i)
+    qp = add_constraint_2ii(qp, subgraph_agent_j, num_vertices, num_positions, penalty_2ii)
+    qp = add_obj_fn(qp, subgraph_agent_j, num_vertices, num_positions)
+
+    qp.minimize(quadratic=qp.quadratic_dict)
+
+    return qp.to_ising()
+
 def run_qaoa_vertex_based_agent_j(subgraph_agent_j, p, initial_path=None, maxiter=None, betas_gammas_init=None):
     # subgraph_agent_j must already have the edges, with weights added as attributes
     qp = get_qp(subgraph_agent_j)
@@ -163,5 +234,6 @@ def run_qaoa_vertex_based_agent_j(subgraph_agent_j, p, initial_path=None, maxite
     meo = MinimumEigenOptimizer(QAOA(sampler=Sampler(), optimizer=COBYLA(maxiter=maxiter), reps=p))
     result = meo.solve(qp)
     return result.min_eigen_solver_result.optimal_point 
+
 
 
