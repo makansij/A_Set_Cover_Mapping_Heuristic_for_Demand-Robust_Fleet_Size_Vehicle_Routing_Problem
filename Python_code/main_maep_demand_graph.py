@@ -37,7 +37,8 @@ import os
 G_4_2_1 = nx.DiGraph()
 G_4_2_1.add_edges_from([(0,1),(2,3)])
 G_4_2_1.edge_list = list(G_4_2_1.edges)
-G_4_2_1.weights_dict = dict(zip(G_4_2_1.edge_list, [1 for i in range(len(G_4_2_1.edge_list))]))
+#G_4_2_1.weights_dict = dict(zip(G_4_2_1.edge_list, [1 for i in range(len(G_4_2_1.edge_list))]))
+G_4_2_1.weights_dict = dict(zip(G_4_2_1.edge_list, [9, 4]))
 G_4_2_1.m = 1
 
 ### graph 3_4_1
