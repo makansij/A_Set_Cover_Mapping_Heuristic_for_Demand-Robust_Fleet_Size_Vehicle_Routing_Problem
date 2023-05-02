@@ -797,6 +797,7 @@ def get_subgraph_agent_j(agent_arcs, warm_start, penalty):
 
     # add attributes to the nodes that tell us which ctgs path they represent
     ctgs_subgraphs_dict  = get_ctgs_subgraphs_dict(agent_arcs)
+
     # get new directed subgraph for agent j
     subgraph_agent_j = nx.DiGraph()
     subgraph_nodes = list(ctgs_subgraphs_dict.keys())
@@ -804,6 +805,12 @@ def get_subgraph_agent_j(agent_arcs, warm_start, penalty):
     subgraph_agent_j.add_edges_from(itertools.permutations(subgraph_nodes, 2))
     nx.set_node_attributes(subgraph_agent_j, ctgs_subgraphs_dict, name='ctgs_subgraph')
    
+    # also set attribute 'start_end' for each node/ctgs subgraph
+    # 'start_end' are the start and end nodes in the demand graph
+    subgraph_agent_j = nx.DiGraph()
+    start_end_dict = get_start_end_dict(subgraph_agent_j)
+    nx.set_node_attributes(subgraph_agent_j, start_end_dict, name='start_end')
+
     # inherit the other attributes
     subgraph_agent_j.warm_start = warm_start
     subgraph_agent_j.penalty = penalty

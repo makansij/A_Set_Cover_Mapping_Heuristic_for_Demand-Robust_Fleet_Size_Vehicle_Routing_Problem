@@ -158,7 +158,15 @@ def add_obj_fn(qp,  subgraph_agent_j, num_vertices, num_positions):
                     curr_entry = qp.quadratic_dict[(x_i_p, x_j_next_p)]
 
                     try:
-                        w_i_j = subgraph_agent_j.edges[(i,j)]['weight']
+                        # get the start and end for each subtrail
+                        # get the *end* of node i
+                        # get the *start* of node j
+                        # start_end_i = subgraph_agent_j.nodes[i]['start_end']
+                        # start_end_j = subgraph_agent_j.nodes[j]['start_end']
+                        start = start_end_i[1]
+                        end = start_end_j[0]
+                        w_i_j = subgraph_agent_j.edges[(start,end)]['weight']
+                        #w_i_j = subgraph_agent_j.edges[(i,j)]['weight']
                     except:
                         import pdb
                         pdb.set_trace()
@@ -180,7 +188,7 @@ def get_qp(subgraph_agent_j):
 
 def get_weight_dict(G_str):
     # These are mappings from edge to weight.
-    # weights exist for all edges, and we only use entries in the dictionary to get the edges whose weights we need
+    # weights exist for all edges, and we only use entries in the dictionary corresponding to edges in the reduced graph subgraph_agent_j
 
     if G_str=='4_2_1':
       weights_dict = main_maep_demand_graph.G_4_2_1.weights_dict 
