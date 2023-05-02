@@ -32,7 +32,12 @@ import subprocess
 import os
 
 
-### Graphs
+### Demand Graphs
+### graph 4_2_1
+G_4_2_1 = nx.DiGraph()
+G_4_2_1.add_edges_from([(0,1),(2,3)])
+G_4_2_1.m=1
+
 ### graph 3_4_1
 G_3_4_1 = nx.DiGraph()
 G_3_4_1.add_nodes_from([0,1,2])
@@ -53,7 +58,7 @@ G_4_6_2 = nx.DiGraph()
 G_4_6_2.add_nodes_from([0,1,2,3])                                    
 G_4_6_2.add_edges_from([(0,1),(1,2),(2,3),(3,0),(0,2),(2,0)])        
 G_4_6_2.origin_destination_tuples=[(0,0),(0,0)]
-G_4_6_2.m=2
+G_4_6_2.m = 2
 
 
 if __name__ == "__main__":
@@ -75,6 +80,8 @@ if __name__ == "__main__":
     grid = args.grid
     vertex_based_flag = args.vertex_based
     
+    if graph=='4_2_1':
+      G = G_4_2_1
     if graph=='3_4_1':
       G = G_3_4_1
     if graph=='4_6_1':

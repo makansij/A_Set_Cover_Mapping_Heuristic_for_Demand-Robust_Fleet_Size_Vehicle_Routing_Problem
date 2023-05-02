@@ -171,11 +171,16 @@ def get_qp(subgraph_agent_j):
     return qp
 
 
-def get_weight_dict():
+def get_weight_dict(G_str):
+    # G should be the full graph
     # hard-coded 
-    edge_list = [(0,1),(1,2),(2,3),(3,0),(0,2),(2,0),(0,3),(1,3),(3,1),(3,2),(2,1),(1,0)]
-    weight_list = [10,20,4,2,23,65,3,4,5,6,90,8]
-    weight_dict={}
+    if G_str=='G_3_4_1':
+      edge_list = [(0,1),(1,2),(2,3),(3,0),(0,2),(2,0),(0,3),(1,3),(3,1),(3,2),(2,1),(1,0)]
+      weight_list = np.ones((1, len(edge_list))
+      weight_dict={}
+      for edge, weight in zip(edge_list, weight_list):
+          weight_dict[edge] = {'weight': weight}
+
     for edge, weight in zip(edge_list, weight_list):
         weight_dict[edge] = {'weight': weight}
     return weight_dict
@@ -208,6 +213,8 @@ def get_cost_operator(subgraph_agent_j):
     qp.minimize(quadratic=qp.quadratic_dict)
 
     return qp.to_ising()
+
+
 
 def run_qaoa_vertex_based_agent_j(subgraph_agent_j, p, initial_path=None, maxiter=None, betas_gammas_init=None):
     # subgraph_agent_j must already have the edges, with weights added as attributes
