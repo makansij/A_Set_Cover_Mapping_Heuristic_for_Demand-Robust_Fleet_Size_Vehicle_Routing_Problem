@@ -33,6 +33,7 @@ from qiskit import Aer, execute
 from qiskit.circuit import Parameter
 from QAOA_MAEP_0_demand_graph import *
 import QAOA_MAEP_0_demand_graph 
+import qaoa_vertex_based
 
 ## utility functions
 
@@ -88,11 +89,18 @@ def get_prob_feasible_soln(qc, G, counts):
     prob_feasible = np.float64(total_feasible)/np.float64(total)
     return prob_feasible
 
-def get_feasible_solns(qc, G, counts):
+def get_feasible_solns(subgraph_agent_j, counts):
     fible_solns=[]
+    num_positions = len(subgraph_agent_j.nodes)
+    num_vertices = len(subgraph_agent_j.nodes)
+    # create qp without objective
+    qp = qaoa_vertex_based.get_qp_wo_objective(subgraph_agent_j)
+    offset = 2*num_positions
     for item in counts.items():
-        if is_feasible_demand_graph(qc, G, item[0]):
-            fible_solns.append((item[0],item[1]))
+        x=[int(x) for x in item[0]]
+        qp_val = qp.objective.evaluate(x)
+        if qp_val == 0:
+            fible_solns.append(item)
     return fible_solns
 
 def get_weighted_avg_obj_fn_value_of_feasible_solns(qc, G, fible_solns):

@@ -29,8 +29,6 @@ from qiskit.circuit.library import PauliEvolutionGate
 from qiskit.opflow import I, Z, X
 import argparse
 
-# In[52]:
-
 from qiskit import QuantumCircuit, ClassicalRegister, QuantumRegister
 from qiskit import Aer, execute
 from qiskit.circuit import Parameter

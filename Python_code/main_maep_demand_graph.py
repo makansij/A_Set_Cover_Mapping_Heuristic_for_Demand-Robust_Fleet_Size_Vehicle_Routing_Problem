@@ -42,6 +42,15 @@ G_4_2_1.complete_graph_arcs=[(1,2),(1,3), (0,3),(0,2),(3,1),(2,1),(3,0)]
 G_4_2_1.weights_dict = dict(zip(G_4_2_1.complete_graph_arcs, [3,4,3,4, 5,2,23,6,90,4]))
 G_4_2_1.m = 1 
 
+### graph 6_3_1
+G_6_3_1 = nx.DiGraph()
+G_6_3_1.add_edges_from([(0,1), (2,3), (4,5)])                                                 
+G_6_3_1.edge_list = list(G_6_3_1.edges)
+G_6_3_1.complete_graph_arcs=[(1,2),(1,4),(3,0),(3,4),(5,2),(5,0)]              
+G_6_3_1.weights = [1,2,3,4,5,6]
+G_6_3_1.weights_dict = dict(zip(G_6_3_1.complete_graph_arcs, G_6_3_1.weights))                
+G_6_3_1.m = 1 
+
 ### graph 8_4_1
 G_8_4_1 = nx.DiGraph()
 G_8_4_1.add_edges_from([(0,1), (2,3), (4,5), (6,7)])
@@ -95,6 +104,8 @@ if __name__ == "__main__":
     
     if graph=='8_4_1':
       G = G_8_4_1
+    if graph=='6_3_1':
+      G = G_6_3_1
     if graph=='4_2_1':
       G = G_4_2_1
     if graph=='3_4_1':
@@ -170,7 +181,7 @@ if __name__ == "__main__":
       with open(slurm_file_name, 'a') as file_:
         file_.write('#!/bin/bash\n')
         file_.write('#SBATCH --ntasks=1\n')
-        file_.write('#SBATCH --mem-per-cpu=200G\n')
+        file_.write('#SBATCH --mem-per-cpu=100G\n')
         file_.write('#SBATCH --cpus-per-task=1\n')
         file_.write('#SBATCH --time=48:00:00\n')
         file_.write('#SBATCH --partition=epyc-64\n')

@@ -48,27 +48,35 @@ def constraint_1ii(subgraph_agent_j, x):
     running_sum = 0 
     for i in range(num_vertices):
         for p in range(num_positions):
+            for q in range(num_positions):
+               x_i_p = get_bit_at_ix(subgraph_agent_j, bitstring, i, p)
+               x_i_q = get_bit_at_ix(subgraph_agent_j, bitstring, i, q)
+               running_sum = running_sum + x_i_p*x_i_q
+    return running_sum
+
+def constraint_2i(subgraph_agent_j, x):
+    c_1i=constraint_1i(subgraph_agent_j, x)
+    return -2*c_1i
+
+def constraint_2ii(subgraph_agent_j, x):
+    num_positions = len(subgraph_agent_j.nodes)
+    num_vertices = len(subgraph_agent_j.nodes)
+    running_sum = 0 
+    for i in range(num_vertices):
+        for p in range(num_positions):
             x_i_p = get_bit_at_ix(subgraph_agent_j, bitstring, i,p)
             running_sum = running_sum + x_i_p
     return -2*running_sum
 
-def vertex_based_obj(qc, subgraph_agent_j, x):
-  origin_dest=G.origin_destination_tuples[0]
-  origin=origin_dest[0]
-  dest=origin_dest[1]
-  #c1 = constraint_1i(qc, G, x)
-  #c1 = constraint_1ii(qc, G, x)
-  #c1 = constraint_2i(qc, G, x)
-  #c1 = constraint_2ii(qc, G, x)
-  qp = add_constraint_1i(qp, subgraph_agent_j, num_vertices, num_positions, penalty_1i)
-  qp = add_constraint_1ii(qp, subgraph_agent_j, num_vertices, num_positions, penalty_1ii)
-  qp = add_constraint_2i(qp, subgraph_agent_j, num_vertices, num_positions, penalty_2i)
-  qp = add_constraint_2ii(qp, subgraph_agent_j, num_vertices, num_positions, penalty_2ii)
-  H3vii = H3vii_obj(qc, G, x)
-  cost = 0 
-  return cost + G.penalty*(H3vii) #H1 + H3i + H3ii+ H3iii+ H3iv+ H3v+ H3vi+ H3vii)
-  #return cost + G.penalty*(H1 + H3i+ H3ii+ H3iii + H3iv+ H3v+ H3vi+ H3vii)
-
+def is_feasible_vertex_based(qc, subgraph_agent_j, x):
+  c1i = constraint_1i(qc, G, x)
+  c1ii = constraint_1ii(qc, G, x)
+  c2i = constraint_2i(qc, G, x)
+  c2ii = constraint_2ii(qc, G, x)
+  total=c1i + c1ii+ c2i +c2ii
+  if total==0:
+    return True
+  return False
 
 
 def add_create_quadratic_dict(qp, num_vertices, num_positions):
@@ -117,14 +125,40 @@ def add_constraint_2i(qp, subgraph_agent_j, num_vertices, num_positions, penalty
     return qp
 
 def add_constraint_2ii(qp,  subgraph_agent_j, num_vertices, num_positions, penalty_2ii):
+    import copy
     for p in range(num_positions):
+        running_sum = 0
         for i in range(num_vertices):
             for j in range(num_vertices):
                 x_i_p = "x_{}_{}".format(i,p)
                 x_j_p = "x_{}_{}".format(j,p)
-                curr_entry = qp.quadratic_dict[(x_i_p, x_j_p)]
+                curr_entry = copy.deepcopy(qp.quadratic_dict[(x_i_p, x_j_p)])
                 qp.quadratic_dict[(x_i_p, x_j_p)]= curr_entry + penalty_2ii
+                running_sum = running_sum + (curr_entry + penalty_2ii)
     return qp
+
+#def add_constraint_2ii(qp,  subgraph_agent_j, num_vertices, num_positions, penalty_2ii):
+#    import copy
+#    #for p in range(num_positions):
+#    p=0
+#    running_sum = 0
+#    for i in range(num_vertices):
+#        for j in range(num_vertices):
+#            if all([i==0, j==1]):
+#              import pdb
+#              pdb.set_trace()
+#            x_i_p = "x_{}_{}".format(i,p)
+#            x_j_p = "x_{}_{}".format(j,p)
+#            curr_entry = copy.deepcopy(qp.quadratic_dict[(x_i_p, x_j_p)])
+#            print("i ,j is ", i,j, ' and was updated to be ', curr_entry + penalty_2ii)
+#            qp.quadratic_dict[(x_i_p, x_j_p)]= curr_entry + penalty_2ii
+#            running_sum = running_sum + (curr_entry + penalty_2ii)
+#    if running_sum!=1:
+#      print('running sum = ', running_sum)
+#      print('index is p=', p)
+#      import pdb
+#      pdb.set_trace()
+#    return qp
 
 def add_constraint_3(qp,  subgraph_agent_j, num_vertices, num_positions, penalty_3):
     for i in range(num_vertices):
@@ -166,12 +200,13 @@ def get_qp(subgraph_agent_j):
         for p in range(num_positions):
             qp.binary_var("x_{}_{}".format(i,p))
 
+    penalty = subgraph_agent_j.penalty
 
-    penalty_1i = 10
-    penalty_1ii = 10
-    penalty_2i = 10
-    penalty_2ii = 10
-    penalty_3 = 10
+    penalty_1i = penalty
+    penalty_1ii = penalty
+    penalty_2i = penalty
+    penalty_2ii = penalty
+    penalty_3 = penalty
 
     num_positions = len(subgraph_agent_j.nodes)
     num_vertices = len(subgraph_agent_j.nodes)
@@ -187,14 +222,47 @@ def get_qp(subgraph_agent_j):
 
     return qp
 
+def get_qp_wo_objective(subgraph_agent_j):
+    qp = QuadraticProgram()
+
+    # add binary variables to the problem (this doesn't return anything)
+    num_positions = len(subgraph_agent_j.nodes)
+    num_vertices = len(subgraph_agent_j.nodes)
+    for i in range(num_vertices):
+        for p in range(num_positions):
+            qp.binary_var("x_{}_{}".format(i,p))
+
+    penalty = 0
+
+    penalty_1i = penalty
+    penalty_1ii = penalty
+    penalty_2i = penalty
+    penalty_2ii = penalty
+    penalty_3 = penalty
+
+    num_positions = len(subgraph_agent_j.nodes)
+    num_vertices = len(subgraph_agent_j.nodes)
+
+    qp = add_create_quadratic_dict(qp, num_vertices, num_positions)
+    qp = add_constraint_1i(qp, subgraph_agent_j, num_vertices, num_positions, penalty_1i)
+    qp = add_constraint_1ii(qp, subgraph_agent_j, num_vertices, num_positions, penalty_1ii)
+    qp = add_constraint_2i(qp, subgraph_agent_j, num_vertices, num_positions, penalty_2i)
+    qp = add_constraint_2ii(qp, subgraph_agent_j, num_vertices, num_positions, penalty_2ii)
+
+    qp.minimize(quadratic=qp.quadratic_dict)
+
+    return qp
+
 def get_weight_dict(G_str):
     # These are mappings from edge to weight.
-    # weights exist for all edges, and we only use entries in the dictionary corresponding to edges in the reduced graph subgraph_agent_j
+    # weights exist for all edges, but we only use entries in the dictionary corresponding to edges in the reduced graph subgraph_agent_j
 
     if G_str=='4_2_1':
       weights_dict = main_maep_demand_graph.G_4_2_1.weights_dict 
     if G_str=='8_4_1':
       weights_dict = main_maep_demand_graph.G_8_4_1.weights_dict 
+    if G_str=='6_3_1':
+      weights_dict = main_maep_demand_graph.G_6_3_1.weights_dict 
     return weights_dict
 
 
