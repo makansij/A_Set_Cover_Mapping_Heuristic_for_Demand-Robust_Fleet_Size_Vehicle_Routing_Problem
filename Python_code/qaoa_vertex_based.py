@@ -22,12 +22,6 @@ from qiskit.circuit import Parameter
 from qiskit_optimization import QuadraticProgram
 import main_maep_demand_graph 
 
-global G_4_2_1
-global G_3_4_1
-global G_4_6_1
-global G_4_6_2
-
-
 def get_ix_i_p(subgraph_agent_j, i,p):
     num_pos = len(subgraph_agent_j.nodes)
     return i*(num_pos - 1) + p
@@ -157,19 +151,7 @@ def add_obj_fn(qp,  subgraph_agent_j, num_vertices, num_positions):
                     x_j_next_p = "x_{}_{}".format(j,p+1)
                     curr_entry = qp.quadratic_dict[(x_i_p, x_j_next_p)]
 
-                    try:
-                        # get the start and end for each subtrail
-                        # get the *end* of node i
-                        # get the *start* of node j
-                        start_end_i = subgraph_agent_j.nodes[i]['start_end']
-                        start_end_j = subgraph_agent_j.nodes[j]['start_end']
-                        start = start_end_i[1]
-                        end = start_end_j[0]
-                        w_i_j = subgraph_agent_j.edges[(start,end)]['weight']
-                        #w_i_j = subgraph_agent_j.edges[(i,j)]['weight']
-                    except:
-                        import pdb
-                        pdb.set_trace()
+                    w_i_j = subgraph_agent_j.edges[(i,j)]['weight']
                     qp.quadratic_dict[(x_i_p, x_j_next_p)]= curr_entry + (w_i_j)
     return qp
 
@@ -183,6 +165,26 @@ def get_qp(subgraph_agent_j):
     for i in range(num_vertices):
         for p in range(num_positions):
             qp.binary_var("x_{}_{}".format(i,p))
+
+
+    penalty_1i = 10
+    penalty_1ii = 10
+    penalty_2i = 10
+    penalty_2ii = 10
+    penalty_3 = 10
+
+    num_positions = len(subgraph_agent_j.nodes)
+    num_vertices = len(subgraph_agent_j.nodes)
+
+    qp = add_create_quadratic_dict(qp, num_vertices, num_positions)
+    qp = add_constraint_1i(qp, subgraph_agent_j, num_vertices, num_positions, penalty_1i)
+    qp = add_constraint_1ii(qp, subgraph_agent_j, num_vertices, num_positions, penalty_1ii)
+    qp = add_constraint_2i(qp, subgraph_agent_j, num_vertices, num_positions, penalty_2i)
+    qp = add_constraint_2ii(qp, subgraph_agent_j, num_vertices, num_positions, penalty_2ii)
+    qp = add_obj_fn(qp, subgraph_agent_j, num_vertices, num_positions)
+
+    qp.minimize(quadratic=qp.quadratic_dict)
+
     return qp
 
 def get_weight_dict(G_str):
@@ -191,23 +193,18 @@ def get_weight_dict(G_str):
 
     if G_str=='4_2_1':
       weights_dict = main_maep_demand_graph.G_4_2_1.weights_dict 
+    if G_str=='8_4_1':
+      weights_dict = main_maep_demand_graph.G_8_4_1.weights_dict 
     return weights_dict
 
-#    weight_dict={}
-#    for edge, weight in weights_dict.items():
-#        weight_dict[edge] = {'weight': weight}
-#    return weight_dict
-    
 
-def add_weights(subgraph_agent_j, weight_dict):
+def add_weights(subgraph_agent_j, weights_dict):
     # for each combination of two ctgs_subgraphs/nodes in subgraph_agent_j, 
     # get start_end
     # get the weight for arc from  end1 to start2, update the weight dict: (node1,node2):
     # get the weight for arc from  end2 to start1
-    import pdb
-    pdb.set_trace()
     weight_attr_dict={}
-    combos = combinations(list(subgraph_agent_j.nodes), 2)
+    combos = itertools.combinations(list(subgraph_agent_j.nodes), 2)
     for ix, pair in enumerate(combos):
        node1 = pair[0]
        node2 = pair[1]
@@ -233,50 +230,12 @@ def add_weights(subgraph_agent_j, weight_dict):
 def get_cost_operator(subgraph_agent_j):    
     qp = get_qp(subgraph_agent_j)
 
-    penalty_1i = 10
-    penalty_1ii = 10
-    penalty_2i = 10
-    penalty_2ii = 10
-    penalty_3 = 10
-
-    num_positions = len(subgraph_agent_j.nodes)
-    num_vertices = len(subgraph_agent_j.nodes)
-
-    qp = add_create_quadratic_dict(qp, num_vertices, num_positions)
-    qp = add_constraint_1i(qp, subgraph_agent_j, num_vertices, num_positions, penalty_1i)
-    qp = add_constraint_1ii(qp, subgraph_agent_j, num_vertices, num_positions, penalty_1ii)
-    qp = add_constraint_2i(qp, subgraph_agent_j, num_vertices, num_positions, penalty_2i)
-    qp = add_constraint_2ii(qp, subgraph_agent_j, num_vertices, num_positions, penalty_2ii)
-    qp = add_obj_fn(qp, subgraph_agent_j, num_vertices, num_positions)
-
-    qp.minimize(quadratic=qp.quadratic_dict)
-
     return qp.to_ising()
-
-
 
 def run_qaoa_vertex_based_agent_j(subgraph_agent_j, p, initial_path=None, maxiter=None, betas_gammas_init=None):
     # subgraph_agent_j must already have the edges, with weights added as attributes
     qp = get_qp(subgraph_agent_j)
 
-    penalty_1i = 10
-    penalty_1ii = 10
-    penalty_2i = 10
-    penalty_2ii = 10
-    penalty_3 = 10
-
-    num_positions = len(subgraph_agent_j.nodes)
-    num_vertices = len(subgraph_agent_j.nodes)
-
-    qp = add_create_quadratic_dict(qp, num_vertices, num_positions)
-    qp = add_constraint_1i(qp, subgraph_agent_j, num_vertices, num_positions, penalty_1i)
-    qp = add_constraint_1ii(qp, subgraph_agent_j, num_vertices, num_positions, penalty_1ii)
-    qp = add_constraint_2i(qp, subgraph_agent_j, num_vertices, num_positions, penalty_2i)
-    qp = add_constraint_2ii(qp, subgraph_agent_j, num_vertices, num_positions, penalty_2ii)
-    qp = add_obj_fn(qp, subgraph_agent_j, num_vertices, num_positions)
-
-    qp.minimize(quadratic=qp.quadratic_dict)
-    
     meo = MinimumEigenOptimizer(QAOA(sampler=Sampler(), optimizer=COBYLA(maxiter=maxiter), reps=p))
     result = meo.solve(qp)
     return result.min_eigen_solver_result.optimal_point 

@@ -819,8 +819,8 @@ def get_subgraph_agent_j(graph, agent_arcs, warm_start, penalty):
     nx.set_node_attributes(subgraph_agent_j, start_end_dict, name='start_end')
 
     # add the weights to the arcs:
-    weight_dict = get_weight_dict(graph)
-    subgraph_agent_j = add_weights(subgraph_agent_j, weight_dict)
+    weights_dict = get_weight_dict(graph)
+    subgraph_agent_j = add_weights(subgraph_agent_j, weights_dict)
 
     # inherit the other attributes
     subgraph_agent_j.warm_start = warm_start
@@ -850,6 +850,8 @@ if __name__ == "__main__":
     vertex_based_flag = args.vertex_based
 
     # get the **full graph** which is the scenario we're running this for
+    if graph=='8_4_1':
+      G = G_8_4_1
     if graph=='4_2_1':
       G = G_4_2_1
     if graph=='3_4_1':

@@ -30,20 +30,26 @@ from qiskit.circuit import Parameter
 import argparse
 import subprocess
 import os
-
+import random
+random.seed(0)
 
 ### Demand Graphs 
 ### graph 4_2_1
 G_4_2_1 = nx.DiGraph()
 G_4_2_1.add_edges_from([(0,1), (2,3)])
 G_4_2_1.edge_list = list(G_4_2_1.edges)
-# the weights_dict can contain arcs from the complete graph, and they'll be added later
-#G_4_2_1.weights_dict = dict(zip(G_4_2_1.edge_list, [1 for i in range(len(G_4_2_1.edge_list))]))
-complete_graph_arcs=[(1,2),(1,3), (0,3),(0,2),(3,1),(2,1),(3,0)]
-#G.c=5
-#G_4_2_1.weights_dict = dict(zip(complete_graph_arcs, [G.c]*len(complete_graph_arcs)))
-G_4_2_1.weights_dict = dict(zip(complete_graph_arcs, [3,4,3,4,5,2,23,6,90,4]))
-G_4_2_1.m = 1
+G_4_2_1.complete_graph_arcs=[(1,2),(1,3), (0,3),(0,2),(3,1),(2,1),(3,0)]
+G_4_2_1.weights_dict = dict(zip(G_4_2_1.complete_graph_arcs, [3,4,3,4, 5,2,23,6,90,4]))
+G_4_2_1.m = 1 
+
+### graph 8_4_1
+G_8_4_1 = nx.DiGraph()
+G_8_4_1.add_edges_from([(0,1), (2,3), (4,5), (6,7)])
+G_8_4_1.edge_list = list(G_4_2_1.edges)
+G_8_4_1.complete_graph_arcs=list(itertools.permutations(list(G_8_4_1.nodes), 2))
+G_8_4_1.weights = [random.randint(1, 10) for p in range(0, len(G_8_4_1.complete_graph_arcs))]
+G_8_4_1.weights_dict = dict(zip(G_8_4_1.complete_graph_arcs, G_8_4_1.weights))
+G_8_4_1.m = 1
 
 ### graph 3_4_1
 G_3_4_1 = nx.DiGraph()
@@ -87,6 +93,8 @@ if __name__ == "__main__":
     grid = args.grid
     vertex_based_flag = args.vertex_based
     
+    if graph=='8_4_1':
+      G = G_8_4_1
     if graph=='4_2_1':
       G = G_4_2_1
     if graph=='3_4_1':
@@ -164,8 +172,8 @@ if __name__ == "__main__":
         file_.write('#SBATCH --ntasks=1\n')
         file_.write('#SBATCH --mem-per-cpu=200G\n')
         file_.write('#SBATCH --cpus-per-task=1\n')
-        file_.write('#SBATCH --time=168:00:00\n')
-        file_.write('#SBATCH --partition=oneweek\n')
+        file_.write('#SBATCH --time=48:00:00\n')
+        file_.write('#SBATCH --partition=epyc-64\n')
         file_.write('#SBATCH --job-name='+job_name+'\n')
         file_.write('module purge\n')
         file_.write('eval "$(conda shell.bash hook)"\n')

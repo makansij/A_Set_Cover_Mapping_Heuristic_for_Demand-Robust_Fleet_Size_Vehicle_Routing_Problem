@@ -27,11 +27,12 @@ from qiskit.circuit import QuantumCircuit
 from qiskit.circuit.library import PauliEvolutionGate
 from qiskit.opflow import I, Z, X
 
-
+from qiskit.algorithms.minimum_eigen_solvers.qaoa import QAOAAnsatz
 from qiskit import QuantumCircuit, ClassicalRegister, QuantumRegister
 from qiskit import Aer, execute
 from qiskit.circuit import Parameter
 from QAOA_MAEP_0_demand_graph import *
+import QAOA_MAEP_0_demand_graph 
 
 ## utility functions
 
@@ -73,7 +74,7 @@ def get_counts_vertex_based(C, p, result):
     qc = ansatz.bind_parameters(angles)
     qc.measure_all()
     backend = Aer.get_backend('qasm_simulator')
-    counts = invert_counts(execute(qc, backend).result().get_counts())
+    counts = QAOA_MAEP_0_demand_graph.invert_counts(execute(qc, backend).result().get_counts())
     return counts 
 
 
