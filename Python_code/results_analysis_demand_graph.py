@@ -99,9 +99,28 @@ def get_feasible_solns(subgraph_agent_j, counts):
     for item in counts.items():
         x=[int(x) for x in item[0]]
         qp_val = qp.objective.evaluate(x)
-        if qp_val == 0:
+        test_val = qp_val+offset
+        if test_val == 0:
             fible_solns.append(item)
     return fible_solns
+
+def is_feasible(subgraph_agent_j, bitstring):
+    fible_solns=[]
+    num_positions = len(subgraph_agent_j.nodes)
+    num_vertices = len(subgraph_agent_j.nodes)
+    # create qp without objective
+    qp = qaoa_vertex_based.get_qp_wo_objective(subgraph_agent_j)
+    offset = 2*num_positions
+    x=[int(x) for x in bitstring]
+    qp_val = qp.objective.evaluate(x)
+    test_val = qp_val + offset
+    if test_val == 0:
+        return True
+    return False
+
+
+
+
 
 def get_weighted_avg_obj_fn_value_of_feasible_solns(qc, G, fible_solns):
     # weighted by the counts

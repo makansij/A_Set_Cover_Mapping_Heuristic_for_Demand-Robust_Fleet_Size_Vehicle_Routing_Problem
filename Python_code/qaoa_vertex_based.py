@@ -137,28 +137,6 @@ def add_constraint_2ii(qp,  subgraph_agent_j, num_vertices, num_positions, penal
                 running_sum = running_sum + (curr_entry + penalty_2ii)
     return qp
 
-#def add_constraint_2ii(qp,  subgraph_agent_j, num_vertices, num_positions, penalty_2ii):
-#    import copy
-#    #for p in range(num_positions):
-#    p=0
-#    running_sum = 0
-#    for i in range(num_vertices):
-#        for j in range(num_vertices):
-#            if all([i==0, j==1]):
-#              import pdb
-#              pdb.set_trace()
-#            x_i_p = "x_{}_{}".format(i,p)
-#            x_j_p = "x_{}_{}".format(j,p)
-#            curr_entry = copy.deepcopy(qp.quadratic_dict[(x_i_p, x_j_p)])
-#            print("i ,j is ", i,j, ' and was updated to be ', curr_entry + penalty_2ii)
-#            qp.quadratic_dict[(x_i_p, x_j_p)]= curr_entry + penalty_2ii
-#            running_sum = running_sum + (curr_entry + penalty_2ii)
-#    if running_sum!=1:
-#      print('running sum = ', running_sum)
-#      print('index is p=', p)
-#      import pdb
-#      pdb.set_trace()
-#    return qp
 
 def add_constraint_3(qp,  subgraph_agent_j, num_vertices, num_positions, penalty_3):
     for i in range(num_vertices):
@@ -206,7 +184,6 @@ def get_qp(subgraph_agent_j):
     penalty_1ii = penalty
     penalty_2i = penalty
     penalty_2ii = penalty
-    penalty_3 = penalty
 
     num_positions = len(subgraph_agent_j.nodes)
     num_vertices = len(subgraph_agent_j.nodes)
@@ -232,7 +209,7 @@ def get_qp_wo_objective(subgraph_agent_j):
         for p in range(num_positions):
             qp.binary_var("x_{}_{}".format(i,p))
 
-    penalty = 0
+    penalty = 1
 
     penalty_1i = penalty
     penalty_1ii = penalty
