@@ -34,6 +34,25 @@ import random
 random.seed(0)
 
 ### Demand Graphs 
+
+### graph 16_8_1
+G_16_8_1 = nx.DiGraph()
+G_16_8_1.add_edges_from([(0,1), (2,3), (4,5), (6,7), (8,9),(10,11),(12,13),(14,15)])
+G_16_8_1.demand_arcs = list(G_16_8_1.edges)
+complete_graph_arcs=list(itertools.permutations(list(G_16_8_1.nodes),2))
+# Notice that we have weights for *MORE* arcs than there are in the demand graph.
+# These weights are for the arcs in the *complete* graph connecting the nodes in the demand graph.
+weights_dictionary={}
+for arc in complete_graph_arcs:
+    if arc in G_16_8_1.demand_arcs:
+        weights_dictionary[arc]=1
+    else:
+        weights_dictionary[arc]=2
+G_16_8_1.weights_dict = weights_dictionary
+G_16_8_1.m = 1
+nx.draw(G_16_8_1, with_labels=True)
+
+
 ### graph 4_2_1
 G_4_2_1 = nx.DiGraph()
 G_4_2_1.add_edges_from([(0,1), (2,3)])
