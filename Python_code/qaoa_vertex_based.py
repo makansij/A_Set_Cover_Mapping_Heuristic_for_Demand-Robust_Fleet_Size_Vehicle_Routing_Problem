@@ -10,10 +10,11 @@ import cloudpickle
 from results_analysis_demand_graph import *
 
 from qiskit_optimization.algorithms import MinimumEigenOptimizer
+#from qiskit.algorithms.minimum_eigensolvers import QAOA
 
 # from qiskit_aer import Aer
 from qiskit.algorithms.minimum_eigensolvers import QAOA
-from qiskit.algorithms.optimizers import COBYLA
+from qiskit.algorithms.optimizers import COBYLA, NELDER_MEAD
 from qiskit.primitives import Sampler
 
 from qiskit import QuantumCircuit, ClassicalRegister, QuantumRegister
@@ -56,7 +57,7 @@ def constraint_1ii(subgraph_agent_j, x):
 
 def constraint_2i(subgraph_agent_j, x):
     c_1i=constraint_1i(subgraph_agent_j, x)
-    return -2*c_1i
+    return c_1i
 
 def constraint_2ii(subgraph_agent_j, x):
     num_positions = len(subgraph_agent_j.nodes)
@@ -281,9 +282,8 @@ def run_qaoa_vertex_based_agent_j(subgraph_agent_j, p, initial_path=None, maxite
     # subgraph_agent_j must already have the edges, with weights added as attributes
     qp = get_qp(subgraph_agent_j)
 
-    meo = MinimumEigenOptimizer(QAOA(sampler=Sampler(), optimizer=COBYLA(maxiter=maxiter), reps=p))
+    meo = MinimumEigenOptimizer(QAOA(sampler=Sampler(), optimizer=NELDER_MEAD(maxiter=maxiter), reps=p))
     result = meo.solve(qp)
     return result.min_eigen_solver_result.optimal_point 
-
 
 

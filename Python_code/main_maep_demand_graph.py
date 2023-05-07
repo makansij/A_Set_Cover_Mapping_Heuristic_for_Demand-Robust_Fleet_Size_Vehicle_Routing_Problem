@@ -50,7 +50,6 @@ for arc in complete_graph_arcs:
         weights_dictionary[arc]=2
 G_16_8_1.weights_dict = weights_dictionary
 G_16_8_1.m = 1
-nx.draw(G_16_8_1, with_labels=True)
 
 
 ### graph 4_2_1
@@ -113,6 +112,7 @@ if __name__ == "__main__":
     parser.add_argument('--p', type=int, default=1, help=' circuit depth ')
     parser.add_argument('--grid', action=argparse.BooleanOptionalAction)
     parser.add_argument('--vertex_based', action=argparse.BooleanOptionalAction)
+    parser.add_argument('--optimizer', type=str, default='NELDER_MEAD', help='which optimizer? ')
    
     args = parser.parse_args()
     warm_start = args.warm_start
@@ -121,6 +121,7 @@ if __name__ == "__main__":
     p = args.p
     grid = args.grid
     vertex_based_flag = args.vertex_based
+    optimizer = args.optimizer
     
     if graph=='8_4_1':
       G = G_8_4_1
@@ -169,6 +170,7 @@ if __name__ == "__main__":
       else:
          vertex_based_string = '--no-vertex_based'
          
+
       penalty_string = ' --penalty ' + str(penalty)
       p_string = ' --p ' + str(p)
       agent_ix_string = ' --agent_ix ' + str(j)

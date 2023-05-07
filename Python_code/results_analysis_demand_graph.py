@@ -119,9 +119,6 @@ def is_feasible(subgraph_agent_j, bitstring):
     return False
 
 
-
-
-
 def get_weighted_avg_obj_fn_value_of_feasible_solns(qc, G, fible_solns):
     # weighted by the counts
     num = 0

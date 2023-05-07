@@ -801,7 +801,6 @@ def get_ctgs_subgraphs_dict(agent_arcs):
 #    return start_end_dict
 
 def get_subgraph_agent_j(graph, agent_arcs, warm_start, penalty):
-
     # add attributes to the nodes that tell us which ctgs path they represent
     ctgs_subgraphs_dict, start_end_dict = get_ctgs_subgraphs_dict(agent_arcs)
 
