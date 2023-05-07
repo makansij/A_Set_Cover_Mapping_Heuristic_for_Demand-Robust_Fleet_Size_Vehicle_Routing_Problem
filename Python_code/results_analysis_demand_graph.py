@@ -108,11 +108,9 @@ def is_feasible(subgraph_agent_j, bitstring):
     num_vertices = len(subgraph_agent_j.nodes)
     # create qp without objective
     qp = qaoa_vertex_based.get_qp_wo_objective(subgraph_agent_j)
-    offset = 2*num_positions
     x=[int(x) for x in bitstring]
     qp_val = qp.objective.evaluate(x)
-    test_val = qp_val + offset
-    if test_val == 0:
+    if qp_val == 0:
         return True
     return False
 
