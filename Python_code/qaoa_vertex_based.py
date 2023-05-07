@@ -86,72 +86,50 @@ def add_create_quadratic_dict(qp, num_vertices, num_positions):
         for p in range(num_positions):
             for i_2 in range(num_vertices):
                 for p_2 in range(num_positions):
-                    qp.quadratic_dict[("x_{}_{}".format(i,p), "x_{}_{}".format(i_2,p_2))]=0
-    return qp
-    
-
-def get_origin_dest_variables(qp, subgraph_agent_j):
-    origin = subgraph_agent_j.origin_destination_tuples[0][0]
-    dest = subgraph_agent_j.origin_destination_tuples[0][1]
-    num_positions = len(subgraph_agent_j.nodes)
-    return 'x_'+str(origin)+'_0', 'x_'+str(dest)+'_'+str(num_positions-1)
-
-def add_constraint_1(qp, subgraph_agent_j, penalty_1):            
-    origin_str, dest_str = get_origin_dest_variables(qp, subgraph_agent_j)
-    qp.quadratic_dict[(origin_str, origin_str)] = -1*penalty_1
-    qp.quadratic_dict[(dest_str, dest_str)] = -1*penalty_1
+                    qp.quadratic_dict[("x_{}_{}".format(i, p), "x_{}_{}".format(i_2, p_2))]=0
     return qp
 
-def add_constraint_1i(qp, subgraph_agent_j, num_vertices, num_positions, penalty_1i):            
+def add_create_linear_dict(qp, num_vertices, num_positions):
+    qp.linear_dict={}
+    for i in range(num_vertices):
+        for p in range(num_positions):
+                qp.linear_dict["x_{}_{}".format(i, p)] = 0
+    return qp
+
+
+def add_constraint_1i(qp, subgraph_agent_j, num_vertices, num_positions, penalty_1i):
     for i in range(num_vertices):
         for p in range(num_positions):
             x_i_p = "x_{}_{}".format(i,p)
-            curr_entry = qp.quadratic_dict[(x_i_p, x_i_p)]
-            qp.quadratic_dict[(x_i_p, x_i_p)]= curr_entry - 2*penalty_1i
+            curr_entry = qp.linear_dict[x_i_p]                                               
+            qp.linear_dict[x_i_p] = curr_entry - 2*penalty_1i
     return qp
-
+      
 def add_constraint_1ii(qp, subgraph_agent_j, num_vertices, num_positions, penalty_1ii):
     for i in range(num_vertices):
         for p in range(num_positions):
             for q in range(num_positions):
                 x_i_p = "x_{}_{}".format(i,p)
-                x_i_q = "x_{}_{}".format(i,q)
+                x_i_q = "x_{}_{}".format(i,q)                                                            
                 curr_entry = qp.quadratic_dict[(x_i_p, x_i_q)]
-                qp.quadratic_dict[(x_i_p, x_i_q)]= curr_entry + 1*penalty_1ii
+                qp.quadratic_dict[(x_i_p, x_i_q)]= curr_entry + 1*penalty_1ii                            
     return qp
-
-def add_constraint_2i(qp, subgraph_agent_j, num_vertices, num_positions, penalty_2i):
+        
+def add_constraint_2i(qp, subgraph_agent_j, num_vertices, num_positions, penalty_2i):                    
     # same as 1i
-    qp = add_constraint_1i(qp, subgraph_agent_j, num_vertices, num_positions, penalty_2i)
+    qp = add_constraint_1i(qp, subgraph_agent_j, num_vertices, num_positions, penalty_2i)                
     return qp
-
-def add_constraint_2ii(qp,  subgraph_agent_j, num_vertices, num_positions, penalty_2ii):
-    import copy
-    for p in range(num_positions):
-        running_sum = 0
-        for i in range(num_vertices):
+        
+def add_constraint_2ii(qp,  subgraph_agent_j, num_vertices, num_positions, penalty_2ii):             
+    for p in range(num_positions):   
+        for i in range(num_vertices):                                                                
             for j in range(num_vertices):
                 x_i_p = "x_{}_{}".format(i,p)
                 x_j_p = "x_{}_{}".format(j,p)
-                curr_entry = copy.deepcopy(qp.quadratic_dict[(x_i_p, x_j_p)])
-                qp.quadratic_dict[(x_i_p, x_j_p)]= curr_entry + penalty_2ii
-                running_sum = running_sum + (curr_entry + penalty_2ii)
-    return qp
-
-
-def add_constraint_3(qp,  subgraph_agent_j, num_vertices, num_positions, penalty_3):
-    for i in range(num_vertices):
-        for p in range(num_positions):
-            for q in range(num_positions):
-                if p==q:
-                    continue            
-                else:
-                    x_i_p = "x_{}_{}".format(i,p)
-                    x_i_q = "x_{}_{}".format(i,q)
-                    curr_entry = qp.quadratic_dict[(x_i_p, x_i_q)]
-                    qp.quadratic_dict[(x_i_p, x_i_q)]= curr_entry + 1*penalty_3
-    return qp
-
+                curr_entry = qp.quadratic_dict[(x_i_p, x_j_p)]
+                qp.quadratic_dict[(x_i_p, x_j_p)]= curr_entry + penalty_2ii             
+    return qp                                                                                            
+        
 
 def add_obj_fn(qp,  subgraph_agent_j, num_vertices, num_positions):
     for p in range(num_positions-1):
@@ -165,7 +143,7 @@ def add_obj_fn(qp,  subgraph_agent_j, num_vertices, num_positions):
                     curr_entry = qp.quadratic_dict[(x_i_p, x_j_next_p)]
 
                     w_i_j = subgraph_agent_j.edges[(i,j)]['weight']
-                    qp.quadratic_dict[(x_i_p, x_j_next_p)]= curr_entry + (w_i_j)
+                    qp.quadratic_dict[(x_i_p, x_j_next_p)]= curr_entry + w_i_j
     return qp
 
 
@@ -190,13 +168,15 @@ def get_qp(subgraph_agent_j):
     num_vertices = len(subgraph_agent_j.nodes)
 
     qp = add_create_quadratic_dict(qp, num_vertices, num_positions)
+    qp = add_create_linear_dict(qp, num_vertices, num_positions)
+    
     qp = add_constraint_1i(qp, subgraph_agent_j, num_vertices, num_positions, penalty_1i)
     qp = add_constraint_1ii(qp, subgraph_agent_j, num_vertices, num_positions, penalty_1ii)
     qp = add_constraint_2i(qp, subgraph_agent_j, num_vertices, num_positions, penalty_2i)
     qp = add_constraint_2ii(qp, subgraph_agent_j, num_vertices, num_positions, penalty_2ii)
     qp = add_obj_fn(qp, subgraph_agent_j, num_vertices, num_positions)
 
-    qp.minimize(quadratic=qp.quadratic_dict)
+    qp.minimize(quadratic=qp.quadratic_dict, linear=qp.linear_dict)
 
     return qp
 
@@ -210,24 +190,25 @@ def get_qp_wo_objective(subgraph_agent_j):
         for p in range(num_positions):
             qp.binary_var("x_{}_{}".format(i,p))
 
-    penalty = 1
+    penalty = subgraph_agent_j.penalty
 
     penalty_1i = penalty
     penalty_1ii = penalty
     penalty_2i = penalty
     penalty_2ii = penalty
-    penalty_3 = penalty
 
     num_positions = len(subgraph_agent_j.nodes)
     num_vertices = len(subgraph_agent_j.nodes)
 
     qp = add_create_quadratic_dict(qp, num_vertices, num_positions)
+    qp = add_create_linear_dict(qp, num_vertices, num_positions)
+    
     qp = add_constraint_1i(qp, subgraph_agent_j, num_vertices, num_positions, penalty_1i)
     qp = add_constraint_1ii(qp, subgraph_agent_j, num_vertices, num_positions, penalty_1ii)
     qp = add_constraint_2i(qp, subgraph_agent_j, num_vertices, num_positions, penalty_2i)
     qp = add_constraint_2ii(qp, subgraph_agent_j, num_vertices, num_positions, penalty_2ii)
 
-    qp.minimize(quadratic=qp.quadratic_dict)
+    qp.minimize(quadratic=qp.quadratic_dict, linear=qp.linear_dict)
 
     return qp
 
