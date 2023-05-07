@@ -95,12 +95,10 @@ def get_feasible_solns(subgraph_agent_j, counts):
     num_vertices = len(subgraph_agent_j.nodes)
     # create qp without objective
     qp = qaoa_vertex_based.get_qp_wo_objective(subgraph_agent_j)
-    offset = 2*num_positions
     for item in counts.items():
         x=[int(x) for x in item[0]]
         qp_val = qp.objective.evaluate(x)
-        test_val = qp_val+offset
-        if test_val == 0:
+        if qp_val == 0:
             fible_solns.append(item)
     return fible_solns
 

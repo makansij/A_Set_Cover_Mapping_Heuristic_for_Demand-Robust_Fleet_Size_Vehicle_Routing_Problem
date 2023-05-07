@@ -206,7 +206,7 @@ if __name__ == "__main__":
         file_.write('#SBATCH --mem-per-cpu=100G\n')
         file_.write('#SBATCH --cpus-per-task=1\n')
         file_.write('#SBATCH --time=168:00:00\n')
-        file_.write('#SBATCH --partition=largemem\n')
+        file_.write('#SBATCH --partition=oneweek\n')
         file_.write('#SBATCH --job-name='+job_name+'\n')
         file_.write('module purge\n')
         file_.write('eval "$(conda shell.bash hook)"\n')

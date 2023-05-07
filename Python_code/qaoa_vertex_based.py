@@ -176,7 +176,7 @@ def get_qp(subgraph_agent_j):
     qp = add_constraint_2ii(qp, subgraph_agent_j, num_vertices, num_positions, penalty_2ii)
     qp = add_obj_fn(qp, subgraph_agent_j, num_vertices, num_positions)
 
-    qp.minimize(quadratic=qp.quadratic_dict, linear=qp.linear_dict)
+    qp.minimize(quadratic=qp.quadratic_dict, linear=qp.linear_dict, constant=2*num_positions*penalty)
 
     return qp
 
@@ -208,7 +208,7 @@ def get_qp_wo_objective(subgraph_agent_j):
     qp = add_constraint_2i(qp, subgraph_agent_j, num_vertices, num_positions, penalty_2i)
     qp = add_constraint_2ii(qp, subgraph_agent_j, num_vertices, num_positions, penalty_2ii)
 
-    qp.minimize(quadratic=qp.quadratic_dict, linear=qp.linear_dict)
+    qp.minimize(quadratic=qp.quadratic_dict, linear=qp.linear_dict, constant=2*num_positions*penalty)
 
     return qp
 
