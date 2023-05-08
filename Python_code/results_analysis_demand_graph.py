@@ -129,6 +129,79 @@ def get_weighted_avg_obj_fn_value_of_feasible_solns(qc, G, fible_solns):
     return weighted_avg
 
 
+def get_path_cost(graph, path):
+    if graph=='16_8_1':                                                                                  
+        G = main_maep_demand_graph.G_16_8_1                                                                                       
+    if graph=='8_4_1':                                                                                   
+        G = main_maep_demand_graph.G_8_4_1                                                                                        
+    if graph=='8_4_1_non_homo':                                                                          
+        G = main_maep_demand_graph.G_8_4_1_non_homo                                                                               
+    if graph=='6_3_1':                                                                                   
+        G = main_maep_demand_graph.G_6_3_1                                                                                        
+    if graph=='4_2_1':                                                                                   
+        G = main_maep_demand_graph.G_4_2_1                                                                                        
+    if graph=='3_4_1':                                                                                   
+        G = main_maep_demand_graph.G_3_4_1                                                                                        
+    if graph=='4_6_1':                                                                                   
+        G = main_maep_demand_graph.G_4_6_1                                                                                        
+    if graph=='4_6_2':                                                                                   
+        G = main_maep_demand_graph.G_4_6_2                  
+    obj_val = 0
+    for arc in path:
+        obj_val = obj_val + G.weights_dict[arc]
+    return obj_val
+
+def get_path_from_perm(perm):
+    return [(perm[ix], perm[ix+1]) for ix in range(len(perm)-1)] 
+
+def get_true_min(graph, subgraph_agent_j):
+    curr_min = np.inf
+    curr_min_path = None
+    for perm in itertools.permutations(subgraph_agent_j.nodes):
+        path = get_path_from_perm(perm)
+        obj_val_path = get_path_cost(graph, path)
+        if obj_val_path < curr_min:
+            curr_min = obj_val_path
+            curr_min_path = path
+    return curr_min, curr_min_path
+
+def get_results_analysis(graph, p, penalty):
+
+    with open('demand_graph_'+graph+'/maep_0_demand_graph_assigned_arcs_p='+str(p)+'_'+str(graph)+'_warm_start=False_penalty='+str(penalty)+'_agent_ix=0.pickle', 'rb') as f:
+        assigned_arcs = cloudpickle.load(f)
+
+    with open('demand_graph_'+graph+'/maep_0_demand_graph_initial_path_p='+str(p)+'_'+str(graph)+'_warm_start=False_penalty='+str(penalty)+'_agent_ix=0.pickle', 'rb') as f:
+        initial_path = cloudpickle.load(f)
+
+    with open('demand_graph_'+graph+'/maep_0_demand_graph_res_sample_p='+str(p)+'_'+str(graph)+'_agent_ix=0_warm_start=False_penalty='+str(penalty)+'_vertex_based=True.pickle', 'rb') as f:
+        res_sample = cloudpickle.load(f)
+
+    initial_path = None
+    results = res_sample
+    subgraph_agent_j = get_subgraph_agent_j(graph, assigned_arcs, False, penalty)
+    C, offset = get_cost_operator(subgraph_agent_j)
+    counts = get_counts_vertex_based(C, p, results)
+    
+    fible_solns = get_feasible_solns(subgraph_agent_j, counts)
+    total_counts = sum(list(counts.values()))
+    
+    # Average objective value of the feasible solutions
+    weight_obj_fn_value = get_fible_weighted_obj(fible_solns)
+    avg_fible_obj_val=float(weight_obj_fn_value)
+
+    return counts, fible_solns, avg_fible_obj_val
+
+def get_fible_weighted_obj(fible_solns):
+    weighted_sum = 0
+    for bitstring_count in fible_solns:
+        bitstring = bitstring_count[0]
+        count = bitstring_count[1]
+        fible_bit_list = [int(x) for x in bitstring]
+        obj_val = qp.objective.evaluate(fible_bit_list)
+        weighted_sum = obj_val*count
+    return weighted_sum
+
+
 if __name__ == "__main__":
     # stuff only to run when not called via 'import' here
     ##'python3 results_analysis.py  --graph 3_4_1 --warm_start --penalty 10 --p 1'
