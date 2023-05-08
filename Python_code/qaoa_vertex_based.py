@@ -267,7 +267,19 @@ def run_qaoa_vertex_based_agent_j(subgraph_agent_j, p, initial_path=None, maxite
     # subgraph_agent_j must already have the edges, with weights added as attributes
     qp = get_qp(subgraph_agent_j)
 
-    meo = MinimumEigenOptimizer(QAOA(sampler=Sampler(), optimizer=NELDER_MEAD(maxiter=maxiter), reps=p))
+    if subgraph_agent_j.warm_start:
+        ####
+        n=len(subgraph_agent_j.nodes)
+        qc=QuantumCircuit(n**2)
+        initial_string=[int(x) for x in list(np.eye(n).flatten())]
+        list_of_ixs=[]
+        for ix in range(len(initial_string)):
+            if initial_string[ix]==1:
+                list_of_ixs.append(ix)
+        initial_state=qc.x(list_of_ixs)
+        ####
+
+    meo = MinimumEigenOptimizer(QAOA(sampler=Sampler(), optimizer=NELDER_MEAD(maxiter=maxiter), reps=p, initial_state=qc))
     result = meo.solve(qp)
     return result.min_eigen_solver_result.optimal_point 
 
