@@ -851,6 +851,8 @@ if __name__ == "__main__":
       G = G_16_8_1
     if graph=='8_4_1':
       G = G_8_4_1
+    if graph=='8_4_1_non_homo':
+      G = G_8_4_1_non_homo
     if graph=='4_2_1':
       G = G_4_2_1
     if graph=='3_4_1':
@@ -903,7 +905,7 @@ if __name__ == "__main__":
 
     maxiter=80*p
 
-    network_name=str(len(G.nodes))+'_'+str(len(G.edges))+'_'+str(G.m)
+    network_name=str(graph)
     directory = 'demand_graph_'+network_name+'/'
 
     ##### Create directory if doesn't exist
@@ -912,7 +914,7 @@ if __name__ == "__main__":
 
 
     # pickle the arc assignment
-    with open(directory+'maep_0_demand_graph_assigned_arcs_p='+str(p)+'_'+network_name+'_warm_start='+str(subgraph_agent_j.warm_start)+'_penalty='+str(subgraph_agent_j.penalty)+'_agent_ix='+str(agent_ix)+'.pickle', 'wb') as file_:
+    with open(directory+'maep_0_demand_graph_assigned_arcs_p='+str(p)+'_'+str(graph)+'_warm_start='+str(subgraph_agent_j.warm_start)+'_penalty='+str(subgraph_agent_j.penalty)+'_agent_ix='+str(agent_ix)+'.pickle', 'wb') as file_:
       cloudpickle.dump(assigned_arcs, file_)
 
     # pickle the initial_path

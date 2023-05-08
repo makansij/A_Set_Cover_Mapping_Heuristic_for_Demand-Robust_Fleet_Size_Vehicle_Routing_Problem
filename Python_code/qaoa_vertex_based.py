@@ -222,6 +222,8 @@ def get_weight_dict(G_str):
       weights_dict = main_maep_demand_graph.G_16_8_1.weights_dict 
     if G_str=='8_4_1':
       weights_dict = main_maep_demand_graph.G_8_4_1.weights_dict 
+    if G_str=='8_4_1_non_homo':
+      weights_dict = main_maep_demand_graph.G_8_4_1_non_homo.weights_dict 
     if G_str=='6_3_1':
       weights_dict = main_maep_demand_graph.G_6_3_1.weights_dict 
     return weights_dict
