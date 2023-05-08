@@ -123,6 +123,8 @@ if __name__ == "__main__":
     vertex_based_flag = args.vertex_based
     optimizer = args.optimizer
     
+    if graph=='16_8_1':
+      G = G_16_8_1
     if graph=='8_4_1':
       G = G_8_4_1
     if graph=='6_3_1':
