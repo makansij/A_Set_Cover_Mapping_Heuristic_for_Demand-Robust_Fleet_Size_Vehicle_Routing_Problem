@@ -165,33 +165,34 @@ def get_true_min(graph, subgraph_agent_j):
             curr_min_path = path
     return curr_min, curr_min_path
 
-def get_results_analysis(graph, p, penalty):
+def get_results_analysis(graph, p, penalty, relaxed):
 
-    with open('demand_graph_'+graph+'/maep_0_demand_graph_assigned_arcs_p='+str(p)+'_'+str(graph)+'_warm_start=False_penalty='+str(penalty)+'_agent_ix=0.pickle', 'rb') as f:
+    with open('demand_graph_'+graph+'/maep_0_demand_graph_assigned_arcs_p='+str(p)+'_'+str(graph)+'_warm_start=False_penalty='+str(penalty)+'_agent_ix=0'+'_relaxed='+str(relaxed)+'.pickle', 'rb') as f:
         assigned_arcs = cloudpickle.load(f)
 
-    with open('demand_graph_'+graph+'/maep_0_demand_graph_initial_path_p='+str(p)+'_'+str(graph)+'_warm_start=False_penalty='+str(penalty)+'_agent_ix=0.pickle', 'rb') as f:
+    with open('demand_graph_'+graph+'/maep_0_demand_graph_initial_path_p='+str(p)+'_'+str(graph)+'_warm_start=False_penalty='+str(penalty)+'_agent_ix=0'+'_relaxed='+str(relaxed)+'.pickle', 'rb') as f:
         initial_path = cloudpickle.load(f)
 
-    with open('demand_graph_'+graph+'/maep_0_demand_graph_res_sample_p='+str(p)+'_'+str(graph)+'_agent_ix=0_warm_start=False_penalty='+str(penalty)+'_vertex_based=True.pickle', 'rb') as f:
+    with open('demand_graph_'+graph+'/maep_0_demand_graph_res_sample_p='+str(p)+'_'+str(graph)+'_agent_ix=0_warm_start=False_penalty='+str(penalty)+'_vertex_based=True'+'_relaxed='+str(relaxed)+'.pickle', 'rb') as f:
         res_sample = cloudpickle.load(f)
 
     initial_path = None
     results = res_sample
-    subgraph_agent_j = get_subgraph_agent_j(graph, assigned_arcs, False, penalty)
-    C, offset = get_cost_operator(subgraph_agent_j)
+    subgraph_agent_j = QAOA_MAEP_0_demand_graph.get_subgraph_agent_j(graph, assigned_arcs, False, penalty)
+    qp = qaoa_vertex_based.get_qp(subgraph_agent_j)
+    C, offset = QAOA_MAEP_0_demand_graph.get_cost_operator(subgraph_agent_j)
     counts = get_counts_vertex_based(C, p, results)
     
     fible_solns = get_feasible_solns(subgraph_agent_j, counts)
     total_counts = sum(list(counts.values()))
     
     # Average objective value of the feasible solutions
-    weight_obj_fn_value = get_fible_weighted_obj(fible_solns)
+    weight_obj_fn_value = get_fible_weighted_obj(qp, fible_solns)
     avg_fible_obj_val=float(weight_obj_fn_value)
 
     return counts, fible_solns, avg_fible_obj_val
 
-def get_fible_weighted_obj(fible_solns):
+def get_fible_weighted_obj(qp, fible_solns):
     weighted_sum = 0
     for bitstring_count in fible_solns:
         bitstring = bitstring_count[0]

@@ -267,11 +267,15 @@ def run_qaoa_vertex_based_agent_j(subgraph_agent_j, p, initial_path=None, maxite
     # subgraph_agent_j must already have the edges, with weights added as attributes
     qp = get_qp(subgraph_agent_j)
 
+    from qiskit import Aer
+    from qiskit.primitives import BaseSampler, BackendSampler
+
+    #try:
     if subgraph_agent_j.warm_start:
         ####
-        n=len(subgraph_agent_j.nodes)
+        n = len(subgraph_agent_j.nodes)
         qc=QuantumCircuit(n**2)
-        initial_string=[int(x) for x in list(np.eye(n).flatten())]
+        initial_string = [int(x) for x in list(np.eye(n).flatten())]
         list_of_ixs=[]
         for ix in range(len(initial_string)):
             if initial_string[ix]==1:
@@ -281,15 +285,19 @@ def run_qaoa_vertex_based_agent_j(subgraph_agent_j, p, initial_path=None, maxite
         meo = MinimumEigenOptimizer(QAOA(sampler=Sampler(), optimizer=NELDER_MEAD(maxiter=maxiter), reps=p, initial_state=qc))
         result = meo.solve(qp)
         return result.min_eigen_solver_result.optimal_point 
-
+    
     if relaxed:
         qaoa_mes = QAOA(sampler=Sampler(), optimizer=COBYLA())
         ws_qaoa = WarmStartQAOAOptimizer(pre_solver=CplexOptimizer(), relax_for_pre_solver=True, qaoa=qaoa_mes, epsilon=0.0)
         ws_result = ws_qaoa.solve(qp)
         return ws_result.min_eigen_solver_result.optimal_point 
     else:
-        meo = MinimumEigenOptimizer(QAOA(sampler=Sampler(), optimizer=NELDER_MEAD(maxiter=maxiter), reps=p))
+        backend = Aer.get_backend('aer_simulator')
+        #meo = MinimumEigenOptimizer(QAOA(sampler=BackendSampler(backend, options={'shots':1, 'max_memory_mb':10}), optimizer=NELDER_MEAD(maxiter=maxiter), reps=p))
+        meo = MinimumEigenOptimizer(QAOA(sampler=BackendSampler(backend, options={'max_memory_mb':281474976710656}), optimizer=NELDER_MEAD(maxiter=maxiter), reps=p))
         result = meo.solve(qp)
         return result.min_eigen_solver_result.optimal_point 
 
+    #except:
+    #    print('backend = ', backend, ' failed')
 
