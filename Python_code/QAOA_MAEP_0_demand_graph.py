@@ -836,6 +836,7 @@ if __name__ == "__main__":
     parser.add_argument('--p', type=int, default=1, help=' circuit depth ')
     parser.add_argument('--agent_ix', type=int, default=0, help=' agent index ')
     parser.add_argument('--vertex_based', action=argparse.BooleanOptionalAction)
+    parser.add_argument('--relaxed', action=argparse.BooleanOptionalAction)
 
     args = parser.parse_args()
     warm_start = args.warm_start

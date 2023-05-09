@@ -278,6 +278,9 @@ def run_qaoa_vertex_based_agent_j(subgraph_agent_j, p, initial_path=None, maxite
                 list_of_ixs.append(ix)
         initial_state=qc.x(list_of_ixs)
         ####
+        meo = MinimumEigenOptimizer(QAOA(sampler=Sampler(), optimizer=NELDER_MEAD(maxiter=maxiter), reps=p, initial_state=qc))
+        result = meo.solve(qp)
+        return result.min_eigen_solver_result.optimal_point 
 
     if relaxed:
         qaoa_mes = QAOA(sampler=Sampler(), optimizer=COBYLA())
@@ -285,7 +288,7 @@ def run_qaoa_vertex_based_agent_j(subgraph_agent_j, p, initial_path=None, maxite
         ws_result = ws_qaoa.solve(qp)
         return ws_result.min_eigen_solver_result.optimal_point 
     else:
-        meo = MinimumEigenOptimizer(QAOA(sampler=Sampler(), optimizer=NELDER_MEAD(maxiter=maxiter), reps=p, initial_state=qc))
+        meo = MinimumEigenOptimizer(QAOA(sampler=Sampler(), optimizer=NELDER_MEAD(maxiter=maxiter), reps=p))
         result = meo.solve(qp)
         return result.min_eigen_solver_result.optimal_point 
 
