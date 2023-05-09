@@ -263,7 +263,7 @@ def get_cost_operator(subgraph_agent_j):
 
     return qp.to_ising()
 
-def run_qaoa_vertex_based_agent_j(subgraph_agent_j, p, initial_path=None, maxiter=None, betas_gammas_init=None):
+def run_qaoa_vertex_based_agent_j(subgraph_agent_j, p, initial_path=None, maxiter=None, betas_gammas_init=None, relaxed=False):
     # subgraph_agent_j must already have the edges, with weights added as attributes
     qp = get_qp(subgraph_agent_j)
 
@@ -279,8 +279,14 @@ def run_qaoa_vertex_based_agent_j(subgraph_agent_j, p, initial_path=None, maxite
         initial_state=qc.x(list_of_ixs)
         ####
 
-    meo = MinimumEigenOptimizer(QAOA(sampler=Sampler(), optimizer=NELDER_MEAD(maxiter=maxiter), reps=p, initial_state=qc))
-    result = meo.solve(qp)
-    return result.min_eigen_solver_result.optimal_point 
+    if relaxed:
+        qaoa_mes = QAOA(sampler=Sampler(), optimizer=COBYLA())
+        ws_qaoa = WarmStartQAOAOptimizer(pre_solver=CplexOptimizer(), relax_for_pre_solver=True, qaoa=qaoa_mes, epsilon=0.0)
+        ws_result = ws_qaoa.solve(qp)
+        return ws_result.min_eigen_solver_result.optimal_point 
+    else:
+        meo = MinimumEigenOptimizer(QAOA(sampler=Sampler(), optimizer=NELDER_MEAD(maxiter=maxiter), reps=p, initial_state=qc))
+        result = meo.solve(qp)
+        return result.min_eigen_solver_result.optimal_point 
 
 

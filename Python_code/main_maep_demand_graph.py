@@ -126,6 +126,7 @@ if __name__ == "__main__":
     parser.add_argument('--grid', action=argparse.BooleanOptionalAction)
     parser.add_argument('--vertex_based', action=argparse.BooleanOptionalAction)
     parser.add_argument('--optimizer', type=str, default='NELDER_MEAD', help='which optimizer? ')
+    parser.add_argument('--relaxed', action=argparse.BooleanOptionalAction)
    
     args = parser.parse_args()
     warm_start = args.warm_start
@@ -135,6 +136,10 @@ if __name__ == "__main__":
     grid = args.grid
     vertex_based_flag = args.vertex_based
     optimizer = args.optimizer
+    relaxed = args.relaxed
+
+    assert(not all([warm_start, relaxed]))
+      
     
     if graph=='16_8_1':
       G = G_16_8_1
@@ -188,6 +193,10 @@ if __name__ == "__main__":
       else:
          vertex_based_string = '--no-vertex_based'
          
+      if relaxed:
+         relaxed_string = '--relaxed'
+      else:
+         relaxed_string = '--no-relaxed'
 
       penalty_string = ' --penalty ' + str(penalty)
       p_string = ' --p ' + str(p)
@@ -195,8 +204,8 @@ if __name__ == "__main__":
       #process_string=['python3' QAOA_MAEP_0_demand_graph.py '+graph_string+arc_indices_string+warm_start_string+penalty_string+p_string
       
       #subprocess.call(['python3', 'QAOA_MAEP_0_demand_graph.py', graph_string, warm_start_string, penalty_string, p_string])
-      arg_names = ['--graph', warm_start_string, '--penalty', '--p', '--agent_ix', '--arc_indices', vertex_based_string]
-      arguments = [graph, '', str(penalty), str(p), str(j), arc_indices, '']
+      arg_names = ['--graph', warm_start_string, '--penalty', '--p', '--agent_ix', '--arc_indices', vertex_based_string, relaxed_string]
+      arguments = [graph, '', str(penalty), str(p), str(j), arc_indices, '', '']
       call_list = ['python3', 'QAOA_MAEP_0_demand_graph.py']
       for arg_name, arg in zip(arg_names, arguments):
         if arg_name=='--arc_indices':

@@ -542,9 +542,9 @@ def get_histogram(qc, G, counts, p, objective_function):
     return obj_fn_values, counts
 
 
-def run_qaoa_agent_j(subgraph_agent_j, assigned_arcs, p, initial_path=None, maxiter=None,betas_gammas_init=None, vertex_based_flag=False):
+def run_qaoa_agent_j(subgraph_agent_j, assigned_arcs, p, initial_path=None, maxiter=None,betas_gammas_init=None, vertex_based_flag=False, relaxed=False):
     if vertex_based_flag:
-      res_sample = run_qaoa_vertex_based_agent_j(subgraph_agent_j, p, initial_path=None, maxiter=None, betas_gammas_init=None)
+      res_sample = run_qaoa_vertex_based_agent_j(subgraph_agent_j, p, initial_path=None, maxiter=None, betas_gammas_init=None, relaxed=False)
     else:
       # p is the number of QAOA alternating operators
       obj = get_black_box_objective(subgraph_agent_j, assigned_arcs, p, initial_path)
@@ -845,6 +845,7 @@ if __name__ == "__main__":
     agent_ix = args.agent_ix
     arc_indices = args.arc_indices
     vertex_based_flag = args.vertex_based
+    relaxed = args.relaxed
 
     # get the **full graph** which is the scenario we're running this for
     if graph=='16_8_1':
@@ -914,11 +915,11 @@ if __name__ == "__main__":
 
 
     # pickle the arc assignment
-    with open(directory+'maep_0_demand_graph_assigned_arcs_p='+str(p)+'_'+str(graph)+'_warm_start='+str(subgraph_agent_j.warm_start)+'_penalty='+str(subgraph_agent_j.penalty)+'_agent_ix='+str(agent_ix)+'.pickle', 'wb') as file_:
+    with open(directory+'maep_0_demand_graph_assigned_arcs_p='+str(p)+'_'+str(graph)+'_warm_start='+str(subgraph_agent_j.warm_start)+'_penalty='+str(subgraph_agent_j.penalty)+'_agent_ix='+str(agent_ix)+'_relaxed='+str(relaxed)+'.pickle', 'wb') as file_:
       cloudpickle.dump(assigned_arcs, file_)
 
     # pickle the initial_path
-    with open(directory+'maep_0_demand_graph_initial_path_p='+str(p)+'_'+network_name+'_warm_start='+str(subgraph_agent_j.warm_start)+'_penalty='+str(subgraph_agent_j.penalty)+'_agent_ix='+str(agent_ix)+'.pickle', 'wb') as file_:
+    with open(directory+'maep_0_demand_graph_initial_path_p='+str(p)+'_'+network_name+'_warm_start='+str(subgraph_agent_j.warm_start)+'_penalty='+str(subgraph_agent_j.penalty)+'_agent_ix='+str(agent_ix)+'_relaxed='+str(relaxed)+'.pickle', 'wb') as file_:
       cloudpickle.dump(initial_path, file_)
 
     if all_arcs_flag:
@@ -927,9 +928,9 @@ if __name__ == "__main__":
       print('one_arc_flag = True, not running QAOA')
       res_sample = assigned_arcs
     else:
-      res_sample = run_qaoa_agent_j(subgraph_agent_j, assigned_arcs, p, initial_path, maxiter=maxiter, betas_gammas_init=None, vertex_based_flag=vertex_based_flag)
+      res_sample = run_qaoa_agent_j(subgraph_agent_j, assigned_arcs, p, initial_path, maxiter=maxiter, betas_gammas_init=None, vertex_based_flag=vertex_based_flag, relaxed=relaxed)
 
-    file_name = directory+'maep_0_demand_graph_res_sample_p='+str(p)+'_'+network_name+'_agent_ix='+str(agent_ix)+'_warm_start='+str(warm_start)+'_penalty='+str(penalty)+'_vertex_based='+str(vertex_based_flag)+'.pickle'
+    file_name = directory+'maep_0_demand_graph_res_sample_p='+str(p)+'_'+network_name+'_agent_ix='+str(agent_ix)+'_warm_start='+str(warm_start)+'_penalty='+str(penalty)+'_vertex_based='+str(vertex_based_flag)+'_relaxed='+str(relaxed)+'.pickle'
 
     with open(file_name, 'wb') as file_:
         cloudpickle.dump(res_sample, file_)
