@@ -160,28 +160,36 @@ def get_path_from_perm(perm):
 def get_true_min(graph, subgraph_agent_j):
     curr_min = np.inf
     curr_min_path = None
+    assigned_arcs_cost = graph
+
+
     for perm in itertools.permutations(subgraph_agent_j.nodes):
         path = get_path_from_perm(perm)
         obj_val_path = get_path_cost(graph, path)
         if obj_val_path < curr_min:
             curr_min = obj_val_path
             curr_min_path = path
-    return curr_min, curr_min_path
+    return curr_min, curr_min_path, assigned_arcs_cost
 
-def get_results_analysis(graph, p, penalty, relaxed):
 
-    with open('demand_graph_'+graph+'/maep_0_demand_graph_assigned_arcs_p='+str(p)+'_'+str(graph)+'_warm_start=False_penalty='+str(penalty)+'_agent_ix=0'+'_relaxed='+str(relaxed)+'.pickle', 'rb') as f:
+def get_results_analysis(p, graph, warm_start, penalty, agent_ix, relaxed):
+
+    file_name_assigned_arcs = 'demand_graph_'+graph+'/maep_0_demand_graph_assigned_arcs_p='+str(p)+'_'+str(graph)+'_warm_start='+str(warm_start)+'_penalty='+str(penalty)+'_agent_ix='+str(agent_ix)+'_relaxed='+str(relaxed)+'.pickle'
+
+    with open(file_name_assigned_arcs, 'rb') as f:
         assigned_arcs = cloudpickle.load(f)
 
-    with open('demand_graph_'+graph+'/maep_0_demand_graph_initial_path_p='+str(p)+'_'+str(graph)+'_warm_start=False_penalty='+str(penalty)+'_agent_ix=0'+'_relaxed='+str(relaxed)+'.pickle', 'rb') as f:
+    file_name_initial_path = 'demand_graph_'+graph+'/maep_0_demand_graph_initial_path_p='+str(p)+'_'+str(graph)+'_warm_start='+str(warm_start)+'_penalty='+str(penalty)+'_agent_ix='+str(agent_ix)+'_relaxed='+str(relaxed)+'.pickle'
+    with open(file_name_initial_path, 'rb') as f:
         initial_path = cloudpickle.load(f)
 
-    with open('demand_graph_'+graph+'/maep_0_demand_graph_res_sample_p='+str(p)+'_'+str(graph)+'_agent_ix=0_warm_start=False_penalty='+str(penalty)+'_vertex_based=True'+'_relaxed='+str(relaxed)+'.pickle', 'rb') as f:
+    file_name_res_sample = 'demand_graph_'+graph+'/maep_0_demand_graph_res_sample_p='+str(p)+'_'+str(graph)+'_agent_ix='+str(agent_ix)+'_warm_start='+str(warm_start)+'_penalty='+str(penalty)+'_vertex_based=True_relaxed='+str(relaxed)+'.pickle'
+    with open(file_name_res_sample, 'rb') as f:
         res_sample = cloudpickle.load(f)
 
-    initial_path = None
     results = res_sample
-    subgraph_agent_j = QAOA_MAEP_0_demand_graph.get_subgraph_agent_j(graph, assigned_arcs, False, penalty)
+    subgraph_agent_j = QAOA_MAEP_0_demand_graph.get_subgraph_agent_j(graph, assigned_arcs, warm_start, penalty)
+    true_min, true_min_path, assigned_arcs_cost = get_true_min(graph, subgraph_agent_j)
     qp = qaoa_vertex_based.get_qp(subgraph_agent_j)
     C, offset = QAOA_MAEP_0_demand_graph.get_cost_operator(subgraph_agent_j)
     counts = get_counts_vertex_based(C, p, results)
