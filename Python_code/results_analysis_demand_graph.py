@@ -157,11 +157,19 @@ def get_path_cost(graph, path):
 def get_path_from_perm(perm):
     return [(perm[ix], perm[ix+1]) for ix in range(len(perm)-1)] 
 
-def get_true_min(graph, subgraph_agent_j):
+def get_assigned_arcs_cost(graph, assigned_arcs):
+    assigned_arcs_cost = 0 
+    G = eval('main_maep_demand_graph.G_'+str(graph))
+    edge_list = G.edge_list
+    weights_dict = G.weights_dict
+    for edge in edge_list:
+      assigned_arcs_cost += G.weights_dict[edge]
+    return assigned_arcs_cost
+
+def get_true_min(graph, assigned_arcs, subgraph_agent_j):
     curr_min = np.inf
     curr_min_path = None
-    assigned_arcs_cost = graph
-
+    assigned_arcs_cost = get_assigned_arcs_cost(graph, assigned_arcs)
 
     for perm in itertools.permutations(subgraph_agent_j.nodes):
         path = get_path_from_perm(perm)
@@ -189,7 +197,7 @@ def get_results_analysis(p, graph, warm_start, penalty, agent_ix, relaxed):
 
     results = res_sample
     subgraph_agent_j = QAOA_MAEP_0_demand_graph.get_subgraph_agent_j(graph, assigned_arcs, warm_start, penalty)
-    true_min, true_min_path, assigned_arcs_cost = get_true_min(graph, subgraph_agent_j)
+    true_min, true_min_path, assigned_arcs_cost = get_true_min(graph, assigned_arcs, subgraph_agent_j)
     qp = qaoa_vertex_based.get_qp(subgraph_agent_j)
     C, offset = QAOA_MAEP_0_demand_graph.get_cost_operator(subgraph_agent_j)
     counts = get_counts_vertex_based(C, p, results)
@@ -201,7 +209,7 @@ def get_results_analysis(p, graph, warm_start, penalty, agent_ix, relaxed):
     weight_obj_fn_value = get_fible_weighted_obj(qp, fible_solns)
     avg_fible_obj_val = float(weight_obj_fn_value)
 
-    return counts, fible_solns, avg_fible_obj_val
+    return counts, fible_solns, avg_fible_obj_val, true_min, true_min_path, assigned_arcs_cost
 
 def get_fible_weighted_obj(qp, fible_solns):
     weighted_sum = 0
