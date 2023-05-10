@@ -34,6 +34,7 @@ from qiskit.circuit import Parameter
 from QAOA_MAEP_0_demand_graph import *
 import QAOA_MAEP_0_demand_graph 
 import qaoa_vertex_based
+import main_maep_demand_graph
 
 ## utility functions
 
@@ -74,8 +75,8 @@ def get_counts_vertex_based(C, p, result):
     angles = result
     qc = ansatz.bind_parameters(angles)
     qc.measure_all()
-    backend = Aer.get_backend('qasm_simulator')
-    raw_counts = execute(qc, backend, shots=3000).result().get_counts()
+    backend = Aer.get_backend('qasm_simulator', options={'max_memory_mb':281474976710656})
+    raw_counts = execute(qc, backend, shots=2000).result().get_counts()
     counts = QAOA_MAEP_0_demand_graph.invert_counts(raw_counts)
     return counts 
 
@@ -182,13 +183,13 @@ def get_results_analysis(graph, p, penalty, relaxed):
     qp = qaoa_vertex_based.get_qp(subgraph_agent_j)
     C, offset = QAOA_MAEP_0_demand_graph.get_cost_operator(subgraph_agent_j)
     counts = get_counts_vertex_based(C, p, results)
-    
+     
     fible_solns = get_feasible_solns(subgraph_agent_j, counts)
     total_counts = sum(list(counts.values()))
     
     # Average objective value of the feasible solutions
     weight_obj_fn_value = get_fible_weighted_obj(qp, fible_solns)
-    avg_fible_obj_val=float(weight_obj_fn_value)
+    avg_fible_obj_val = float(weight_obj_fn_value)
 
     return counts, fible_solns, avg_fible_obj_val
 
