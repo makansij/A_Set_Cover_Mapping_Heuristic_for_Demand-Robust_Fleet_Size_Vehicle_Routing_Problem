@@ -35,6 +35,19 @@ random.seed(0)
 
 ### Demand Graphs 
 
+### graph 16_8_1_non_homo
+G_16_8_1_non_homo = nx.DiGraph()
+G_16_8_1_non_homo.add_edges_from([(0,1), (2,3), (4,5), (6,7), (8,9),(10,11),(12,13),(14,15)])
+G_16_8_1_non_homo.edge_list = list(G_4_2_1.edges)
+G_16_8_1_non_homo.complete_graph_arcs = list(itertools.permutations(list(G_16_8_1_non_homo.nodes), 2))
+G_16_8_1_non_homo.weights = [random.randint(3, 5) for p in range(0, len(G_16_8_1_non_homo.complete_graph_arcs))]
+G_16_8_1_non_homo.weights_dict = dict(zip(G_16_8_1_non_homo.complete_graph_arcs, G_16_8_1_non_homo.weights))
+# overwrite the weight with "1" for all demand arcs
+for item in G_16_8_1_non_homo.weights_dict.items():
+    if item[0] in G_16_8_1_non_homo.edge_list:
+        G_16_8_1_non_homo.weights_dict[item[0]] = 1
+G_16_8_1_non_homo.m = 1
+
 ### graph 16_8_1
 G_16_8_1 = nx.DiGraph()
 G_16_8_1.add_edges_from([(0,1), (2,3), (4,5), (6,7), (8,9),(10,11),(12,13),(14,15)])
