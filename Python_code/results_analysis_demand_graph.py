@@ -75,8 +75,8 @@ def get_counts_vertex_based(C, p, result):
     angles = result
     qc = ansatz.bind_parameters(angles)
     qc.measure_all()
-    backend = Aer.get_backend('qasm_simulator', options={'max_memory_mb':281474976710656})
-    raw_counts = execute(qc, backend, shots=2000).result().get_counts()
+    backend = Aer.get_backend('qasm_simulator', options={'max_memory_mb':100000})
+    raw_counts = execute(qc, backend, shots=3000).result().get_counts()
     counts = QAOA_MAEP_0_demand_graph.invert_counts(raw_counts)
     return counts 
 
@@ -130,28 +130,10 @@ def get_weighted_avg_obj_fn_value_of_feasible_solns(qc, G, fible_solns):
     return weighted_avg
 
 
-def get_path_cost(graph, path):
-    if graph=='16_8_1_non_homo':                                                                                  
-        G = main_maep_demand_graph.G_16_8_1_non_homo                                                                     
-    if graph=='16_8_1':                                                                                  
-        G = main_maep_demand_graph.G_16_8_1                                                                     
-    if graph=='8_4_1':                                                                                   
-        G = main_maep_demand_graph.G_8_4_1                                                                              
-    if graph=='8_4_1_non_homo':                                                                          
-        G = main_maep_demand_graph.G_8_4_1_non_homo                                                                     
-    if graph=='6_3_1':                                                                                   
-        G = main_maep_demand_graph.G_6_3_1                                                               
-    if graph=='4_2_1':                                                                                   
-        G = main_maep_demand_graph.G_4_2_1                                                                      
-    if graph=='3_4_1':                                                                                   
-        G = main_maep_demand_graph.G_3_4_1                                                                        
-    if graph=='4_6_1':                                                                                   
-        G = main_maep_demand_graph.G_4_6_1                                                                            
-    if graph=='4_6_2':                                                                                   
-        G = main_maep_demand_graph.G_4_6_2                  
+def get_path_cost(subgraph_agent_j, path):
     obj_val = 0
     for arc in path:
-        obj_val = obj_val + G.weights_dict[arc]
+        obj_val = obj_val + subgraph_agent_j.edges[arc]['weight']
     return obj_val
 
 def get_path_from_perm(perm):
@@ -166,17 +148,52 @@ def get_assigned_arcs_cost(graph, assigned_arcs):
       assigned_arcs_cost += G.weights_dict[edge]
     return assigned_arcs_cost
 
-def get_true_min(graph, assigned_arcs, subgraph_agent_j):
+def get_true_min(graph, assigned_arcs, subgraph_agent_j, agent_ix):
+
+    file_true_min_cost = 'demand_graph_'+graph+'/true_min_cost_'+str(graph)+'_agent_ix='+str(agent_ix)+'.pickle'
+
+    with open(file_true_min_cost, 'rb') as f:
+        true_min_cost = cloudpickle.load(f)
+
+    file_true_min_path = 'demand_graph_'+graph+'/true_min_path_'+str(graph)+'_agent_ix='+str(agent_ix)+'.pickle'
+
+    with open(file_true_min_path, 'rb') as f:
+        true_min_path = cloudpickle.load(f)
+
+    file_assigned_arcs_cost = 'demand_graph_'+graph+'/assigned_arcs_cost_'+str(graph)+'_agent_ix='+str(agent_ix)+'.pickle'
+
+    with open(file_assigned_arcs_cost, 'rb') as f:
+        assigned_arcs_cost = cloudpickle.load(f)
+
+    return true_min_cost, true_min_path, assigned_arcs_cost
+
+def compute_true_min(graph, assigned_arcs, subgraph_agent_j, agent_ix):
     curr_min = np.inf
     curr_min_path = None
     assigned_arcs_cost = get_assigned_arcs_cost(graph, assigned_arcs)
 
     for perm in itertools.permutations(subgraph_agent_j.nodes):
         path = get_path_from_perm(perm)
-        obj_val_path = get_path_cost(graph, path)
+        obj_val_path = get_path_cost(subgraph_agent_j, path)
         if obj_val_path < curr_min:
             curr_min = obj_val_path
             curr_min_path = path
+
+    file_true_min_cost = 'demand_graph_'+graph+'/true_min_cost_'+str(graph)+'_agent_ix='+str(agent_ix)+'.pickle'
+
+    with open(file_true_min_cost, 'wb') as f:
+        cloudpickle.dump(curr_min, f)
+
+    file_true_min_path = 'demand_graph_'+graph+'/true_min_path_'+str(graph)+'_agent_ix='+str(agent_ix)+'.pickle'
+
+    with open(file_true_min_path, 'wb') as f:
+        cloudpickle.dump(curr_min_path, f)
+
+    file_assigned_arcs_cost = 'demand_graph_'+graph+'/assigned_arcs_cost_'+str(graph)+'_agent_ix='+str(agent_ix)+'.pickle'
+
+    with open(file_assigned_arcs_cost, 'wb') as f:
+        cloudpickle.dump(assigned_arcs_cost, f)
+
     return curr_min, curr_min_path, assigned_arcs_cost
 
 
@@ -197,7 +214,7 @@ def get_results_analysis(p, graph, warm_start, penalty, agent_ix, relaxed):
 
     results = res_sample
     subgraph_agent_j = QAOA_MAEP_0_demand_graph.get_subgraph_agent_j(graph, assigned_arcs, warm_start, penalty)
-    true_min, true_min_path, assigned_arcs_cost = get_true_min(graph, assigned_arcs, subgraph_agent_j)
+    true_min, true_min_path, assigned_arcs_cost = get_true_min(graph, assigned_arcs, subgraph_agent_j, agent_ix)
     qp = qaoa_vertex_based.get_qp(subgraph_agent_j)
     C, offset = QAOA_MAEP_0_demand_graph.get_cost_operator(subgraph_agent_j)
     counts = get_counts_vertex_based(C, p, results)
@@ -206,10 +223,9 @@ def get_results_analysis(p, graph, warm_start, penalty, agent_ix, relaxed):
     total_counts = sum(list(counts.values()))
     
     # Average objective value of the feasible solutions
-    weight_obj_fn_value = get_fible_weighted_obj(qp, fible_solns)
-    avg_fible_obj_val = float(weight_obj_fn_value)
+    weighted_obj_fn_value = get_fible_weighted_obj(qp, fible_solns)
 
-    return counts, fible_solns, avg_fible_obj_val, true_min, true_min_path, assigned_arcs_cost
+    return counts, fible_solns, weighted_obj_fn_value, true_min, true_min_path, assigned_arcs_cost
 
 def get_fible_weighted_obj(qp, fible_solns):
     weighted_sum = 0
