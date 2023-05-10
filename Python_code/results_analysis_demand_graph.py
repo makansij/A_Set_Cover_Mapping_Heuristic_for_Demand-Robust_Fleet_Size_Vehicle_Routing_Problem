@@ -131,20 +131,22 @@ def get_weighted_avg_obj_fn_value_of_feasible_solns(qc, G, fible_solns):
 
 
 def get_path_cost(graph, path):
+    if graph=='16_8_1_non_homo':                                                                                  
+        G = main_maep_demand_graph.G_16_8_1_non_homo                                                                     
     if graph=='16_8_1':                                                                                  
-        G = main_maep_demand_graph.G_16_8_1                                                                                       
+        G = main_maep_demand_graph.G_16_8_1                                                                     
     if graph=='8_4_1':                                                                                   
-        G = main_maep_demand_graph.G_8_4_1                                                                                        
+        G = main_maep_demand_graph.G_8_4_1                                                                              
     if graph=='8_4_1_non_homo':                                                                          
-        G = main_maep_demand_graph.G_8_4_1_non_homo                                                                               
+        G = main_maep_demand_graph.G_8_4_1_non_homo                                                                     
     if graph=='6_3_1':                                                                                   
-        G = main_maep_demand_graph.G_6_3_1                                                                                        
+        G = main_maep_demand_graph.G_6_3_1                                                               
     if graph=='4_2_1':                                                                                   
-        G = main_maep_demand_graph.G_4_2_1                                                                                        
+        G = main_maep_demand_graph.G_4_2_1                                                                      
     if graph=='3_4_1':                                                                                   
-        G = main_maep_demand_graph.G_3_4_1                                                                                        
+        G = main_maep_demand_graph.G_3_4_1                                                                        
     if graph=='4_6_1':                                                                                   
-        G = main_maep_demand_graph.G_4_6_1                                                                                        
+        G = main_maep_demand_graph.G_4_6_1                                                                            
     if graph=='4_6_2':                                                                                   
         G = main_maep_demand_graph.G_4_6_2                  
     obj_val = 0
