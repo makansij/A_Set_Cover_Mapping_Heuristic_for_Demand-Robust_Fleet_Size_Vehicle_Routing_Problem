@@ -76,7 +76,7 @@ def get_counts_vertex_based(C, p, result):
     qc = ansatz.bind_parameters(angles)
     qc.measure_all()
     backend = Aer.get_backend('qasm_simulator', options={'max_memory_mb':100000})
-    raw_counts = execute(qc, backend, shots=10000).result().get_counts()
+    raw_counts = execute(qc, backend, shots=100000).result().get_counts()
     counts = QAOA_MAEP_0_demand_graph.invert_counts(raw_counts)
     return counts 
 
