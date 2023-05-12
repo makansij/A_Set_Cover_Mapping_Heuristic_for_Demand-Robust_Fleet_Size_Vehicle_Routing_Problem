@@ -28,7 +28,8 @@ from qiskit.circuit import QuantumCircuit
 from qiskit.circuit.library import PauliEvolutionGate
 from qiskit.opflow import I, Z, X
 import argparse
-
+from qiskit_optimization.algorithms import WarmStartQAOAOptimizer
+from qiskit_optimization.algorithms import MinimumEigenOptimizer, CplexOptimizer
 from qiskit import QuantumCircuit, ClassicalRegister, QuantumRegister
 from qiskit import Aer, execute
 from qiskit.circuit import Parameter
@@ -544,7 +545,7 @@ def get_histogram(qc, G, counts, p, objective_function):
 
 def run_qaoa_agent_j(subgraph_agent_j, assigned_arcs, p, initial_path=None, maxiter=None,betas_gammas_init=None, vertex_based_flag=False, relaxed=False):
     if vertex_based_flag:
-      res_sample = run_qaoa_vertex_based_agent_j(subgraph_agent_j, p, initial_path=None, maxiter=None, betas_gammas_init=None, relaxed=False)
+      res_sample = run_qaoa_vertex_based_agent_j(subgraph_agent_j, p, initial_path, maxiter, betas_gammas_init, relaxed)
     else:
       # p is the number of QAOA alternating operators
       obj = get_black_box_objective(subgraph_agent_j, assigned_arcs, p, initial_path)
