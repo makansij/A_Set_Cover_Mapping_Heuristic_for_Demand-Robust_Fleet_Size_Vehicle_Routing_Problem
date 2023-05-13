@@ -116,6 +116,18 @@ for item in G_8_4_1_non_homo.weights_dict.items():
         G_8_4_1_non_homo.weights_dict[item[0]] = 1
 G_8_4_1_non_homo.m = 1
 
+### graph 8_4_2_non_homo
+G_8_4_2_non_homo = nx.DiGraph()
+G_8_4_2_non_homo.add_edges_from([(0,1), (2,3), (4,5), (6,7)])
+G_8_4_2_non_homo.edge_list = list(G_8_4_2_non_homo.edges)
+G_8_4_2_non_homo.complete_graph_arcs = list(itertools.permutations(list(G_8_4_2_non_homo.nodes), 2))
+G_8_4_2_non_homo.weights = [random.randint(3, 5) for p in range(0, len(G_8_4_2_non_homo.complete_graph_arcs))]
+G_8_4_2_non_homo.weights_dict = dict(zip(G_8_4_2_non_homo.complete_graph_arcs, G_8_4_2_non_homo.weights))
+for item in G_8_4_2_non_homo.weights_dict.items():
+    if item[0] in G_8_4_2_non_homo.edge_list:
+        G_8_4_2_non_homo.weights_dict[item[0]] = 1
+G_8_4_2_non_homo.m = 2
+
 ### graph 3_4_1
 G_3_4_1 = nx.DiGraph()
 G_3_4_1.add_nodes_from([0,1,2])
