@@ -267,14 +267,15 @@ def get_cost_operator(subgraph_agent_j):
 
     return qp.to_ising()
 
-def run_qaoa_vertex_based_agent_j(subgraph_agent_j, p, initial_path=None, maxiter=None, betas_gammas_init=None, relaxed=False):
+def run_qaoa_vertex_based_agent_j(subgraph_agent_j, p, initial_path=None, maxiter=None, betas_gammas_init=None, relaxed=False, alpha=1.0):
     # subgraph_agent_j must already have the edges, with weights added as attributes
     qp = get_qp(subgraph_agent_j)
 
     from qiskit import Aer
     from qiskit.primitives import BaseSampler, BackendSampler
     backend = Aer.get_backend('aer_simulator')
-
+    import pdb
+    pdb.set_trace()
     if subgraph_agent_j.warm_start:
         ####
         n = len(subgraph_agent_j.nodes)
@@ -286,17 +287,19 @@ def run_qaoa_vertex_based_agent_j(subgraph_agent_j, p, initial_path=None, maxite
                 list_of_ixs.append(ix)
         initial_state=qc.x(list_of_ixs)
         ####
-        meo = MinimumEigenOptimizer(QAOA(sampler=BackendSampler(backend, options={'max_memory_mb':281474976710656}), optimizer=NELDER_MEAD(maxiter=maxiter), reps=p, initial_state=qc))
+        qaoa = QAOA(sampler=BackendSampler(backend, options={'max_memory_mb':281474976710656}), optimizer=NELDER_MEAD(maxiter=maxiter), reps=p, initial_state=qc, aggregation=alpha)
+        meo = MinimumEigenOptimizer(qaoa)
         result = meo.solve(qp)
         return result.min_eigen_solver_result.optimal_point 
     
     if relaxed:
-        qaoa_mes = QAOA(sampler=BackendSampler(backend, options={'max_memory_mb':281474976710656}), optimizer=COBYLA())
+        qaoa_mes = QAOA(sampler=BackendSampler(backend, options={'max_memory_mb':281474976710656}), optimizer=COBYLA(), aggregation=alpha)
         ws_qaoa = WarmStartQAOAOptimizer(pre_solver=CplexOptimizer(), relax_for_pre_solver=True, qaoa=qaoa_mes, epsilon=0.0)
         ws_result = ws_qaoa.solve(qp)
         return ws_result.min_eigen_solver_result.optimal_point 
     else:
-        meo = MinimumEigenOptimizer(QAOA(sampler=BackendSampler(backend, options={'max_memory_mb':281474976710656}), optimizer=NELDER_MEAD(maxiter=maxiter), reps=p))
+        qaoa = QAOA(sampler=BackendSampler(backend, options={'max_memory_mb':281474976710656}), optimizer=NELDER_MEAD(maxiter=maxiter), reps=p, aggregation=alpha)
+        meo = MinimumEigenOptimizer(qaoa)
         result = meo.solve(qp)
         return result.min_eigen_solver_result.optimal_point 
 
