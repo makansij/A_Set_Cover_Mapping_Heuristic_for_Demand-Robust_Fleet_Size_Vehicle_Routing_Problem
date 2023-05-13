@@ -938,7 +938,7 @@ if __name__ == "__main__":
     else:
       res_sample = run_qaoa_agent_j(subgraph_agent_j, assigned_arcs, p, initial_path, maxiter=maxiter, betas_gammas_init=None, vertex_based_flag=vertex_based_flag, relaxed=relaxed, alpha=alpha)
 
-    file_name = directory+'maep_0_demand_graph_res_sample_p='+str(p)+'_'+network_name+'_agent_ix='+str(agent_ix)+'_warm_start='+str(warm_start)+'_penalty='+str(penalty)+'_vertex_based='+str(vertex_based_flag)+'_relaxed='+str(relaxed)+'.pickle'
+    file_name = directory+'maep_0_demand_graph_res_sample_p='+str(p)+'_'+network_name+'_agent_ix='+str(agent_ix)+'_warm_start='+str(warm_start)+'_penalty='+str(penalty)+'_vertex_based='+str(vertex_based_flag)+'_relaxed='+str(relaxed)+'_alpha='+str(alpha)+'.pickle'
 
     with open(file_name, 'wb') as file_:
         cloudpickle.dump(res_sample, file_)

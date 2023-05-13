@@ -274,8 +274,7 @@ def run_qaoa_vertex_based_agent_j(subgraph_agent_j, p, initial_path=None, maxite
     from qiskit import Aer
     from qiskit.primitives import BaseSampler, BackendSampler
     backend = Aer.get_backend('aer_simulator')
-    import pdb
-    pdb.set_trace()
+
     if subgraph_agent_j.warm_start:
         ####
         n = len(subgraph_agent_j.nodes)

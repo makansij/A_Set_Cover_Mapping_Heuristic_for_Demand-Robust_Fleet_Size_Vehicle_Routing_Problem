@@ -197,7 +197,7 @@ def compute_true_min(graph, assigned_arcs, subgraph_agent_j, agent_ix):
     return curr_min, curr_min_path, assigned_arcs_cost
 
 
-def get_results_analysis(p, graph, warm_start, penalty, agent_ix, relaxed):
+def get_results_analysis(p, graph, warm_start, penalty, agent_ix, relaxed, alpha):
 
     file_name_assigned_arcs = 'demand_graph_'+graph+'/maep_0_demand_graph_assigned_arcs_p='+str(p)+'_'+str(graph)+'_warm_start='+str(warm_start)+'_penalty='+str(penalty)+'_agent_ix='+str(agent_ix)+'_relaxed='+str(relaxed)+'.pickle'
 
@@ -208,7 +208,7 @@ def get_results_analysis(p, graph, warm_start, penalty, agent_ix, relaxed):
     with open(file_name_initial_path, 'rb') as f:
         initial_path = cloudpickle.load(f)
 
-    file_name_res_sample = 'demand_graph_'+graph+'/maep_0_demand_graph_res_sample_p='+str(p)+'_'+str(graph)+'_agent_ix='+str(agent_ix)+'_warm_start='+str(warm_start)+'_penalty='+str(penalty)+'_vertex_based=True_relaxed='+str(relaxed)+'.pickle'
+    file_name_res_sample = 'demand_graph_'+graph+'/maep_0_demand_graph_res_sample_p='+str(p)+'_'+str(graph)+'_agent_ix='+str(agent_ix)+'_warm_start='+str(warm_start)+'_penalty='+str(penalty)+'_vertex_based=True_relaxed='+str(relaxed)+'_alpha='+str(alpha)+'.pickle'
     with open(file_name_res_sample, 'rb') as f:
         res_sample = cloudpickle.load(f)
 
@@ -272,7 +272,7 @@ if __name__ == "__main__":
     directory = 'vehicle_routing_'+network_name+'/'
  
     # read in the res_sample file
-    file_name = directory+'maep_0_vehicle_routing_res_sample_p='+str(p)+'_maxiter='+str(maxiter)+'_'+network_name+'_warm_start='+str(G.warm_start)+'_penalty='+str(G.penalty)+'.pickle'
+    file_name = directory+'maep_0_vehicle_routing_res_sample_p='+str(p)+'_maxiter='+str(maxiter)+'_'+network_name+'_warm_start='+str(G.warm_start)+'_penalty='+str(G.penalty)+'_alpha='+str(alpha)+'.pickle'
     print(file_name)
     #with open(file_name, 'rb') as file_:
     #    res_sample = cloudpickle.load(file_)
