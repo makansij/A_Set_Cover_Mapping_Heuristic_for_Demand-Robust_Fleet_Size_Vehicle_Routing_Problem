@@ -216,6 +216,8 @@ def get_weight_dict(G_str):
     # These are mappings from edge to weight.
     # weights exist for all edges, but we only use entries in the dictionary corresponding to edges in the reduced graph subgraph_agent_j
 
+    if G_str=='10_5_1_non_homo':
+      weights_dict = main_maep_demand_graph.G_10_5_1_non_homo.weights_dict 
     if G_str=='4_2_1':
       weights_dict = main_maep_demand_graph.G_4_2_1.weights_dict 
     if G_str=='16_8_1_non_homo':

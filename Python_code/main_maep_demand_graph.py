@@ -64,6 +64,18 @@ for arc in complete_graph_arcs:
 G_16_8_1.weights_dict = weights_dictionary
 G_16_8_1.m = 1
 
+### graph 10_5_1_non_homo
+G_10_5_1_non_homo = nx.DiGraph()
+G_10_5_1_non_homo.add_edges_from([(0,1), (2,3), (4,5), (6,7), (8,9)])
+G_10_5_1_non_homo.edge_list = list(G_10_5_1_non_homo.edges)
+G_10_5_1_non_homo.complete_graph_arcs = list(itertools.permutations(list(G_10_5_1_non_homo.nodes), 2))
+G_10_5_1_non_homo.weights = [random.randint(3, 5) for p in range(0, len(G_10_5_1_non_homo.complete_graph_arcs))]
+G_10_5_1_non_homo.weights_dict = dict(zip(G_10_5_1_non_homo.complete_graph_arcs, G_10_5_1_non_homo.weights))
+# overwrite the weight with "1" for all demand arcs
+for item in G_10_5_1_non_homo.weights_dict.items():
+    if item[0] in G_10_5_1_non_homo.edge_list:
+        G_10_5_1_non_homo.weights_dict[item[0]] = 1
+G_10_5_1_non_homo.m = 1
 
 ### graph 4_2_1
 G_4_2_1 = nx.DiGraph()
@@ -153,6 +165,8 @@ if __name__ == "__main__":
     assert(not all([warm_start, relaxed]))
       
     
+    if graph=='10_5_1_non_homo':
+      G = G_10_5_1_non_homo
     if graph=='16_8_1':
       G = G_16_8_1
     if graph=='16_8_1_non_homo':

@@ -850,6 +850,8 @@ if __name__ == "__main__":
     relaxed = args.relaxed
 
     # get the **full graph** which is the scenario we're running this for
+    if graph=='10_5_1_non_homo':
+      G = G_10_5_1_non_homo
     if graph=='16_8_1':
       G = G_16_8_1
     if graph=='16_8_1_non_homo':
