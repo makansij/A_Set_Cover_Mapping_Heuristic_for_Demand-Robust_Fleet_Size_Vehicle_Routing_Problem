@@ -247,7 +247,7 @@ if __name__ == "__main__":
       
       #subprocess.call(['python3', 'QAOA_MAEP_0_demand_graph.py', graph_string, warm_start_string, penalty_string, p_string])
       arg_names = ['--graph', warm_start_string, '--penalty', '--p', '--agent_ix', '--arc_indices', vertex_based_string, relaxed_string, '--alpha']
-      arguments = [graph, '', str(penalty), str(p), str(j), arc_indices, '', '', float(alpha)]
+      arguments = [graph, '', str(penalty), str(p), str(j), arc_indices, '', '', str(alpha)]
       call_list = ['python3', 'QAOA_MAEP_0_demand_graph.py']
       for arg_name, arg in zip(arg_names, arguments):
         if arg_name=='--arc_indices':
