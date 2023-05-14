@@ -778,13 +778,43 @@ def get_connected_subgraph(ctgs_subgraphs):
         G.add_edges_from(new_connecting_arcs)
     return G
 
-def get_ctgs_subgraphs_dict(agent_arcs):
+def get_ctgs_subgraphs_dict(agent_arcs, G_str):
     # eventually we will need G_subgraph as input so that we can find ctgs subgraphs using it
     # e.g. we could use Hierholtzer or something
     # for now, each ctgs_subgraph is just a single edge from the assigned arcs
     ctgs_subgraphs_dict = {}
     start_end_dict = {}
-    for ix, edge in enumerate(agent_arcs):
+    if G_str=='16_8_1_pairs':
+        ix = 0
+        # Graph (0,1, 1, 2)
+        ctgs_subgraph = nx.DiGraph() 
+        ctgs_subgraph.add_edges_from([(0,1), (1,2)])
+        ctgs_subgraphs_dict[ix] = ctgs_subgraph
+        start_end = (0, 2)
+        start_end_dict[ix] = start_end
+        ix = 1
+        # Graph (3,4),(4,5)
+        ctgs_subgraph = nx.DiGraph() 
+        ctgs_subgraph.add_edges_from([(3,4),(4,5)])
+        ctgs_subgraphs_dict[ix] = ctgs_subgraph
+        start_end = (3, 5)
+        start_end_dict[ix] = start_end
+        ix = 2
+        # Graph (6,7), (7,8)
+        ctgs_subgraph = nx.DiGraph() 
+        ctgs_subgraph.add_edges_from([(6,7), (7,8)])
+        ctgs_subgraphs_dict[ix] = ctgs_subgraph
+        start_end = (6,8)
+        start_end_dict[ix] = start_end
+        ix = 3
+        # Graph (9,10),(10,11)
+        ctgs_subgraph = nx.DiGraph() 
+        ctgs_subgraph.add_edges_from([(9,10),(10,11)])
+        ctgs_subgraphs_dict[ix] = ctgs_subgraph
+        start_end = (9, 11)
+        start_end_dict[ix] = start_end
+    else:
+      for ix, edge in enumerate(agent_arcs):
         # Graph (0,1)
         ctgs_subgraph = nx.DiGraph() 
         ctgs_subgraph.add_edges_from([edge])
@@ -803,7 +833,7 @@ def get_ctgs_subgraphs_dict(agent_arcs):
 
 def get_subgraph_agent_j(graph, agent_arcs, warm_start, penalty):
     # add attributes to the nodes that tell us which ctgs path they represent
-    ctgs_subgraphs_dict, start_end_dict = get_ctgs_subgraphs_dict(agent_arcs)
+    ctgs_subgraphs_dict, start_end_dict = get_ctgs_subgraphs_dict(agent_arcs, graph)
 
     # get new directed subgraph for agent j
     subgraph_agent_j = nx.DiGraph()
