@@ -2,7 +2,6 @@
 # coding: utf-8
 
 # In[1]:
-
 import sys
 sys.path.append('/Users/jordanmakansi/opt/anaconda3/lib/python3.9/site-packages') 
 
