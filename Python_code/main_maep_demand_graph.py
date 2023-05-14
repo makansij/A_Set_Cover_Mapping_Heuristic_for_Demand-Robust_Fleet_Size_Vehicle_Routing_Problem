@@ -189,6 +189,8 @@ if __name__ == "__main__":
       G = G_8_4_1
     if graph=='8_4_1_non_homo':
       G = G_8_4_1_non_homo
+    if graph=='8_4_2_non_homo':
+      G = G_8_4_2_non_homo
     if graph=='6_3_1':
       G = G_6_3_1
     if graph=='4_2_1':
