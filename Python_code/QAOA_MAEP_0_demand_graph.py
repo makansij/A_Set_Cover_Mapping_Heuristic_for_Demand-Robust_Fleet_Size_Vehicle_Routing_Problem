@@ -858,6 +858,8 @@ if __name__ == "__main__":
       G = G_16_8_1
     if graph=='16_8_1_non_homo':
       G = G_16_8_1_non_homo
+    if graph=='16_8_1_pairs':
+      G = G_16_8_1_pairs
     if graph=='8_4_1':
       G = G_8_4_1
     if graph=='8_4_1_non_homo':

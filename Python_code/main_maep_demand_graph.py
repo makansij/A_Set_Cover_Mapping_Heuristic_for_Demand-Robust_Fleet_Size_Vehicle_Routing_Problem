@@ -35,6 +35,19 @@ random.seed(0)
 
 ### Demand Graphs 
 
+### graph 16_8_1_pairs
+G_16_8_1_pairs = nx.DiGraph()
+G_16_8_1_pairs.add_edges_from([(0,1), (1,2), (4,5), (5,6), (7,8),(8,9),(10,11),(11,12)])
+G_16_8_1_pairs.edge_list = list(G_16_8_1_pairs.edges)
+G_16_8_1_pairs.complete_graph_arcs = list(itertools.permutations(list(G_16_8_1_pairs.nodes), 2))
+G_16_8_1_pairs.weights = [random.randint(3, 5) for p in range(0, len(G_16_8_1_pairs.complete_graph_arcs))]
+G_16_8_1_pairs.weights_dict = dict(zip(G_16_8_1_pairs.complete_graph_arcs, G_16_8_1_pairs.weights))
+# overwrite the weight with "1" for all demand arcs
+for item in G_16_8_1_pairs.weights_dict.items():
+    if item[0] in G_16_8_1_pairs.edge_list:
+        G_16_8_1_pairs.weights_dict[item[0]] = 1
+G_16_8_1_pairs.m = 1
+
 ### graph 16_8_1_non_homo
 G_16_8_1_non_homo = nx.DiGraph()
 G_16_8_1_non_homo.add_edges_from([(0,1), (2,3), (4,5), (6,7), (8,9),(10,11),(12,13),(14,15)])
@@ -185,6 +198,8 @@ if __name__ == "__main__":
       G = G_16_8_1
     if graph=='16_8_1_non_homo':
       G = G_16_8_1_non_homo
+    if graph=='16_8_1_pairs':
+      G = G_16_8_1_pairs
     if graph=='8_4_1':
       G = G_8_4_1
     if graph=='8_4_1_non_homo':
