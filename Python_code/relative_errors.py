@@ -89,6 +89,6 @@ for penalty in penalty_vals:
         file_name_Rel_error = 'demand_graph_'+graph+'/rel_error_p='+str(p)+'_'+str(graph)+'_warm_start='+str(warm_start)+'_penalty='+str(penalty)+'_agent_ix='+str(agent_ix)+'_relaxed='+str(relaxed)+'_alpha='+str(alpha)+'.pickle'
         
         with open(file_name_Rel_error, 'wb') as f:
-            cloudpickle.dump(Rel_error, f)
+            cloudpickle.dump(Rel_err, f)
 
 
