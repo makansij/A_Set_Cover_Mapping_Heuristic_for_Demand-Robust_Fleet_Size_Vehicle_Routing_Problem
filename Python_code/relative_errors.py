@@ -91,4 +91,11 @@ for penalty in penalty_vals:
         with open(file_name_Rel_error, 'wb') as f:
             cloudpickle.dump(Rel_err, f)
 
+        approx_ratio = float(avg_fible_obj_val + offset)/float(true_obj_val)
+
+        file_name_approx_ratio = 'demand_graph_'+graph+'/approx_ratio_p='+str(p)+'_'+str(graph)+'_warm_start='+str(warm_start)+'_penalty='+str(penalty)+'_agent_ix='+str(agent_ix)+'_relaxed='+str(relaxed)+'_alpha='+str(alpha)+'.pickle'
+        
+        with open(file_name_approx_ratio, 'wb') as f:
+            cloudpickle.dump(approx_ratio, f)
+
 
