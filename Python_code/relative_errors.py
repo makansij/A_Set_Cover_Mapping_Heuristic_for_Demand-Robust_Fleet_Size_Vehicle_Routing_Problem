@@ -69,6 +69,7 @@ relaxed = False
 alphas = [0.01, 0.1, 0.3, 0.5, 1.0]
 p_vals = [1, 2, 3, 5, 10]
 penalty_vals = [1, 5, 10, 100]
+Rel_errors = []
 for penalty in penalty_vals:
   for p in p_vals:
     for alpha in alphas:
@@ -84,12 +85,10 @@ for penalty in penalty_vals:
         true_obj_val = float(true_min + assigned_arcs_cost)
         numerator = (float(avg_fible_obj_val + offset) - true_obj_val)/float(num_fible_solns)
         Rel_err = numerator/float(true_obj_val)
-        Rel_errors.append(Rel_err)
 
-
-        file_name_Rel_errors_pruned = 'demand_graph_'+graph+'/rel_errors_p='+str(p)+'_'+str(graph)+'_warm_start='+str(warm_start)+'_penalty='+str(penalty)+'_agent_ix='+str(agent_ix)+'_relaxed='+str(relaxed)+'_alpha='+str(alpha)+'.pickle'
+        file_name_Rel_error = 'demand_graph_'+graph+'/rel_error_p='+str(p)+'_'+str(graph)+'_warm_start='+str(warm_start)+'_penalty='+str(penalty)+'_agent_ix='+str(agent_ix)+'_relaxed='+str(relaxed)+'_alpha='+str(alpha)+'.pickle'
         
-        with open(file_name_Rel_errors_pruned, 'wb') as f:
-            cloudpickle.dump(Rel_errors_pruned, f)
+        with open(file_name_Rel_error, 'wb') as f:
+            cloudpickle.dump(Rel_error, f)
 
 
