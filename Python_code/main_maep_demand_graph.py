@@ -36,7 +36,6 @@ random.seed(0)
 ### Demand Graphs 
 
 ### graph 16_8_1_pairs
-### graph 16_8_1_pairs
 G_16_8_1_pairs = nx.DiGraph()
 G_16_8_1_pairs.add_edges_from([(0,1), (1,2), (3,4),(4,5), (6,7), (7,8), (9,10),(10,11)])
 G_16_8_1_pairs.edge_list = list(G_16_8_1_pairs.edges)
@@ -292,10 +291,10 @@ if __name__ == "__main__":
       with open(slurm_file_name, 'a') as file_:
         file_.write('#!/bin/bash\n')
         file_.write('#SBATCH --ntasks=1\n')
-        file_.write('#SBATCH --mem-per-cpu=200G\n')
+        file_.write('#SBATCH --mem-per-cpu=80G\n')
         file_.write('#SBATCH --cpus-per-task=1\n')
-        file_.write('#SBATCH --time=80:00:00\n')
-        file_.write('#SBATCH --partition=largemem\n')
+        file_.write('#SBATCH --time=1:00:00\n')
+        file_.write('#SBATCH --partition=epyc-64\n')
         file_.write('#SBATCH --job-name='+job_name+'\n')
         file_.write('module purge\n')
         file_.write('eval "$(conda shell.bash hook)"\n')
