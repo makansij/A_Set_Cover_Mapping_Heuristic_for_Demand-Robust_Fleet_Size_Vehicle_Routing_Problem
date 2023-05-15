@@ -1,7 +1,14 @@
 #!/usr/bin/env python
 # coding: utf-8
 
+# In[9]:
+
+
 from qiskit_optimization.algorithms import MinimumEigenOptimizer
+
+
+# In[10]:
+
 
 import numpy as np
 import numpy.matlib as matlib
@@ -15,11 +22,15 @@ import cloudpickle
 import main_maep_demand_graph
 
 
+# In[11]:
+
+
 from qiskit import QuantumCircuit, ClassicalRegister, QuantumRegister
 from qiskit import Aer, execute
 from qiskit.circuit import Parameter
 from QAOA_MAEP_0_demand_graph import *
 from results_analysis_demand_graph import *
+
 
 from main_maep_demand_graph import *
 import main_maep_demand_graph
@@ -27,174 +38,58 @@ import numpy as np
 import matplotlib.pyplot as plt
 
 
-# compute true min first 
-assigned_arcs=[(0,1),(2,3),(4,5),(6,7)]
-agent_arcs=assigned_arcs
+def get_prob_feasible_soln(subgraph_agent_j, G, counts):
+    total = 0
+    total_feasible = 0
+    for item in counts.items():
+        if is_feasible(subgraph_agent_j, item[0]):
+            total_feasible += item[1]
+        total += item[1]
+    prob_feasible = np.float64(total_feasible)/np.float64(total)
+    return prob_feasible
+
+
+def is_feasible(subgraph_agent_j, bitstring):
+    fible_solns=[]
+    num_positions = len(subgraph_agent_j.nodes)
+    num_vertices = len(subgraph_agent_j.nodes)
+    # create qp without objective
+    qp = qaoa_vertex_based.get_qp_wo_objective(subgraph_agent_j)
+    x=[int(x) for x in bitstring]
+    qp_val = qp.objective.evaluate(x)
+    if qp_val == 0:
+        return True
+    return False
+    
+
 graph='8_4_1_non_homo'
 warm_start = False
-penalty = 100
 agent_ix = 0
-alpha = 0.01
 relaxed = False
-
-subgraph_agent_j = get_subgraph_agent_j(graph, agent_arcs, warm_start, penalty)
-true_min, true_min_path, assigned_arcs_cost = compute_true_min(graph, assigned_arcs, subgraph_agent_j, agent_ix)
-
-
+alphas = [0.01, 0.1, 0.3, 0.5, 1.0]
 p_vals = [1, 2, 3, 5, 10]
-Rel_errors = []
-for p in p_vals:
-    counts, fible_solns, avg_fible_obj_val, true_min, true_min_path, assigned_arcs_cost = get_results_analysis(p, graph, warm_start, penalty, agent_ix, relaxed, alpha)
-    num_fible_solns = sum([item[1] for item in fible_solns])
-    offset= num_fible_solns*assigned_arcs_cost
-    true_obj_val = float(true_min + assigned_arcs_cost)
-    numerator = (float(avg_fible_obj_val + offset) - true_obj_val)/float(num_fible_solns)
-    Rel_err = numerator/float(true_obj_val)
-    Rel_errors.append(Rel_err)        
+penalty_vals = [1, 5, 10, 100]
+for penalty in penalty_vals:
+  for p in p_vals:
+    for alpha in alphas:
+        # load res sample
+        # get counts from 10,000 shots
+        counts, fible_solns, weighted_obj_fn_value, true_min, true_min_path, assigned_arcs_cost = get_results_analysis(p, graph, warm_start, penalty, agent_ix, relaxed, alpha)
+        assigned_arcs = [(0,1),(2,3),(4,5),(6,7)]
+        subgraph_agent_j = QAOA_MAEP_0_demand_graph.get_subgraph_agent_j(graph, assigned_arcs, warm_start, penalty)
+        
+        counts, fible_solns, avg_fible_obj_val, true_min, true_min_path, assigned_arcs_cost = get_results_analysis(p, graph, warm_start, penalty, agent_ix, relaxed, alpha)
+        num_fible_solns = sum([item[1] for item in fible_solns])
+        offset= num_fible_solns*assigned_arcs_cost
+        true_obj_val = float(true_min + assigned_arcs_cost)
+        numerator = (float(avg_fible_obj_val + offset) - true_obj_val)/float(num_fible_solns)
+        Rel_err = numerator/float(true_obj_val)
+        Rel_errors.append(Rel_err)
 
-Rel_errors_pruned = []
-p_vals_rel_errs=list(zip(p_vals, Rel_errors))
-for item in p_vals_rel_errs:
-    if item[1]<0:
-        continue
-    else:
-        Rel_errors_pruned.append(item)
 
-x=[item[0] for item in Rel_errors_pruned]
-y=[item[1] for item in Rel_errors_pruned]
-
-file_name_Rel_errors_pruned = 'demand_graph_'+graph+'/Rel_errors_pruned_p='+str(p)+'_'+str(graph)+'_warm_start='+str(warm_start)+'_penalty='+str(penalty)+'_agent_ix='+str(agent_ix)+'_relaxed='+str(relaxed)+'_alpha='+str(alpha)+'.pickle'
-
-with open(file_name_Rel_errors_pruned, 'wb') as f:
-    cloudpickle.dump(Rel_errors_pruned, f)
-
-#
-## ### penalty=100
-#
-## In[10]:
-#
-#
-#import main_maep_demand_graph
-#import numpy as np
-#import matplotlib.pyplot as plt
-#
-#graph='8_4_1_non_homo'
-#warm_start = False
-#penalty = 100
-#agent_ix = 0
-#relaxed = False
-#p_vals = [1, 2, 3, 5, 10]
-#Rel_errors = []
-#for p in p_vals:
-#    counts, fible_solns, avg_fible_obj_val, true_min, true_min_path, assigned_arcs_cost = get_results_analysis(p, graph, warm_start, penalty, agent_ix, relaxed, alpha)
-#    num_fible_solns = sum([item[1] for item in fible_solns])
-#    offset= num_fible_solns*assigned_arcs_cost
-#    true_obj_val = float(true_min + assigned_arcs_cost)
-#    numerator = (float(avg_fible_obj_val + offset) - true_obj_val)/float(num_fible_solns)
-#    Rel_err = numerator/float(true_obj_val)
-#    Rel_errors.append(Rel_err)        
-#
-#Rel_errors_pruned = []
-#p_vals_rel_errs=list(zip(p_vals, Rel_errors))
-#for item in p_vals_rel_errs:
-#    if item[1]<0:
-#        continue
-#    else:
-#        Rel_errors_pruned.append(item)
-#
-#x=[item[0] for item in Rel_errors_pruned]
-#y=[item[1] for item in Rel_errors_pruned]
-#
-#file_name_Rel_errors_pruned = 'demand_graph_'+graph+'/Rel_errors_pruned_p='+str(p)+'_'+str(graph)+'_warm_start='+str(warm_start)+'_penalty='+str(penalty)+'_agent_ix='+str(agent_ix)+'_relaxed='+str(relaxed)+'_alpha='+str(alpha)+'.pickle'
-#
-#with open(file_name_Rel_errors_pruned, 'wb') as f:
-#    cloudpickle.dump(Rel_errors_pruned, f)
-#
-#
-## ## Plots with relax pre-solve
-#
-## #### penalty = 10
-#
-## In[11]:
-#
-#
-#import main_maep_demand_graph
-#import numpy as np
-#import matplotlib.pyplot as plt
-#
-#graph='8_4_1_non_homo'
-#warm_start = False
-#penalty = 10
-#agent_ix = 0
-#relaxed = True
-#p_vals = [1, 2, 3, 5, 10]
-#Rel_errors = []
-#for p in p_vals:
-#    counts, fible_solns, avg_fible_obj_val, true_min, true_min_path, assigned_arcs_cost = get_results_analysis(p, graph, warm_start, penalty, agent_ix, relaxed, alpha)
-#    num_fible_solns = sum([item[1] for item in fible_solns])
-#    offset= num_fible_solns*assigned_arcs_cost
-#    true_obj_val = float(true_min + assigned_arcs_cost)
-#    numerator = (float(avg_fible_obj_val + offset) - true_obj_val)/float(num_fible_solns)
-#    Rel_err = numerator/float(true_obj_val)
-#    Rel_errors.append(Rel_err)        
-#
-#Rel_errors_pruned = []
-#p_vals_rel_errs=list(zip(p_vals, Rel_errors))
-#for item in p_vals_rel_errs:
-#    if item[1]<0:
-#        continue
-#    else:
-#        Rel_errors_pruned.append(item)
-#
-#x=[item[0] for item in Rel_errors_pruned]
-#y=[item[1] for item in Rel_errors_pruned]
-#
-#file_name_Rel_errors_pruned = 'demand_graph_'+graph+'/Rel_errors_pruned_p='+str(p)+'_'+str(graph)+'_warm_start='+str(warm_start)+'_penalty='+str(penalty)+'_agent_ix='+str(agent_ix)+'_relaxed='+str(relaxed)+'_alpha='+str(alpha)+'.pickle'
-#
-#with open(file_name_Rel_errors_pruned, 'wb') as f:
-#    cloudpickle.dump(Rel_errors_pruned, f)
-#
-#
-## #### penalty=100
-#
-## In[ ]:
-#
-#
-#import main_maep_demand_graph
-#import numpy as np
-#import matplotlib.pyplot as plt
-#
-#graph='8_4_1_non_homo'
-#warm_start = False
-#penalty = 100
-#agent_ix = 0
-#relaxed = True
-#p_vals = [1, 2, 3, 5, 10]
-#Rel_errors = []
-#for p in p_vals:
-#    counts, fible_solns, avg_fible_obj_val, true_min, true_min_path, assigned_arcs_cost = get_results_analysis(p, graph, warm_start, penalty, agent_ix, relaxed, alpha)
-#    num_fible_solns = sum([item[1] for item in fible_solns])
-#    offset= num_fible_solns*assigned_arcs_cost
-#    true_obj_val = float(true_min + assigned_arcs_cost)
-#    numerator = (float(avg_fible_obj_val + offset) - true_obj_val)/float(num_fible_solns)
-#    Rel_err = numerator/float(true_obj_val)
-#    Rel_errors.append(Rel_err)                
-#
-#Rel_errors_pruned = []
-#p_vals_rel_errs=list(zip(p_vals, Rel_errors))
-#for item in p_vals_rel_errs:
-#    if item[1]<0:
-#        continue
-#    else:
-#        Rel_errors_pruned.append(item)
-#
-#x=[item[0] for item in Rel_errors_pruned]
-#y=[item[1] for item in Rel_errors_pruned]
-#
-#file_name_Rel_errors_pruned = 'demand_graph_'+graph+'/Rel_errors_pruned_p='+str(p)+'_'+str(graph)+'_warm_start='+str(warm_start)+'_penalty='+str(penalty)+'_agent_ix='+str(agent_ix)+'_relaxed='+str(relaxed)+'_alpha='+str(alpha)+'.pickle'
-#
-#with open(file_name_Rel_errors_pruned, 'wb') as f:
-#    cloudpickle.dump(Rel_errors_pruned, f)
-
+        file_name_Rel_errors_pruned = 'demand_graph_'+graph+'/rel_errors_p='+str(p)+'_'+str(graph)+'_warm_start='+str(warm_start)+'_penalty='+str(penalty)+'_agent_ix='+str(agent_ix)+'_relaxed='+str(relaxed)+'_alpha='+str(alpha)+'.pickle'
+        
+        with open(file_name_Rel_errors_pruned, 'wb') as f:
+            cloudpickle.dump(Rel_errors_pruned, f)
 
 
