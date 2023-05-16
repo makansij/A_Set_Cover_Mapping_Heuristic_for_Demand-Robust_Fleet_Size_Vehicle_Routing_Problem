@@ -75,7 +75,9 @@ def get_counts_vertex_based(C, p, result):
     qc = ansatz.bind_parameters(angles)
     qc.measure_all()
     backend = Aer.get_backend('aer_simulator') # options={'max_memory_mb':100000})
-    raw_counts = execute(qc, backend, shots=100000).result().get_counts()
+    # jm_hack
+    #raw_counts = execute(qc, backend, shots=100000).result().get_counts()
+    raw_counts = execute(qc, backend, shots=10000).result().get_counts()
     counts = QAOA_MAEP_0_demand_graph.invert_counts(raw_counts)
     return counts 
 
@@ -233,7 +235,7 @@ def get_fible_weighted_obj(qp, fible_solns):
         count = bitstring_count[1]
         fible_bit_list = [int(x) for x in bitstring]
         obj_val = qp.objective.evaluate(fible_bit_list)
-        weighted_sum = obj_val*count
+        weighted_sum = weighted_sum + obj_val*count
     return weighted_sum
 
 
