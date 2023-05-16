@@ -78,7 +78,6 @@ for penalty in penalty_vals:
         assigned_arcs = [(0,1),(2,3),(4,5),(6,7)]
         subgraph_agent_j = QAOA_MAEP_0_demand_graph.get_subgraph_agent_j(graph, assigned_arcs, warm_start, penalty)
         
-        counts, fible_solns, avg_fible_obj_val, true_min, true_min_path, assigned_arcs_cost = get_results_analysis(p, graph, warm_start, penalty, agent_ix, relaxed, alpha)
         num_fible_solns = sum([item[1] for item in fible_solns])
         offset= num_fible_solns*assigned_arcs_cost
         true_obj_val = float(true_min + assigned_arcs_cost)
@@ -115,7 +114,6 @@ for penalty in penalty_vals:
         assigned_arcs = [(0,1), (1,2), (3,4),(4,5), (6,7), (7,8), (9,10), (10,11)]
         subgraph_agent_j = QAOA_MAEP_0_demand_graph.get_subgraph_agent_j(graph, assigned_arcs, warm_start, penalty)
         
-        counts, fible_solns, avg_fible_obj_val, true_min, true_min_path, assigned_arcs_cost = get_results_analysis(p, graph, warm_start, penalty, agent_ix, relaxed, alpha)
         num_fible_solns = sum([item[1] for item in fible_solns])
         offset= num_fible_solns*assigned_arcs_cost
         true_obj_val = float(true_min + assigned_arcs_cost)
