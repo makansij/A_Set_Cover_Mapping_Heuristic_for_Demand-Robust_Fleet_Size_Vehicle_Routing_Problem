@@ -3,7 +3,6 @@
 
 # In[9]:
 
-
 from qiskit_optimization.algorithms import MinimumEigenOptimizer
 
 
@@ -91,7 +90,9 @@ for penalty in penalty_vals:
         with open(file_name_Rel_error, 'wb') as f:
             cloudpickle.dump(Rel_err, f)
 
-        approx_ratio = float(avg_fible_obj_val + offset)/float(true_obj_val)
+        num_approx_ratio = float(avg_fible_obj_val + offset)/float(num_fible_solns)
+        den_approx_ratio = float(true_obj_val)
+        approx_ratio = num_approx_ratio/den_approx_ratio
 
         file_name_approx_ratio = 'demand_graph_'+graph+'/approx_ratio_p='+str(p)+'_'+str(graph)+'_warm_start='+str(warm_start)+'_penalty='+str(penalty)+'_agent_ix='+str(agent_ix)+'_relaxed='+str(relaxed)+'_alpha='+str(alpha)+'.pickle'
         
@@ -126,7 +127,9 @@ for penalty in penalty_vals:
         with open(file_name_Rel_error, 'wb') as f:
             cloudpickle.dump(Rel_err, f)
 
-        approx_ratio = float(avg_fible_obj_val + offset)/float(true_obj_val)
+        num_approx_ratio = float(avg_fible_obj_val + offset)/float(num_fible_solns)
+        den_approx_ratio = float(true_obj_val)
+        approx_ratio = num_approx_ratio/den_approx_ratio
 
         file_name_approx_ratio = 'demand_graph_'+graph+'/approx_ratio_p='+str(p)+'_'+str(graph)+'_warm_start='+str(warm_start)+'_penalty='+str(penalty)+'_agent_ix='+str(agent_ix)+'_relaxed='+str(relaxed)+'_alpha='+str(alpha)+'.pickle'
         
