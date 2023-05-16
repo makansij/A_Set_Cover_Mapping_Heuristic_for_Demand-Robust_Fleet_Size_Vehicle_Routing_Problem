@@ -282,7 +282,7 @@ def run_qaoa_vertex_based_agent_j(subgraph_agent_j, p, initial_path=None, maxite
     if subgraph_agent_j.warm_start:
         ####
         n = len(subgraph_agent_j.nodes)
-        qc=QuantumCircuit(n**2)
+        qc = QuantumCircuit(n**2)
         initial_string = [int(x) for x in list(np.eye(n).flatten())]
         list_of_ixs=[]
         for ix in range(len(initial_string)):

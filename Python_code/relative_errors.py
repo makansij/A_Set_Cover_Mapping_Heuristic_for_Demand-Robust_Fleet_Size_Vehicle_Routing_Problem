@@ -115,19 +115,23 @@ for penalty in penalty_vals:
         subgraph_agent_j = QAOA_MAEP_0_demand_graph.get_subgraph_agent_j(graph, assigned_arcs, warm_start, penalty)
         
         num_fible_solns = sum([item[1] for item in fible_solns])
-        offset= num_fible_solns*assigned_arcs_cost
-        true_obj_val = float(true_min + assigned_arcs_cost)
-        numerator = (float(avg_fible_obj_val + offset) - true_obj_val)/float(num_fible_solns)
-        Rel_err = numerator/float(true_obj_val)
+        if num_fible_solns==0:
+          Rel_err = 'no_fible_solns'
+          approx_ratio =  'no_fible_solns'
+        else:
+          offset= num_fible_solns*assigned_arcs_cost
+          true_obj_val = float(true_min + assigned_arcs_cost)
+          numerator = (float(avg_fible_obj_val + offset) - true_obj_val)/float(num_fible_solns)
+          Rel_err = numerator/float(true_obj_val)
+  
+          num_approx_ratio = float(avg_fible_obj_val + offset)/float(num_fible_solns)
+          den_approx_ratio = float(true_obj_val)
+          approx_ratio = num_approx_ratio/den_approx_ratio
 
         file_name_Rel_error = 'demand_graph_'+graph+'/rel_error_p='+str(p)+'_'+str(graph)+'_warm_start='+str(warm_start)+'_penalty='+str(penalty)+'_agent_ix='+str(agent_ix)+'_relaxed='+str(relaxed)+'_alpha='+str(alpha)+'.pickle'
         
         with open(file_name_Rel_error, 'wb') as f:
             cloudpickle.dump(Rel_err, f)
-
-        num_approx_ratio = float(avg_fible_obj_val + offset)/float(num_fible_solns)
-        den_approx_ratio = float(true_obj_val)
-        approx_ratio = num_approx_ratio/den_approx_ratio
 
         file_name_approx_ratio = 'demand_graph_'+graph+'/approx_ratio_p='+str(p)+'_'+str(graph)+'_warm_start='+str(warm_start)+'_penalty='+str(penalty)+'_agent_ix='+str(agent_ix)+'_relaxed='+str(relaxed)+'_alpha='+str(alpha)+'.pickle'
         
