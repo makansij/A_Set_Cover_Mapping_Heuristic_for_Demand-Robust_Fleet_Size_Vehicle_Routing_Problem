@@ -74,7 +74,7 @@ for penalty in penalty_vals:
     for alpha in alphas:
         # load res sample
         # get counts from 10,000 shots
-        counts, fible_solns, weighted_obj_fn_value, true_min, true_min_path, assigned_arcs_cost = get_results_analysis(p, graph, warm_start, penalty, agent_ix, relaxed, alpha)
+        counts, fible_solns, avg_fible_obj_val, true_min, true_min_path, assigned_arcs_cost = get_results_analysis(p, graph, warm_start, penalty, agent_ix, relaxed, alpha)
         assigned_arcs = [(0,1),(2,3),(4,5),(6,7)]
         subgraph_agent_j = QAOA_MAEP_0_demand_graph.get_subgraph_agent_j(graph, assigned_arcs, warm_start, penalty)
         
@@ -110,7 +110,7 @@ for penalty in penalty_vals:
     for alpha in alphas:
         # load res sample
         # get counts from 10,000 shots
-        counts, fible_solns, weighted_obj_fn_value, true_min, true_min_path, assigned_arcs_cost = get_results_analysis(p, graph, warm_start, penalty, agent_ix, relaxed, alpha)
+        counts, fible_solns, avg_fible_obj_val, true_min, true_min_path, assigned_arcs_cost = get_results_analysis(p, graph, warm_start, penalty, agent_ix, relaxed, alpha)
         assigned_arcs = [(0,1), (1,2), (3,4),(4,5), (6,7), (7,8), (9,10), (10,11)]
         subgraph_agent_j = QAOA_MAEP_0_demand_graph.get_subgraph_agent_j(graph, assigned_arcs, warm_start, penalty)
         
