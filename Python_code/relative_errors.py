@@ -98,4 +98,39 @@ for penalty in penalty_vals:
         with open(file_name_approx_ratio, 'wb') as f:
             cloudpickle.dump(approx_ratio, f)
 
+graph='16_8_1_pairs'
+warm_start = False
+agent_ix = 0
+relaxed = False
+alphas = [0.01, 0.1, 0.3, 0.5, 1.0]
+p_vals = [1, 2, 3, 5, 10]
+penalty_vals = [1, 5, 10, 100]
+for penalty in penalty_vals:
+  for p in p_vals:
+    for alpha in alphas:
+        # load res sample
+        # get counts from 10,000 shots
+        counts, fible_solns, weighted_obj_fn_value, true_min, true_min_path, assigned_arcs_cost = get_results_analysis(p, graph, warm_start, penalty, agent_ix, relaxed, alpha)
+        assigned_arcs = [(0,1), (1,2), (3,4),(4,5), (6,7), (7,8), (9,10), (10,11)]
+        subgraph_agent_j = QAOA_MAEP_0_demand_graph.get_subgraph_agent_j(graph, assigned_arcs, warm_start, penalty)
+        
+        counts, fible_solns, avg_fible_obj_val, true_min, true_min_path, assigned_arcs_cost = get_results_analysis(p, graph, warm_start, penalty, agent_ix, relaxed, alpha)
+        num_fible_solns = sum([item[1] for item in fible_solns])
+        offset= num_fible_solns*assigned_arcs_cost
+        true_obj_val = float(true_min + assigned_arcs_cost)
+        numerator = (float(avg_fible_obj_val + offset) - true_obj_val)/float(num_fible_solns)
+        Rel_err = numerator/float(true_obj_val)
+
+        file_name_Rel_error = 'demand_graph_'+graph+'/rel_error_p='+str(p)+'_'+str(graph)+'_warm_start='+str(warm_start)+'_penalty='+str(penalty)+'_agent_ix='+str(agent_ix)+'_relaxed='+str(relaxed)+'_alpha='+str(alpha)+'.pickle'
+        
+        with open(file_name_Rel_error, 'wb') as f:
+            cloudpickle.dump(Rel_err, f)
+
+        approx_ratio = float(avg_fible_obj_val + offset)/float(true_obj_val)
+
+        file_name_approx_ratio = 'demand_graph_'+graph+'/approx_ratio_p='+str(p)+'_'+str(graph)+'_warm_start='+str(warm_start)+'_penalty='+str(penalty)+'_agent_ix='+str(agent_ix)+'_relaxed='+str(relaxed)+'_alpha='+str(alpha)+'.pickle'
+        
+        with open(file_name_approx_ratio, 'wb') as f:
+            cloudpickle.dump(approx_ratio, f)
+
 

@@ -107,25 +107,25 @@ for penalty in penalty_vals:
             cloudpickle.dump(prob_fible, f)
 
 
-#graph='16_8_1_pairs'
-#warm_start = False
-#agent_ix = 0
-#relaxed = False
-#alphas = [0.01, 0.1, 0.3, 0.5, 1.0]
-#p_vals = [1, 2, 3, 5, 10]
-#penalty_vals = [1, 5, 10, 100]
-#for penalty in penalty_vals:
-#  for p in p_vals:
-#    for alpha in alphas:
-#        # load res sample
-#        # get counts from 10,000 shots
-#        counts, fible_solns, weighted_obj_fn_value, true_min, true_min_path, assigned_arcs_cost = get_results_analysis(p, graph, warm_start, penalty, agent_ix, relaxed, alpha)
-#        assigned_arcs = [(0,1), (1,2), (3,4),(4,5), (6,7), (7,8), (9,10), (10,11)]
-#        subgraph_agent_j = QAOA_MAEP_0_demand_graph.get_subgraph_agent_j(graph, assigned_arcs, warm_start, penalty)
-#        
-#        prob_fible = get_prob_feasible_soln(subgraph_agent_j, graph, counts)
-#        file_name_prob_feasible = 'demand_graph_'+graph+'/prob_fible_soln_p='+str(p)+'_'+str(graph)+'_warm_start='+str(warm_start)+'_penalty='+str(penalty)+'_agent_ix='+str(agent_ix)+'_relaxed='+str(relaxed)+'_alpha='+str(alpha)+'.pickle'
-#        
-#        with open(file_name_prob_feasible, 'wb') as f:
-#            cloudpickle.dump(prob_fible, f)
-#
+graph='16_8_1_pairs'
+warm_start = False
+agent_ix = 0
+relaxed = False
+alphas = [0.01, 0.1, 0.3, 0.5, 1.0]
+p_vals = [1, 2, 3, 5, 10]
+penalty_vals = [1, 5, 10, 100]
+for penalty in penalty_vals:
+  for p in p_vals:
+    for alpha in alphas:
+        # load res sample
+        # get counts from 10,000 shots
+        counts, fible_solns, weighted_obj_fn_value, true_min, true_min_path, assigned_arcs_cost = get_results_analysis(p, graph, warm_start, penalty, agent_ix, relaxed, alpha)
+        assigned_arcs = [(0,1), (1,2), (3,4),(4,5), (6,7), (7,8), (9,10), (10,11)]
+        subgraph_agent_j = QAOA_MAEP_0_demand_graph.get_subgraph_agent_j(graph, assigned_arcs, warm_start, penalty)
+        
+        prob_fible = get_prob_feasible_soln(subgraph_agent_j, graph, counts)
+        file_name_prob_feasible = 'demand_graph_'+graph+'/prob_fible_soln_p='+str(p)+'_'+str(graph)+'_warm_start='+str(warm_start)+'_penalty='+str(penalty)+'_agent_ix='+str(agent_ix)+'_relaxed='+str(relaxed)+'_alpha='+str(alpha)+'.pickle'
+        
+        with open(file_name_prob_feasible, 'wb') as f:
+            cloudpickle.dump(prob_fible, f)
+
