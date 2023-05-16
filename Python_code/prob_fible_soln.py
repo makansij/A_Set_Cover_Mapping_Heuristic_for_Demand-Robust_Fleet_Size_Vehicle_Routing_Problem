@@ -1,13 +1,7 @@
 #!/usr/bin/env python
 # coding: utf-8
 
-# In[9]:
-
-
 from qiskit_optimization.algorithms import MinimumEigenOptimizer
-
-
-# In[10]:
 
 
 import numpy as np
@@ -20,42 +14,15 @@ from scipy.optimize import minimize
 from qiskit import QuantumCircuit, QuantumRegister, ClassicalRegister, execute, Aer
 import cloudpickle
 import main_maep_demand_graph
-
-
-# In[11]:
-
-
 from qiskit import QuantumCircuit, ClassicalRegister, QuantumRegister
 from qiskit import Aer, execute
 from qiskit.circuit import Parameter
 from QAOA_MAEP_0_demand_graph import *
 from results_analysis_demand_graph import *
-
-
-# ### Vertex-based
-
-# In[12]:
-
-
 from main_maep_demand_graph import *
-
-
-# # Plots
-
-# ## Plots - various alphas, probability of feasible solution
-
-# ### penalty=10
-
-# In[18]:
-
-
 import main_maep_demand_graph
 import numpy as np
 import matplotlib.pyplot as plt
-
-    
-# In[24]:
-
 
 def get_prob_feasible_soln(subgraph_agent_j, G, counts):
     total = 0
