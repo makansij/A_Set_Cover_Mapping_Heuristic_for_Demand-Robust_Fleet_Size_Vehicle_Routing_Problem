@@ -1,14 +1,8 @@
 #!/usr/bin/env python
 # coding: utf-8
 
-# In[9]:
-
-
 import sys
 sys.path.append('/Users/jordanmakansi/opt/anaconda3/lib/python3.9/site-packages') 
-
-
-# In[51]:
 
 
 import numpy as np

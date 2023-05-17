@@ -1,14 +1,6 @@
 #!/usr/bin/env python
 # coding: utf-8
 
-# In[9]:
-
-from qiskit_optimization.algorithms import MinimumEigenOptimizer
-
-
-# In[10]:
-
-
 import numpy as np
 import numpy.matlib as matlib
 import networkx as nx

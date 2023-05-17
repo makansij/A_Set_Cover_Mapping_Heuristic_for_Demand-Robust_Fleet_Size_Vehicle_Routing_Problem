@@ -271,7 +271,18 @@ def get_cost_operator(subgraph_agent_j):
 
     return qp.to_ising()
 
-def run_qaoa_vertex_based_agent_j(subgraph_agent_j, p, initial_path=None, maxiter=None, betas_gammas_init=None, relaxed=False, alpha=1.0):
+def get_qc_initial(subgraph_agent_j):
+    n = len(subgraph_agent_j.nodes)
+    qc_initial = QuantumCircuit(n**2)
+    initial_string = [int(x) for x in list(np.eye(n).flatten())]
+    list_of_ixs = []
+    for ix in range(len(initial_string)):
+        if initial_string[ix] == 1:
+            list_of_ixs.append(ix)
+    qc_initial.x(list_of_ixs)
+    qc_initial.barrier()
+
+def run_qaoa_vertex_based_agent_j(subgraph_agent_j, p, initial_path=None, maxiter=None, betas_gammas_init=None, relaxed=False, alpha=1.0, xy_mixers=False):
     # subgraph_agent_j must already have the edges, with weights added as attributes
     qp = get_qp(subgraph_agent_j)
 
@@ -306,3 +317,14 @@ def run_qaoa_vertex_based_agent_j(subgraph_agent_j, p, initial_path=None, maxite
         result = meo.solve(qp)
         return result.min_eigen_solver_result.optimal_point 
 
+    if xy_mixers:
+        # get initial feasible state
+        qc_initial = get_qc_initial(subgraph_agent_j)
+        qc_mixer = get_qc_mixer(subgraph_agent_j)
+
+        qaoa = QAOA(sampler=Sampler(), optimizer=NELDER_MEAD(maxiter=maxiter), reps=p, mixer=qc_mixer, initial_state=qc_initial)
+        meo = MinimumEigenOptimizer(qaoa)
+        result = meo.solve(qp)
+        return result.min_eigen_solver_result.optimal_point 
+
+       
