@@ -177,6 +177,7 @@ if __name__ == "__main__":
     parser.add_argument('--optimizer', type=str, default='NELDER_MEAD', help='which optimizer? ')
     parser.add_argument('--relaxed', action=argparse.BooleanOptionalAction)
     parser.add_argument('--alpha', type=float, default=1.0, help='alpha ')
+    parser.add_argument('--xy_mixer', action=argparse.BooleanOptionalAction)
    
     args = parser.parse_args()
     warm_start = args.warm_start
@@ -188,6 +189,7 @@ if __name__ == "__main__":
     optimizer = args.optimizer
     relaxed = args.relaxed
     alpha = args.alpha
+    xy_mixer = args.xy_mixer
 
     assert(not all([warm_start, relaxed]))
       
@@ -257,14 +259,19 @@ if __name__ == "__main__":
       else:
          relaxed_string = '--no-relaxed'
 
+      if xy_mixer:
+         xy_mixer_string = '--xy_mixer'
+      else:
+         xy_mixer_string = '--no-xy_mixer'
+
       penalty_string = ' --penalty ' + str(penalty)
       p_string = ' --p ' + str(p)
       agent_ix_string = ' --agent_ix ' + str(j)
       #process_string=['python3' QAOA_MAEP_0_demand_graph.py '+graph_string+arc_indices_string+warm_start_string+penalty_string+p_string
       
       #subprocess.call(['python3', 'QAOA_MAEP_0_demand_graph.py', graph_string, warm_start_string, penalty_string, p_string])
-      arg_names = ['--graph', warm_start_string, '--penalty', '--p', '--agent_ix', '--arc_indices', vertex_based_string, relaxed_string, '--alpha']
-      arguments = [graph, '', str(penalty), str(p), str(j), arc_indices, '', '', str(alpha)]
+      arg_names = ['--graph', warm_start_string, '--penalty', '--p', '--agent_ix', '--arc_indices', vertex_based_string, relaxed_string, '--alpha', xy_mixer_string]
+      arguments = [graph, '', str(penalty), str(p), str(j), arc_indices, '', '', str(alpha), '']
       call_list = ['python3', 'QAOA_MAEP_0_demand_graph.py']
       for arg_name, arg in zip(arg_names, arguments):
         if arg_name=='--arc_indices':
@@ -280,7 +287,7 @@ if __name__ == "__main__":
 
       ## write to the slurm script
       slurm_file_name = 'maep_0_demand_graph_'+str(graph)+'_p='+str(p)+'_warm_start='+str(warm_start)+'_penalty='+str(penalty)+'_agent_ix='+str(j)+'.slurm'
-      job_name='demand_graph_'+str(graph)+'_p='+str(p)+'_warm_start='+str(warm_start)+'_penalty='+str(penalty)+'_agent_ix='+str(j)+'_vertex_based='+str(vertex_based_flag)+'_relaxed='+str(relaxed)+'_alpha='+str(alpha)
+      job_name='demand_graph_'+str(graph)+'_p='+str(p)+'_warm_start='+str(warm_start)+'_penalty='+str(penalty)+'_agent_ix='+str(j)+'_vertex_based='+str(vertex_based_flag)+'_relaxed='+str(relaxed)+'_alpha='+str(alpha)+'_xy_mixer='+str(xy_mixer)
 
 
       # remove file if exists

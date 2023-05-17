@@ -349,7 +349,7 @@ def qc_get_odd_parity_mixer(qc, G, v, beta):
         qc.append(xygate, [k, k+1])
     return qc
 
-def run_qaoa_vertex_based_agent_j(subgraph_agent_j, p, initial_path=None, maxiter=None, betas_gammas_init=None, relaxed=False, alpha=1.0, xy_mixers=False):
+def run_qaoa_vertex_based_agent_j(subgraph_agent_j, p, initial_path=None, maxiter=None, betas_gammas_init=None, relaxed=False, alpha=1.0, xy_mixer=False):
     # subgraph_agent_j must already have the edges, with weights added as attributes
     qp = get_qp(subgraph_agent_j)
 
@@ -379,7 +379,7 @@ def run_qaoa_vertex_based_agent_j(subgraph_agent_j, p, initial_path=None, maxite
         ws_result = ws_qaoa.solve(qp)
         return ws_result.min_eigen_solver_result.optimal_point 
 
-    if xy_mixers:
+    if xy_mixer:
         # get initial feasible state
         qc_initial = qc_get_initial_state(subgraph_agent_j)
         # get mixer

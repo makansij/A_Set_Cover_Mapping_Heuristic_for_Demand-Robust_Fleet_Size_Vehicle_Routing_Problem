@@ -537,9 +537,9 @@ def get_histogram(qc, G, counts, p, objective_function):
     return obj_fn_values, counts
 
 
-def run_qaoa_agent_j(subgraph_agent_j, assigned_arcs, p, initial_path=None, maxiter=None,betas_gammas_init=None, vertex_based_flag=False, relaxed=False, alpha=1.0):
+def run_qaoa_agent_j(subgraph_agent_j, assigned_arcs, p, initial_path=None, maxiter=None,betas_gammas_init=None, vertex_based_flag=False, relaxed=False, alpha=1.0, xy_mixer=False):
     if vertex_based_flag:
-      res_sample = run_qaoa_vertex_based_agent_j(subgraph_agent_j, p, initial_path, maxiter, betas_gammas_init, relaxed, alpha)
+      res_sample = run_qaoa_vertex_based_agent_j(subgraph_agent_j, p, initial_path, maxiter, betas_gammas_init, relaxed, alpha, xy_mixer)
     else:
       # p is the number of QAOA alternating operators
       obj = get_black_box_objective(subgraph_agent_j, assigned_arcs, p, initial_path)
@@ -863,6 +863,7 @@ if __name__ == "__main__":
     parser.add_argument('--vertex_based', action=argparse.BooleanOptionalAction)
     parser.add_argument('--relaxed', action=argparse.BooleanOptionalAction)
     parser.add_argument('--alpha', type=float, default=1.0, help=' alpha ')
+    parser.add_argument('--xy_mixer', action=argparse.BooleanOptionalAction)
 
     args = parser.parse_args()
     warm_start = args.warm_start
@@ -874,6 +875,7 @@ if __name__ == "__main__":
     vertex_based_flag = args.vertex_based
     relaxed = args.relaxed
     alpha = args.alpha
+    xy_mixer = args.xy_mixer
 
     # get the **full graph** which is the scenario we're running this for
     if graph=='10_5_1_non_homo':
@@ -964,9 +966,9 @@ if __name__ == "__main__":
       print('one_arc_flag = True, not running QAOA')
       res_sample = assigned_arcs
     else:
-      res_sample = run_qaoa_agent_j(subgraph_agent_j, assigned_arcs, p, initial_path, maxiter=maxiter, betas_gammas_init=None, vertex_based_flag=vertex_based_flag, relaxed=relaxed, alpha=alpha)
+      res_sample = run_qaoa_agent_j(subgraph_agent_j, assigned_arcs, p, initial_path, maxiter=maxiter, betas_gammas_init=None, vertex_based_flag=vertex_based_flag, relaxed=relaxed, alpha=alpha, xy_mixer=xy_mixer)
 
-    file_name = directory+'maep_0_demand_graph_res_sample_p='+str(p)+'_'+network_name+'_agent_ix='+str(agent_ix)+'_warm_start='+str(warm_start)+'_penalty='+str(penalty)+'_vertex_based='+str(vertex_based_flag)+'_relaxed='+str(relaxed)+'_alpha='+str(alpha)+'.pickle'
+    file_name = directory+'maep_0_demand_graph_res_sample_p='+str(p)+'_'+network_name+'_agent_ix='+str(agent_ix)+'_warm_start='+str(warm_start)+'_penalty='+str(penalty)+'_vertex_based='+str(vertex_based_flag)+'_relaxed='+str(relaxed)+'_alpha='+str(alpha)+'_xy_mixer='+str(xy_mixer)+'.pickle'
 
     with open(file_name, 'wb') as file_:
         cloudpickle.dump(res_sample, file_)
