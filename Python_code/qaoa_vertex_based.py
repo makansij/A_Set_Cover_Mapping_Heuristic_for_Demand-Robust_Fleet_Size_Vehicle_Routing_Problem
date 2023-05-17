@@ -20,6 +20,7 @@ from qiskit.primitives import Sampler
 from qiskit import QuantumCircuit, ClassicalRegister, QuantumRegister
 from qiskit import Aer, execute
 from qiskit.circuit import Parameter
+from qiskit.circuit.library.standard_gates import RXGate, SwapGate, XXPlusYYGate
 from qiskit_optimization import QuadraticProgram
 import main_maep_demand_graph 
 
@@ -271,7 +272,7 @@ def get_cost_operator(subgraph_agent_j):
 
     return qp.to_ising()
 
-def get_qc_initial(subgraph_agent_j):
+def qc_get_initial_state(subgraph_agent_j):
     n = len(subgraph_agent_j.nodes)
     qc_initial = QuantumCircuit(n**2)
     initial_string = [int(x) for x in list(np.eye(n).flatten())]
@@ -281,6 +282,72 @@ def get_qc_initial(subgraph_agent_j):
             list_of_ixs.append(ix)
     qc_initial.x(list_of_ixs)
     qc_initial.barrier()
+
+# one ring mixer for *each* position
+
+def qc_get_mixer(subgraph_agent_j):
+    n = len(subgraph_agent_j.nodes)
+    qc = QuantumCircuit(n**2)
+    subgraph_agent_j.k = len(subgraph_agent_j.nodes)
+    beta = Parameter("beta")
+    # apply ring mixer ceiling(n/2) times
+    N = int(np.ceil(float(n)/2))
+    for i in range(N):
+        qc_ring = qc_get_ring_mixer(qc, subgraph_agent_j, beta)
+    return qc
+
+def qc_get_ring_mixer(qc, G, beta):
+    '''
+    4 qubits total:
+    qubits 0 and 1 are for vertex 0
+    qubits 2 and 3 are for vertex 1
+    '''
+    nodes = G.nodes
+    for v in G.nodes:
+        qc = qc_get_last_parity_mixer(qc, G, v, beta)
+        qc = qc_get_even_parity_mixer(qc, G, v, beta)
+        qc = qc_get_odd_parity_mixer(qc, G, v, beta)
+    return qc
+
+def qc_get_last_parity_mixer(qc, G, v, beta):
+
+    indices_v = get_indices_for_v(G, v)
+    if G.k < 4:
+        return qc
+    if G.k%2 == 0:
+        xygate = XXPlusYYGate(beta)
+        last = indices_v[-1]
+        first = indices_v[0]
+        qc.append(xygate, [first, last])
+    else:
+        sparse_evo = PauliEvolutionGate(SparsePauliOp('I'*G.k), time=beta)
+        # apply only to the qudits for vertex v
+        qc.append(sparse_evo, indices_v)
+    return qc
+
+def qc_get_even_parity_mixer(qc, G, v, beta):
+    indices_v = get_indices_for_v(G, v)
+    nodes = G.nodes
+    xygate = XXPlusYYGate(beta)
+    indices_to_use = indices_v[::2]
+    # remove last index if k+1 doesn't exist
+    if indices_to_use[-1]==indices_v[-1]:
+        indices_to_use = indices_to_use[:-1]
+    for k in indices_to_use:
+        qc.append(xygate, [k, k+1])
+    return qc
+
+def qc_get_odd_parity_mixer(qc, G, v, beta):
+    indices_v = get_indices_for_v(G, v)
+    nodes = G.nodes
+    xygate = XXPlusYYGate(beta)
+    indices_to_use = indices_v[1::2]
+    # remove last index if k+1 doesn't exist
+    if indices_to_use[-1]==indices_v[-1]:
+        indices_to_use = indices_to_use[:-1]
+    for k in indices_to_use:
+        qc.append(xygate, [k, k+1])
+    return qc
 
 def run_qaoa_vertex_based_agent_j(subgraph_agent_j, p, initial_path=None, maxiter=None, betas_gammas_init=None, relaxed=False, alpha=1.0, xy_mixers=False):
     # subgraph_agent_j must already have the edges, with weights added as attributes
@@ -311,20 +378,20 @@ def run_qaoa_vertex_based_agent_j(subgraph_agent_j, p, initial_path=None, maxite
         ws_qaoa = WarmStartQAOAOptimizer(pre_solver=CplexOptimizer(), relax_for_pre_solver=True, qaoa=qaoa_mes, epsilon=0.0)
         ws_result = ws_qaoa.solve(qp)
         return ws_result.min_eigen_solver_result.optimal_point 
-    else:
-        qaoa = QAOA(sampler=BackendSampler(backend, options={'max_memory_mb':281474976710656}), optimizer=NELDER_MEAD(maxiter=maxiter), reps=p, aggregation=alpha)
-        meo = MinimumEigenOptimizer(qaoa)
-        result = meo.solve(qp)
-        return result.min_eigen_solver_result.optimal_point 
 
     if xy_mixers:
         # get initial feasible state
-        qc_initial = get_qc_initial(subgraph_agent_j)
-        qc_mixer = get_qc_mixer(subgraph_agent_j)
+        qc_initial = qc_get_initial_state(subgraph_agent_j)
+        # get mixer
+        qc_mixer = qc_get_mixer(subgraph_agent_j)
 
         qaoa = QAOA(sampler=Sampler(), optimizer=NELDER_MEAD(maxiter=maxiter), reps=p, mixer=qc_mixer, initial_state=qc_initial)
         meo = MinimumEigenOptimizer(qaoa)
         result = meo.solve(qp)
         return result.min_eigen_solver_result.optimal_point 
-
+    else:
+        qaoa = QAOA(sampler=BackendSampler(backend, options={'max_memory_mb':281474976710656}), optimizer=NELDER_MEAD(maxiter=maxiter), reps=p, aggregation=alpha)
+        meo = MinimumEigenOptimizer(qaoa)
+        result = meo.solve(qp)
+        return result.min_eigen_solver_result.optimal_point 
        
