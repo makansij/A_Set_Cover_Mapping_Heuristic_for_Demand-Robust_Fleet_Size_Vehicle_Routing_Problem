@@ -27,6 +27,14 @@ import main_maep_demand_graph
 import dimod
 import dwave_networkx 
 import networkx as nx
+from qubo_helper import Qubo
+from vrp_problem import VRPProblem
+from vrp_solution import VRPSolution
+from itertools import product
+import DWaveSolvers
+import networkx as nx
+import numpy as np
+from queue import Queue
 
 def get_ix_i_p(subgraph_agent_j, i,p):
     num_pos = len(subgraph_agent_j.nodes)
@@ -359,11 +367,20 @@ def qc_get_odd_parity_mixer(qc, G, v, beta):
     return qc
 
 def solve_dwave(subgraph_agent_j):
-    start=time.time()
     G=subgraph_agent_j
-    route=dwave_networkx.traveling_salesperson(G, dimod.ExactSolver(), start=None)
+    qubo_dict = dwave_networkx.traveling_salesperson_qubo(G)
+    qubo = Qubo()
+    qubo.dict = qubo_dict
+    solver_type = 'qpu'
+    #sample = DWaveSolvers.solve_qubo(qubo, solver_type = solver_type)
+    # get the sampler
+    sampler = DWaveSolvers.get_solver(solver_type)
+
+    # solve and time it
+    start=time.time()
+    route=dwave_networkx.traveling_salesperson(G, sampler=sampler, start=None)
     end=time.time()
-    elapsed_time=end-start
+    elapsed_time = end-start
     return route, elapsed_time
 
 def run_qaoa_vertex_based_agent_j(subgraph_agent_j, p, initial_path=None, maxiter=None, betas_gammas_init=None, relaxed=False, alpha=1.0, xy_mixer=False, dwave=False):
