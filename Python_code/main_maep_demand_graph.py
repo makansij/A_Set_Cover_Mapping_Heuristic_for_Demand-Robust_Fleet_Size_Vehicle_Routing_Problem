@@ -248,8 +248,9 @@ if __name__ == "__main__":
         os.mkdir(directory)
 
     if dwave:
-        for j in range(G.m):
-            agent_arcs=assigned_arcs[0]
+        solutions_dict={}
+        for agent_ix in range(G.m):
+            agent_arcs = assigned_arcs[0]
             subgraph_agent_j = get_subgraph_agent_j(graph, agent_arcs, False, 0)
             G = subgraph_agent_j
             solver_type = 'qpu'
@@ -260,9 +261,15 @@ if __name__ == "__main__":
             route = dwave_networkx.traveling_salesperson(G, sampler=sampler, start=None)
             end = time.time()
             elapsed_time = end-start
- 
-            true_min, true_min_path, assigned_arcs_cost, cost = get_results_analysis_dwave(graph, agent_ix, assigned_arcs, route, compute_true_min_flag=False)     # pickle the solution and the elapsed time
-            return route, elapsed_time
+            compute_true_min_flag = True 
+            true_min, true_min_path, assigned_arcs_cost, route_cost = results_analysis_demand_graph.get_results_analysis_dwave(graph, subgraph_agent_j, agent_ix, agent_arcs, route, compute_true_min_flag=compute_true_min_flag)
+
+            agent_solutions_dict={}    
+            agent_solutions_dict['true_min']= true_min
+            agent_solutions_dict['true_min_path']= true_min_path
+            agent_solutions_dict['route_cost']= route_cost
+            agent_solutions_dict['elapsed_time']= elapsed_time
+            solutions_dict[agent_ix]=agent_solutions_dict
 
     else:
         for j in range(G.m):
