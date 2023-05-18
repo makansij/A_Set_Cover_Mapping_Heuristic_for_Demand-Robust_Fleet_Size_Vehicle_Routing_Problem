@@ -71,8 +71,8 @@ def get_counts(G, assigned_arcs, res_sample, p, initial_path):
 
 def get_counts_vertex_based(subgraph_agent_j, C, p, result, xy_mixer):
     if xy_mixer:
-      qc_initial_state = qc_get_initial_state(subgraph_agent_j)
-      qc_mixer = qc_get_mixer(subgraph_agent_j)
+      qc_initial_state = qaoa_vertex_based.qc_get_initial_state(subgraph_agent_j)
+      qc_mixer = qaoa_vertex_based.qc_get_mixer(subgraph_agent_j)
       ansatz = QAOAAnsatz(C, p,  initial_state=qc_initial_state, mixer_operator=qc_mixer).decompose()
     else:
       ansatz = QAOAAnsatz(C, p).decompose()
