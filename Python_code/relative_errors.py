@@ -66,7 +66,7 @@ for penalty in penalty_vals:
     for alpha in alphas:
         # load res sample
         # get counts from 10,000 shots
-        counts, fible_solns, avg_fible_obj_val, true_min, true_min_path, assigned_arcs_cost = get_results_analysis(p, graph, warm_start, penalty, agent_ix, relaxed, alpha)
+        counts, fible_solns, avg_fible_obj_val, true_min, true_min_path, assigned_arcs_cost = get_results_analysis(p, graph, warm_start, penalty, agent_ix, relaxed, alpha, xy_mixer)
         assigned_arcs = [(0,1),(2,3),(4,5),(6,7)]
         subgraph_agent_j = QAOA_MAEP_0_demand_graph.get_subgraph_agent_j(graph, assigned_arcs, warm_start, penalty)
 
@@ -76,7 +76,8 @@ for penalty in penalty_vals:
         numerator = (float(avg_fible_obj_val + offset) - true_obj_val)/float(num_fible_solns)
         Rel_err = numerator/float(true_obj_val)
 
-        file_name_Rel_error = 'demand_graph_'+graph+'/rel_error_p='+str(p)+'_'+str(graph)+'_warm_start='+str(warm_start)+'_penalty='+str(penalty)+'_agent_ix='+str(agent_ix)+'_relaxed='+str(relaxed)+'_alpha='+str(alpha)+'.pickle'
+        #file_name_Rel_error = 'demand_graph_'+graph+'/rel_error_p='+str(p)+'_'+str(graph)+'_warm_start='+str(warm_start)+'_penalty='+str(penalty)+'_agent_ix='+str(agent_ix)+'_relaxed='+str(relaxed)+'_alpha='+str(alpha)+'.pickle'
+        file_name_Rel_error = 'demand_graph_'+graph+'/rel_error_p='+str(p)+'_'+str(graph)+'_agent_ix='+str(agent_ix)+'_warm_start='+str(warm_start)+'_penalty='+str(penalty)+'_vertex_based=True_relaxed='+str(relaxed)+'_alpha='+str(alpha)+'_xy_mixer='+str(xy_mixer)+'.pickle'
         
         with open(file_name_Rel_error, 'wb') as f:
             cloudpickle.dump(Rel_err, f)
@@ -85,7 +86,8 @@ for penalty in penalty_vals:
         den_approx_ratio = float(true_obj_val)
         approx_ratio = num_approx_ratio/den_approx_ratio
 
-        file_name_approx_ratio = 'demand_graph_'+graph+'/approx_ratio_p='+str(p)+'_'+str(graph)+'_warm_start='+str(warm_start)+'_penalty='+str(penalty)+'_agent_ix='+str(agent_ix)+'_relaxed='+str(relaxed)+'_alpha='+str(alpha)+'.pickle'
+        #file_name_approx_ratio = 'demand_graph_'+graph+'/approx_ratio_p='+str(p)+'_'+str(graph)+'_warm_start='+str(warm_start)+'_penalty='+str(penalty)+'_agent_ix='+str(agent_ix)+'_relaxed='+str(relaxed)+'_alpha='+str(alpha)+'.pickle'
+        file_name_approx_ratio = 'demand_graph_'+graph+'/approx_ratio_p='+str(p)+'_'+str(graph)+'_agent_ix='+str(agent_ix)+'_warm_start='+str(warm_start)+'_penalty='+str(penalty)+'_vertex_based=True_relaxed='+str(relaxed)+'_alpha='+str(alpha)+'_xy_mixer='+str(xy_mixer)+'.pickle'
         
         with open(file_name_approx_ratio, 'wb') as f:
             cloudpickle.dump(approx_ratio, f)
@@ -102,7 +104,7 @@ for penalty in penalty_vals:
     for alpha in alphas:
         # load res sample
         # get counts from 10,000 shots
-        counts, fible_solns, avg_fible_obj_val, true_min, true_min_path, assigned_arcs_cost = get_results_analysis(p, graph, warm_start, penalty, agent_ix, relaxed, alpha)
+        counts, fible_solns, avg_fible_obj_val, true_min, true_min_path, assigned_arcs_cost = get_results_analysis(p, graph, warm_start, penalty, agent_ix, relaxed, alpha, xy_mixer)
         assigned_arcs = [(0,1), (1,2), (3,4),(4,5), (6,7), (7,8), (9,10), (10,11)]
         subgraph_agent_j = QAOA_MAEP_0_demand_graph.get_subgraph_agent_j(graph, assigned_arcs, warm_start, penalty)
         
