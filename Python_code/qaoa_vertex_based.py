@@ -24,6 +24,10 @@ from qiskit.circuit.library.standard_gates import RXGate, SwapGate, XXPlusYYGate
 from qiskit_optimization import QuadraticProgram
 import main_maep_demand_graph 
 
+import dimod
+import dwave_networkx 
+import networkx as nx
+
 def get_ix_i_p(subgraph_agent_j, i,p):
     num_pos = len(subgraph_agent_j.nodes)
     return i*(num_pos - 1) + p
@@ -354,13 +358,24 @@ def qc_get_odd_parity_mixer(qc, G, v, beta):
         qc.append(xygate, [k, k+1])
     return qc
 
-def run_qaoa_vertex_based_agent_j(subgraph_agent_j, p, initial_path=None, maxiter=None, betas_gammas_init=None, relaxed=False, alpha=1.0, xy_mixer=False):
+def solve_dwave(subgraph_agent_j):
+    start=time.time()
+    route=dwave_networkx.traveling_salesperson(G, dimod.ExactSolver(), start=None)
+    end=time.time()
+    elapsed_time=end-start
+    return route, elapsed_time
+
+def run_qaoa_vertex_based_agent_j(subgraph_agent_j, p, initial_path=None, maxiter=None, betas_gammas_init=None, relaxed=False, alpha=1.0, xy_mixer=False, dwave=False):
     # subgraph_agent_j must already have the edges, with weights added as attributes
     qp = get_qp(subgraph_agent_j)
 
     from qiskit import Aer
     from qiskit.primitives import BaseSampler, BackendSampler
     backend = Aer.get_backend('aer_simulator')
+
+    if dwave:
+        route = solve_dwave(subgraph_agent_j)
+        return route
 
     if subgraph_agent_j.warm_start:
         ####
