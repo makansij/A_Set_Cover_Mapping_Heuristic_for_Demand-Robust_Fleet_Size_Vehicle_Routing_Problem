@@ -953,7 +953,6 @@ if __name__ == "__main__":
     if not os.path.isdir(directory):
         os.mkdir(directory)
 
-
     # pickle the arc assignment
     with open(directory+'maep_0_demand_graph_assigned_arcs_p='+str(p)+'_'+str(graph)+'_warm_start='+str(subgraph_agent_j.warm_start)+'_penalty='+str(subgraph_agent_j.penalty)+'_agent_ix='+str(agent_ix)+'_relaxed='+str(relaxed)+'.pickle', 'wb') as file_:
       cloudpickle.dump(assigned_arcs, file_)

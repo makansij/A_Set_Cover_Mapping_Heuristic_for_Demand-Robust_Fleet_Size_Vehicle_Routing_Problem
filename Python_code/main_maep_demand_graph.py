@@ -27,6 +27,17 @@ from qiskit import QuantumCircuit, ClassicalRegister, QuantumRegister
 from qiskit import Aer, execute
 from qiskit.circuit import Parameter
 import time
+import dimod
+import dwave_networkx 
+import networkx as nx
+from vrp_problem import VRPProblem
+from vrp_solution import VRPSolution
+from itertools import product
+import DWaveSolvers
+import networkx as nx
+import numpy as np
+from queue import Queue
+
 
 import argparse
 import subprocess
@@ -236,98 +247,115 @@ if __name__ == "__main__":
     if not os.path.isdir(directory):
         os.mkdir(directory)
 
+    if dwave:
+        for j in range(G.m):
+            agent_arcs=assigned_arcs[0]
+            subgraph_agent_j = get_subgraph_agent_j(graph, agent_arcs, False, 0)
+            G = subgraph_agent_j
+            solver_type = 'qpu'
+            sampler = DWaveSolvers.get_solver(solver_type)
+    
+            # solve and time it
+            start = time.time()
+            route = dwave_networkx.traveling_salesperson(G, sampler=sampler, start=None)
+            end = time.time()
+            elapsed_time = end-start
+ 
+            true_min, true_min_path, assigned_arcs_cost, cost = get_results_analysis_dwave(graph, agent_ix, assigned_arcs, route, compute_true_min_flag=False)     # pickle the solution and the elapsed time
+            return route, elapsed_time
 
-    for j in range(G.m):
-      # create subprocess
-      # pass in:
-      #   indices for assigned arcs (indices wrt the full graph)
-      #   arc 
-      #   p value, etc. 
-      #   run slurm script which launches using command line arguments
-      graph_string=' --graph '+graph
-      arc_indices = [list(G.edges).index(arc) for arc in assigned_arcs[j]]
-      arc_indices = ' '.join([str(ix) for ix in arc_indices])
-      arc_indices_string = '--arc_indices '+ arc_indices
-      if warm_start:
-         warm_start_string = '--warm_start'
-      else:
-         warm_start_string = '--no-warm_start'
-      if vertex_based_flag:
-         vertex_based_string = '--vertex_based'
-      else:
-         vertex_based_string = '--no-vertex_based'
-         
-      if relaxed:
-         relaxed_string = '--relaxed'
-      else:
-         relaxed_string = '--no-relaxed'
-
-      if xy_mixer:
-         xy_mixer_string = '--xy_mixer'
-      else:
-         xy_mixer_string = '--no-xy_mixer'
-
-      if dwave:
-         dwave_string = '--dwave'
-      else:
-         dwave_string = '--no-dwave'
-
-      penalty_string = ' --penalty ' + str(penalty)
-      p_string = ' --p ' + str(p)
-      agent_ix_string = ' --agent_ix ' + str(j)
-      #process_string=['python3' QAOA_MAEP_0_demand_graph.py '+graph_string+arc_indices_string+warm_start_string+penalty_string+p_string
+    else:
+        for j in range(G.m):
+          # create subprocess
+          # pass in:
+          #   indices for assigned arcs (indices wrt the full graph)
+          #   arc 
+          #   p value, etc. 
+          #   run slurm script which launches using command line arguments
+          graph_string=' --graph '+graph
+          arc_indices = [list(G.edges).index(arc) for arc in assigned_arcs[j]]
+          arc_indices = ' '.join([str(ix) for ix in arc_indices])
+          arc_indices_string = '--arc_indices '+ arc_indices
+          if warm_start:
+             warm_start_string = '--warm_start'
+          else:
+             warm_start_string = '--no-warm_start'
+          if vertex_based_flag:
+             vertex_based_string = '--vertex_based'
+          else:
+             vertex_based_string = '--no-vertex_based'
+             
+          if relaxed:
+             relaxed_string = '--relaxed'
+          else:
+             relaxed_string = '--no-relaxed'
+    
+          if xy_mixer:
+             xy_mixer_string = '--xy_mixer'
+          else:
+             xy_mixer_string = '--no-xy_mixer'
+    
+          if dwave:
+             dwave_string = '--dwave'
+          else:
+             dwave_string = '--no-dwave'
+    
+          penalty_string = ' --penalty ' + str(penalty)
+          p_string = ' --p ' + str(p)
+          agent_ix_string = ' --agent_ix ' + str(j)
+          #process_string=['python3' QAOA_MAEP_0_demand_graph.py '+graph_string+arc_indices_string+warm_start_string+penalty_string+p_string
+          
+          #subprocess.call(['python3', 'QAOA_MAEP_0_demand_graph.py', graph_string, warm_start_string, penalty_string, p_string])
+          arg_names = ['--graph', warm_start_string, '--penalty', '--p', '--agent_ix', '--arc_indices', vertex_based_string, relaxed_string, '--alpha', xy_mixer_string, dwave_string]
+          arguments = [graph, '', str(penalty), str(p), str(j), arc_indices, '', '', str(alpha), '', '']
+          call_list = ['python3', 'QAOA_MAEP_0_demand_graph.py']
+          for arg_name, arg in zip(arg_names, arguments):
+            if arg_name=='--arc_indices':
+              arg=arg.split(' ')
+              call_list = call_list + [arg_name] + arg
+            elif any([arg_name==warm_start_string, arg_name==vertex_based_string]):
+              call_list = call_list + [arg_name]   
+            else:
+              call_list = call_list + [arg_name, arg]   
+          print('**** running the following command ****')
+          command=' '.join(call_list)
+          print(' '.join(call_list))
+    
+          if dwave:
+            agent_arcs = assigned_arcs[0]
+            initial_path = None
+            maxiter=80*p
+            subgraph_agent_j = get_subgraph_agent_j(graph, agent_arcs, warm_start, penalty)
+            route, elapsed_time = run_qaoa_agent_j(subgraph_agent_j, assigned_arcs, p, initial_path, maxiter=maxiter, betas_gammas_init=None, vertex_based_flag=vertex_based_flag, relaxed=relaxed, alpha=alpha, xy_mixer=xy_mixer, dwave=dwave)
+            #result = subprocess.call(command)
+            print(route, elapsed_time)
+          else:
+            ## write to the slurm script
+            slurm_file_name = 'maep_0_demand_graph_'+str(graph)+'_p='+str(p)+'_warm_start='+str(warm_start)+'_penalty='+str(penalty)+'_agent_ix='+str(j)+'.slurm'
+            job_name='demand_graph_'+str(graph)+'_p='+str(p)+'_warm_start='+str(warm_start)+'_penalty='+str(penalty)+'_agent_ix='+str(j)+'_vertex_based='+str(vertex_based_flag)+'_relaxed='+str(relaxed)+'_alpha='+str(alpha)+'_xy_mixer='+str(xy_mixer)
       
-      #subprocess.call(['python3', 'QAOA_MAEP_0_demand_graph.py', graph_string, warm_start_string, penalty_string, p_string])
-      arg_names = ['--graph', warm_start_string, '--penalty', '--p', '--agent_ix', '--arc_indices', vertex_based_string, relaxed_string, '--alpha', xy_mixer_string, dwave_string]
-      arguments = [graph, '', str(penalty), str(p), str(j), arc_indices, '', '', str(alpha), '', '']
-      call_list = ['python3', 'QAOA_MAEP_0_demand_graph.py']
-      for arg_name, arg in zip(arg_names, arguments):
-        if arg_name=='--arc_indices':
-          arg=arg.split(' ')
-          call_list = call_list + [arg_name] + arg
-        elif any([arg_name==warm_start_string, arg_name==vertex_based_string]):
-          call_list = call_list + [arg_name]   
-        else:
-          call_list = call_list + [arg_name, arg]   
-      print('**** running the following command ****')
-      command=' '.join(call_list)
-      print(' '.join(call_list))
-
-      if dwave:
-        agent_arcs = assigned_arcs[0]
-        initial_path = None
-        maxiter=80*p
-        subgraph_agent_j = get_subgraph_agent_j(graph, agent_arcs, warm_start, penalty)
-        route, elapsed_time = run_qaoa_agent_j(subgraph_agent_j, assigned_arcs, p, initial_path, maxiter=maxiter, betas_gammas_init=None, vertex_based_flag=vertex_based_flag, relaxed=relaxed, alpha=alpha, xy_mixer=xy_mixer, dwave=dwave)
-        #result = subprocess.call(command)
-        print(route, elapsed_time)
-      else:
-        ## write to the slurm script
-        slurm_file_name = 'maep_0_demand_graph_'+str(graph)+'_p='+str(p)+'_warm_start='+str(warm_start)+'_penalty='+str(penalty)+'_agent_ix='+str(j)+'.slurm'
-        job_name='demand_graph_'+str(graph)+'_p='+str(p)+'_warm_start='+str(warm_start)+'_penalty='+str(penalty)+'_agent_ix='+str(j)+'_vertex_based='+str(vertex_based_flag)+'_relaxed='+str(relaxed)+'_alpha='+str(alpha)+'_xy_mixer='+str(xy_mixer)
-  
-        # remove file if exists
-        try:
-          os.remove(slurm_file_name)
-        except:
-          pass
-        with open(slurm_file_name, 'a') as file_:
-          file_.write('#!/bin/bash\n')
-          file_.write('#SBATCH --ntasks=1\n')
-          file_.write('#SBATCH --mem-per-cpu=80G\n')
-          file_.write('#SBATCH --cpus-per-task=1\n')
-          file_.write('#SBATCH --time=1:00:00\n')
-          file_.write('#SBATCH --partition=epyc-64\n')
-          file_.write('#SBATCH --job-name='+job_name+'\n')
-          file_.write('module purge\n')
-          file_.write('eval "$(conda shell.bash hook)"\n')
-          file_.write('conda activate first_mamba_session\n')
-          file_.write(command)
-  
-        # run the slurm jobs
-        slurm_call_list = ['sbatch', slurm_file_name]
-        command=' '.join(slurm_call_list)
-        print('slurm will run the following:')
-        print(command)
-        result = subprocess.call(slurm_call_list)
+            # remove file if exists
+            try:
+              os.remove(slurm_file_name)
+            except:
+              pass
+            with open(slurm_file_name, 'a') as file_:
+              file_.write('#!/bin/bash\n')
+              file_.write('#SBATCH --ntasks=1\n')
+              file_.write('#SBATCH --mem-per-cpu=80G\n')
+              file_.write('#SBATCH --cpus-per-task=1\n')
+              file_.write('#SBATCH --time=1:00:00\n')
+              file_.write('#SBATCH --partition=epyc-64\n')
+              file_.write('#SBATCH --job-name='+job_name+'\n')
+              file_.write('module purge\n')
+              file_.write('eval "$(conda shell.bash hook)"\n')
+              file_.write('conda activate first_mamba_session\n')
+              file_.write(command)
+      
+            # run the slurm jobs
+            slurm_call_list = ['sbatch', slurm_file_name]
+            command=' '.join(slurm_call_list)
+            print('slurm will run the following:')
+            print(command)
+            result = subprocess.call(slurm_call_list)
 

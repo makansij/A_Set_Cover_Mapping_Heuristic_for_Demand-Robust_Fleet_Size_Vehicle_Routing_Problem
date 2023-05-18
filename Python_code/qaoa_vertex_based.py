@@ -367,7 +367,7 @@ def solve_dwave(subgraph_agent_j):
     import numpy as np
     from queue import Queue
 
-    G=subgraph_agent_j
+    G = subgraph_agent_j
     #qubo_dict = dwave_networkx.traveling_salesperson_qubo(G)
     #qubo = Qubo()
     #qubo.dict = qubo_dict

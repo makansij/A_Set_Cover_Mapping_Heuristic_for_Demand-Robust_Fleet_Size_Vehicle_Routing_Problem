@@ -6,9 +6,6 @@ import sys
 sys.path.append('/Users/jordanmakansi/opt/anaconda3/lib/python3.9/site-packages') 
 
 
-# In[51]:
-
-
 import numpy as np
 import numpy.matlib as matlib
 import networkx as nx
@@ -200,21 +197,22 @@ def compute_true_min(graph, assigned_arcs, subgraph_agent_j, agent_ix):
     return curr_min, curr_min_path, assigned_arcs_cost
 
 
-def get_results_analysis(p, graph, warm_start, penalty, agent_ix, relaxed, alpha, xy_mixer):
+def get_results_analysis(p, graph, warm_start, penalty, agent_ix, relaxed, alpha, xy_mixer, dwave):
+
 
     file_name_assigned_arcs = 'demand_graph_'+graph+'/maep_0_demand_graph_assigned_arcs_p='+str(p)+'_'+str(graph)+'_warm_start='+str(warm_start)+'_penalty='+str(penalty)+'_agent_ix='+str(agent_ix)+'_relaxed='+str(relaxed)+'.pickle'
-
+ 
     with open(file_name_assigned_arcs, 'rb') as f:
         assigned_arcs = cloudpickle.load(f)
-
+ 
     file_name_initial_path = 'demand_graph_'+graph+'/maep_0_demand_graph_initial_path_p='+str(p)+'_'+str(graph)+'_warm_start='+str(warm_start)+'_penalty='+str(penalty)+'_agent_ix='+str(agent_ix)+'_relaxed='+str(relaxed)+'.pickle'
     with open(file_name_initial_path, 'rb') as f:
         initial_path = cloudpickle.load(f)
-
+ 
     file_name_res_sample = 'demand_graph_'+graph+'/maep_0_demand_graph_res_sample_p='+str(p)+'_'+str(graph)+'_agent_ix='+str(agent_ix)+'_warm_start='+str(warm_start)+'_penalty='+str(penalty)+'_vertex_based=True_relaxed='+str(relaxed)+'_alpha='+str(alpha)+'_xy_mixer='+str(xy_mixer)+'.pickle'
     with open(file_name_res_sample, 'rb') as f:
         res_sample = cloudpickle.load(f)
-
+ 
     results = res_sample
     subgraph_agent_j = QAOA_MAEP_0_demand_graph.get_subgraph_agent_j(graph, assigned_arcs, warm_start, penalty)
     true_min, true_min_path, assigned_arcs_cost = get_true_min(graph, assigned_arcs, subgraph_agent_j, agent_ix)
@@ -227,7 +225,7 @@ def get_results_analysis(p, graph, warm_start, penalty, agent_ix, relaxed, alpha
     
     # Average objective value of the feasible solutions
     weighted_obj_fn_value = get_fible_weighted_obj(qp, fible_solns)
-
+ 
     return counts, fible_solns, weighted_obj_fn_value, true_min, true_min_path, assigned_arcs_cost
 
 def get_fible_weighted_obj(qp, fible_solns):
@@ -240,6 +238,16 @@ def get_fible_weighted_obj(qp, fible_solns):
         weighted_sum = weighted_sum + obj_val*count
     return weighted_sum
 
+def get_results_analysis_dwave(graph, subgraph_agent_j, agent_ix, assigned_arcs, route, compute_true_min_flag=False):
+
+    # get true min, compare with min from dwave
+    true_min, true_min_path, assigned_arcs_cost = get_true_min(graph, assigned_arcs, subgraph_agent_j, agent_ix)
+     
+    # compare with solution found from dwave
+    # load the pickled route
+    route_cost = get_path_cost(subgraph_agent_j, route) 
+    return true_min, true_min_path, assigned_arcs_cost, route_cost
+    
 
 if __name__ == "__main__":
     # stuff only to run when not called via 'import' here
