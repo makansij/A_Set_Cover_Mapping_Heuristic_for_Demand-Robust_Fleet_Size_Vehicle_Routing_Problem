@@ -69,8 +69,13 @@ def get_counts(G, assigned_arcs, res_sample, p, initial_path):
     counts = invert_counts(execute(qc, backend).result().get_counts())
     return  counts
 
-def get_counts_vertex_based(C, p, result):
-    ansatz = QAOAAnsatz(C, p).decompose()
+def get_counts_vertex_based(subgraph_agent_j, C, p, result, xy_mixer):
+    if xy_mixer:
+      qc_initial_state = qc_get_initial_state(subgraph_agent_j)
+      qc_mixer = qc_get_mixer(subgraph_agent_j)
+      ansatz = QAOAAnsatz(C, p,  initial_state=qc_initial_state, mixer_operator=qc_mixer).decompose()
+    else:
+      ansatz = QAOAAnsatz(C, p).decompose()
     angles = result
     qc = ansatz.bind_parameters(angles)
     qc.measure_all()
@@ -78,7 +83,6 @@ def get_counts_vertex_based(C, p, result):
     raw_counts = execute(qc, backend, shots=100000).result().get_counts()
     counts = QAOA_MAEP_0_demand_graph.invert_counts(raw_counts)
     return counts 
-
 
 def get_prob_feasible_soln(qc, G, counts):
     total = 0
@@ -196,7 +200,7 @@ def compute_true_min(graph, assigned_arcs, subgraph_agent_j, agent_ix):
     return curr_min, curr_min_path, assigned_arcs_cost
 
 
-def get_results_analysis(p, graph, warm_start, penalty, agent_ix, relaxed, alpha):
+def get_results_analysis(p, graph, warm_start, penalty, agent_ix, relaxed, alpha, xy_mixer):
 
     file_name_assigned_arcs = 'demand_graph_'+graph+'/maep_0_demand_graph_assigned_arcs_p='+str(p)+'_'+str(graph)+'_warm_start='+str(warm_start)+'_penalty='+str(penalty)+'_agent_ix='+str(agent_ix)+'_relaxed='+str(relaxed)+'.pickle'
 
@@ -207,7 +211,7 @@ def get_results_analysis(p, graph, warm_start, penalty, agent_ix, relaxed, alpha
     with open(file_name_initial_path, 'rb') as f:
         initial_path = cloudpickle.load(f)
 
-    file_name_res_sample = 'demand_graph_'+graph+'/maep_0_demand_graph_res_sample_p='+str(p)+'_'+str(graph)+'_agent_ix='+str(agent_ix)+'_warm_start='+str(warm_start)+'_penalty='+str(penalty)+'_vertex_based=True_relaxed='+str(relaxed)+'_alpha='+str(alpha)+'.pickle'
+    file_name_res_sample = 'demand_graph_'+graph+'/maep_0_demand_graph_res_sample_p='+str(p)+'_'+str(graph)+'_agent_ix='+str(agent_ix)+'_warm_start='+str(warm_start)+'_penalty='+str(penalty)+'_vertex_based=True_relaxed='+str(relaxed)+'_alpha='+str(alpha)+'_xy_mixer='+str(xy_mixer)+'.pickle'
     with open(file_name_res_sample, 'rb') as f:
         res_sample = cloudpickle.load(f)
 
@@ -216,7 +220,7 @@ def get_results_analysis(p, graph, warm_start, penalty, agent_ix, relaxed, alpha
     true_min, true_min_path, assigned_arcs_cost = get_true_min(graph, assigned_arcs, subgraph_agent_j, agent_ix)
     qp = qaoa_vertex_based.get_qp(subgraph_agent_j)
     C, offset = QAOA_MAEP_0_demand_graph.get_cost_operator(subgraph_agent_j)
-    counts = get_counts_vertex_based(C, p, results)
+    counts = get_counts_vertex_based(subgraph_agent_j, C, p, results, xy_mixer)
      
     fible_solns = get_feasible_solns(subgraph_agent_j, counts)
     total_counts = sum(list(counts.values()))

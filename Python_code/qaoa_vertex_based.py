@@ -272,6 +272,11 @@ def get_cost_operator(subgraph_agent_j):
 
     return qp.to_ising()
 
+def get_indices_for_v(G, v):
+    start=v*G.k
+    end=(v+1)*G.k
+    return range(start, end)
+
 def qc_get_initial_state(subgraph_agent_j):
     n = len(subgraph_agent_j.nodes)
     qc_initial = QuantumCircuit(n**2)
