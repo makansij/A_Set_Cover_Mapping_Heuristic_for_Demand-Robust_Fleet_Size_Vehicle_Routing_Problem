@@ -26,6 +26,7 @@ from QAOA_MAEP_0_demand_graph import *
 from qiskit import QuantumCircuit, ClassicalRegister, QuantumRegister
 from qiskit import Aer, execute
 from qiskit.circuit import Parameter
+import time
 
 import argparse
 import subprocess
@@ -178,6 +179,7 @@ if __name__ == "__main__":
     parser.add_argument('--relaxed', action=argparse.BooleanOptionalAction)
     parser.add_argument('--alpha', type=float, default=1.0, help='alpha ')
     parser.add_argument('--xy_mixer', action=argparse.BooleanOptionalAction)
+    parser.add_argument('--dwave', action=argparse.BooleanOptionalAction)
    
     args = parser.parse_args()
     warm_start = args.warm_start
@@ -190,6 +192,7 @@ if __name__ == "__main__":
     relaxed = args.relaxed
     alpha = args.alpha
     xy_mixer = args.xy_mixer
+    dwave = args.dwave
 
     assert(not all([warm_start, relaxed]))
       
@@ -264,14 +267,19 @@ if __name__ == "__main__":
       else:
          xy_mixer_string = '--no-xy_mixer'
 
+      if dwave:
+         dwave_string = '--dwave'
+      else:
+         dwave_string = '--no-dwave'
+
       penalty_string = ' --penalty ' + str(penalty)
       p_string = ' --p ' + str(p)
       agent_ix_string = ' --agent_ix ' + str(j)
       #process_string=['python3' QAOA_MAEP_0_demand_graph.py '+graph_string+arc_indices_string+warm_start_string+penalty_string+p_string
       
       #subprocess.call(['python3', 'QAOA_MAEP_0_demand_graph.py', graph_string, warm_start_string, penalty_string, p_string])
-      arg_names = ['--graph', warm_start_string, '--penalty', '--p', '--agent_ix', '--arc_indices', vertex_based_string, relaxed_string, '--alpha', xy_mixer_string]
-      arguments = [graph, '', str(penalty), str(p), str(j), arc_indices, '', '', str(alpha), '']
+      arg_names = ['--graph', warm_start_string, '--penalty', '--p', '--agent_ix', '--arc_indices', vertex_based_string, relaxed_string, '--alpha', xy_mixer_string, dwave_string]
+      arguments = [graph, '', str(penalty), str(p), str(j), arc_indices, '', '', str(alpha), '', '']
       call_list = ['python3', 'QAOA_MAEP_0_demand_graph.py']
       for arg_name, arg in zip(arg_names, arguments):
         if arg_name=='--arc_indices':
@@ -285,33 +293,41 @@ if __name__ == "__main__":
       command=' '.join(call_list)
       print(' '.join(call_list))
 
-      ## write to the slurm script
-      slurm_file_name = 'maep_0_demand_graph_'+str(graph)+'_p='+str(p)+'_warm_start='+str(warm_start)+'_penalty='+str(penalty)+'_agent_ix='+str(j)+'.slurm'
-      job_name='demand_graph_'+str(graph)+'_p='+str(p)+'_warm_start='+str(warm_start)+'_penalty='+str(penalty)+'_agent_ix='+str(j)+'_vertex_based='+str(vertex_based_flag)+'_relaxed='+str(relaxed)+'_alpha='+str(alpha)+'_xy_mixer='+str(xy_mixer)
-
-
-      # remove file if exists
-      try:
-        os.remove(slurm_file_name)
-      except:
-        pass
-      with open(slurm_file_name, 'a') as file_:
-        file_.write('#!/bin/bash\n')
-        file_.write('#SBATCH --ntasks=1\n')
-        file_.write('#SBATCH --mem-per-cpu=80G\n')
-        file_.write('#SBATCH --cpus-per-task=1\n')
-        file_.write('#SBATCH --time=1:00:00\n')
-        file_.write('#SBATCH --partition=epyc-64\n')
-        file_.write('#SBATCH --job-name='+job_name+'\n')
-        file_.write('module purge\n')
-        file_.write('eval "$(conda shell.bash hook)"\n')
-        file_.write('conda activate first_mamba_session\n')
-        file_.write(command)
-      # run the slurm jobs
-      slurm_call_list = ['sbatch', slurm_file_name]
-      command=' '.join(slurm_call_list)
-      print('slurm will run the following:')
-      print(command)
-      result = subprocess.call(slurm_call_list)
-
+      if dwave:
+        agent_arcs = assigned_arcs[0]
+        initial_path = None
+        maxiter=80*p
+        subgraph_agent_j = get_subgraph_agent_j(graph, agent_arcs, warm_start, penalty)
+        route, elapsed_time = run_qaoa_agent_j(subgraph_agent_j, assigned_arcs, p, initial_path, maxiter=maxiter, betas_gammas_init=None, vertex_based_flag=vertex_based_flag, relaxed=relaxed, alpha=alpha, xy_mixer=xy_mixer, dwave=dwave)
+        #result = subprocess.call(command)
+        print(route, elapsed_time)
+      else:
+        ## write to the slurm script
+        slurm_file_name = 'maep_0_demand_graph_'+str(graph)+'_p='+str(p)+'_warm_start='+str(warm_start)+'_penalty='+str(penalty)+'_agent_ix='+str(j)+'.slurm'
+        job_name='demand_graph_'+str(graph)+'_p='+str(p)+'_warm_start='+str(warm_start)+'_penalty='+str(penalty)+'_agent_ix='+str(j)+'_vertex_based='+str(vertex_based_flag)+'_relaxed='+str(relaxed)+'_alpha='+str(alpha)+'_xy_mixer='+str(xy_mixer)
+  
+        # remove file if exists
+        try:
+          os.remove(slurm_file_name)
+        except:
+          pass
+        with open(slurm_file_name, 'a') as file_:
+          file_.write('#!/bin/bash\n')
+          file_.write('#SBATCH --ntasks=1\n')
+          file_.write('#SBATCH --mem-per-cpu=80G\n')
+          file_.write('#SBATCH --cpus-per-task=1\n')
+          file_.write('#SBATCH --time=1:00:00\n')
+          file_.write('#SBATCH --partition=epyc-64\n')
+          file_.write('#SBATCH --job-name='+job_name+'\n')
+          file_.write('module purge\n')
+          file_.write('eval "$(conda shell.bash hook)"\n')
+          file_.write('conda activate first_mamba_session\n')
+          file_.write(command)
+  
+        # run the slurm jobs
+        slurm_call_list = ['sbatch', slurm_file_name]
+        command=' '.join(slurm_call_list)
+        print('slurm will run the following:')
+        print(command)
+        result = subprocess.call(slurm_call_list)
 

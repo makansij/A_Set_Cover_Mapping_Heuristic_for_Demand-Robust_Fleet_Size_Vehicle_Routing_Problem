@@ -360,6 +360,7 @@ def qc_get_odd_parity_mixer(qc, G, v, beta):
 
 def solve_dwave(subgraph_agent_j):
     start=time.time()
+    G=subgraph_agent_j
     route=dwave_networkx.traveling_salesperson(G, dimod.ExactSolver(), start=None)
     end=time.time()
     elapsed_time=end-start
