@@ -62,9 +62,6 @@ G_32_16_1_non_homo.complete_graph_arcs = list(itertools.permutations(list(G_32_1
 G_32_16_1_non_homo.weights = [random.randint(3, 5) for p in range(0, len(G_32_16_1_non_homo.complete_graph_arcs))]
 G_32_16_1_non_homo.weights_dict = read_weights_dict('32_16_1_non_homo')
 # overwrite the weight with "1" for all demand arcs
-for item in G_32_16_1_non_homo.weights_dict.items():
-    if item[0] in G_32_16_1_non_homo.edge_list:
-        G_32_16_1_non_homo.weights_dict[item[0]] = 1 
 G_32_16_1_non_homo.m = 1 
 nx.draw(G_32_16_1_non_homo)
 
@@ -76,9 +73,6 @@ G_16_8_1_pairs.complete_graph_arcs = list(itertools.permutations(list(G_16_8_1_p
 G_16_8_1_pairs.weights = [random.randint(3, 5) for p in range(0, len(G_16_8_1_pairs.complete_graph_arcs))]
 G_16_8_1_pairs.weights_dict = read_weights_dict('16_8_1_pairs')
 # overwrite the weight with "1" for all demand arcs
-for item in G_16_8_1_pairs.weights_dict.items():
-    if item[0] in G_16_8_1_pairs.edge_list:
-        G_16_8_1_pairs.weights_dict[item[0]] = 1 
 G_16_8_1_pairs.m = 1 
 
 ### graph 16_8_1_non_homo
@@ -89,9 +83,6 @@ G_16_8_1_non_homo.complete_graph_arcs = list(itertools.permutations(list(G_16_8_
 G_16_8_1_non_homo.weights = [random.randint(3, 5) for p in range(0, len(G_16_8_1_non_homo.complete_graph_arcs))]
 G_16_8_1_non_homo.weights_dict = read_weights_dict('16_8_1_non_homo')
 # overwrite the weight with "1" for all demand arcs
-for item in G_16_8_1_non_homo.weights_dict.items():
-    if item[0] in G_16_8_1_non_homo.edge_list:
-        G_16_8_1_non_homo.weights_dict[item[0]] = 1
 G_16_8_1_non_homo.m = 1
 
 
@@ -129,9 +120,6 @@ G_8_4_1_non_homo.edge_list = list(G_8_4_1_non_homo.edges)
 G_8_4_1_non_homo.complete_graph_arcs = list(itertools.permutations(list(G_8_4_1_non_homo.nodes), 2))
 G_8_4_1_non_homo.weights = [random.randint(3, 5) for p in range(0, len(G_8_4_1_non_homo.complete_graph_arcs))]
 G_8_4_1_non_homo.weights_dict = read_weights_dict('8_4_1_non_homo')
-for item in G_8_4_1_non_homo.weights_dict.items():
-    if item[0] in G_8_4_1_non_homo.edge_list:
-        G_8_4_1_non_homo.weights_dict[item[0]] = 1
 G_8_4_1_non_homo.m = 1
 
 ### graph 8_4_2_non_homo
@@ -141,9 +129,6 @@ G_8_4_2_non_homo.edge_list = list(G_8_4_2_non_homo.edges)
 G_8_4_2_non_homo.complete_graph_arcs = list(itertools.permutations(list(G_8_4_2_non_homo.nodes), 2))
 G_8_4_2_non_homo.weights = [random.randint(3, 5) for p in range(0, len(G_8_4_2_non_homo.complete_graph_arcs))]
 G_8_4_2_non_homo.weights_dict = read_weights_dict('8_4_2_non_homo')
-for item in G_8_4_2_non_homo.weights_dict.items():
-    if item[0] in G_8_4_2_non_homo.edge_list:
-        G_8_4_2_non_homo.weights_dict[item[0]] = 1
 G_8_4_2_non_homo.m = 2
 
 ### graph 3_4_1

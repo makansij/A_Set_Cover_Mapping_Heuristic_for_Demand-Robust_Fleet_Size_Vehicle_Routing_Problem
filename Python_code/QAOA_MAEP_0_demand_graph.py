@@ -882,8 +882,6 @@ def traverse_arcs_backward(start_edge, edges_left):
     path=[]
     path.append(start_edge)
     prev_edge=start_edge
-#     import pdb
-#     pdb.set_trace()
     # if no incoming args to prev_edge, then return empty path
     incoming_arcs = [edge for edge in edges_left if edge[1]==prev_edge[0]]
     if incoming_arcs==[]:
@@ -913,8 +911,6 @@ def traverse_arcs_backward(start_edge, edges_left):
 def get_subgraph_agent_j(graph, agent_arcs, warm_start, penalty):
     # add attributes to the nodes that tell us which ctgs path they represent
     ctgs_subgraphs_dict, start_end_dict = get_ctgs_subgraphs_dict(agent_arcs, graph)
-    import pdb
-    pdb.set_trace()
 
     # get new directed subgraph for agent j
     subgraph_agent_j = nx.DiGraph()
