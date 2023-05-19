@@ -27,17 +27,10 @@ from qiskit import QuantumCircuit, ClassicalRegister, QuantumRegister
 from qiskit import Aer, execute
 from qiskit.circuit import Parameter
 import time
-import dimod
-import dwave_networkx 
-import networkx as nx
-from vrp_problem import VRPProblem
-from vrp_solution import VRPSolution
-from itertools import product
-import DWaveSolvers
 import networkx as nx
 import numpy as np
 from queue import Queue
-
+import results_analysis_demand_graph
 
 import argparse
 import subprocess
@@ -46,6 +39,19 @@ import random
 random.seed(0)
 
 ### Demand Graphs 
+
+### graph 32_16_1_non_homo
+G_32_16_1_non_homo = nx.DiGraph()
+G_32_16_1_non_homo.add_edges_from([(0,1), (2,3), (4,5), (6,7), (8,9),(10,11),(12,13),(14,15), (16,17), (18,19), (20,21), (22, 23), (24,25), (26, 27), (28, 29), (30, 31)])
+G_32_16_1_non_homo.edge_list = list(G_32_16_1_non_homo.edges)
+G_32_16_1_non_homo.complete_graph_arcs = list(itertools.permutations(list(G_32_16_1_non_homo.nodes), 2))
+G_32_16_1_non_homo.weights = [random.randint(3, 5) for p in range(0, len(G_32_16_1_non_homo.complete_graph_arcs))]
+G_32_16_1_non_homo.weights_dict = dict(zip(G_32_16_1_non_homo.complete_graph_arcs, G_32_16_1_non_homo.weights))
+# overwrite the weight with "1" for all demand arcs
+for item in G_32_16_1_non_homo.weights_dict.items():
+    if item[0] in G_32_16_1_non_homo.edge_list:
+        G_32_16_1_non_homo.weights_dict[item[0]] = 1
+G_32_16_1_non_homo.m = 1
 
 ### graph 16_8_1_pairs
 G_16_8_1_pairs = nx.DiGraph()
@@ -248,6 +254,13 @@ if __name__ == "__main__":
         os.mkdir(directory)
 
     if dwave:
+        import dimod
+        import dwave_networkx 
+        import networkx as nx
+        from vrp_problem import VRPProblem
+        from vrp_solution import VRPSolution
+        from itertools import product
+        import DWaveSolvers
         solutions_dict={}
         for agent_ix in range(G.m):
             agent_arcs = assigned_arcs[0]
@@ -270,6 +283,14 @@ if __name__ == "__main__":
             agent_solutions_dict['route_cost']= route_cost
             agent_solutions_dict['elapsed_time']= elapsed_time
             solutions_dict[agent_ix]=agent_solutions_dict
+
+
+        network_name=str(graph)
+        directory = 'demand_graph_'+network_name+'/'
+
+        with open(directory+'solutions_dict.pickle', 'wb') as file_:
+              cloudpickle.dump(solutions_dict, file_)
+            
 
     else:
         for j in range(G.m):
