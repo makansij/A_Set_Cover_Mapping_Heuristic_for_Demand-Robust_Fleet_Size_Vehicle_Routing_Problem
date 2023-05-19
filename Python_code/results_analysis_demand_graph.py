@@ -246,8 +246,7 @@ def get_results_analysis_dwave(graph, subgraph_agent_j, agent_ix, assigned_arcs,
     # get true min, compare with min from dwave
     true_min, true_min_path, assigned_arcs_cost = get_true_min(graph, assigned_arcs, subgraph_agent_j, agent_ix)
     
-     
-    path=get_path_from_perm(route)
+    path = get_path_from_perm(route)
     route_cost = get_path_cost(subgraph_agent_j, path) 
     return true_min, true_min_path, assigned_arcs_cost, route_cost
     

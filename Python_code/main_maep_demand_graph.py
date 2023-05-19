@@ -255,17 +255,19 @@ if __name__ == "__main__":
         os.mkdir(directory)
 
     if dwave:
-        import dimod
-        import dwave_networkx 
-        import networkx as nx
-        from vrp_problem import VRPProblem
-        from vrp_solution import VRPSolution
-        from itertools import product
-        import DWaveSolvers
+        #import dimod
+        #import dwave_networkx 
+        #import networkx as nx
+        #from vrp_problem import VRPProblem
+        #from vrp_solution import VRPSolution
+        #from itertools import product
+        #import DWaveSolvers
         solutions_dict={}
         for agent_ix in range(G.m):
             agent_arcs = assigned_arcs[0]
             subgraph_agent_j = get_subgraph_agent_j(graph, agent_arcs, False, 0)
+            import pdb
+            pdb.set_trace()
             G = subgraph_agent_j
             solver_type = 'qpu'
             sampler = DWaveSolvers.get_solver(solver_type)
@@ -284,7 +286,7 @@ if __name__ == "__main__":
             agent_solutions_dict['route_cost']= route_cost
             agent_solutions_dict['elapsed_time']= elapsed_time
             agent_solutions_dict['route']= route
-            solutions_dict[agent_ix]=agent_solutions_dict
+            solutions_dict[agent_ix] = agent_solutions_dict
 
         print(solutions_dict)
         network_name=str(graph)

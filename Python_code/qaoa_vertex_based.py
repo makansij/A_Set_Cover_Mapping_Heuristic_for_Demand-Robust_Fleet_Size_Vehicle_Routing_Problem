@@ -245,7 +245,7 @@ def add_weights(subgraph_agent_j, weights_dict):
     # get the weight for arc from  end1 to start2, update the weight dict: (node1,node2):
     # get the weight for arc from  end2 to start1
     weight_attr_dict={}
-    combos = itertools.combinations(list(subgraph_agent_j.nodes), 2)
+    combos = itertools.combinations(list(sorted(subgraph_agent_j.nodes)), 2)
     for ix, pair in enumerate(combos):
        node1 = pair[0]
        node2 = pair[1]
@@ -257,7 +257,7 @@ def add_weights(subgraph_agent_j, weights_dict):
        start_2 = start_end_2[0]
        end_2 = start_end_2[1]
 
-       weight1 = weights_dict[(end_1, start_2)]       
+       weight1 = weights_dict[(end_1, start_2)]  
        subgraph_agent_j_arc1=(node1, node2)
        weight_attr_dict[subgraph_agent_j_arc1] = {'weight': weight1}
 

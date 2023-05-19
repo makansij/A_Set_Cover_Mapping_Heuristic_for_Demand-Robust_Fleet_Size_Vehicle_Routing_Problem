@@ -682,7 +682,7 @@ def get_initial_paths(G_full, G_demand):
 
 def assign_arcs(G_demand):
     # divide the arcs of the demand graph into "m" pieces
-    list_of_arcs = list(G_demand.edges)   
+    list_of_arcs = list(sorted(G_demand.edges))   
     agent_arcs = []
     for agent_j_arcs in split(list_of_arcs, G_demand.m):
         agent_arcs.append(agent_j_arcs)
@@ -831,7 +831,7 @@ def get_subgraph_agent_j(graph, agent_arcs, warm_start, penalty):
 
     # get new directed subgraph for agent j
     subgraph_agent_j = nx.DiGraph()
-    subgraph_nodes = list(ctgs_subgraphs_dict.keys())
+    subgraph_nodes = list(sorted(ctgs_subgraphs_dict.keys()))
     subgraph_agent_j.add_nodes_from(subgraph_nodes)
     subgraph_agent_j.add_edges_from(itertools.permutations(subgraph_nodes, 2))
     nx.set_node_attributes(subgraph_agent_j, ctgs_subgraphs_dict, name='ctgs_subgraph')
