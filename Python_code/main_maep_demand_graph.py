@@ -38,6 +38,20 @@ import os
 import random
 random.seed(0)
 
+def read_weights_dict(graph):
+    weight_file = 'G_'+graph+'.txt'
+    with open(weight_file,'r') as file:
+        lines = file.read().splitlines()
+    weights_dict={}
+    for line in lines:
+        line=line.split(',')
+        start=int(line[0])
+        end=int(line[1])
+        weight=int(line[2])
+        weights_dict[(start,end)]=weight
+    return weights_dict
+        
+
 ### Demand Graphs 
 
 ### graph 32_16_1_non_homo
@@ -46,7 +60,7 @@ G_32_16_1_non_homo.add_edges_from([(0,1), (2,3), (4,5), (6,7), (8,9),(10,11),(12
 G_32_16_1_non_homo.edge_list = list(G_32_16_1_non_homo.edges)
 G_32_16_1_non_homo.complete_graph_arcs = list(itertools.permutations(list(G_32_16_1_non_homo.nodes), 2)) 
 G_32_16_1_non_homo.weights = [random.randint(3, 5) for p in range(0, len(G_32_16_1_non_homo.complete_graph_arcs))]
-G_32_16_1_non_homo.weights_dict = dict(zip(G_32_16_1_non_homo.complete_graph_arcs, G_32_16_1_non_homo.weights))
+G_32_16_1_non_homo.weights_dict = read_weights_dict('32_16_1_non_homo')
 # overwrite the weight with "1" for all demand arcs
 for item in G_32_16_1_non_homo.weights_dict.items():
     if item[0] in G_32_16_1_non_homo.edge_list:
@@ -60,7 +74,7 @@ G_16_8_1_pairs.add_edges_from([(0,1), (1,2), (3,4),(4,5), (6,7), (7,8), (9,10),(
 G_16_8_1_pairs.edge_list = list(G_16_8_1_pairs.edges)
 G_16_8_1_pairs.complete_graph_arcs = list(itertools.permutations(list(G_16_8_1_pairs.nodes), 2)) 
 G_16_8_1_pairs.weights = [random.randint(3, 5) for p in range(0, len(G_16_8_1_pairs.complete_graph_arcs))]
-G_16_8_1_pairs.weights_dict = dict(zip(G_16_8_1_pairs.complete_graph_arcs, G_16_8_1_pairs.weights))
+G_16_8_1_pairs.weights_dict = read_weights_dict('16_8_1_pairs')
 # overwrite the weight with "1" for all demand arcs
 for item in G_16_8_1_pairs.weights_dict.items():
     if item[0] in G_16_8_1_pairs.edge_list:

@@ -29,6 +29,7 @@ from qiskit import Aer, execute
 from qiskit.circuit import Parameter
 from main_maep_demand_graph import *
 from qaoa_vertex_based import * 
+import copy 
 
 # ### Set up circuit for agent subgraph
 def qc_full_graph(G_full):
@@ -816,7 +817,7 @@ def get_ctgs_subgraphs_dict(agent_arcs, G_str):
     #    ctgs_subgraphs_dict[ix] = ctgs_subgraph
     #    start_end = (edge[0], edge[1])
     #    start_end_dict[ix] = start_end
-    ctgs_subgraphs = get_ctgs_subgraphs(assigned_arcs)
+    ctgs_subgraphs = get_ctgs_subgraphs(agent_arcs)
     for ix, ctgs_subgraph in enumerate(ctgs_subgraphs):
         ctgs_subgraphs_dict[ix] = ctgs_subgraph
         start_end_dict[ix] = ctgs_subgraph.start_end
@@ -912,6 +913,8 @@ def traverse_arcs_backward(start_edge, edges_left):
 def get_subgraph_agent_j(graph, agent_arcs, warm_start, penalty):
     # add attributes to the nodes that tell us which ctgs path they represent
     ctgs_subgraphs_dict, start_end_dict = get_ctgs_subgraphs_dict(agent_arcs, graph)
+    import pdb
+    pdb.set_trace()
 
     # get new directed subgraph for agent j
     subgraph_agent_j = nx.DiGraph()
