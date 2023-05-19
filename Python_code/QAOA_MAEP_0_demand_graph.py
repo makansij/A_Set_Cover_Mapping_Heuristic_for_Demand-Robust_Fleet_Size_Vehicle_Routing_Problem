@@ -778,45 +778,129 @@ def get_ctgs_subgraphs_dict(agent_arcs, G_str):
     # for now, each ctgs_subgraph is just a single edge from the assigned arcs
     ctgs_subgraphs_dict = {}
     start_end_dict = {}
-    if G_str=='16_8_1_pairs':
-        ix = 0
-        # Graph (0,1, 1, 2)
-        ctgs_subgraph = nx.DiGraph() 
-        ctgs_subgraph.add_edges_from([(0,1), (1,2)])
+    #if G_str=='16_8_1_pairs':
+    #    ix = 0
+    #    # Graph (0,1, 1, 2)
+    #    ctgs_subgraph = nx.DiGraph() 
+    #    ctgs_subgraph.add_edges_from([(0,1), (1,2)])
+    #    ctgs_subgraphs_dict[ix] = ctgs_subgraph
+    #    start_end = (0, 2)
+    #    start_end_dict[ix] = start_end
+    #    ix = 1
+    #    # Graph (3,4),(4,5)
+    #    ctgs_subgraph = nx.DiGraph() 
+    #    ctgs_subgraph.add_edges_from([(3,4),(4,5)])
+    #    ctgs_subgraphs_dict[ix] = ctgs_subgraph
+    #    start_end = (3, 5)
+    #    start_end_dict[ix] = start_end
+    #    ix = 2
+    #    # Graph (6,7), (7,8)
+    #    ctgs_subgraph = nx.DiGraph() 
+    #    ctgs_subgraph.add_edges_from([(6,7), (7,8)])
+    #    ctgs_subgraphs_dict[ix] = ctgs_subgraph
+    #    start_end = (6,8)
+    #    start_end_dict[ix] = start_end
+    #    ix = 3
+    #    # Graph (9,10),(10,11)
+    #    ctgs_subgraph = nx.DiGraph() 
+    #    ctgs_subgraph.add_edges_from([(9,10),(10,11)])
+    #    ctgs_subgraphs_dict[ix] = ctgs_subgraph
+    #    start_end = (9, 11)
+    #    start_end_dict[ix] = start_end
+    #else:
+    # 
+    #  for ix, edge in enumerate(agent_arcs):
+    #    # Graph (0,1)
+    #    ctgs_subgraph = nx.DiGraph() 
+    #    ctgs_subgraph.add_edges_from([edge])
+    #    ctgs_subgraphs_dict[ix] = ctgs_subgraph
+    #    start_end = (edge[0], edge[1])
+    #    start_end_dict[ix] = start_end
+    ctgs_subgraphs = get_ctgs_subgraphs(assigned_arcs)
+    for ix, ctgs_subgraph in enumerate(ctgs_subgraphs):
         ctgs_subgraphs_dict[ix] = ctgs_subgraph
-        start_end = (0, 2)
-        start_end_dict[ix] = start_end
-        ix = 1
-        # Graph (3,4),(4,5)
-        ctgs_subgraph = nx.DiGraph() 
-        ctgs_subgraph.add_edges_from([(3,4),(4,5)])
-        ctgs_subgraphs_dict[ix] = ctgs_subgraph
-        start_end = (3, 5)
-        start_end_dict[ix] = start_end
-        ix = 2
-        # Graph (6,7), (7,8)
-        ctgs_subgraph = nx.DiGraph() 
-        ctgs_subgraph.add_edges_from([(6,7), (7,8)])
-        ctgs_subgraphs_dict[ix] = ctgs_subgraph
-        start_end = (6,8)
-        start_end_dict[ix] = start_end
-        ix = 3
-        # Graph (9,10),(10,11)
-        ctgs_subgraph = nx.DiGraph() 
-        ctgs_subgraph.add_edges_from([(9,10),(10,11)])
-        ctgs_subgraphs_dict[ix] = ctgs_subgraph
-        start_end = (9, 11)
-        start_end_dict[ix] = start_end
-    else:
-      for ix, edge in enumerate(agent_arcs):
-        # Graph (0,1)
-        ctgs_subgraph = nx.DiGraph() 
-        ctgs_subgraph.add_edges_from([edge])
-        ctgs_subgraphs_dict[ix] = ctgs_subgraph
-        start_end = (edge[0], edge[1])
-        start_end_dict[ix] = start_end
+        start_end_dict[ix] = ctgs_subgraph.start_end
 
     return ctgs_subgraphs_dict, start_end_dict
+
+def get_ctgs_subgraphs(assigned_arcs):
+    # first, check if eulerian path exists
+    if is_eulerian_path(assigned_arcs):
+        return assigned_arcs
+    else:    
+        ctgs_subgraphs=[]    
+        edge_list = copy.deepcopy(assigned_arcs)
+        while edge_list!=[]:
+            new_graph, edge_list = find_new_subgraph(edge_list)
+            ctgs_subgraphs = ctgs_subgraphs + [new_graph]
+#             ctgs_subgraphs = merge_subgraphs(ctgs_subgraphs)
+        return ctgs_subgraphs
+
+def find_new_subgraph(edge_list):
+    start_arc = edge_list[0]
+    start = start_arc[0]
+    # traverse_arcs_forward
+    path_edge_list = traverse_arcs_forward(start_arc, edge_list)
+    path_forward = path_edge_list[0]
+    edge_list = path_edge_list[1]
+    # traverse_arcs_backward
+    path_edge_list = traverse_arcs_backward(start_arc, edge_list)
+    path_backward = path_edge_list[0]
+    edge_list = path_edge_list[1]
+
+    # merge path_forward and path_backward
+    new_graph = nx.DiGraph()
+    new_graph.add_edges_from(list(set(path_forward + path_backward)))
+    # the last edge in the path_forward is the end
+    end = path_forward[-1][1]
+    start = path_backward[0][0]
+    new_graph.start_end = (start, end)
+    return new_graph, edge_list
+
+def traverse_arcs_forward(start_edge, edges_left):
+    # traverse forward as far as possible
+    path=[]
+    path.append(start_edge)
+    prev_edge=start_edge
+    edges_left.remove(prev_edge)
+    stop_flag = False
+    while not stop_flag and edges_left!=None:
+        # check if there exists an outgoing arc that is in "edges_left"
+        outgoing_arcs=[edge for edge in edges_left if edge[0]==prev_edge[1]]
+        if outgoing_arcs==[]:
+            stop_flag = True
+        else:
+            next_arc = outgoing_arcs[0]
+            path.append(next_arc)
+            edges_left.remove(next_arc)
+            prev_edge = next_arc
+    return path, edges_left
+
+def traverse_arcs_backward(start_edge, edges_left):
+    # traverse backward as far as possible
+    path=[]
+    path.append(start_edge)
+    prev_edge=start_edge
+#     import pdb
+#     pdb.set_trace()
+    # if no incoming args to prev_edge, then return empty path
+    incoming_arcs = [edge for edge in edges_left if edge[1]==prev_edge[0]]
+    if incoming_arcs==[]:
+        return path, edges_left
+    
+    edges_left.remove(prev_edge)
+    stop_flag = False
+    while not stop_flag and edges_left!=None:
+        # check if there exists an outgoing arc that is in "edges_left"
+        incoming_arcs = [edge for edge in edges_left if edge[1]==prev_edge[0]]
+        if incoming_arcs==[]:
+            stop_flag = True
+        else:
+            next_arc = incoming_arcs[0]
+            path.insert(0, next_arc)
+            edges_left.remove(next_arc)
+            prev_edge = next_arc
+    return path, edges_left
 
 #def get_start_end_dict(subgraph_agent_j):
 #    start_end_dict = {}
