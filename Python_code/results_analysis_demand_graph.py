@@ -243,8 +243,14 @@ def get_results_analysis_dwave(graph, subgraph_agent_j, agent_ix, assigned_arcs,
     if compute_true_min_flag:
         true_min, curr_min_path, assigned_arcs_cost = compute_true_min(graph, assigned_arcs, subgraph_agent_j, agent_ix)
 
-    # get true min, compare with min from dwave
-    true_min, true_min_path, assigned_arcs_cost = get_true_min(graph, assigned_arcs, subgraph_agent_j, agent_ix)
+    try:
+      # get true min, compare with min from dwave
+      true_min, true_min_path, assigned_arcs_cost = get_true_min(graph, assigned_arcs, subgraph_agent_j, agent_ix)
+    except:
+      print('either there was an error, or true min not available yet')
+      true_min='None'
+      true_min_path='None' 
+      assigned_arcs_cost='None'
     
     path = get_path_from_perm(route)
     route_cost = get_path_cost(subgraph_agent_j, path) 

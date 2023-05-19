@@ -839,7 +839,6 @@ def get_subgraph_agent_j(graph, agent_arcs, warm_start, penalty):
     # also set attribute 'start_end' for each node/ctgs subgraph
     # 'start_end' are the start and end nodes in the demand graph
     nx.set_node_attributes(subgraph_agent_j, start_end_dict, name='start_end')
-
     # add the weights to the arcs:
     weights_dict = get_weight_dict(graph)
     subgraph_agent_j = add_weights(subgraph_agent_j, weights_dict)
