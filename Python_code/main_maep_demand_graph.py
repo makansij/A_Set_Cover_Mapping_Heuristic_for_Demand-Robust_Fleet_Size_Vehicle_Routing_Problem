@@ -332,6 +332,11 @@ if __name__ == "__main__":
             initial_path = None
             maxiter=80*p
             subgraph_agent_j = get_subgraph_agent_j(graph, agent_arcs, warm_start, penalty)
+            network_name=str(graph)
+            directory = 'demand_graph_'+network_name+'/'
+            with open(directory+'subgraph_agent_j_agent_ix='+str(agent_ix)+'.pickle', 'wb') as file_:
+                cloudpickle.dump(subgraph_agent_j, file_)
+
             route, elapsed_time = run_qaoa_agent_j(subgraph_agent_j, assigned_arcs, p, initial_path, maxiter=maxiter, betas_gammas_init=None, vertex_based_flag=vertex_based_flag, relaxed=relaxed, alpha=alpha, xy_mixer=xy_mixer, dwave=dwave)
             #result = subprocess.call(command)
             print(route, elapsed_time)

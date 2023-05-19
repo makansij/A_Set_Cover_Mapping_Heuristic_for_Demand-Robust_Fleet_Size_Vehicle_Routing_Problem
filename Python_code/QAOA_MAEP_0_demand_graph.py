@@ -908,15 +908,10 @@ def traverse_arcs_backward(start_edge, edges_left):
 #
 #    return start_end_dict
 
-def get_subgraph_agent_j(graph, agent_arcs, warm_start, penalty, agent_ix):
+def get_subgraph_agent_j(graph, agent_arcs, warm_start, penalty):
     # add attributes to the nodes that tell us which ctgs path they represent
     ctgs_subgraphs_dict, start_end_dict = get_ctgs_subgraphs_dict(agent_arcs, graph)
     # save ctgs_subgraphs_dict
-    network_name = str(graph)
-    directory = 'demand_graph_'+network_name+'/'
-
-    with open(directory+'ctgs_subgraphs_dict_agent_ix='+str(agent_ix)+'.pickle', 'wb') as file_:
-        cloudpickle.dump(ctgs_subgraphs_dict, file_)
 
     # get new directed subgraph for agent j
     subgraph_agent_j = nx.DiGraph()
@@ -998,7 +993,7 @@ if __name__ == "__main__":
     # save the res sample
     assigned_arcs = [list(G.edges)[int(ix)] for ix in arc_indices]
     # create subgraph, and inherit the properties of the graph G
-    subgraph_agent_j = get_subgraph_agent_j(graph, assigned_arcs, warm_start, penalty, agent_ix)
+    subgraph_agent_j = get_subgraph_agent_j(graph, assigned_arcs, warm_start, penalty)
     # add weights as attributes
     weight_dict = get_weight_dict(graph)
     subgraph_agent_j = add_weights(subgraph_agent_j, weight_dict)
