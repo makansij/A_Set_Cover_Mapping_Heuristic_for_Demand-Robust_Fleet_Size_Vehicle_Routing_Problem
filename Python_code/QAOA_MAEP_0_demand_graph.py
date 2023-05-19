@@ -779,44 +779,6 @@ def get_ctgs_subgraphs_dict(agent_arcs, G_str):
     # for now, each ctgs_subgraph is just a single edge from the assigned arcs
     ctgs_subgraphs_dict = {}
     start_end_dict = {}
-    #if G_str=='16_8_1_pairs':
-    #    ix = 0
-    #    # Graph (0,1, 1, 2)
-    #    ctgs_subgraph = nx.DiGraph() 
-    #    ctgs_subgraph.add_edges_from([(0,1), (1,2)])
-    #    ctgs_subgraphs_dict[ix] = ctgs_subgraph
-    #    start_end = (0, 2)
-    #    start_end_dict[ix] = start_end
-    #    ix = 1
-    #    # Graph (3,4),(4,5)
-    #    ctgs_subgraph = nx.DiGraph() 
-    #    ctgs_subgraph.add_edges_from([(3,4),(4,5)])
-    #    ctgs_subgraphs_dict[ix] = ctgs_subgraph
-    #    start_end = (3, 5)
-    #    start_end_dict[ix] = start_end
-    #    ix = 2
-    #    # Graph (6,7), (7,8)
-    #    ctgs_subgraph = nx.DiGraph() 
-    #    ctgs_subgraph.add_edges_from([(6,7), (7,8)])
-    #    ctgs_subgraphs_dict[ix] = ctgs_subgraph
-    #    start_end = (6,8)
-    #    start_end_dict[ix] = start_end
-    #    ix = 3
-    #    # Graph (9,10),(10,11)
-    #    ctgs_subgraph = nx.DiGraph() 
-    #    ctgs_subgraph.add_edges_from([(9,10),(10,11)])
-    #    ctgs_subgraphs_dict[ix] = ctgs_subgraph
-    #    start_end = (9, 11)
-    #    start_end_dict[ix] = start_end
-    #else:
-    # 
-    #  for ix, edge in enumerate(agent_arcs):
-    #    # Graph (0,1)
-    #    ctgs_subgraph = nx.DiGraph() 
-    #    ctgs_subgraph.add_edges_from([edge])
-    #    ctgs_subgraphs_dict[ix] = ctgs_subgraph
-    #    start_end = (edge[0], edge[1])
-    #    start_end_dict[ix] = start_end
     ctgs_subgraphs = get_ctgs_subgraphs(agent_arcs)
     for ix, ctgs_subgraph in enumerate(ctgs_subgraphs):
         ctgs_subgraphs_dict[ix] = ctgs_subgraph
@@ -901,12 +863,35 @@ def traverse_arcs_backward(start_edge, edges_left):
             prev_edge = next_arc
     return path, edges_left
 
-#def get_start_end_dict(subgraph_agent_j):
-#    start_end_dict = {}
-#    for ix, node in enumerate(subgraph_agent_j.nodes):
-#        start_end_dict[ix] = ctgs_subgraph
-#
-#    return start_end_dict
+
+def get_min(subgraph_agent_j):
+    route1_cost = subgraph_agent_j[(0,1)]['weight']
+    route2_cost = subgraph_agent_j[(1,0)]['weight']
+    if route1_cost < route2_cost:
+      agent_solutions_dict['true_min']=route1_cost
+      agent_solutions_dict['true_min_path']= [(0,1)]
+      agent_solutions_dict['route_cost']= route1_cost
+      agent_solutions_dict['route']= [(0,1)]
+    else:
+      agent_solutions_dict['true_min']=route2_cost
+      agent_solutions_dict['true_min_path']= [(1,0)]
+      agent_solutions_dict['route_cost']= route2_cost
+      agent_solutions_dict['route']= [(1,0)]
+    return agent_solutions_dict
+
+
+def get_trivial_solution(subgraph_agent_j):
+    if len(subgraph_agent_j.nodes) == 1:
+        agent_solutions_dict={}
+        agent_solutions_dict['true_min']= 0
+        agent_solutions_dict['true_min_path']= [()]
+        agent_solutions_dict['route_cost']= 0
+        agent_solutions_dict['route']= [()]
+    else:
+        agent_solutions_dict = get_min(subgraph_agent_j)
+        
+    return agent_solutions_dict
+
 
 def get_subgraph_agent_j(graph, agent_arcs, warm_start, penalty):
     # add attributes to the nodes that tell us which ctgs path they represent

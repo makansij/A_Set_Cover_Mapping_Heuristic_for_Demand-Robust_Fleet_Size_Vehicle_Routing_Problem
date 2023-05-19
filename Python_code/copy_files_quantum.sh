@@ -1,0 +1,2 @@
+scp ~/Documents/Research/PWICE/Quantum/Python_code/*.py makansi@discovery.usc.edu:Quantum/Python_code/
+scp ~/Documents/Research/PWICE/Quantum/Python_code/*txt makansi@discovery.usc.edu:Quantum/Python_code/

@@ -232,34 +232,41 @@ if __name__ == "__main__":
             pass
         solutions_dict={}
         for agent_ix in range(G.m):
-            agent_solutions_dict={}    
             # save pre-processing time and time it
             start_preproc_time = time.time()
-
-            agent_arcs = assigned_arcs[0]
+            import pdb
+            pdb.set_trace()
+            agent_arcs = assigned_arcs[agent_ix]
             subgraph_agent_j = get_subgraph_agent_j(graph, agent_arcs, False, 0)
-            end_preproc_time = time.time()
-            elapsed_preproc_time = end_preproc_time-start_preproc_time
-
-            G = subgraph_agent_j
-            solver_type = 'qpu'
-            sampler = DWaveSolvers.get_solver(solver_type)
-    
-            # solve and time it
-            start = time.time()
-            route = dwave_networkx.traveling_salesperson(G, sampler=sampler, start=None)
-            end = time.time()
-            elapsed_time = end-start
-            compute_true_min_flag = False
-            true_min, true_min_path, assigned_arcs_cost, route_cost = results_analysis_demand_graph.get_results_analysis_dwave(graph, subgraph_agent_j, agent_ix, agent_arcs, route, compute_true_min_flag=compute_true_min_flag)
-
-            agent_solutions_dict['true_min']= true_min
-            agent_solutions_dict['true_min_path']= true_min_path
-            agent_solutions_dict['route_cost']= route_cost
-            agent_solutions_dict['route']= route
-            agent_solutions_dict['elapsed_preproc_time'] = elapsed_preproc_time
-            agent_solutions_dict['elapsed_time']= elapsed_time
-            solutions_dict[agent_ix] = agent_solutions_dict
+            if len(subgraph_agent_j.nodes) < 2:
+              agent_solutions_dict = get_trivial_solution(subgraph_agent_j) 
+              end_preproc_time = time.time()
+              elapsed_preproc_time = end_preproc_time-start_preproc_time
+              agent_solutions_dict['elapsed_preproc_time'] = elapsed_preproc_time
+              agent_solutions_dict['elapsed_time']= 0
+            else:  
+              G = subgraph_agent_j
+              end_preproc_time = time.time()
+              elapsed_preproc_time = end_preproc_time-start_preproc_time
+              solver_type = 'qpu'
+              sampler = DWaveSolvers.get_solver(solver_type)
+      
+              # solve and time it
+              start = time.time()
+              route = dwave_networkx.traveling_salesperson(G, sampler=sampler, start=None)
+              end = time.time()
+              elapsed_time = end-start
+              compute_true_min_flag = False
+              true_min, true_min_path, assigned_arcs_cost, route_cost = results_analysis_demand_graph.get_results_analysis_dwave(graph, subgraph_agent_j, agent_ix, agent_arcs, route, compute_true_min_flag=compute_true_min_flag)
+  
+              agent_solutions_dict={}    
+              agent_solutions_dict['true_min']= true_min
+              agent_solutions_dict['true_min_path']= true_min_path
+              agent_solutions_dict['route_cost']= route_cost
+              agent_solutions_dict['route']= route
+              agent_solutions_dict['elapsed_preproc_time'] = elapsed_preproc_time
+              agent_solutions_dict['elapsed_time']= elapsed_time
+              solutions_dict[agent_ix] = agent_solutions_dict
 
         print(solutions_dict)
         network_name=str(graph)
