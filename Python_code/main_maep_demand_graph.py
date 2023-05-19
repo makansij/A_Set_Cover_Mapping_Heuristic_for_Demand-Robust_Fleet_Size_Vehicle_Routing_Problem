@@ -215,6 +215,8 @@ if __name__ == "__main__":
     assert(not all([warm_start, relaxed]))
       
     
+    if graph=='32_16_1_non_homo':
+      G = G_32_16_1_non_homo
     if graph=='10_5_1_non_homo':
       G = G_10_5_1_non_homo
     if graph=='16_8_1':
@@ -255,19 +257,21 @@ if __name__ == "__main__":
         os.mkdir(directory)
 
     if dwave:
-        #import dimod
-        #import dwave_networkx 
-        #import networkx as nx
-        #from vrp_problem import VRPProblem
-        #from vrp_solution import VRPSolution
-        #from itertools import product
-        #import DWaveSolvers
+        try:
+            import dimod
+            import dwave_networkx 
+            import networkx as nx
+            from vrp_problem import VRPProblem
+            from vrp_solution import VRPSolution
+            from itertools import product
+            import DWaveSolvers
+        except:
+            pass
         solutions_dict={}
         for agent_ix in range(G.m):
             agent_arcs = assigned_arcs[0]
             subgraph_agent_j = get_subgraph_agent_j(graph, agent_arcs, False, 0)
-            import pdb
-            pdb.set_trace()
+
             G = subgraph_agent_j
             solver_type = 'qpu'
             sampler = DWaveSolvers.get_solver(solver_type)
