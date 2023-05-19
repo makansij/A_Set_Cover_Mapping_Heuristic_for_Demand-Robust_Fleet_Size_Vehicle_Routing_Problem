@@ -35,8 +35,6 @@ import results_analysis_demand_graph
 import argparse
 import subprocess
 import os
-import random
-random.seed(0)
 
 def read_weights_dict(graph):
     weight_file = 'G_'+graph+'.txt'
@@ -59,7 +57,6 @@ G_32_16_1_non_homo = nx.DiGraph()
 G_32_16_1_non_homo.add_edges_from([(0,1), (2,3), (4,5), (6,7), (8,9),(10,11),(12,13),(14,15), (16,17), (18,19), (20,21), (22, 23), (24,25), (26, 27), (28, 29), (30, 31)])
 G_32_16_1_non_homo.edge_list = list(G_32_16_1_non_homo.edges)
 G_32_16_1_non_homo.complete_graph_arcs = list(itertools.permutations(list(G_32_16_1_non_homo.nodes), 2)) 
-G_32_16_1_non_homo.weights = [random.randint(3, 5) for p in range(0, len(G_32_16_1_non_homo.complete_graph_arcs))]
 G_32_16_1_non_homo.weights_dict = read_weights_dict('32_16_1_non_homo')
 # overwrite the weight with "1" for all demand arcs
 G_32_16_1_non_homo.m = 1 
@@ -70,7 +67,6 @@ G_16_8_1_pairs = nx.DiGraph()
 G_16_8_1_pairs.add_edges_from([(0,1), (1,2), (3,4),(4,5), (6,7), (7,8), (9,10),(10,11)])
 G_16_8_1_pairs.edge_list = list(G_16_8_1_pairs.edges)
 G_16_8_1_pairs.complete_graph_arcs = list(itertools.permutations(list(G_16_8_1_pairs.nodes), 2)) 
-G_16_8_1_pairs.weights = [random.randint(3, 5) for p in range(0, len(G_16_8_1_pairs.complete_graph_arcs))]
 G_16_8_1_pairs.weights_dict = read_weights_dict('16_8_1_pairs')
 # overwrite the weight with "1" for all demand arcs
 G_16_8_1_pairs.m = 1 
@@ -80,7 +76,6 @@ G_16_8_1_non_homo = nx.DiGraph()
 G_16_8_1_non_homo.add_edges_from([(0,1), (2,3), (4,5), (6,7), (8,9),(10,11),(12,13),(14,15)])
 G_16_8_1_non_homo.edge_list = list(G_16_8_1_non_homo.edges)
 G_16_8_1_non_homo.complete_graph_arcs = list(itertools.permutations(list(G_16_8_1_non_homo.nodes), 2))
-G_16_8_1_non_homo.weights = [random.randint(3, 5) for p in range(0, len(G_16_8_1_non_homo.complete_graph_arcs))]
 G_16_8_1_non_homo.weights_dict = read_weights_dict('16_8_1_non_homo')
 # overwrite the weight with "1" for all demand arcs
 G_16_8_1_non_homo.m = 1
@@ -109,7 +104,6 @@ G_8_4_1.add_edges_from([(0,1), (2,3), (4,5), (6,7)])
 G_8_4_1.edge_list = list(G_8_4_1.edges)
 G_8_4_1.complete_graph_arcs = list(itertools.permutations(list(G_8_4_1.nodes), 2))
 G_8_4_1.weights = [2 for p in range(0, len(G_8_4_1.complete_graph_arcs))]
-#G_8_4_1.weights = [random.randint(1, 10) for p in range(0, len(G_8_4_1.complete_graph_arcs))]
 G_8_4_1.weights_dict = dict(zip(G_8_4_1.complete_graph_arcs, G_8_4_1.weights))
 G_8_4_1.m = 1
 
@@ -118,7 +112,6 @@ G_8_4_1_non_homo = nx.DiGraph()
 G_8_4_1_non_homo.add_edges_from([(0,1), (2,3), (4,5), (6,7)])
 G_8_4_1_non_homo.edge_list = list(G_8_4_1_non_homo.edges)
 G_8_4_1_non_homo.complete_graph_arcs = list(itertools.permutations(list(G_8_4_1_non_homo.nodes), 2))
-G_8_4_1_non_homo.weights = [random.randint(3, 5) for p in range(0, len(G_8_4_1_non_homo.complete_graph_arcs))]
 G_8_4_1_non_homo.weights_dict = read_weights_dict('8_4_1_non_homo')
 G_8_4_1_non_homo.m = 1
 
@@ -127,7 +120,6 @@ G_8_4_2_non_homo = nx.DiGraph()
 G_8_4_2_non_homo.add_edges_from([(0,1), (2,3), (4,5), (6,7)])
 G_8_4_2_non_homo.edge_list = list(G_8_4_2_non_homo.edges)
 G_8_4_2_non_homo.complete_graph_arcs = list(itertools.permutations(list(G_8_4_2_non_homo.nodes), 2))
-G_8_4_2_non_homo.weights = [random.randint(3, 5) for p in range(0, len(G_8_4_2_non_homo.complete_graph_arcs))]
 G_8_4_2_non_homo.weights_dict = read_weights_dict('8_4_2_non_homo')
 G_8_4_2_non_homo.m = 2
 
@@ -240,8 +232,14 @@ if __name__ == "__main__":
             pass
         solutions_dict={}
         for agent_ix in range(G.m):
+            # save pre-processing time and time it
+            start_preproc_time = time.time()
+
             agent_arcs = assigned_arcs[0]
             subgraph_agent_j = get_subgraph_agent_j(graph, agent_arcs, False, 0)
+            end_preproc_time = time.time()
+            elapsed_preproc_time = end_preproc_time-start_preproc_time
+            agent_solutions_dict['elapsed_preproc_time'] = elapsed_preproc_time
 
             G = subgraph_agent_j
             solver_type = 'qpu'
