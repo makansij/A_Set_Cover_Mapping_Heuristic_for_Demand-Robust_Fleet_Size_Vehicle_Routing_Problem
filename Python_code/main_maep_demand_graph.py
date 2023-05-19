@@ -238,7 +238,7 @@ if __name__ == "__main__":
             pdb.set_trace()
             agent_arcs = assigned_arcs[agent_ix]
             subgraph_agent_j = get_subgraph_agent_j(graph, agent_arcs, False, 0)
-            if len(subgraph_agent_j.nodes) < 2:
+            if len(subgraph_agent_j.nodes) <= 2:
               agent_solutions_dict = get_trivial_solution(subgraph_agent_j) 
               end_preproc_time = time.time()
               elapsed_preproc_time = end_preproc_time-start_preproc_time
@@ -266,7 +266,7 @@ if __name__ == "__main__":
               agent_solutions_dict['route']= route
               agent_solutions_dict['elapsed_preproc_time'] = elapsed_preproc_time
               agent_solutions_dict['elapsed_time']= elapsed_time
-              solutions_dict[agent_ix] = agent_solutions_dict
+            solutions_dict[agent_ix] = agent_solutions_dict
 
         print(solutions_dict)
         network_name=str(graph)

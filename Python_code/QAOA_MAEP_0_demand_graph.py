@@ -865,8 +865,9 @@ def traverse_arcs_backward(start_edge, edges_left):
 
 
 def get_min(subgraph_agent_j):
-    route1_cost = subgraph_agent_j[(0,1)]['weight']
-    route2_cost = subgraph_agent_j[(1,0)]['weight']
+    agent_solutions_dict = {}
+    route1_cost = subgraph_agent_j.edges[(0,1)]['weight']
+    route2_cost = subgraph_agent_j.edges[(1,0)]['weight']
     if route1_cost < route2_cost:
       agent_solutions_dict['true_min']=route1_cost
       agent_solutions_dict['true_min_path']= [(0,1)]
