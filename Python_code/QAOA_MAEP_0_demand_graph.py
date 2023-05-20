@@ -683,16 +683,41 @@ def get_initial_paths(G_full, G_demand):
     return agent_arcs, initial_paths
 
 def assign_arcs(G_demand):
-    numbers = [5, 5, 5, 4, 4, 3, 3, 1]
-    m = G_demand.m
-    result = karmarkar_karp(numbers, num_parts=m)
+    weight_edge_dict, edge_weights = get_weight_edge_dict(G_demand)
+    result = karmarkar_karp(edge_weights, num_parts=G_demand.m)
+    assigned_arcs = get_assigned_arcs(result.partition, weight_edge_dict, G_demand)
+    return assigned_arcs
 
-    # divide the arcs of the demand graph into "m" pieces
-    list_of_arcs = list(sorted(G_demand.edges))   
-    agent_arcs = []
-    for agent_j_arcs in split(list_of_arcs, G_demand.m):
-        agent_arcs.append(agent_j_arcs)
-    return agent_arcs 
+def get_weight_edge_dict(G):
+    weight_edge_dict = {}
+    edge_list = list(G.edges)
+    edge_weights = []
+    for edge in edge_list:
+        edge_weight = G.weights_dict[edge]
+        edge_weights.append(edge_weight)
+        if edge_weight in weight_edge_dict.keys():
+            weight_edge_dict[edge_weight] = weight_edge_dict[edge_weight] + [edge]
+        else:
+            weight_edge_dict[edge_weight] = [edge]
+    return weight_edge_dict, edge_weights
+
+def get_assigned_arcs_agent(partition, agent_ix, weight_edge_dict, G):
+    edge_weights = partition[agent_ix]
+    assigned_arcs_agent = []
+    for ix, weight in enumerate(edge_weights):
+        new_edge = weight_edge_dict[weight].pop(0)
+        assigned_arcs_agent.append(new_edge)
+    return weight_edge_dict, assigned_arcs_agent
+
+# for each agent's arcs, grab and edge and delete it from dictionary
+def get_assigned_arcs(partition, weight_edge_dict, G):
+    assigned_arcs=[]
+    for agent_ix in range(G.m):
+        assigned_arcs_result =  get_assigned_arcs_agent(partition, agent_ix, weight_edge_dict, G)
+        weight_edge_dict = assigned_arcs_result[0]
+        assigned_arcs_agent = assigned_arcs_result[1]
+        assigned_arcs.append(assigned_arcs_agent)
+    return assigned_arcs
 
 def get_start_arc(assigned_arcs):
     terminal_vertices = [arc[1] for arc in assigned_arcs]
