@@ -235,12 +235,21 @@ if __name__ == "__main__":
             start_preproc_time = time.time()
             agent_arcs = assigned_arcs[agent_ix]
             subgraph_agent_j = get_subgraph_agent_j(graph, agent_arcs, False, 0)
+
+
+            file_subgraph_agent_j = 'demand_graph_'+graph+'/subgraph_agent_j_agent_ix='+str(agent_ix)+'.pickle'
+
+            with open(file_subgraph_agent_j, 'wb') as f:
+                cloudpickle.dump(subgraph_agent_j, f)
+
             if len(subgraph_agent_j.nodes) <= 2:
               agent_solutions_dict = get_trivial_solution(subgraph_agent_j) 
               end_preproc_time = time.time()
               elapsed_preproc_time = end_preproc_time-start_preproc_time
+              agent_arcs_cost = results_analysis_demand_graph.get_assigned_arcs_cost(graph, agent_arcs)
               agent_solutions_dict['elapsed_preproc_time'] = elapsed_preproc_time
               agent_solutions_dict['elapsed_time']= 0
+              agent_solutions_dict['assigned_arcs_cost']= agent_arcs_cost
             else:  
               G = subgraph_agent_j
               end_preproc_time = time.time()
@@ -254,7 +263,7 @@ if __name__ == "__main__":
               end = time.time()
               elapsed_time = end-start
               compute_true_min_flag = False
-              true_min, true_min_path, assigned_arcs_cost, route_cost = results_analysis_demand_graph.get_results_analysis_dwave(graph, subgraph_agent_j, agent_ix, agent_arcs, route, compute_true_min_flag=compute_true_min_flag)
+              true_min, true_min_path, agent_arcs_cost, route_cost = results_analysis_demand_graph.get_results_analysis_dwave(graph, subgraph_agent_j, agent_ix, agent_arcs, route, compute_true_min_flag=compute_true_min_flag)
   
               agent_solutions_dict={}    
               agent_solutions_dict['true_min']= true_min
@@ -263,6 +272,7 @@ if __name__ == "__main__":
               agent_solutions_dict['route']= route
               agent_solutions_dict['elapsed_preproc_time'] = elapsed_preproc_time
               agent_solutions_dict['elapsed_time']= elapsed_time
+              agent_solutions_dict['assigned_arcs_cost']= agent_arcs_cost
             solutions_dict[agent_ix] = agent_solutions_dict
 
         print(solutions_dict)

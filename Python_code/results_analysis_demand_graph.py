@@ -144,7 +144,7 @@ def get_assigned_arcs_cost(graph, assigned_arcs):
     G = eval('main_maep_demand_graph.G_'+str(graph))
     edge_list = G.edge_list
     weights_dict = G.weights_dict
-    for edge in edge_list:
+    for edge in assigned_arcs:
       assigned_arcs_cost += G.weights_dict[edge]
     return assigned_arcs_cost
 

@@ -946,6 +946,8 @@ def get_subgraph_agent_j(graph, agent_arcs, warm_start, penalty):
     # inherit the other attributes
     subgraph_agent_j.warm_start = warm_start
     subgraph_agent_j.penalty = penalty
+
+
     return subgraph_agent_j
 
 
