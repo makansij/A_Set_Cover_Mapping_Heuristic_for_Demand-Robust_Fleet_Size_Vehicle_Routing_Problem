@@ -234,8 +234,6 @@ if __name__ == "__main__":
         for agent_ix in range(G.m):
             # save pre-processing time and time it
             start_preproc_time = time.time()
-            import pdb
-            pdb.set_trace()
             agent_arcs = assigned_arcs[agent_ix]
             subgraph_agent_j = get_subgraph_agent_j(graph, agent_arcs, False, 0)
             if len(subgraph_agent_j.nodes) <= 2:

@@ -29,6 +29,7 @@ from qiskit import Aer, execute
 from qiskit.circuit import Parameter
 from main_maep_demand_graph import *
 from qaoa_vertex_based import * 
+from numberpartitioning import karmarkar_karp
 import copy 
 
 # ### Set up circuit for agent subgraph
@@ -682,6 +683,10 @@ def get_initial_paths(G_full, G_demand):
     return agent_arcs, initial_paths
 
 def assign_arcs(G_demand):
+    numbers = [5, 5, 5, 4, 4, 3, 3, 1]
+    m = G_demand.m
+    result = karmarkar_karp(numbers, num_parts=m)
+
     # divide the arcs of the demand graph into "m" pieces
     list_of_arcs = list(sorted(G_demand.edges))   
     agent_arcs = []
