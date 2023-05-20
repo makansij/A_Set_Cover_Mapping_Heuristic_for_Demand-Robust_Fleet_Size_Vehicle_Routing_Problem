@@ -52,6 +52,16 @@ def read_weights_dict(graph):
 
 ### Demand Graphs 
 
+
+### graph realistic
+G_realistic = nx.DiGraph()
+G_realistic.add_edges_from([(24, 26), (24, 20), (2, 16), (16, 9), (16, 3), (32, 31), (31, 21), (31, 6), (25, 19), (25, 0), (19, 6), (19, 18), (30, 22), (30, 6), (30, 28), (22, 27), (13, 32), (13, 18), (8, 18), (8, 6), (9, 28), (4, 21), (4, 12), (20, 13), (20, 32), (28, 5), (0, 5), (15, 20), (15, 18), (14, 15), (7, 21)])
+G_realistic.edge_list = list(G_realistic.edges)
+G_realistic.complete_graph_arcs = list(itertools.permutations(list(G_realistic.nodes), 2)) 
+G_realistic.weights_dict = read_weights_dict('realistic')
+# overwrite the weight with "1" for all demand arcs
+G_realistic.m = 8 
+
 ### graph 32_16_1_non_homo
 G_32_16_1_non_homo = nx.DiGraph()
 G_32_16_1_non_homo.add_edges_from([(0,1), (2,3), (4,5), (6,7), (8,9),(10,11),(12,13),(14,15), (16,17), (18,19), (20,21), (22, 23), (24,25), (26, 27), (28, 29), (30, 31)])
