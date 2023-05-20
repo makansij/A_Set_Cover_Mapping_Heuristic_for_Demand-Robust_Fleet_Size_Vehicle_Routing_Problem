@@ -60,7 +60,6 @@ G_32_16_1_non_homo.complete_graph_arcs = list(itertools.permutations(list(G_32_1
 G_32_16_1_non_homo.weights_dict = read_weights_dict('32_16_1_non_homo')
 # overwrite the weight with "1" for all demand arcs
 G_32_16_1_non_homo.m = 1 
-nx.draw(G_32_16_1_non_homo)
 
 ### graph 16_8_1_pairs
 G_16_8_1_pairs = nx.DiGraph()
