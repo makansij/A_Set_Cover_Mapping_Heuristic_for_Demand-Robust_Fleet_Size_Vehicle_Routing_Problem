@@ -249,7 +249,7 @@ if __name__ == "__main__":
               agent_arcs_cost = results_analysis_demand_graph.get_assigned_arcs_cost(graph, agent_arcs)
               agent_solutions_dict['elapsed_preproc_time'] = elapsed_preproc_time
               agent_solutions_dict['elapsed_time']= 0
-              agent_solutions_dict['assigned_arcs_cost']= agent_arcs_cost
+              agent_solutions_dict['agent_arcs_cost']= agent_arcs_cost
             else:  
               G = subgraph_agent_j
               end_preproc_time = time.time()
@@ -272,7 +272,7 @@ if __name__ == "__main__":
               agent_solutions_dict['route']= route
               agent_solutions_dict['elapsed_preproc_time'] = elapsed_preproc_time
               agent_solutions_dict['elapsed_time']= elapsed_time
-              agent_solutions_dict['assigned_arcs_cost']= agent_arcs_cost
+              agent_solutions_dict['agent_arcs_cost']= agent_arcs_cost
             solutions_dict[agent_ix] = agent_solutions_dict
 
         print(solutions_dict)
