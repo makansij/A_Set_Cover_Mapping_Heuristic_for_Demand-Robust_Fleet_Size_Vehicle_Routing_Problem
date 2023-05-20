@@ -187,6 +187,8 @@ if __name__ == "__main__":
     assert(not all([warm_start, relaxed]))
       
     
+    if graph=='realistic':
+      G = G_realistic
     if graph=='32_16_1_non_homo':
       G = G_32_16_1_non_homo
     if graph=='10_5_1_non_homo':

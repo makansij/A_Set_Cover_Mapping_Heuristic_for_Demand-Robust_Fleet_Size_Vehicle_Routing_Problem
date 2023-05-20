@@ -981,6 +981,8 @@ if __name__ == "__main__":
     dwave = args.dwave
 
     # get the **full graph** which is the scenario we're running this for
+    if graph=='realistic':
+      G = G_realistic
     if graph=='10_5_1_non_homo':
       G = G_10_5_1_non_homo
     if graph=='16_8_1':
