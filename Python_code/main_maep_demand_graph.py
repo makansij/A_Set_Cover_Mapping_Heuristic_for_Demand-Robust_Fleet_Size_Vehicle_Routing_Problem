@@ -36,6 +36,7 @@ import argparse
 import subprocess
 import os
 
+
 def read_weights_dict(graph):
     weight_file = 'G_'+graph+'.txt'
     with open(weight_file,'r') as file:
@@ -51,6 +52,15 @@ def read_weights_dict(graph):
         
 
 ### Demand Graphs 
+
+
+### graph cycle
+G_cycle = nx.DiGraph()
+G_cycle.add_edges_from([(0,1),(1,2),(2,0)])
+G_cycle.edge_list = list(G_cycle.edges)
+G_cycle.complete_graph_arcs = list(itertools.permutations(list(G_cycle.nodes), 2)) 
+G_cycle.weights_dict = {(0,1):3, (1,2):1, (2,0):2}
+G_cycle.m = 1 
 
 
 ### graph realistic
@@ -189,6 +199,8 @@ if __name__ == "__main__":
     
     if graph=='realistic':
       G = G_realistic
+    if graph=='cycle':
+      G = G_cycle
     if graph=='32_16_1_non_homo':
       G = G_32_16_1_non_homo
     if graph=='10_5_1_non_homo':

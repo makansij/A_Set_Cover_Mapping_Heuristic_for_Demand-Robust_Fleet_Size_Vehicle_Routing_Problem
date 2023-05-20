@@ -809,6 +809,8 @@ def get_ctgs_subgraphs_dict(agent_arcs, G_str):
     # for now, each ctgs_subgraph is just a single edge from the assigned arcs
     ctgs_subgraphs_dict = {}
     start_end_dict = {}
+    import pdb
+    pdb.set_trace()    
     ctgs_subgraphs = get_ctgs_subgraphs(agent_arcs)
     for ix, ctgs_subgraph in enumerate(ctgs_subgraphs):
         ctgs_subgraphs_dict[ix] = ctgs_subgraph
@@ -819,8 +821,11 @@ def get_ctgs_subgraphs_dict(agent_arcs, G_str):
 def get_ctgs_subgraphs(assigned_arcs):
     # first, check if eulerian path exists
     if is_eulerian_path(assigned_arcs):
-        return assigned_arcs
-    else:    
+        new_graph = nx.DiGraph()
+        new_graph.add_edges_from(assigned_arcs)
+        new_graph.start_end = (assigned_arcs[0][0], assigned_arcs[0][0])
+        return [new_graph]
+    else:
         ctgs_subgraphs=[]    
         edge_list = copy.deepcopy(assigned_arcs)
         while edge_list!=[]:
