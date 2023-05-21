@@ -53,6 +53,8 @@ def read_weights_dict(graph):
 
 ### Demand Graphs 
 
+with open('G_100_2000_20.pickle', 'rb') as file:
+  G_100_2000_20=cloudpickle.load(file)
 
 ### graph test
 G_test = nx.DiGraph()
@@ -205,8 +207,8 @@ if __name__ == "__main__":
     assert(not all([warm_start, relaxed]))
       
     
-    if graph=='test':
-      G = G_test
+    if graph=='100_2000_20':
+      G = G_100_2000_20
     if graph=='realistic':
       G = G_realistic
     if graph=='cycle':

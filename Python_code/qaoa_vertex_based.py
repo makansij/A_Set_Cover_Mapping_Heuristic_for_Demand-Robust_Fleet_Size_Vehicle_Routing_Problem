@@ -218,8 +218,8 @@ def get_weight_dict(G_str):
     # These are mappings from edge to weight.
     # weights exist for all edges, but we only use entries in the dictionary corresponding to edges in the reduced graph subgraph_agent_j
 
-    if G_str=='test':
-      weights_dict = main_maep_demand_graph.G_test.weights_dict 
+    if G_str=='100_2000_20':
+      weights_dict = main_maep_demand_graph.G_100_2000_20.weights_dict 
     if G_str=='realistic':
       weights_dict = main_maep_demand_graph.G_realistic.weights_dict 
     if G_str=='cycle':
