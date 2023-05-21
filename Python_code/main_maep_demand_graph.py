@@ -270,6 +270,8 @@ if __name__ == "__main__":
             agent_arcs = assigned_arcs[agent_ix]
             subgraph_agent_j = get_subgraph_agent_j(graph, agent_arcs, False, 0)
 
+            with open(directory+'assigned_arcs_agent_ix='+str(agent_ix)+'.pickle', 'wb') as file_:
+              cloudpickle.dump(agent_arcs, file_)
 
             file_subgraph_agent_j = 'demand_graph_'+graph+'/subgraph_agent_j_agent_ix='+str(agent_ix)+'.pickle'
 

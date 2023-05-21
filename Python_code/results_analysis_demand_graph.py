@@ -255,6 +255,35 @@ def get_results_analysis_dwave(graph, subgraph_agent_j, agent_ix, assigned_arcs,
     path = get_path_from_perm(route)
     route_cost = get_path_cost(subgraph_agent_j, path) 
     return true_min, true_min_path, assigned_arcs_cost, route_cost
+
+
+def get_graph(G_str):
+    graph=eval('main_maep_demand_graph.G_'+G_str)
+    return graph
+
+def get_solutions_dict(G_str):
+    graph=get_graph(G_str)
+    directory = 'demand_graph_'+G_str+'/'
+    
+    with open(directory+'solutions_dict.pickle', 'rb') as file_:
+        solutions_dict=cloudpickle.load(file_)
+    return solutions_dict
+
+def get_subgraph(G_str, agent_ix):
+    exec('graph=main_maep_demand_graph.G_'+G_str)
+    directory = 'demand_graph_'+G_str+'/'
+    
+    with open(directory+'subgraph_agent_j_agent_ix='+str(agent_ix)+'.pickle', 'rb') as file_:
+        subgraph_agent_j=cloudpickle.load(file_)
+    return subgraph_agent_j
+
+def get_assigned_arcs(G_str, agent_ix):
+    graph=get_graph(G_str)
+    directory = 'demand_graph_'+G_str+'/'
+    
+    with open(directory+'assigned_arcs_agent_ix='+str(agent_ix)+'.pickle', 'rb') as file_:
+        assigned_arcs=cloudpickle.load(file_)
+    return assigned_arcs
     
 
 if __name__ == "__main__":
