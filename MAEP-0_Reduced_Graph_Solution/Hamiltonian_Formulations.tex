@@ -44,6 +44,7 @@ Notice:
 \item Assume problem is well-posed.
 \end{itemize}
 \section{Main Results}
+The problem \ref{eq:maep_0} in its original form requires too many qubits to implement. There are thre common encodings that can be used:  binary encoding, vertex-based encoding, arc-based encoding.  All are quantum circuit resource intensive either in terms of number of gates, depth of circuit, or number of qubits. 
 \subsection{"Reduced Graph" Approach}
 An informal description of the procedure to solve \ref{eq:maep_0} using the  "Reduced Graph" approach is given first, and then a more formal algorithm is presented.
 \begin{itemize}
@@ -67,14 +68,14 @@ We transform the original problem \ref{eq:maep_0} into solving a series of small
 \begin{algorithmic}
 \For {$j \in 1....m$}
 \text{to be completed}
-%\If{$N$ is even}
-%    \State $X \gets X \times X$
-%    \State $N \gets \frac{N}{2}$  \Comment{This is a comment}
-%\ElsIf{$N$ is odd}
-%    \State $y \gets y \times X$
-%    \State $N \gets N - 1$
-%\EndIf
-%\EndFor
+\If{$N$ is even}
+    \State $X \gets X \times X$
+    \State $N \gets \frac{N}{2}$  \Comment{This is a comment}
+\ElsIf{$N$ is odd}
+    \State $y \gets y \times X$
+    \State $N \gets N - 1$
+\EndIf
+\EndFor
 \end{algorithmic}
 \end{algorithm}
 We'll analyze the complexity of the pre-processing, and the quantum resources required to implement. 
@@ -86,12 +87,12 @@ There are two parts to the classical pre-processing:
 \end{enumerate}
 Partitioning demand arcs into approximately equal total cost is the same as the $k$-way partitioning problem \cite{mertens2003easiest}. This is solved using the largest differencing method \cite{karmarkar1982differencing}.  Finding contiguous subpaths is done through the following procedure:
 \begin{algorithm}
-\caption{Find Contiguous Subpath}\label{alg:cap}
+\caption{Find Contiguous Subpath}\label{alg:find_ctgs_subpath}
 \begin{algorithmic}
-\While {$j \in 1....m$}
-\text{to be completed}
+\KwData{$E'$}
+\While {$E'\neq 0$}
 %\If{$N$ is even}
-%    \State $X \gets X \times X$
+    \text{Start at arbitrary arc} 
 %    \State $N \gets \frac{N}{2}$  \Comment{This is a comment}
 %\ElsIf{$N$ is odd}
 %    \State $y \gets y \times X$
@@ -122,7 +123,7 @@ Resources required for the Penalty Method are low because it uses only Pauli gat
  \hline
 \end{tabular}
 \end{center}
-The gate counts are low compared to other methods for constrained optimization, especially when comparing mult-qubit gate count, e.g. in \cite{saleem2021approaches}.
+The gate counts are low compared to other methods for constrained optimization, especially when comparing mult-qubit gate count.
 The 8-4-1 non-homogeneous example requires 16 qubits to run the penalty method.
 The p-values and the relative error without Warm Start for the 8-4-1 non-homogeneous example are shown below.  Since the problem size is the same as the 8-4-1 example, the runtimes are similar.
 \\
