@@ -54,6 +54,14 @@ def read_weights_dict(graph):
 ### Demand Graphs 
 
 
+### graph test
+G_test = nx.DiGraph()
+G_test.add_edges_from([(0,1),(1,2),(2,0), (0,2), (2,3), (3,0), (4,3)])
+G_test.edge_list = list(G_test.edges)
+G_test.complete_graph_arcs = list(itertools.permutations(list(G_test.nodes), 2)) 
+G_test.weights_dict = {(0,1):3, (1,2):1, (2,0):2,(0,2):1, (2,3):1, (3,0):1, (4,3):4}
+G_test.m = 2
+
 ### graph cycle
 G_cycle = nx.DiGraph()
 G_cycle.add_edges_from([(0,1),(1,2),(2,0)])
@@ -197,6 +205,8 @@ if __name__ == "__main__":
     assert(not all([warm_start, relaxed]))
       
     
+    if graph=='test':
+      G = G_test
     if graph=='realistic':
       G = G_realistic
     if graph=='cycle':

@@ -809,8 +809,6 @@ def get_ctgs_subgraphs_dict(agent_arcs, G_str):
     # for now, each ctgs_subgraph is just a single edge from the assigned arcs
     ctgs_subgraphs_dict = {}
     start_end_dict = {}
-    import pdb
-    pdb.set_trace()    
     ctgs_subgraphs = get_ctgs_subgraphs(agent_arcs)
     for ix, ctgs_subgraph in enumerate(ctgs_subgraphs):
         ctgs_subgraphs_dict[ix] = ctgs_subgraph
@@ -848,10 +846,11 @@ def find_new_subgraph(edge_list):
 
     # merge path_forward and path_backward
     new_graph = nx.DiGraph()
-    new_graph.add_edges_from(list(set(path_forward + path_backward)))
+    path = path_forward + path_backward
+    new_graph.add_edges_from(list(set(path)))
     # the last edge in the path_forward is the end
-    end = path_forward[-1][1]
-    start = path_backward[0][0]
+    end = path[-1][1]
+    start = path[0][0]
     new_graph.start_end = (start, end)
     return new_graph, edge_list
 
@@ -860,6 +859,11 @@ def traverse_arcs_forward(start_edge, edges_left):
     path=[]
     path.append(start_edge)
     prev_edge=start_edge
+    # if no outgoing args from start_edge, then return path with just the start edge
+    outgoing_arcs=[edge for edge in edges_left if edge[0]==prev_edge[1]]
+    if outgoing_arcs==[]:
+        edges_left.remove(prev_edge)
+        return [start_edge], edges_left
     edges_left.remove(prev_edge)
     stop_flag = False
     while not stop_flag and edges_left!=None:
@@ -882,12 +886,11 @@ def traverse_arcs_backward(start_edge, edges_left):
     # if no incoming args to prev_edge, then return empty path
     incoming_arcs = [edge for edge in edges_left if edge[1]==prev_edge[0]]
     if incoming_arcs==[]:
-        return path, edges_left
+        return [], edges_left
     
-    edges_left.remove(prev_edge)
     stop_flag = False
     while not stop_flag and edges_left!=None:
-        # check if there exists an outgoing arc that is in "edges_left"
+        # check if there exists an incoming arc that is in "edges_left"
         incoming_arcs = [edge for edge in edges_left if edge[1]==prev_edge[0]]
         if incoming_arcs==[]:
             stop_flag = True
