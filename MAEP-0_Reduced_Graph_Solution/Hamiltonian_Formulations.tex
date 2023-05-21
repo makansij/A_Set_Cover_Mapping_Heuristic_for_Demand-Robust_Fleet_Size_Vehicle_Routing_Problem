@@ -1,0 +1,197 @@
+\vspace{-0.2in}
+\section{\large Solving MAEP by mapping onto TSP using "Reduced Graph" Approach}
+\subsection{MAEP-0}
+Notation and Terminology:
+\begin{itemize}
+    \item $G=(V, E)$ = "complete graph", strongly connected graph representing connections between all nodes $V'$ in demand graph.
+    \item $G'=(V',E')$ = "demand graph", a directed multi-graph, i.e., it allows multiple edges between the same pair of nodes. This multiplicity represents the demand frequency on the corresponding segment.    
+    \item $G'_j$ = subgraph of "demand graph" traversed by agent $j$
+    \item $c(G'_j)$ = cost of subgraph $G'_j$ of demand graph, that must be covered by agent $j$.  (Does not include cost of virtual arcs).
+    \item $G_j$ = "route of agent $j$" - the path in $G$ traversed by agent $j$, which covers all of its assigned arcs in $G'_j$, and may also include arcs in $G\setminus G'$.
+    \item $P_j$ = Directed walk of agent $j$
+    \item $m$ = number of agents available to serve the demand
+    \item edge $e \in E\setminus E'$ = "virtual arc"
+\end{itemize}
+Inputs:
+\begin{itemize}
+    \item $m$ 
+    \item $G'$
+    \item $c(e') \qquad \forall e' \in E'$
+\end{itemize}
+ Problem Formulation
+%\vspace{-0.1in}
+\begin{equation} \tag{MAEP-0}
+\begin{split}
+\min_{{G'_1}, \ldots, G'_m} & \, \, \max_{j \in \{1,\ldots,m\}} \, \, c(G_j)
+\\
+& \text{s.t. } \, \, P'_1 \cup \ldots \cup P'_m = E'
+\\
+& \,\, \, \,  P_j=\{e_{i,j}\} \subseteq G \qquad \forall j=1\dots m
+\end{split}
+\label{eq:maep-0}
+\end{equation}
+Description:
+\begin{itemize}
+\item Minimize the "burden" on any one agent (by minimizing the max cost of the subgraph $G^j$ corresponding to the most overworked agent), while meeting the demand.
+\item The walk for agent $j$ must be a connected walk in the complete graph $G$
+\end{itemize}
+Notice:
+\begin{itemize}
+\item $G'$ is a connected graph.
+\item $G_j'$ need not be a connected graph.
+\item Assume problem is well-posed.
+\end{itemize}
+\subsection{Main Results}
+\subsubsection{"Reduced Graph" Approach}
+We transform the original problem \eqref{eq:maep-0} into solving a series of smaller Travelling Salesman Problems as follows:
+\begin{algorithm}
+\caption{"Reduced Graph" Algorithm}\label{alg:cap}
+\begin{algorithmic}
+\For {$j \in 1....m$}
+\If{$N$ is even}
+    \State $X \gets X \times X$
+    \State $N \gets \frac{N}{2}$  \Comment{This is a comment}
+\ElsIf{$N$ is odd}
+    \State $y \gets y \times X$
+    \State $N \gets N - 1$
+\EndIf
+\EndFor
+\end{algorithmic}
+\end{algorithm}
+\begin{itemize}
+    \item Assign arcs from $E'$ to each agent by solving $\min\limits_{G'_j} \max\limits_{j=1....m} c(G'_j)$.  Notice this objective is different from $c(G_j)$ in equation \eqref{eq:maep-0}.  The assigned arcs for each agent form $G'_j$.
+    \item Find the largest set of contiguous paths within the assigned arcs for each agent.
+    \item For each agent, form the "reduced graph", and solve the problem of visiting all contiguous subpaths exactly once.
+\end{itemize}
+This allows us to encode the problem in a new graph, by visiting all of the nodes exactly once, where each node is a contiguous subpath.
+\subsubsection{Penalty Method}
+Resources required for the Penalty Method are low because it uses only Pauli gates, and involves at most 2-qubit interactions.
+\begin{center}
+\begin{tabular}{||c p{1cm} c c ||} 
+ \hline
+ p-value&Depth& MultiQubitGateCount & TotalGateCount \\ [0.5ex] 
+ \hline\hline
+ 1 & 4 & 2& 34 \\ 
+ \hline
+ 2 & 6 & 4&36 \\
+ \hline
+ 3 & 8  & 6&40 \\
+ \hline
+ 5 & 12 & 10&42\\
+ \hline
+\end{tabular}
+\end{center}
+The gate counts are low compared to other methods for constrained optimization, especially when comparing mult-qubit gate count, e.g. in \cite{saleem2021approaches}.
+The 8-4-1 non-homogeneous example requires 16 qubits to run the penalty method.
+The p-values and the relative error without Warm Start for the 8-4-1 non-homogeneous example are shown below.  Since the problem size is the same as the 8-4-1 example, the runtimes are similar.
+\\
+
+\begin{center}
+\begin{tabular}{||c c||} 
+ \hline
+ p value & Wall time (HH:MM:SS)\\ [0.5ex]
+ \hline\hline
+ 1 & 00:01:43   \\ 
+ \hline
+ 2 & 00:02:14  \\
+ \hline
+ 3 & 00:02:46  \\
+ \hline
+ 5 & 00:03:50  \\
+ \hline
+ 10 & 00:06:30  \\
+ \hline
+ \hline
+\end{tabular}
+\end{center}
+The p-values and the relative error without Relaxed Pre-Solve for the 8-4-1 non-homogeneous example, with penalty=100 are shown below.  Since the problem size is the same as the 8-4-1 examples, the runtimes are similar.
+\subsubsection{Results for 8-4-1 non-homogeneous graph}
+We solve the graph shown below:
+\begin{figure}[H]
+\centering
+\vspace{0.2in}
+    \includegraphics[width =0.575\textwidth]{Figures/Graph_8_4_1_non_homogeneous.png}
+\label{fig:Graph_8-4-1}
+\vspace{0.2in}
+\end{figure}
+Since the relaxed version of our problem is a convex program, we can do the following
+\begin{itemize}
+    \item Solve the Relaxed Problem
+    \item Prepare the quantum states so that their probabilities reflect the relaxed solution
+\end{itemize}
+For the 8-4-1-non homogeneous example, this classical pre-solve takes only a few seconds.
+The Relative Errors over feasible solutions are shown below for penalty values 10, and 100:
+\begin{figure}[H]{R}{0.6\textwidth}
+\centering
+\vspace{0.2in}
+    \includegraphics[width =0.575\textwidth]{Figures/Rel_errors_penalty=10_relaxed=False.png}
+\label{fig:g-qaoa}
+\vspace{0.2in}
+\end{figure}
+\vspace{0.2in}
+\begin{wrapfigure}[H]{R}{0.6\textwidth}
+\centering
+\vspace{0.2in}
+    \includegraphics[width =0.575\textwidth]{Figures/Rel_errors_penalty=100_relaxed=False.png}
+\label{fig:g-qaoa}
+\vspace{0.2in}
+\end{wrapfigure}
+\vspace{0.2in}
+\begin{wrapfigure}[H]{R}{0.6\textwidth}
+\centering
+\vspace{0.2in}
+    \includegraphics[width =0.575\textwidth]{Figures/Rel_errors_penalty=10_relaxed=True.png}
+\label{fig:g-qaoa}
+\vspace{0.2in}
+\end{wrapfigure}
+\vspace{0.2in}
+\begin{figure}[H]
+\centering
+\vspace{1.0in}
+    \includegraphics[width =0.575\textwidth]{Figures/Rel_errors_penalty=100_relaxed=True.png}
+\label{fig:g-qaoa}
+\vspace{0.2in}
+\end{figure}
+\subsubsection{Penalty Method with Relaxed Pre-Solve for 16-8-1 non-homogeneous graph}
+The run times for this circuit are shown below:
+\begin{center}
+\begin{tabular}{||c c||} 
+ \hline
+ p value & Wall time (HH:MM:SS)\\ [0.5ex]
+ \hline\hline
+ 1 & 00:00:22   \\ 
+ \hline
+ 2 & 00:00:40  \\
+ \hline
+ 3 & 00:01:01  \\
+ \hline
+ 5 & 00:02:53  \\
+ \hline
+ 10 & 00:05:38  \\
+ \hline
+ \hline
+\end{tabular}
+\end{center}
+\subsection{D-Wave Results}
+\tiny
+\begin{center}
+\begin{tabular}{||c c c c c ||} 
+ \hline 
+ Graph & Classical TTS & Classical Obj & Quantum TTS & Quantum Obj \\ [0.8ex]
+ \hline\hline
+ 1 & 00:00:22 & &  &\\ 
+ \hline
+ 2 & 00:00:40 & & &\\
+ \hline
+ 3 & 00:01:01  & & &\\
+ \hline
+ 5 & 00:02:53  & & & \\
+ \hline
+ 10 & 00:05:38  & & &\\
+ \hline
+ \hline
+\end{tabular}
+\end{center}
+\section{Classical algorithm}
+\subsection{Results-Classical}
+\section{Comparing results Classical and Quantum}
