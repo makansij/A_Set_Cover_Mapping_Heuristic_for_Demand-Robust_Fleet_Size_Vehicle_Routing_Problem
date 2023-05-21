@@ -1,5 +1,7 @@
 \vspace{-0.2in}
-\section{\large Solving MAEP by mapping onto TSP using "Reduced Graph" Approach}
+\section{Introduction}
+This problem is important.  The results of this paper are sufficiently impactful.
+\section{Problem Formulation}
 \subsection{MAEP-0}
 Notation and Terminology:
 \begin{itemize}
@@ -8,9 +10,11 @@ Notation and Terminology:
     \item $G'_j$ = subgraph of "demand graph" traversed by agent $j$
     \item $c(G'_j)$ = cost of subgraph $G'_j$ of demand graph, that must be covered by agent $j$.  (Does not include cost of virtual arcs).
     \item $G_j$ = "route of agent $j$" - the path in $G$ traversed by agent $j$, which covers all of its assigned arcs in $G'_j$, and may also include arcs in $G\setminus G'$.
+    \item $G'_{j,\text{red}}$ = "Reduced Graph" of Agent $j$.
     \item $P_j$ = Directed walk of agent $j$
     \item $m$ = number of agents available to serve the demand
     \item edge $e \in E\setminus E'$ = "virtual arc"
+
 \end{itemize}
 Inputs:
 \begin{itemize}
@@ -18,18 +22,16 @@ Inputs:
     \item $G'$
     \item $c(e') \qquad \forall e' \in E'$
 \end{itemize}
- Problem Formulation
 %\vspace{-0.1in}
-\begin{equation} \tag{MAEP-0}
-\begin{split}
-\min_{{G'_1}, \ldots, G'_m} & \, \, \max_{j \in \{1,\ldots,m\}} \, \, c(G_j)
+\begin{subequations} \label{eq:maep_0}
+\begin{alignat}{2}
+&\min_{{G'_1}, \ldots, G'_m} & \, \, \max_{j \in \{1,\ldots,m\}} & \, \, c(G_j)
 \\
-& \text{s.t. } \, \, P'_1 \cup \ldots \cup P'_m = E'
+& &  & \text{s.t. } \, \, P'_1 \cup \ldots \cup P'_m = E'
 \\
-& \,\, \, \,  P_j=\{e_{i,j}\} \subseteq G \qquad \forall j=1\dots m
-\end{split}
-\label{eq:maep-0}
-\end{equation}
+&&& \,\, \, \,  P_j=\{e_{i,j}\} \subseteq G \qquad \forall j=1\dots m
+\end{alignat}
+\end{subequations}
 Description:
 \begin{itemize}
 \item Minimize the "burden" on any one agent (by minimizing the max cost of the subgraph $G^j$ corresponding to the most overworked agent), while meeting the demand.
@@ -41,29 +43,68 @@ Notice:
 \item $G_j'$ need not be a connected graph.
 \item Assume problem is well-posed.
 \end{itemize}
-\subsection{Main Results}
-\subsubsection{"Reduced Graph" Approach}
-We transform the original problem \eqref{eq:maep-0} into solving a series of smaller Travelling Salesman Problems as follows:
+\section{Main Results}
+\subsection{"Reduced Graph" Approach}
+An informal description of the procedure to solve \ref{eq:maep_0} using the  "Reduced Graph" approach is given first, and then a more formal algorithm is presented.
+\begin{itemize}
+    \item Assign arcs from $E'$ to each agent by solving $\min\limits_{G'_j} \max\limits_{j=1....m} c(G'_j)$.  Notice this objective is different from $c(G_j)$ in equation \eqref{eq:maep_0}.  The assigned arcs for each agent form $G'_j$.  \\
+    For each agent, do the following:
+    \begin{itemize}
+        \item Find approximately the largest set of contiguous paths within the assigned arcs. 
+        \item Form the "reduced graph", and solve the problem of visiting all contiguous subpaths exactly once.
+    \end{itemize}
+\end{itemize}
+This allows us to encode the each agent's subproblem in a new graph.  Each agent the shortest path problem in the graph $G'_{j,\text{red}}$.
+\\
+Note:
+\begin{itemize}
+\item This allows us to solve each agent's subproblem in parallel.
+\item This allows for arbitrary number of duplicates of arcs in the demand multigraph.
+\end{itemize}
+We transform the original problem \ref{eq:maep_0} into solving a series of smaller shortest path problems as follows:
 \begin{algorithm}
 \caption{"Reduced Graph" Algorithm}\label{alg:cap}
 \begin{algorithmic}
 \For {$j \in 1....m$}
-\If{$N$ is even}
-    \State $X \gets X \times X$
-    \State $N \gets \frac{N}{2}$  \Comment{This is a comment}
-\ElsIf{$N$ is odd}
-    \State $y \gets y \times X$
-    \State $N \gets N - 1$
-\EndIf
-\EndFor
+\text{to be completed}
+%\If{$N$ is even}
+%    \State $X \gets X \times X$
+%    \State $N \gets \frac{N}{2}$  \Comment{This is a comment}
+%\ElsIf{$N$ is odd}
+%    \State $y \gets y \times X$
+%    \State $N \gets N - 1$
+%\EndIf
+%\EndFor
 \end{algorithmic}
 \end{algorithm}
+We'll analyze the complexity of the pre-processing, and the quantum resources required to implement. 
+\subsection{Classical Pre-processing Required}
+There are two parts to the classical pre-processing:
+\begin{enumerate}
+\item Partition demand arcs into approximately equal total cost.
+\item For each agent, find contiguous subpaths.
+\end{enumerate}
+Partitioning demand arcs into approximately equal total cost is the same as the $k$-way partitioning problem \cite{mertens2003easiest}. This is solved using the largest differencing method \cite{karmarkar1982differencing}.  Finding contiguous subpaths is done through the following procedure:
+\begin{algorithm}
+\caption{Find Contiguous Subpath}\label{alg:cap}
+\begin{algorithmic}
+\While {$j \in 1....m$}
+\text{to be completed}
+%\If{$N$ is even}
+%    \State $X \gets X \times X$
+%    \State $N \gets \frac{N}{2}$  \Comment{This is a comment}
+%\ElsIf{$N$ is odd}
+%    \State $y \gets y \times X$
+%    \State $N \gets N - 1$
+%\EndIf
+\EndWhile
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Quantum Resources Required}
 \begin{itemize}
-    \item Assign arcs from $E'$ to each agent by solving $\min\limits_{G'_j} \max\limits_{j=1....m} c(G'_j)$.  Notice this objective is different from $c(G_j)$ in equation \eqref{eq:maep-0}.  The assigned arcs for each agent form $G'_j$.
-    \item Find the largest set of contiguous paths within the assigned arcs for each agent.
-    \item For each agent, form the "reduced graph", and solve the problem of visiting all contiguous subpaths exactly once.
+\item
 \end{itemize}
-This allows us to encode the problem in a new graph, by visiting all of the nodes exactly once, where each node is a contiguous subpath.
 \subsubsection{Penalty Method}
 Resources required for the Penalty Method are low because it uses only Pauli gates, and involves at most 2-qubit interactions.
 \begin{center}
