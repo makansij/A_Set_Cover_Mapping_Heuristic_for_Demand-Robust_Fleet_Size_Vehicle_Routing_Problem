@@ -21,6 +21,7 @@ Inputs:
     \item $m$ 
     \item $G'$
     \item $c(e') \qquad \forall e' \in E'$
+    \item $c(e) \qquad \forall e \in E$
 \end{itemize}
 %\vspace{-0.1in}
 \begin{subequations} \label{eq:maep_0}
@@ -35,13 +36,12 @@ Inputs:
 Description:
 \begin{itemize}
 \item Minimize the "burden" on any one agent (by minimizing the max cost of the subgraph $G^j$ corresponding to the most overworked agent), while meeting the demand.
-\item The walk for agent $j$ must be a connected walk in the complete graph $G$
+\item The walk for agent $j$ must be a connected walk in the complete graph $G_j$
 \end{itemize}
 Notice:
 \begin{itemize}
 \item $G'$ is a connected graph.
-\item $G_j'$ need not be a connected graph.
-\item Assume problem is well-posed.
+\item $G'_j$ need not be a connected graph.
 \end{itemize}
 \section{Main Results}
 The problem \ref{eq:maep_0} in its original form requires too many qubits to implement. There are thre common encodings that can be used:  binary encoding, vertex-based encoding, arc-based encoding.  All are quantum circuit resource intensive either in terms of number of gates, depth of circuit, or number of qubits. 
@@ -78,22 +78,22 @@ We transform the original problem \ref{eq:maep_0} into solving a series of small
 \EndFor
 \end{algorithmic}
 \end{algorithm}
-We'll analyze the complexity of the pre-processing, and the quantum resources required to implement. 
+We'll analyze the complexity of the pre-processing, and the quantum resources required to implement solving the reduced graph subproblem for each agent. 
 \subsection{Classical Pre-processing Required}
 There are two parts to the classical pre-processing:
 \begin{enumerate}
 \item Partition demand arcs into approximately equal total cost.
 \item For each agent, find contiguous subpaths.
 \end{enumerate}
-Partitioning demand arcs into approximately equal total cost is the same as the $k$-way partitioning problem \cite{mertens2003easiest}. This is solved using the largest differencing method \cite{karmarkar1982differencing}.  Finding contiguous subpaths is done through the following procedure:
+Partitioning demand arcs into approximately equal total cost is the same as the $k$-way partitioning problem \cite{mertens2003easiest}. This is solved using the largest differencing method \cite{karmarkar1982differencing}, which is linear in the number of values being partitioned, in our case $O(|E'|)$.  \\
+Finding contiguous subpaths is done through the following procedure:
 \begin{algorithm}
-\caption{Find Contiguous Subpath}\label{alg:find_ctgs_subpath}
+\caption{Find Contiguous Subpaths for agent $j$}\label{alg:find_ctgs_subpath}
 \begin{algorithmic}
-\KwData{$E'$}
-\While {$E'\neq 0$}
+\While {$E'_j\neq \emptyset$}
 %\If{$N$ is even}
-    \text{Start at arbitrary arc} 
-%    \State $N \gets \frac{N}{2}$  \Comment{This is a comment}
+    \State Find new subpath $P^k=\{e^k_i\}$  \Comment See \ref{alg:find_new_subpath} below
+    \State Delete arcs in subpath from $E'_j$
 %\ElsIf{$N$ is odd}
 %    \State $y \gets y \times X$
 %    \State $N \gets N - 1$
@@ -101,11 +101,40 @@ Partitioning demand arcs into approximately equal total cost is the same as the 
 \EndWhile
 \end{algorithmic}
 \end{algorithm}
-
-\subsection{Quantum Resources Required}
+The complexity of \ref{alg:find_new_subpath} is linear in the number arcs assigned to agent $j$: $O(|E'_j|)$.
+\begin{algorithm}
+\caption{Subroutine to find new subpath $P^k$}\label{alg:find_new_subpath}
+\begin{algorithmic}
+    \State Start at arbitrary arc $e'=(u',v') \in E'_j$  
+    \State Traverse forward, and remove traversed arcs from $E'_j$ in the process. \Comment Notice since $G'_j$ is a multi-graph, only remove one of the duplicated arcs.  
+    \State Stop when there are no more outgoing arcs from current vertex $v'$
+    \State Traverse backward starting from $u'$, and remove traversed arcs from $E'_j$ in the process.
+    \State Stop when there are no more incoming arcs to current vertex $u'$
+    \State Connect the path forward, and the path backward, and return the resulting joined path
+\end{algorithmic}
+\end{algorithm}
+To form the reduced graph $G'_{j,\text{red}}$ we need 2 things:
 \begin{itemize}
-\item
+\item Designated start and end vertex for each contiguous subpath $P^k$. The last vertex in the path forward is the end vertex.  And, the first vertex in the path backward is the start vertex.
+\item Costs connecting the end vertices of each $P^{k_1}$ to the start vertices of other contiguous subpaths $P^{k_2}$.  Notice that these costs are inherited from the complete graph $G$.
 \end{itemize}
+\subsection{Quantum Resources Required}
+The resources required for each agent are those required to find the shortest path visiting all vertices in the reduced graph, with arbitrary starting and ending vertices. Let $K$ be the number of contiguous paths.
+\begin{itemize}
+\item Number of qubits = $K*(K-1)$
+\end{itemize}
+\begin{lemma} \label{ctgs_subpaths}
+It is always more optimal to maintain as large contiguous subpaths as possible.
+\end{lemma}
+\begin{proof}
+\end{proof}
+\begin{lemma} \label{direct}
+Given 2 demand arcs, It is always more optimal to go directly from end of one demand arc to start of another demand arc. 
+\end{lemma}
+\begin{proof}
+If this were not true, then the cost structure is not set up to correctly reflect the cost of a demand arc, which is low/moderate, versus the cost of a virtual arc, which is extremely high.
+\end{proof}
+
 \subsubsection{Penalty Method}
 Resources required for the Penalty Method are low because it uses only Pauli gates, and involves at most 2-qubit interactions.
 \begin{center}
