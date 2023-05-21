@@ -265,11 +265,17 @@ def add_weights(subgraph_agent_j, weights_dict):
        start_2 = start_end_2[0]
        end_2 = start_end_2[1]
 
-       weight1 = weights_dict[(end_1, start_2)]  
+       if end_1==start_2:
+         weight1 = 0  
+       else:
+         weight1 = weights_dict[(end_1, start_2)]  
        subgraph_agent_j_arc1=(node1, node2)
        weight_attr_dict[subgraph_agent_j_arc1] = {'weight': weight1}
 
-       weight2 = weights_dict[(end_2, start_1)]       
+       if end_2==start_1:
+         weight2 = 0  
+       else:
+         weight2 = weights_dict[(end_2, start_1)]       
        subgraph_agent_j_arc2=(node2, node1)
        weight_attr_dict[subgraph_agent_j_arc2] = {'weight': weight2}
 
