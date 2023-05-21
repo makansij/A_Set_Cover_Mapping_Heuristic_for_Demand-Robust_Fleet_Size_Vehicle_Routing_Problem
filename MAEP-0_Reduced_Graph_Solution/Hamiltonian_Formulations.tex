@@ -60,21 +60,16 @@ This allows us to encode the each agent's subproblem in a new graph.  Each agent
 Note:
 \begin{itemize}
 \item This allows us to solve each agent's subproblem in parallel.
-\item This allows for arbitrary number of duplicates of arcs in the demand multigraph.
+\item We take advantage of the minimizing the maximum burden on any agent, by mirroring that in the computation, so that the computation time is only as long as the longest-running agent subproblem.
 \end{itemize}
-We transform the original problem \ref{eq:maep_0} into solving a series of smaller shortest path problems as follows:
+We transform the original problem \ref{eq:maep_0} into solving a series of smaller problems of visiting all vertices as follows:
 \begin{algorithm}
 \caption{"Reduced Graph" Algorithm}\label{alg:cap}
 \begin{algorithmic}
 \For {$j \in 1....m$}
-\text{to be completed}
-\If{$N$ is even}
-    \State $X \gets X \times X$
-    \State $N \gets \frac{N}{2}$  \Comment{This is a comment}
-\ElsIf{$N$ is odd}
-    \State $y \gets y \times X$
-    \State $N \gets N - 1$
-\EndIf
+    \State Find contiguous subpaths $P_k$
+    \State Form the reduced graph $G'_{j,\text{red}}$
+    \State Solve shortest path visiting all vertices in the reduced graph, with arbitrary starting and ending vertices.
 \EndFor
 \end{algorithmic}
 \end{algorithm}
@@ -121,7 +116,7 @@ To form the reduced graph $G'_{j,\text{red}}$ we need 2 things:
 \subsection{Quantum Resources Required}
 The resources required for each agent are those required to find the shortest path visiting all vertices in the reduced graph, with arbitrary starting and ending vertices. Let $K$ be the number of contiguous paths.
 \begin{itemize}
-\item Number of qubits = $K*(K-1)$
+\item Number of qubits = $K^2$
 \end{itemize}
 \begin{lemma} \label{ctgs_subpaths}
 It is always more optimal to maintain as large contiguous subpaths as possible.
@@ -135,114 +130,6 @@ Given 2 demand arcs, It is always more optimal to go directly from end of one de
 If this were not true, then the cost structure is not set up to correctly reflect the cost of a demand arc, which is low/moderate, versus the cost of a virtual arc, which is extremely high.
 \end{proof}
 
-\subsubsection{Penalty Method}
-Resources required for the Penalty Method are low because it uses only Pauli gates, and involves at most 2-qubit interactions.
-\begin{center}
-\begin{tabular}{||c p{1cm} c c ||} 
- \hline
- p-value&Depth& MultiQubitGateCount & TotalGateCount \\ [0.5ex] 
- \hline\hline
- 1 & 4 & 2& 34 \\ 
- \hline
- 2 & 6 & 4&36 \\
- \hline
- 3 & 8  & 6&40 \\
- \hline
- 5 & 12 & 10&42\\
- \hline
-\end{tabular}
-\end{center}
-The gate counts are low compared to other methods for constrained optimization, especially when comparing mult-qubit gate count.
-The 8-4-1 non-homogeneous example requires 16 qubits to run the penalty method.
-The p-values and the relative error without Warm Start for the 8-4-1 non-homogeneous example are shown below.  Since the problem size is the same as the 8-4-1 example, the runtimes are similar.
-\\
-
-\begin{center}
-\begin{tabular}{||c c||} 
- \hline
- p value & Wall time (HH:MM:SS)\\ [0.5ex]
- \hline\hline
- 1 & 00:01:43   \\ 
- \hline
- 2 & 00:02:14  \\
- \hline
- 3 & 00:02:46  \\
- \hline
- 5 & 00:03:50  \\
- \hline
- 10 & 00:06:30  \\
- \hline
- \hline
-\end{tabular}
-\end{center}
-The p-values and the relative error without Relaxed Pre-Solve for the 8-4-1 non-homogeneous example, with penalty=100 are shown below.  Since the problem size is the same as the 8-4-1 examples, the runtimes are similar.
-\subsubsection{Results for 8-4-1 non-homogeneous graph}
-We solve the graph shown below:
-\begin{figure}[H]
-\centering
-\vspace{0.2in}
-    \includegraphics[width =0.575\textwidth]{Figures/Graph_8_4_1_non_homogeneous.png}
-\label{fig:Graph_8-4-1}
-\vspace{0.2in}
-\end{figure}
-Since the relaxed version of our problem is a convex program, we can do the following
-\begin{itemize}
-    \item Solve the Relaxed Problem
-    \item Prepare the quantum states so that their probabilities reflect the relaxed solution
-\end{itemize}
-For the 8-4-1-non homogeneous example, this classical pre-solve takes only a few seconds.
-The Relative Errors over feasible solutions are shown below for penalty values 10, and 100:
-\begin{figure}[H]{R}{0.6\textwidth}
-\centering
-\vspace{0.2in}
-    \includegraphics[width =0.575\textwidth]{Figures/Rel_errors_penalty=10_relaxed=False.png}
-\label{fig:g-qaoa}
-\vspace{0.2in}
-\end{figure}
-\vspace{0.2in}
-\begin{wrapfigure}[H]{R}{0.6\textwidth}
-\centering
-\vspace{0.2in}
-    \includegraphics[width =0.575\textwidth]{Figures/Rel_errors_penalty=100_relaxed=False.png}
-\label{fig:g-qaoa}
-\vspace{0.2in}
-\end{wrapfigure}
-\vspace{0.2in}
-\begin{wrapfigure}[H]{R}{0.6\textwidth}
-\centering
-\vspace{0.2in}
-    \includegraphics[width =0.575\textwidth]{Figures/Rel_errors_penalty=10_relaxed=True.png}
-\label{fig:g-qaoa}
-\vspace{0.2in}
-\end{wrapfigure}
-\vspace{0.2in}
-\begin{figure}[H]
-\centering
-\vspace{1.0in}
-    \includegraphics[width =0.575\textwidth]{Figures/Rel_errors_penalty=100_relaxed=True.png}
-\label{fig:g-qaoa}
-\vspace{0.2in}
-\end{figure}
-\subsubsection{Penalty Method with Relaxed Pre-Solve for 16-8-1 non-homogeneous graph}
-The run times for this circuit are shown below:
-\begin{center}
-\begin{tabular}{||c c||} 
- \hline
- p value & Wall time (HH:MM:SS)\\ [0.5ex]
- \hline\hline
- 1 & 00:00:22   \\ 
- \hline
- 2 & 00:00:40  \\
- \hline
- 3 & 00:01:01  \\
- \hline
- 5 & 00:02:53  \\
- \hline
- 10 & 00:05:38  \\
- \hline
- \hline
-\end{tabular}
-\end{center}
 \subsection{D-Wave Results}
 \tiny
 \begin{center}
