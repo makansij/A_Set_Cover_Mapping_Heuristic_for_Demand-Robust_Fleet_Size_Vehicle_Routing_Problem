@@ -15,6 +15,8 @@ Notation and Terminology:
     \item $P_{j, \text{red}}$ = path of agent $j$ in the reduced graph $G_{j,\text{red}}$
     \item $m$ = number of agents available to serve the demand
     \item edge $e \in E\setminus E'$ = "virtual arc"
+    \item cost $c(e)$ of virtual arc $e$
+    \item cost $c(e')$ of demand arc $e$
 
 \end{itemize}
 Inputs:
@@ -46,7 +48,7 @@ Notice:
 \end{itemize}
 \section{Main Results}
 The problem \ref{eq:maep_0} in its original form requires too many qubits to implement. There are thre common encodings that can be used:  binary encoding, vertex-based encoding, arc-based encoding.  All are quantum circuit resource intensive either in terms of number of gates, depth of circuit, or number of qubits. 
-\subsection{"Reduced Graph" Approach}
+\subsection{"Reduced Graph" Solution}
 An informal description of the procedure to solve \ref{eq:maep_0} using the  "Reduced Graph" approach is given first, and then a more formal algorithm is presented.
 \begin{itemize}
     \item Assign arcs from $E'$ to each agent by solving $\min\limits_{E'_j} \max\limits_{j=1....m} c(E'_j)$.  Notice this objective is different from $c(P_j)$ in equation \eqref{eq:maep_0}.  We use it as an approximation by only considering arcs in the demand graph. The assigned arcs for each agent form $G'_j$.\\
@@ -125,13 +127,23 @@ Each agent solves the following problem:
 where 
 \subsection{Quantum Resources Required}
 The resources required for each agent are those required to find the shortest path visiting all vertices in the reduced graph, with arbitrary starting and ending vertices. Let $K$ be the number of contiguous paths.
+\begin{asu} \label{asu:cost_structure}
+  The cost of virtual arcs $c(e)$ have the following properties: 
+\begin{itemize}
+\item The cost of each virtual arc is much higher than the cost of any demand arc: 
+$$c(e) > c(e') \forall e' \in E', \forall e\in E$$
+\item The cost of virtual arcs obey the triangle inequality:
+$$c(v_i, v_k) \le c(v_i, v_j) + c(v_j, v_k) \forall v_i, v_j, v_k \in V $$
+\end{itemize}
+\end{asu}
 \begin{itemize}
 \item Number of qubits = $K^2$
 \end{itemize}
 \begin{lemma} \label{direct}
-Given 2 demand arcs, It is always more optimal to go directly from end of one demand arc to start of another demand arc.
+Given 2 demand arcs, $e'_1=(u'_1, v'_1)$, $e'_2=(u'_2, v'_2)$, it is always lower cost to go directly from end of one demand arc to start of another demand arc, without any intermediate vertices.
 \end{lemma}
 \begin{proof}
+If an intermediate vertex $v$ were visited in going from $v'_1$ to $u'_2$, then
 If this were not true, then the cost structure is not set up to correctly reflect the cost of a demand arc, which is low/moderate, versus the cost of a virtual arc, which is extremely high.
 \end{proof}
 \begin{lemma} \label{ctgs_subpaths}
