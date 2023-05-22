@@ -10,8 +10,9 @@ Notation and Terminology:
     \item $G'_j$ = subgraph of "demand graph" traversed by agent $j$
     \item $c(G'_j)$ = cost of subgraph $G'_j$ of demand graph, that must be covered by agent $j$.  (Does not include cost of virtual arcs).
     \item $G_j$ = "route of agent $j$" - the path in $G$ traversed by agent $j$, which covers all of its assigned arcs in $G'_j$, and may also include arcs in $G\setminus G'$.
-    \item $G'_{j,\text{red}}$ = "Reduced Graph" of Agent $j$.
-    \item $P_j$ = Directed walk of agent $j$
+    \item $G_{j,\text{red}} = (V_{j, \text{red}}, E_{j, \text{red}}) $ = "Reduced Graph" of Agent $j$.
+    \item $P_j$ = Directed walk of agent $j$ in the complete graph $G$
+    \item $P_{j, \text{red}}$ = path of agent $j$ in the reduced graph $G_{j,\text{red}}$
     \item $m$ = number of agents available to serve the demand
     \item edge $e \in E\setminus E'$ = "virtual arc"
 
@@ -26,9 +27,9 @@ Inputs:
 %\vspace{-0.1in}
 \begin{subequations} \label{eq:maep_0}
 \begin{alignat}{2}
-&\min_{{G'_1}, \ldots, G'_m} & \, \, \max_{j \in \{1,\ldots,m\}} & \, \, c(G_j)
+&\min_{{P_1}, \ldots, P_m} & \, \, \max_{j \in \{1,\ldots,m\}} & \, \, c(P_j)
 \\
-& &  & \text{s.t. } \, \, P'_1 \cup \ldots \cup P'_m = E'
+& &  & \text{s.t. } \, \, P_1 \cup \ldots \cup P_m = E'
 \\
 &&& \,\, \, \,  P_j=\{e_{i,j}\} \subseteq G \qquad \forall j=1\dots m
 \end{alignat}
@@ -48,19 +49,19 @@ The problem \ref{eq:maep_0} in its original form requires too many qubits to imp
 \subsection{"Reduced Graph" Approach}
 An informal description of the procedure to solve \ref{eq:maep_0} using the  "Reduced Graph" approach is given first, and then a more formal algorithm is presented.
 \begin{itemize}
-    \item Assign arcs from $E'$ to each agent by solving $\min\limits_{G'_j} \max\limits_{j=1....m} c(G'_j)$.  Notice this objective is different from $c(G_j)$ in equation \eqref{eq:maep_0}.  The assigned arcs for each agent form $G'_j$.  \\
+    \item Assign arcs from $E'$ to each agent by solving $\min\limits_{E'_j} \max\limits_{j=1....m} c(E'_j)$.  Notice this objective is different from $c(P_j)$ in equation \eqref{eq:maep_0}.  We use it as an approximation by only considering arcs in the demand graph. The assigned arcs for each agent form $G'_j$.\\
     For each agent, do the following:
     \begin{itemize}
-        \item Find approximately the largest set of contiguous paths within the assigned arcs. 
+        \item Find approximately the largest set of contiguous paths within the assigned arcs.
         \item Form the "reduced graph", and solve the problem of visiting all contiguous subpaths exactly once.
     \end{itemize}
 \end{itemize}
-This allows us to encode the each agent's subproblem in a new graph.  Each agent the shortest path problem in the graph $G'_{j,\text{red}}$.
+The contiguous subpaths become vertices in the reduced graph.  This allows us to encode the each agent's subproblem in a new graph.  Each agent solves the problem of finding the shortest path that visits all vertices in the graph $G_{j,\text{red}}$.
 \\
 Note:
 \begin{itemize}
 \item This allows us to solve each agent's subproblem in parallel.
-\item We take advantage of the minimizing the maximum burden on any agent, by mirroring that in the computation, so that the computation time is only as long as the longest-running agent subproblem.
+\item We take advantage of the objective to minimizing the maximum burden on any agent, by mirroring that in the computation, so that the computation time is only as long as the longest-running agent subproblem.
 \end{itemize}
 We transform the original problem \ref{eq:maep_0} into solving a series of smaller problems of visiting all vertices as follows:
 \begin{algorithm}
@@ -68,7 +69,7 @@ We transform the original problem \ref{eq:maep_0} into solving a series of small
 \begin{algorithmic}
 \For {$j \in 1....m$}
     \State Find contiguous subpaths $P_k$
-    \State Form the reduced graph $G'_{j,\text{red}}$
+    \State Form the reduced graph $G_{j,\text{red}}$
     \State Solve shortest path visiting all vertices in the reduced graph, with arbitrary starting and ending vertices.
 \EndFor
 \end{algorithmic}
@@ -108,26 +109,35 @@ The complexity of \ref{alg:find_new_subpath} is linear in the number arcs assign
     \State Connect the path forward, and the path backward, and return the resulting joined path
 \end{algorithmic}
 \end{algorithm}
-To form the reduced graph $G'_{j,\text{red}}$ we need 2 things:
+To form the reduced graph $G_{j,\text{red}}$ we need 2 things:
 \begin{itemize}
 \item Designated start and end vertex for each contiguous subpath $P^k$. The last vertex in the path forward is the end vertex.  And, the first vertex in the path backward is the start vertex.
 \item Costs connecting the end vertices of each $P^{k_1}$ to the start vertices of other contiguous subpaths $P^{k_2}$.  Notice that these costs are inherited from the complete graph $G$.
 \end{itemize}
+Each agent solves the following problem:
+\begin{subequations} \label{eq:red_graph_problem}
+\begin{alignat}{2}
+&& \min_{P_{j, \text{red}}} & c(P_{j, \text{red}})
+\\
+& &  & \text{s.t.} \, \, P_{j, \text{red}} \cap V_{j, \text{red}} = V_{j, \text{red}}
+\end{alignat}
+\end{subequations}
+where 
 \subsection{Quantum Resources Required}
 The resources required for each agent are those required to find the shortest path visiting all vertices in the reduced graph, with arbitrary starting and ending vertices. Let $K$ be the number of contiguous paths.
 \begin{itemize}
 \item Number of qubits = $K^2$
 \end{itemize}
+\begin{lemma} \label{direct}
+Given 2 demand arcs, It is always more optimal to go directly from end of one demand arc to start of another demand arc.
+\end{lemma}
+\begin{proof}
+If this were not true, then the cost structure is not set up to correctly reflect the cost of a demand arc, which is low/moderate, versus the cost of a virtual arc, which is extremely high.
+\end{proof}
 \begin{lemma} \label{ctgs_subpaths}
 It is always more optimal to maintain as large contiguous subpaths as possible.
 \end{lemma}
 \begin{proof}
-\end{proof}
-\begin{lemma} \label{direct}
-Given 2 demand arcs, It is always more optimal to go directly from end of one demand arc to start of another demand arc. 
-\end{lemma}
-\begin{proof}
-If this were not true, then the cost structure is not set up to correctly reflect the cost of a demand arc, which is low/moderate, versus the cost of a virtual arc, which is extremely high.
 \end{proof}
 
 \subsection{D-Wave Results}
