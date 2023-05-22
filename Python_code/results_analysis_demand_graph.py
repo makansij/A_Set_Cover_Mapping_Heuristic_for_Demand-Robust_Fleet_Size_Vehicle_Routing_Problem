@@ -250,11 +250,12 @@ def get_results_analysis_dwave(graph, subgraph_agent_j, agent_ix, assigned_arcs,
       print('either there was an error, or true min not available yet')
       true_min='None'
       true_min_path='None' 
-      assigned_arcs_cost='None'
+      agent_arcs_cost = results_analysis_demand_graph.get_assigned_arcs_cost(graph, assigned_arcs)
+      print('but agent_arcs_cost is ', agent_arcs_cost)
     
     path = get_path_from_perm(route)
     route_cost = get_path_cost(subgraph_agent_j, path) 
-    return true_min, true_min_path, assigned_arcs_cost, route_cost
+    return true_min, true_min_path, agent_arcs_cost, route_cost
 
 
 def get_graph(G_str):
