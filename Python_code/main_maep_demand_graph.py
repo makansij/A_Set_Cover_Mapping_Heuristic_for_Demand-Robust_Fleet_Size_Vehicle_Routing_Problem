@@ -56,6 +56,9 @@ def read_weights_dict(graph):
 with open('G_100_2000_20.pickle', 'rb') as file:
   G_100_2000_20=cloudpickle.load(file)
 
+with open('G_30_60_5.pickle', 'rb') as file:
+  G_30_60_5=cloudpickle.load(file)
+
 ### graph test
 G_test = nx.DiGraph()
 G_test.add_edges_from([(0,1),(1,2),(2,0), (0,2), (2,3), (3,0), (4,3)])
@@ -209,6 +212,8 @@ if __name__ == "__main__":
     
     if graph=='100_2000_20':
       G = G_100_2000_20
+    if graph=='30_60_5':
+      G = G_30_60_5
     if graph=='realistic':
       G = G_realistic
     if graph=='cycle':

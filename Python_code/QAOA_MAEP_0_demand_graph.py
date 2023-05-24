@@ -991,6 +991,8 @@ if __name__ == "__main__":
     # get the **full graph** which is the scenario we're running this for
     if graph=='100_2000_20':
       G = G_100_2000_20
+    if graph=='30_60_5':
+      G = G_30_60_5
     if graph=='realistic':
       G = G_realistic
     if graph=='10_5_1_non_homo':
