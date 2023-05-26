@@ -809,19 +809,24 @@ def get_ctgs_subgraphs_dict(agent_arcs, G_str):
     # for now, each ctgs_subgraph is just a single edge from the assigned arcs
     ctgs_subgraphs_dict = {}
     start_end_dict = {}
-    ctgs_subgraphs = get_ctgs_subgraphs(agent_arcs)
+    ctgs_subgraphs = get_ctgs_subgraphs(agent_arcs, G_str)
     for ix, ctgs_subgraph in enumerate(ctgs_subgraphs):
         ctgs_subgraphs_dict[ix] = ctgs_subgraph
         start_end_dict[ix] = ctgs_subgraph.start_end
+        subgraph_weight_dict[ix] = ctgs_subgraph.subgraph_weight
+    return ctgs_subgraphs_dict, start_end_dict, subgraph_weight_dict
 
-    return ctgs_subgraphs_dict, start_end_dict
 
-def get_ctgs_subgraphs(assigned_arcs):
+def get_ctgs_subgraphs(assigned_arcs, G_str):
     # first, check if eulerian path exists
     if is_eulerian_path(assigned_arcs):
         new_graph = nx.DiGraph()
         new_graph.add_edges_from(assigned_arcs)
         new_graph.start_end = (assigned_arcs[0][0], assigned_arcs[0][0])
+
+        # add weights
+        weights_dict = get_weight_dict(G_str)
+        new_graph.subgraph_weight = sum([weights_dict[arc] for ix in assigned_arcs])
         return [new_graph]
     else:
         ctgs_subgraphs=[]    
@@ -934,7 +939,7 @@ def get_trivial_solution(subgraph_agent_j):
 
 def get_subgraph_agent_j(graph, agent_arcs, warm_start, penalty):
     # add attributes to the nodes that tell us which ctgs path they represent
-    ctgs_subgraphs_dict, start_end_dict = get_ctgs_subgraphs_dict(agent_arcs, graph)
+    ctgs_subgraphs_dict, start_end_dict, subgraph_weight_dict = get_ctgs_subgraphs_dict(agent_arcs, graph)
     # save ctgs_subgraphs_dict
 
     # get new directed subgraph for agent j
@@ -950,6 +955,9 @@ def get_subgraph_agent_j(graph, agent_arcs, warm_start, penalty):
     # add the weights to the arcs:
     weights_dict = get_weight_dict(graph)
     subgraph_agent_j = add_weights(subgraph_agent_j, weights_dict)
+
+    # set subgraph_weights
+    nx.set_node_attributes(subgraph_agent_j, subgraph_weight_dict, name='subgraph_weight')
 
     # inherit the other attributes
     subgraph_agent_j.warm_start = warm_start
