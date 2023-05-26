@@ -809,6 +809,7 @@ def get_ctgs_subgraphs_dict(agent_arcs, G_str):
     # for now, each ctgs_subgraph is just a single edge from the assigned arcs
     ctgs_subgraphs_dict = {}
     start_end_dict = {}
+    subgraph_weight_dict = {}
     ctgs_subgraphs = get_ctgs_subgraphs(agent_arcs, G_str)
     for ix, ctgs_subgraph in enumerate(ctgs_subgraphs):
         ctgs_subgraphs_dict[ix] = ctgs_subgraph
@@ -826,18 +827,19 @@ def get_ctgs_subgraphs(assigned_arcs, G_str):
 
         # add weights
         weights_dict = get_weight_dict(G_str)
-        new_graph.subgraph_weight = sum([weights_dict[arc] for ix in assigned_arcs])
+        new_graph.subgraph_weight = sum([weights_dict[arc] for arc in assigned_arcs])
         return [new_graph]
     else:
-        ctgs_subgraphs=[]    
+        ctgs_subgraphs = []
         edge_list = copy.deepcopy(assigned_arcs)
         while edge_list!=[]:
-            new_graph, edge_list = find_new_subgraph(edge_list)
+            new_graph, edge_list, subgraph_weight = find_new_subgraph(edge_list, G_str)
+            new_graph.subgraph_weight = subgraph_weight
             ctgs_subgraphs = ctgs_subgraphs + [new_graph]
 #             ctgs_subgraphs = merge_subgraphs(ctgs_subgraphs)
         return ctgs_subgraphs
 
-def find_new_subgraph(edge_list):
+def find_new_subgraph(edge_list, G_str):
     start_arc = edge_list[0]
     start = start_arc[0]
     # traverse_arcs_forward
@@ -857,7 +859,13 @@ def find_new_subgraph(edge_list):
     end = path[-1][1]
     start = path[0][0]
     new_graph.start_end = (start, end)
-    return new_graph, edge_list
+
+    # compute total weight of graph
+    # add weights
+    weights_dict = get_weight_dict(G_str)
+    subgraph_weight = sum([weights_dict[arc] for arc in path])
+
+    return new_graph, edge_list, subgraph_weight
 
 def traverse_arcs_forward(start_edge, edges_left):
     # traverse forward as far as possible
