@@ -448,4 +448,5 @@ def run_qaoa_vertex_based_agent_j(subgraph_agent_j, p, initial_path=None, maxite
         meo = MinimumEigenOptimizer(qaoa)
         result = meo.solve(qp)
         return result.min_eigen_solver_result.optimal_point 
-       
+      
+ 

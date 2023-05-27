@@ -178,6 +178,32 @@ G_4_6_2.origin_destination_tuples=[(0,0),(0,0)]
 G_4_6_2.m = 2
 
 
+
+def run_capacity_restriction_algorithm(G_str):
+    graph = G_str
+    capacities = []
+    while not converged:
+      # 0) get reduced graph of entire demand graph
+      reduced graph = get_contiguous_subpaths()
+
+      # 1) Identify core_tuples
+      core_tuples, non_core_tuples = get_cores(reduced_graph, graph.m)
+
+      # 2) Get information for knapsack problem
+      distances = get_distances(core_tuples, non_core_tuples, G_str)
+      weights = get_weights_of_non_core_subgraphs(non_core_tuples)
+      bin_capacities = get_bin_capacities(capacities)
+      
+      # 3) solve Multi knapsack problem  
+      solver, objective, x = solve_knapsack(non_cores_data)
+      status = solver.Solve()
+
+      # 4) get CTGS_subgraph assignments for each agent
+      agent_subgraph_assignments = get_ctgs_subgraph_assignments(non_cores_data)
+   
+      # 5)  
+
+
 if __name__ == "__main__":
     # stuff only to run when not called via 'import' here
     ##'python3 main_maep_demand_graph.py  --graph 3_4_1 --warm_start --penalty 10 --p 1'
