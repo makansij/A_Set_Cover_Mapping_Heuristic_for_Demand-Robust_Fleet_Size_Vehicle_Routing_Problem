@@ -988,7 +988,7 @@ def get_reduced_graph(G_str):
 def get_cores(reduced_graph, m):
     sorted_subgraphs = sorted([(ix, reduced_graph.nodes[ix]) for ix in range(len(reduced_graph.nodes))], key=lambda atuple: atuple[1]['ctgs_subgraph'].subgraph_weight)
     core_tuples = sorted_subgraphs[-m:]
-    non_core_tuples = sorted_subgraphs[:m]
+    non_core_tuples = sorted_subgraphs[:-m]
     return core_tuples, non_core_tuples
 
 def get_all_distances(ix_non_core, core_tuples, weights_dict):

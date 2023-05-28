@@ -181,35 +181,67 @@ G_4_6_2.m = 2
 
 def run_capacity_restriction_algorithm(G_str):
     graph = eval('G_'+G_str)
-    capacities = []
+    capacities = [np.inf]*graph.m
     clustering_flag = True
-    converged = True
-    while not converged:
-      # 0) Get reduced graph of entire demand graph
-      reduced graph = get_reduced_graph(G_str)
+    converged = False
+    import pdb
+    pdb.set_trace()
+#    while not converged:
+    # 0) Get reduced graph of entire demand graph
+    reduced_graph = get_reduced_graph(G_str)
 
-      # 1) Identify "m" cores
-      core_tuples, non_core_tuples = get_cores(reduced_graph, graph.m, clustering_flag)
+    # 1) Identify "m" cores
+    core_tuples, non_core_tuples = get_cores(reduced_graph, graph.m)
 
-      # 2) Assign ctgs subgraphs to each core as evenly as possible
-      distances = get_distances(core_tuples, non_core_tuples, G_str)
-      weights = get_weights_of_non_core_subgraphs(non_core_tuples)
-      bin_capacities = get_bin_capacities(capacities)
+    # 2) Assign ctgs subgraphs to each core
+    distances = get_distances(core_tuples, non_core_tuples, G_str)
+    weights = get_weights_of_non_core_subgraphs(non_core_tuples)
+    bin_capacities = get_bin_capacities(capacities)
 
-      non_cores_data = {}
-      non_cores_data['weights'] = distances 
-      non_cores_data['values'] =  weights
-      non_cores_data['bin_capacities'] = bin_capacities
-      
-      # 3) solve TSP for each agent
-      solver, objective, x = solve_knapsack(non_cores_data)
-      status = solver.Solve()
+    non_cores_data = {}
+    non_cores_data['weights'] = distances 
+    non_cores_data['values'] = weights
+    non_cores_data['bin_capacities'] = bin_capacities
+    
+    # 3) solve TSP for each agent
+    solver, objective, x = solve_knapsack(non_cores_data)
+    status = solver.Solve()
 
-      # 4) get CTGS_subgraph assignments for each agent
-      agent_subgraph_assignments = get_ctgs_subgraph_assignments(non_cores_data, x)
+    # 4) get CTGS_subgraph assignments for each agent
+    agent_subgraph_assignments = get_ctgs_subgraph_assignments(non_cores_data, x)
+    import pdb
+    pdb.set_trace()
+    return agent_subgraph_assignments
+    # 5) Solve TSP for each agent
+    # result = solve_tsp_for_each_agent(agent_subgraph_assignments)
+    #return result
+
+
+#def solve_tsp_for_each_agent(agent_subgraph_assignments):
+#    try:
+#        import dimod
+#        import dwave_networkx 
+#        import networkx as nx
+#        from vrp_problem import VRPProblem
+#        from vrp_solution import VRPSolution
+#        from itertools import product
+#        import DWaveSolvers
+#    except:
+#        pass
+#
+#    for agent_ix in range(agent_subgraph_assignments.keys()):
+#        ctgs_subgraph_indices = agent_subgraph_assignments[agent_ix]
+#
+#        solver_type = 'qpu'
+#        sampler = DWaveSolvers.get_solver(solver_type)
+#        # solve and time it
+#        start = time.time()
+#        route = dwave_networkx.traveling_salesperson(G, sampler=sampler, start=None)
+#        end = time.time()
+#
+#    return 
    
-      # 5) Solve TSP for each agent
-      result = solve_tsp_for_each_agent 
+
 
 
 if __name__ == "__main__":
