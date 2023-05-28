@@ -31,6 +31,7 @@ from main_maep_demand_graph import *
 from qaoa_vertex_based import * 
 from numberpartitioning import karmarkar_karp
 import copy 
+from ortools.linear_solver import pywraplp
 
 # ### Set up circuit for agent subgraph
 def qc_full_graph(G_full):
@@ -978,8 +979,7 @@ def get_reduced_graph(G_str):
     warm_start = False
     penalty = 10
     assigned_arcs = list(main_maep_demand_graph.G_realistic.edges)
-    G_str = 'realistic'
-    graph = main_maep_demand_graph.G_realistic
+    graph = eval('main_maep_demand_graph.G_'+G_str)
     demand_arcs = list(graph.edges)
     reduced_graph = QAOA_MAEP_0_demand_graph.get_subgraph_agent_j(G_str, demand_arcs, warm_start, penalty)
     return reduced_graph
@@ -1086,7 +1086,7 @@ def display_solution(status, objective, x, data):
         print('The problem does not have an optimal solution.')
 
 
-def get_ctgs_subgraph_assignments(data):
+def get_ctgs_subgraph_assignments(data, x):
     # item indices should match indices for cores/non_cores
     agent_subgraph_assignments = {}
     for b in data['all_bins']:

@@ -180,9 +180,10 @@ G_4_6_2.m = 2
 
 
 def run_capacity_restriction_algorithm(G_str):
-    graph = G_str
+    graph = eval('G_'+G_str)
     capacities = []
     clustering_flag = True
+    converged = True
     while not converged:
       # 0) Get reduced graph of entire demand graph
       reduced graph = get_reduced_graph(G_str)
@@ -194,16 +195,21 @@ def run_capacity_restriction_algorithm(G_str):
       distances = get_distances(core_tuples, non_core_tuples, G_str)
       weights = get_weights_of_non_core_subgraphs(non_core_tuples)
       bin_capacities = get_bin_capacities(capacities)
+
+      non_cores_data = {}
+      non_cores_data['weights'] = distances 
+      non_cores_data['values'] =  weights
+      non_cores_data['bin_capacities'] = bin_capacities
       
       # 3) solve TSP for each agent
       solver, objective, x = solve_knapsack(non_cores_data)
       status = solver.Solve()
 
       # 4) get CTGS_subgraph assignments for each agent
-      agent_subgraph_assignments = get_ctgs_subgraph_assignments(non_cores_data)
+      agent_subgraph_assignments = get_ctgs_subgraph_assignments(non_cores_data, x)
    
-      # 5) Solve TSP for each agent    
-     
+      # 5) Solve TSP for each agent
+      result = solve_tsp_for_each_agent 
 
 
 if __name__ == "__main__":
