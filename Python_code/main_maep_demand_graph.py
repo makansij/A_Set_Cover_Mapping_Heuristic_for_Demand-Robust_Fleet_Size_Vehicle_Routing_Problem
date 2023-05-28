@@ -182,26 +182,28 @@ G_4_6_2.m = 2
 def run_capacity_restriction_algorithm(G_str):
     graph = G_str
     capacities = []
+    clustering_flag = True
     while not converged:
-      # 0) get reduced graph of entire demand graph
-      reduced graph = get_contiguous_subpaths()
+      # 0) Get reduced graph of entire demand graph
+      reduced graph = get_reduced_graph(G_str)
 
-      # 1) Identify core_tuples
-      core_tuples, non_core_tuples = get_cores(reduced_graph, graph.m)
+      # 1) Identify "m" cores
+      core_tuples, non_core_tuples = get_cores(reduced_graph, graph.m, clustering_flag)
 
-      # 2) Get information for knapsack problem
+      # 2) Assign ctgs subgraphs to each core as evenly as possible
       distances = get_distances(core_tuples, non_core_tuples, G_str)
       weights = get_weights_of_non_core_subgraphs(non_core_tuples)
       bin_capacities = get_bin_capacities(capacities)
       
-      # 3) solve Multi knapsack problem  
+      # 3) solve TSP for each agent
       solver, objective, x = solve_knapsack(non_cores_data)
       status = solver.Solve()
 
       # 4) get CTGS_subgraph assignments for each agent
       agent_subgraph_assignments = get_ctgs_subgraph_assignments(non_cores_data)
    
-      # 5)  
+      # 5) Solve TSP for each agent    
+     
 
 
 if __name__ == "__main__":

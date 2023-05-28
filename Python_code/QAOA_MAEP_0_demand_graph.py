@@ -971,8 +971,131 @@ def get_subgraph_agent_j(graph, agent_arcs, warm_start, penalty):
     subgraph_agent_j.warm_start = warm_start
     subgraph_agent_j.penalty = penalty
 
-
     return subgraph_agent_j
+
+
+def get_reduced_graph(G_str):
+    warm_start = False
+    penalty = 10
+    assigned_arcs = list(main_maep_demand_graph.G_realistic.edges)
+    G_str = 'realistic'
+    graph = main_maep_demand_graph.G_realistic
+    demand_arcs = list(graph.edges)
+    reduced_graph = QAOA_MAEP_0_demand_graph.get_subgraph_agent_j(G_str, demand_arcs, warm_start, penalty)
+    return reduced_graph
+
+
+def get_cores(reduced_graph, m):
+    sorted_subgraphs = sorted([(ix, reduced_graph.nodes[ix]) for ix in range(len(reduced_graph.nodes))], key=lambda atuple: atuple[1]['ctgs_subgraph'].subgraph_weight)
+    core_tuples = sorted_subgraphs[-m:]
+    non_core_tuples = sorted_subgraphs[:m]
+    return core_tuples, non_core_tuples
+
+def get_all_distances(ix_non_core, core_tuples, weights_dict):
+    ix_non_core_start_end_tuple = ix_non_core[1]['start_end']
+    non_core_start = ix_non_core_start_end_tuple[0]
+    non_core_end = ix_non_core_start_end_tuple[1]
+    
+    all_distances = []
+    for ix_core in core_tuples:
+        ix_core_start_end_tuple = ix_core[1]['start_end']
+        core_start = ix_core_start_end_tuple[0]
+        core_end = ix_core_start_end_tuple[1]
+        
+        core_to_non_core = weights_dict[(core_start, non_core_end)]
+        non_core_to_core = weights_dict[(core_end, non_core_start)]
+        worst_distance = max([core_to_non_core, non_core_to_core])
+        all_distances.append(worst_distance)
+    return all_distances
+
+def get_distances(core_tuples, non_core_tuples, G_str):
+    # for each non_core_tuple, compute worst-case distance to each core
+    worst_case_distances = []
+    weights_dict = qaoa_vertex_based.get_weight_dict(G_str)
+    for ix_non_core in non_core_tuples:
+        all_distances = get_all_distances(ix_non_core, core_tuples, weights_dict)
+        worst_case_distance = max(all_distances)
+        worst_case_distances.append(worst_case_distance)
+    return worst_case_distances
+
+def get_weights_of_non_core_subgraphs(non_core_tuples):
+    return [non_core_tuples[ix][1]['subgraph_weight'] for ix in range(len(non_core_tuples))]
+
+def get_bin_capacities(capacities):
+    return capacities
+
+def solve_knapsack(data):
+    assert len(data['weights']) == len(data['values'])
+    data['num_items'] = len(data['weights'])
+    data['all_items'] = range(data['num_items'])
+    data['num_bins'] = len(data['bin_capacities'])
+    data['all_bins'] = range(data['num_bins'])
+
+    solver = pywraplp.Solver.CreateSolver('SCIP')
+    if solver is None:
+        print('SCIP solver unavailable.')
+
+    ### Variables
+
+    # x[i, b] = 1 if item i is packed in bin b.
+    x = {}
+    for i in data['all_items']:
+        for b in data['all_bins']:
+            x[i, b] = solver.BoolVar(f'x_{i}_{b}')
+
+    ### Constraints
+
+    # Each item is assigned to at most one bin.
+    for i in data['all_items']:
+        solver.Add(sum(x[i, b] for b in data['all_bins']) <= 1)
+
+    # The amount packed in each bin cannot exceed its capacity.
+    for b in data['all_bins']:
+        solver.Add(sum(x[i, b] * data['weights'][i] for i in data['all_items']) <= data['bin_capacities'][b])
+
+    ### Objective
+    # Maximize total value of packed items.
+    objective = solver.Objective()
+    for i in data['all_items']:
+        for b in data['all_bins']:
+            objective.SetCoefficient(x[i, b], data['values'][i])
+    objective.SetMaximization()
+    return solver, objective, x
+
+
+def display_solution(status, objective, x, data):
+    if status == pywraplp.Solver.OPTIMAL:
+        print(f'Total packed value: {objective.Value()}')
+        total_weight = 0
+        for b in data['all_bins']:
+            print(f'Bin {b}')
+            bin_weight = 0
+            bin_value = 0
+            for i in data['all_items']:
+                if x[i, b].solution_value() > 0:
+                    print(
+                        f"Item {i} weight: {data['weights'][i]} value: {data['values'][i]}"
+                    )
+                    bin_weight += data['weights'][i]
+                    bin_value += data['values'][i]
+            print(f'Packed bin weight: {bin_weight}')
+            print(f'Packed bin value: {bin_value}\n')
+            total_weight += bin_weight
+        print(f'Total packed weight: {total_weight}')
+    else:
+        print('The problem does not have an optimal solution.')
+
+
+def get_ctgs_subgraph_assignments(data):
+    # item indices should match indices for cores/non_cores
+    agent_subgraph_assignments = {}
+    for b in data['all_bins']:
+        ctgs_subgraph_list = []
+        for i in data['all_items']:
+            if x[i, b].solution_value() > 0:
+                ctgs_subgraph_list.append(i)
+        agent_subgraph_assignments[b] = ctgs_subgraph_list
+    return agent_subgraph_assignments
 
 
 if __name__ == "__main__":
