@@ -1064,7 +1064,7 @@ def get_bin_capacities(capacities):
 #    return data
 
 
-def solve_knapsack(reduced_graph, core_tuples, non_core_tuples, G_str):
+def solve_knapsack(reduced_graph, capacities, core_tuples, non_core_tuples, G_str):
     graph = eval('main_maep_demand_graph.G_'+G_str)
     #assert len(data['weights']) == len(data['values'])
     #data['num_items'] = len(data['weights'])
@@ -1091,15 +1091,17 @@ def solve_knapsack(reduced_graph, core_tuples, non_core_tuples, G_str):
         solver.Add(sum(x[i, b] for b in range(graph.m)) <= 1)
 
     # The amount packed in each bin cannot exceed its capacity.
+    distances_in_order = [reduced_graph.nodes[i]['worst_case_distance'] for i in non_core_indices]
     for b in range(graph.m):
-        solver.Add(sum(x[i, b] * data['weights'][i] for i in data['all_items']) <= data['bin_capacities'][b])
+        solver.Add(sum(x[i, b] * distances_in_order[i] for i in non_core_indices) <= capacities[b])
 
     ### Objective
-    # Maximize total value of packed items.
+    # Maximize total value of packed items.  
+    # for now values are all = 1
     objective = solver.Objective()
     for i in data['all_items']:
         for b in data['all_bins']:
-            objective.SetCoefficient(x[i, b], data['values'][i])
+            objective.SetCoefficient(x[i, b], 1)
     objective.SetMaximization()
     return solver, objective, x
 
