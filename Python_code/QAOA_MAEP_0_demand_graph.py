@@ -990,9 +990,6 @@ def get_cores(reduced_graph, m):
     core_tuples = sorted_subgraphs[-m:]
     non_core_tuples = sorted_subgraphs[:-m]
 
-    worst_case_distance_dict = dict(zip(range()))
-    agent_ix_dict = dict(zip(range()))
-
     core_dict = {}
     for core_tuple in core_tuples:
         node = core_tuple[0]
@@ -1002,7 +999,7 @@ def get_cores(reduced_graph, m):
         core_dict[node] = 0
 
     nx.set_node_attributes(reduced_graph, core_dict, name='core')
-    return reduced_graph
+    return reduced_graph, core_tuples, non_core_tuples
 
 def get_all_distances(ix_non_core, core_tuples, weights_dict):
     ix_non_core_start_end_tuple = ix_non_core[1]['start_end']
@@ -1024,26 +1021,51 @@ def get_all_distances(ix_non_core, core_tuples, weights_dict):
 def get_distances(core_tuples, non_core_tuples, G_str):
     # for each non_core_tuple, compute worst-case distance to each core
     worst_case_distances = []
+    worst_case_distances = {}
     weights_dict = qaoa_vertex_based.get_weight_dict(G_str)
     for ix_non_core in non_core_tuples:
+        index = ix_non_core[0]
         all_distances = get_all_distances(ix_non_core, core_tuples, weights_dict)
         worst_case_distance = max(all_distances)
-        worst_case_distances.append(worst_case_distance)
-    return worst_case_distances
+        #worst_case_distances.append(worst_case_distance)
+        worst_case_distances[index] = worst_case_distance
 
-def get_weights_of_non_core_subgraphs(non_core_tuples):
-    return [non_core_tuples[ix][1]['subgraph_weight'] for ix in range(len(non_core_tuples))]
+    nx.set_node_attributes(reduced_graph, worst_case_distance_dict, name='worst_case_distance')
+    return reduced_graph, worst_case_distances
+
+def get_weights_of_non_core_subgraphs(reduced_graph):
+    # return [non_core_tuples[ix][1]['subgraph_weight'] for ix in range(len(non_core_tuples))]
+    for ix in range(len(reduced_graph.nodes)):
+        if reduced_graph.nodes[ix]['core'] == 0:
+          reduced_graph.nodes[ix]['subgraph_weight']
+    return reduced_graph
 
 def get_bin_capacities(capacities):
     return capacities
 
-def solve_knapsack(data):
-    assert len(data['weights']) == len(data['values'])
-    data['num_items'] = len(data['weights'])
-    data['all_items'] = range(data['num_items'])
-    data['num_bins'] = len(data['bin_capacities'])
-    data['all_bins'] = range(data['num_bins'])
-    data['all_bins'] = range(data['num_bins'])
+def prepare_knapsack_data(reduced_graph):
+    data = {}
+
+    # key corresponds to node index
+    items_dict = {}
+    items_dict[node_ix]['weight'] = 
+
+    # bin indices correspond to agent_ix
+    bin_dict = {}
+
+    data['all_items'] = items_dict
+    data['all_bins'] = bins_dict
+    
+    return data
+
+
+def solve_knapsack(reduced_graph, core_tuples, non_core_tuples):
+
+    #assert len(data['weights']) == len(data['values'])
+    #data['num_items'] = len(data['weights'])
+    #data['all_items'] = range(data['num_items'])
+    #data['num_bins'] = len(data['bin_capacities'])
+    #data['all_bins'] = range(data['num_bins'])
 
     solver = pywraplp.Solver.CreateSolver('SCIP')
     if solver is None:
@@ -1052,6 +1074,7 @@ def solve_knapsack(data):
     ### Variables
     # x[i, b] = 1 if item i is packed in bin b.
     x = {}
+    node_indices = reduced_graph
     for i in data['all_items']:
         for b in data['all_bins']:
             x[i, b] = solver.BoolVar(f'x_{i}_{b}')
@@ -1074,6 +1097,43 @@ def solve_knapsack(data):
             objective.SetCoefficient(x[i, b], data['values'][i])
     objective.SetMaximization()
     return solver, objective, x
+
+#def solve_knapsack(data):
+#    assert len(data['weights']) == len(data['values'])
+#    data['num_items'] = len(data['weights'])
+#    data['all_items'] = range(data['num_items'])
+#    data['num_bins'] = len(data['bin_capacities'])
+#    data['all_bins'] = range(data['num_bins'])
+#
+#    solver = pywraplp.Solver.CreateSolver('SCIP')
+#    if solver is None:
+#        print('SCIP solver unavailable.')
+#
+#    ### Variables
+#    # x[i, b] = 1 if item i is packed in bin b.
+#    x = {}
+#    for i in data['all_items']:
+#        for b in data['all_bins']:
+#            x[i, b] = solver.BoolVar(f'x_{i}_{b}')
+#
+#    ### Constraints
+#
+#    # Each item is assigned to at most one bin.
+#    for i in data['all_items']:
+#        solver.Add(sum(x[i, b] for b in data['all_bins']) <= 1)
+#
+#    # The amount packed in each bin cannot exceed its capacity.
+#    for b in data['all_bins']:
+#        solver.Add(sum(x[i, b] * data['weights'][i] for i in data['all_items']) <= data['bin_capacities'][b])
+#
+#    ### Objective
+#    # Maximize total value of packed items.
+#    objective = solver.Objective()
+#    for i in data['all_items']:
+#        for b in data['all_bins']:
+#            objective.SetCoefficient(x[i, b], data['values'][i])
+#    objective.SetMaximization()
+#    return solver, objective, x
 
 
 def display_solution(status, objective, x, data):

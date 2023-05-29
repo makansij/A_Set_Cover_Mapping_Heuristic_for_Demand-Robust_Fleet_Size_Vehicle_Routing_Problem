@@ -191,10 +191,10 @@ def run_capacity_restriction_algorithm(G_str):
     reduced_graph = get_reduced_graph(G_str)
 
     # 1) Identify "m" cores
-    core_tuples, non_core_tuples = get_cores(reduced_graph, graph.m)
+    reduced_graph, core_tuples, non_core_tuples = get_cores(reduced_graph, graph.m)
 
     # 2) Assign ctgs subgraphs to each core 
-    distances = get_distances(core_tuples, non_core_tuples, G_str)
+    reduced_graph, worst_case_distances = get_distances(core_tuples, non_core_tuples, G_str)
     weights = get_weights_of_non_core_subgraphs(non_core_tuples)
     bin_capacities = get_bin_capacities(capacities)
     knapsack_weights = [sum(x) for x in zip(distances, weights)]
