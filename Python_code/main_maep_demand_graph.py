@@ -184,44 +184,21 @@ def run_capacity_restriction_algorithm(G_str):
     capacities = [np.inf]*graph.m
     clustering_flag = True
     converged = False
-    import pdb
-    pdb.set_trace()
-#    while not converged:
+
+    # while not converged:
     # 0) Get reduced graph of entire demand graph
-    reduced_graph = get_reduced_graph(G_str)
-
+    reduced_graph = QAOA_MAEP_0_demand_graph.get_reduced_graph(G_str)
     # 1) Identify "m" cores
-    reduced_graph, core_tuples, non_core_tuples = get_cores(reduced_graph, graph.m)
-
-    # 2) Assign ctgs subgraphs to each core 
-    reduced_graph, worst_case_distances = get_distances(core_tuples, non_core_tuples, G_str)
-    weights = get_weights_of_non_core_subgraphs(non_core_tuples)
-    bin_capacities = get_bin_capacities(capacities)
-    knapsack_weights = [sum(x) for x in zip(distances, weights)]
-
-    # items are in same order as bin_capacities
-    non_cores_data = {}
-    non_cores_data['weights'] = knapsack_weights 
-    non_cores_data['values'] = np.ones(len(knapsack_weights)) 
-    non_cores_data['bin_capacities'] = bin_capacities
-    non_cores_data['num_items'] = len(non_cores_data['weights'])
-    non_cores_data['all_items'] = range(non_cores_data['num_items'])
-    non_cores_data['num_bins'] = len(non_cores_data['bin_capacities'])
-    non_cores_data['all_bins'] = range(non_cores_data['num_bins'])
-    non_cores_data['all_bins'] = range(non_cores_data['num_bins'])
-    
-    # 3) solve TSP for each agent
-    solver, objective, x = solve_knapsack(non_cores_data)
+    reduced_graph, core_tuples, non_core_tuples = QAOA_MAEP_0_demand_graph.get_cores(reduced_graph, graph.m)
+    reduced_graph, worst_case_distances = QAOA_MAEP_0_demand_graph.get_distances(reduced_graph, core_tuples, non_core_tuples, G_str)
+    solver, objective, x = QAOA_MAEP_0_demand_graph.solve_knapsack(reduced_graph, capacities, core_tuples, non_core_tuples, G_str)
+    # Don't forget to solve! 
     status = solver.Solve()
+    reduced_graph = add_agent_assignments(reduced_graph, x, graph)
+    
+    # solve TSP for each agent
 
-    # 4) get CTGS_subgraph assignments for each agent
-    agent_subgraph_assignments = get_ctgs_subgraph_assignments(non_cores_data, x)
-    import pdb
-    pdb.set_trace()
     return agent_subgraph_assignments
-    # 5) Solve TSP for each agent
-    # result = solve_tsp_for_each_agent(agent_subgraph_assignments)
-    #return result
 
 
 #def solve_tsp_for_each_agent(agent_subgraph_assignments):

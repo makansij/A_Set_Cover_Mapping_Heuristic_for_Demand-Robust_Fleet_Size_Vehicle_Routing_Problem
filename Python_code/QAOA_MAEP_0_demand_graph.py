@@ -1063,6 +1063,22 @@ def get_bin_capacities(capacities):
 #    
 #    return data
 
+# add agent_assignments to reduced_graph
+def add_agent_assignments(reduced_graph, x, graph):
+    
+    agent_assignments_dict = {}
+    non_core_indices = [ix for ix in reduced_graph.nodes if not reduced_graph.nodes[ix]['core']]
+    core_indices = [ix for ix in reduced_graph.nodes if reduced_graph.nodes[ix]['core']]
+    agents = range(graph.m)
+    for ix,b in zip(core_indices, agents):
+        agent_assignments_dict[ix] = b
+        for i in non_core_indices:
+            if x[(i,b)].solution_value() == 1:
+                agent_assignments_dict[i] = b
+        
+    nx.set_node_attributes(reduced_graph, agent_assignments_dict, name='agent_assigned')
+    return reduced_graph
+    
 
 def solve_knapsack(reduced_graph, capacities, core_tuples, non_core_tuples, G_str):
     graph = eval('main_maep_demand_graph.G_'+G_str)
