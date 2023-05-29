@@ -1018,7 +1018,7 @@ def get_all_distances(ix_non_core, core_tuples, weights_dict):
         all_distances.append(worst_distance)
     return all_distances
 
-def get_distances(core_tuples, non_core_tuples, G_str):
+def get_distances(reduced_graph, core_tuples, non_core_tuples, G_str):
     # for each non_core_tuple, compute worst-case distance to each core
     worst_case_distances = []
     worst_case_distances = {}
@@ -1027,10 +1027,15 @@ def get_distances(core_tuples, non_core_tuples, G_str):
         index = ix_non_core[0]
         all_distances = get_all_distances(ix_non_core, core_tuples, weights_dict)
         worst_case_distance = max(all_distances)
-        #worst_case_distances.append(worst_case_distance)
+        # worst_case_distances.append(worst_case_distance)
         worst_case_distances[index] = worst_case_distance
 
-    nx.set_node_attributes(reduced_graph, worst_case_distance_dict, name='worst_case_distance')
+    # worst case distances is none for core tuples
+    for ix_core in core_tuples:
+        index = ix_core[0]
+        worst_case_distances[index] = 'None'
+
+    nx.set_node_attributes(reduced_graph, worst_case_distances, name='worst_case_distance')
     return reduced_graph, worst_case_distances
 
 def get_weights_of_non_core_subgraphs(reduced_graph):
@@ -1043,24 +1048,24 @@ def get_weights_of_non_core_subgraphs(reduced_graph):
 def get_bin_capacities(capacities):
     return capacities
 
-def prepare_knapsack_data(reduced_graph):
-    data = {}
+#def prepare_knapsack_data(reduced_graph):
+#    data = {}
+#
+#    # key corresponds to node index
+#    items_dict = {}
+#    items_dict[node_ix]['weight'] = 
+#
+#    # bin indices correspond to agent_ix
+#    bin_dict = {}
+#
+#    data['all_items'] = items_dict
+#    data['all_bins'] = bins_dict
+#    
+#    return data
 
-    # key corresponds to node index
-    items_dict = {}
-    items_dict[node_ix]['weight'] = 
 
-    # bin indices correspond to agent_ix
-    bin_dict = {}
-
-    data['all_items'] = items_dict
-    data['all_bins'] = bins_dict
-    
-    return data
-
-
-def solve_knapsack(reduced_graph, core_tuples, non_core_tuples):
-
+def solve_knapsack(reduced_graph, core_tuples, non_core_tuples, G_str):
+    graph = eval('main_maep_demand_graph.G_'+G_str)
     #assert len(data['weights']) == len(data['values'])
     #data['num_items'] = len(data['weights'])
     #data['all_items'] = range(data['num_items'])
@@ -1074,19 +1079,19 @@ def solve_knapsack(reduced_graph, core_tuples, non_core_tuples):
     ### Variables
     # x[i, b] = 1 if item i is packed in bin b.
     x = {}
+    non_core_indices = [ix for ix in reduced_graph.nodes if not reduced_graph.nodes[ix]['core']]
     node_indices = reduced_graph
-    for i in data['all_items']:
-        for b in data['all_bins']:
+    for i in non_core_indices:
+        for b in range(graph.m):
             x[i, b] = solver.BoolVar(f'x_{i}_{b}')
 
     ### Constraints
-
     # Each item is assigned to at most one bin.
-    for i in data['all_items']:
-        solver.Add(sum(x[i, b] for b in data['all_bins']) <= 1)
+    for i in non_core_indices:
+        solver.Add(sum(x[i, b] for b in range(graph.m)) <= 1)
 
     # The amount packed in each bin cannot exceed its capacity.
-    for b in data['all_bins']:
+    for b in range(graph.m):
         solver.Add(sum(x[i, b] * data['weights'][i] for i in data['all_items']) <= data['bin_capacities'][b])
 
     ### Objective
