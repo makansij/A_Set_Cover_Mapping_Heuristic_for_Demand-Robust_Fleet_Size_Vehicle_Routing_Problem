@@ -10,14 +10,13 @@ Notation and Terminology:
     \item $G'_j$ = subgraph of "demand graph" traversed by agent $j$
     \item $c(E'_j)$ = cost of arcs $E'_j$ of demand graph, that must be covered by agent $j$.  (Does not include cost of virtual arcs).
     \item $c(P_j)$ = cost of path of agent $j$ in the complete graph, including the cost of virtual arcs).
-    \item $G_j$ = "route of agent $j$" - the path in $G$ traversed by agent $j$, which covers all of its assigned arcs in $G'_j$, and may also include arcs in $G\setminus G'$.
     \item $G_{j,\text{red}} = (V_{j, \text{red}}, E_{j, \text{red}}) $ = "Reduced Graph" of Agent $j$.
-    \item $P_j$ = Directed walk of agent $j$ in the complete graph $G$
+    \item $P_j$ = "route of agent $j$" - the path in $G$ traversed by agent $j$, which covers all of its assigned arcs in $G'_j$, and may also include arcs in $G\setminus G'$.
     \item $P_{j, \text{red}}$ = path of agent $j$ in the reduced graph $G_{j,\text{red}}$
     \item $m$ = number of agents available to serve the demand
     \item edge $e \in E\setminus E'$ = "virtual arc"
     \item cost $c(e)$ of virtual arc $e$
-    \item cost $c(e')$ of demand arc $e$
+    \item cost $c(e')$ of demand arc $e'$
 
 \end{itemize}
 Inputs:

@@ -989,7 +989,20 @@ def get_cores(reduced_graph, m):
     sorted_subgraphs = sorted([(ix, reduced_graph.nodes[ix]) for ix in range(len(reduced_graph.nodes))], key=lambda atuple: atuple[1]['ctgs_subgraph'].subgraph_weight)
     core_tuples = sorted_subgraphs[-m:]
     non_core_tuples = sorted_subgraphs[:-m]
-    return core_tuples, non_core_tuples
+
+    worst_case_distance_dict = dict(zip(range()))
+    agent_ix_dict = dict(zip(range()))
+
+    core_dict = {}
+    for core_tuple in core_tuples:
+        node = core_tuple[0]
+        core_dict[node] = 1
+    for non_core_tuple in non_core_tuples:
+        node = non_core_tuple[0]
+        core_dict[node] = 0
+
+    nx.set_node_attributes(reduced_graph, core_dict, name='core')
+    return reduced_graph
 
 def get_all_distances(ix_non_core, core_tuples, weights_dict):
     ix_non_core_start_end_tuple = ix_non_core[1]['start_end']
@@ -1030,13 +1043,13 @@ def solve_knapsack(data):
     data['all_items'] = range(data['num_items'])
     data['num_bins'] = len(data['bin_capacities'])
     data['all_bins'] = range(data['num_bins'])
+    data['all_bins'] = range(data['num_bins'])
 
     solver = pywraplp.Solver.CreateSolver('SCIP')
     if solver is None:
         print('SCIP solver unavailable.')
 
     ### Variables
-
     # x[i, b] = 1 if item i is packed in bin b.
     x = {}
     for i in data['all_items']:
