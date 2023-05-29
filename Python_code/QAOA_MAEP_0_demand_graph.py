@@ -1066,11 +1066,7 @@ def get_bin_capacities(capacities):
 
 def solve_knapsack(reduced_graph, capacities, core_tuples, non_core_tuples, G_str):
     graph = eval('main_maep_demand_graph.G_'+G_str)
-    #assert len(data['weights']) == len(data['values'])
-    #data['num_items'] = len(data['weights'])
-    #data['all_items'] = range(data['num_items'])
-    #data['num_bins'] = len(data['bin_capacities'])
-    #data['all_bins'] = range(data['num_bins'])
+    # for now, capacities are in the same order as agent indices
 
     solver = pywraplp.Solver.CreateSolver('SCIP')
     if solver is None:
@@ -1099,8 +1095,8 @@ def solve_knapsack(reduced_graph, capacities, core_tuples, non_core_tuples, G_st
     # Maximize total value of packed items.  
     # for now values are all = 1
     objective = solver.Objective()
-    for i in data['all_items']:
-        for b in data['all_bins']:
+    for i in non_core_indices:
+        for b in range(graph.m):
             objective.SetCoefficient(x[i, b], 1)
     objective.SetMaximization()
     return solver, objective, x
