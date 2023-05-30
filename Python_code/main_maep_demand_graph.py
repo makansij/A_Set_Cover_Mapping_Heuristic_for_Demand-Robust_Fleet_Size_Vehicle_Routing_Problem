@@ -185,9 +185,10 @@ def run_capacity_restriction_algorithm(G_str):
     clustering_flag = True
     converged = False
 
-    # while not converged:
     # 0) Get reduced graph of entire demand graph
     reduced_graph = QAOA_MAEP_0_demand_graph.get_reduced_graph(G_str)
+
+    # 1) Compute worst case distances
     # 1) Identify "m" cores
     reduced_graph, core_tuples, non_core_tuples = QAOA_MAEP_0_demand_graph.get_cores(reduced_graph, graph.m)
     reduced_graph, worst_case_distances = QAOA_MAEP_0_demand_graph.get_distances(reduced_graph, core_tuples, non_core_tuples, G_str)
