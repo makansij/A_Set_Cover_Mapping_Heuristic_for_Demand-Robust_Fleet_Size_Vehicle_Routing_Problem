@@ -188,9 +188,10 @@ def run_capacity_restriction_algorithm(G_str):
     # 0) Get reduced graph of entire demand graph
     reduced_graph = QAOA_MAEP_0_demand_graph.get_reduced_graph(G_str)
 
-    # 1) Compute worst case distances
     # 1) Identify "m" cores
     reduced_graph, core_tuples, non_core_tuples = QAOA_MAEP_0_demand_graph.get_cores(reduced_graph, graph.m)
+
+    # 2) solve min cost flow
     reduced_graph, worst_case_distances = QAOA_MAEP_0_demand_graph.get_distances(reduced_graph, core_tuples, non_core_tuples, G_str)
     solver, objective, x = QAOA_MAEP_0_demand_graph.solve_knapsack(reduced_graph, capacities, core_tuples, non_core_tuples, G_str)
     # Don't forget to solve! 

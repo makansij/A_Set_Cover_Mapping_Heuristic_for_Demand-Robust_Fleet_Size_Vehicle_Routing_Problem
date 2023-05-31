@@ -1020,7 +1020,6 @@ def get_all_distances(ix_non_core, core_tuples, weights_dict):
 
 def get_distances(reduced_graph, core_tuples, non_core_tuples, G_str):
     # for each non_core_tuple, compute worst-case distance to each core
-    worst_case_distances = []
     worst_case_distances = {}
     weights_dict = qaoa_vertex_based.get_weight_dict(G_str)
     for ix_non_core in non_core_tuples:
@@ -1081,6 +1080,41 @@ def add_agent_assignments(reduced_graph, x, graph):
     
 
 def solve_knapsack(reduced_graph, capacities, core_tuples, non_core_tuples, G_str):
+    graph = eval('main_maep_demand_graph.G_'+G_str)
+    # for now, capacities are in the same order as agent indices
+
+    solver = pywraplp.Solver.CreateSolver('SCIP')
+    if solver is None:
+        print('SCIP solver unavailable.')
+
+    ### Variables
+    # x[i, b] = 1 if item i is packed in bin b.
+    x = {}
+    non_core_indices = [ix for ix in reduced_graph.nodes if not reduced_graph.nodes[ix]['core']]
+    for i in non_core_indices:
+        for b in range(graph.m):
+            x[i, b] = solver.BoolVar(f'x_{i}_{b}')
+
+    ### Constraints
+    # Each item is assigned to at most one bin.
+    for i in non_core_indices:
+        solver.Add(sum(x[i, b] for b in range(graph.m)) <= 1)
+    # The amount packed in each bin cannot exceed its capacity.
+    distances_in_order = [reduced_graph.nodes[i]['worst_case_distance'] for i in non_core_indices]
+    for b in range(graph.m):
+        solver.Add(sum(x[i, b] * distances_in_order[i] for i in non_core_indices) <= capacities[b])
+
+    ### Objective
+    # Maximize total value of packed items.  
+    # for now values are all = 1
+    objective = solver.Objective()
+    for i in non_core_indices:
+        for b in range(graph.m):
+            objective.SetCoefficient(x[i, b], 1)
+    objective.SetMaximization()
+    return solver, objective, x
+
+def solve_min_cost_flow(reduced_graph, capacities, core_tuples, non_core_tuples, G_str):
     graph = eval('main_maep_demand_graph.G_'+G_str)
     # for now, capacities are in the same order as agent indices
 
