@@ -346,6 +346,8 @@ if __name__ == "__main__":
               agent_solutions_dict['elapsed_time']= 0
               agent_solutions_dict['agent_arcs_cost']= agent_arcs_cost
             else:  
+              import pdb
+              pdb.set_trace()
               G = subgraph_agent_j
               end_preproc_time = time.time()
               elapsed_preproc_time = end_preproc_time-start_preproc_time
