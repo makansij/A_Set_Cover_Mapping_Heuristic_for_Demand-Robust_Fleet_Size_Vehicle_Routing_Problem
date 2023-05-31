@@ -1006,7 +1006,7 @@ def get_all_distances(ix_non_core, core_tuples, weights_dict):
     non_core_start = ix_non_core_start_end_tuple[0]
     non_core_end = ix_non_core_start_end_tuple[1]
     
-    all_distances = []
+    all_distances = {}
     for ix_core in core_tuples:
         ix_core_start_end_tuple = ix_core[1]['start_end']
         core_start = ix_core_start_end_tuple[0]
@@ -1015,8 +1015,9 @@ def get_all_distances(ix_non_core, core_tuples, weights_dict):
         core_to_non_core = weights_dict[(core_start, non_core_end)]
         non_core_to_core = weights_dict[(core_end, non_core_start)]
         worst_distance = max([core_to_non_core, non_core_to_core])
-        all_distances.append(worst_distance)
+        all_distances[ix_core[0]] = worst_distance
     return all_distances
+
 
 def get_distances(reduced_graph, core_tuples, non_core_tuples, G_str):
     # for each non_core_tuple, compute worst-case distance to each core
@@ -1025,7 +1026,7 @@ def get_distances(reduced_graph, core_tuples, non_core_tuples, G_str):
     for ix_non_core in non_core_tuples:
         index = ix_non_core[0]
         all_distances = get_all_distances(ix_non_core, core_tuples, weights_dict)
-        worst_case_distance = max(all_distances)
+        worst_case_distance = max(all_distances.values())
         # worst_case_distances.append(worst_case_distance)
         worst_case_distances[index] = worst_case_distance
 
