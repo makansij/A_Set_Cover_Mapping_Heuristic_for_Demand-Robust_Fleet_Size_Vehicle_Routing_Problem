@@ -1067,8 +1067,6 @@ def get_bin_capacities(capacities):
 def add_agent_assignments(reduced_graph, labels, graph, agents, non_core_tuples, core_tuples):
     
     agent_assignments_dict = {}
-    #non_core_nodes = [ix for ix in reduced_graph.nodes if not reduced_graph.nodes[ix]['core']]
-    #core_nodes = [ix for ix in reduced_graph.nodes if reduced_graph.nodes[ix]['core']]
     for ix, core_node_ix in enumerate(labels):
         non_core_node = non_core_tuples[ix][0]
         agent_assignments_dict[non_core_node] = agents[core_node_ix] 
