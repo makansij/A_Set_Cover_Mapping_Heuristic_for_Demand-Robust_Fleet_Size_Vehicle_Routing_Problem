@@ -1064,20 +1064,18 @@ def get_bin_capacities(capacities):
 #    return data
 
 # add agent_assignments to reduced_graph
-def add_agent_assignments(reduced_graph, labels, graph):
+def add_agent_assignments(reduced_graph, labels, graph, agents, non_core_tuples, core_tuples):
     
     agent_assignments_dict = {}
-    non_core_indices = [ix for ix in reduced_graph.nodes if not reduced_graph.nodes[ix]['core']]
-    core_indices = [ix for ix in reduced_graph.nodes if reduced_graph.nodes[ix]['core']]
-    agents = range(graph.m)
-    for i in range(len(labels)):
-        non_core_ix = labels[i]
-        core_ix = core_indices[ix]
-        non_core_label = non_core_indices[non_core_ix] 
-        agent_assignments_dict[non_core_label] = core_ix 
-    
-    for core_label in core_indices:
-        agent_assignments_dict[core_label] = core_label 
+    #non_core_nodes = [ix for ix in reduced_graph.nodes if not reduced_graph.nodes[ix]['core']]
+    #core_nodes = [ix for ix in reduced_graph.nodes if reduced_graph.nodes[ix]['core']]
+    for ix, core_node_ix in enumerate(labels):
+        non_core_node = non_core_tuples[ix][0]
+        agent_assignments_dict[non_core_node] = agents[core_node_ix] 
+
+    for ix, core_node_tuple in enumerate(core_tuples):
+        core_node = core_node_tuple[0]
+        agent_assignments_dict[core_node] = agents[ix] 
             
     nx.set_node_attributes(reduced_graph, agent_assignments_dict, name='agent_assigned')
     return reduced_graph
