@@ -34,7 +34,16 @@ import results_analysis_demand_graph
 import argparse
 import subprocess
 import os
-#from k_means_constrained import *
+try:
+    import dimod
+    import dwave_networkx 
+    import networkx as nx
+    from vrp_problem import VRPProblem
+    from vrp_solution import VRPSolution
+    from itertools import product
+    import DWaveSolvers
+except:
+    pass
 
 def read_weights_dict(graph):
     weight_file = 'G_'+graph+'.txt'
@@ -177,12 +186,24 @@ G_4_6_2.origin_destination_tuples=[(0,0),(0,0)]
 G_4_6_2.m = 2
 
 def run_tsp(reduced_graph, agent_ix):
-    subgraph_nodes=[ix for ix in list(reduced_graph.nodes) if reduced_graph.nodes[ix]['agent_assigned']==agent_ix]
+    subgraph_nodes = [ix for ix in list(reduced_graph.nodes) if reduced_graph.nodes[ix]['agent_assigned']==agent_ix]
     subgraph_agent_j = nx.induced_subgraph(reduced_graph, subgraph_nodes)
-#     sampler=
-    route = 'dnx.traveling_salesperson(subgraph_agent_j, sampler=sampler, start=None)'
-    
-    return route
+
+    G = subgraph_agent_j
+    solver_type = 'qpu'
+    sampler = DWaveSolvers.get_solver(solver_type)
+
+    # solve 
+    route = dwave_networkx.traveling_salesperson(G, sampler=sampler, start=None)
+    path = results_analysis_demand_graph.get_path_from_perm(route)
+    # get cost of the route in subgraph_agent_j
+    route_cost = results_analysis_demand_graph.get_path_cost(subgraph_agent_j, path)
+    # get cost of the nodes
+    subgraph_nodes_cost = 0 
+    for node in subgraph_nodes:
+        subgraph_nodes_cost += reduced_graph.nodes[node]['subgraph_weight']
+
+    return route, route_cost, subgraph_nodes_cost
 
 
 def run_capacity_restriction_algorithm(G_str):
@@ -211,11 +232,9 @@ def run_capacity_restriction_algorithm(G_str):
         labels = solve_min_cost_flow_graph(edges, costs, capacities, supplies, n_C, n_X)
             
         reduced_graph = add_agent_assignments(reduced_graph, labels, graph, agents, non_core_tuples, core_tuples)
-
-        for agent_ix in enumerate(agents):
-            print('stuff')
-            # solve TSP for each agent
-            # get cost of each agent
+        for agent_ix in agents:
+            print('running tsp for agent', agent_ix)
+            route, route_cost, subgraph_nodes_cost = run_tsp(reduced_graph, agent_ix)
         
         # increase/decrease capacities accordingly
         if agent_cost_max - agent_cost_min < threshold:
@@ -224,33 +243,6 @@ def run_capacity_restriction_algorithm(G_str):
         solutions_dict = create_solutions_dict(agent_solutions_dicts) 
 
     return solutions_dict
-
-
-#def solve_tsp_for_each_agent(agent_subgraph_assignments):
-#    try:
-#        import dimod
-#        import dwave_networkx 
-#        import networkx as nx
-#        from vrp_problem import VRPProblem
-#        from vrp_solution import VRPSolution
-#        from itertools import product
-#        import DWaveSolvers
-#    except:
-#        pass
-#
-#    for agent_ix in range(agent_subgraph_assignments.keys()):
-#        ctgs_subgraph_indices = agent_subgraph_assignments[agent_ix]
-#
-#        solver_type = 'qpu'
-#        sampler = DWaveSolvers.get_solver(solver_type)
-#        # solve and time it
-#        start = time.time()
-#        route = dwave_networkx.traveling_salesperson(G, sampler=sampler, start=None)
-#        end = time.time()
-#
-#    return 
-   
-
 
 
 if __name__ == "__main__":

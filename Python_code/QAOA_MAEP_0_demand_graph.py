@@ -1027,7 +1027,7 @@ def get_distances(reduced_graph, core_tuples, non_core_tuples, G_str):
     non_cores = [atuple[0] for atuple in core_tuples]
     D = pd.DataFrame.from_dict(D_dict)
     # for each non_core_tuple, get distances to all of the core_tuples
-    weights_dict = qaoa_vertex_based.get_weight_dict(G_str)
+    weights_dict = get_weight_dict(G_str)
     for ix_non_core in non_core_tuples:
         index = ix_non_core[0]
         all_distances = get_all_distances(ix_non_core, core_tuples, weights_dict)
