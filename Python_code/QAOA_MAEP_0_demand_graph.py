@@ -1272,6 +1272,22 @@ def get_ctgs_subgraph_assignments(data, x):
     return agent_subgraph_assignments
 
 
+def rebalance(agent_route_costs, size_min, size_max):                                                       # 
+    agent_cost_avg = np.avg(agent_route_costs.values())                                                  
+    agents_below = {key:value for (key, value) in agent_route_costs.items() if value <= agents_cost_avg}
+    agents_above = {key:value for (key, value) in agent_route_costs.items() if value >= agents_cost_avg}
+    
+    # for now, just use stupid heuristic, and decrease by 1 if above, and increase by 1 if below
+    for agent_below_tuple in agents_below.items():
+        agent_ix = agent_below_tuple[0]
+        size_min[agent_ix] += 1
+
+     for agent_above_tuple in agents_above.items():
+        agent_ix = agent_above_tuple[0]
+        size_max[agent_ix] -= 1
+        
+    return size_min, size_max
+
 if __name__ == "__main__":
     # stuff only to run when not called via 'import' here
     ##'python3 QAOA_MAEP_0_demand_graph.py  --graph 3_4_1 --arc_indices 0 2 9  --warm_start --penalty 10 --p 1'

@@ -223,10 +223,9 @@ def run_tsp(reduced_graph, agent_ix):
 def run_capacity_restriction_algorithm(G_str):
     graph = eval('G_'+G_str)
     converged = False
-    size_min = [0]*graph.m
-    size_max = [100]*graph.m
     solutions_dict = {}
     agents = list(range(graph.m))
+    threshold = 100
 
     # 0) Get reduced graph of entire demand graph
     reduced_graph = QAOA_MAEP_0_demand_graph.get_reduced_graph(G_str)
@@ -240,25 +239,44 @@ def run_capacity_restriction_algorithm(G_str):
     D = get_distances(reduced_graph, core_tuples, non_core_tuples, G_str)
     D_array = D.to_numpy()
 
+    # initially start the size_min and size_max somewhere near the (number of nodes)/(num agents)
+    avg_num_nodes = len(list(reduced_graph.nodes))/graph.m
+    size_min = [num_nodes*0.5]*graph.m
+    size_max = [num_nodes*1.5]*graph.m
     while not converged:
         
         edges, costs, capacities, supplies, n_C, n_X = minimum_cost_flow_problem_graph_jm(n_X, n_C, D_array, size_min, size_max)
         labels = solve_min_cost_flow_graph(edges, costs, capacities, supplies, n_C, n_X)
             
         reduced_graph = add_agent_assignments(reduced_graph, labels, graph, agents, non_core_tuples, core_tuples)
+        agent_route_costs={}
         for agent_ix in agents:
             print('running tsp for agent', agent_ix)
             route, route_cost, subgraph_nodes_cost = run_tsp(reduced_graph, agent_ix)
-        
+            agent_route_costs[agent_ix] = route_cost + subgraph_nodes_cost
+
+        agent_ix_max_cost = max(agent_route_costs, key=agent_route_costs.get) 
+        agent_max_cost =  agent_route_costs[agent_ix_max_cost]
+        agent_ix_min_cost = min(agent_route_costs, key=agent_route_costs.get) 
+        agent_min_cost =  agent_route_costs[agent_ix_min_cost]
+
         # increase/decrease capacities accordingly
-        if agent_cost_max - agent_cost_min < threshold:
+        if (agent_max_cost - agent_min_cost)/float(agent_min_cost) < threshold:
+            print('agent_max_cost - agent_min_cost = ', agent_max_cost - agent_min_cost)
             converged = True
 
+        # rebalance
+        # compute average
+        size_min, size_max = rebalance(agent_route_costs, size_min, size_max)
+        
+
     # TODO: create  agents_solutions_dict={}
-    solutions_dict = create_solutions_dict(agent_solutions_dicts) 
+    solutions_dict = create_solutions_dict(agent_route_costs) 
 
     return solutions_dict
 
+def create_solutions_dict(agent_route_costs):
+    return agent_route_costs
 
 if __name__ == "__main__":
     # stuff only to run when not called via 'import' here
