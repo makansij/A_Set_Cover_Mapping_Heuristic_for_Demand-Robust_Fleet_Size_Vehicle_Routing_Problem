@@ -1272,8 +1272,8 @@ def get_ctgs_subgraph_assignments(data, x):
     return agent_subgraph_assignments
 
 
-def rebalance(agent_route_costs, size_min, size_max):                                                       # 
-    agent_cost_avg = np.avg(agent_route_costs.values())                                                  
+def rebalance(agent_route_costs, size_min, size_max):
+    agents_cost_avg = np.mean(list(agent_route_costs.values()))
     agents_below = {key:value for (key, value) in agent_route_costs.items() if value <= agents_cost_avg}
     agents_above = {key:value for (key, value) in agent_route_costs.items() if value >= agents_cost_avg}
     
