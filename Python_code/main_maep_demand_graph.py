@@ -189,8 +189,6 @@ def run_tsp(reduced_graph, agent_ix):
     subgraph_nodes = [ix for ix in list(reduced_graph.nodes) if reduced_graph.nodes[ix]['agent_assigned']==agent_ix]
     subgraph_agent_j = nx.induced_subgraph(reduced_graph, subgraph_nodes)
 
-    import pdb
-    pdb.set_trace() 
     if len(subgraph_agent_j.nodes) <= 2:
       agent_solutions_dict = get_trivial_solution(subgraph_agent_j) 
       route = agent_solutions_dict['route']
@@ -243,9 +241,10 @@ def run_capacity_restriction_algorithm(G_str):
     # initially start the size_min and size_max somewhere near the (number of nodes)/(num agents)
     num_non_core_nodes = len(list(non_core_tuples))
     avg_num_nodes = num_non_core_nodes/graph.m
-    size_min = [num_non_core_nodes*0.5]*graph.m
-    size_max = [num_non_core_nodes*1.5]*graph.m
+    size_min = np.round([num_non_core_nodes*0.25]*graph.m)
+    size_max = np.round([num_non_core_nodes*1.5]*graph.m)
     while not converged:
+        
         edges, costs, capacities, supplies, n_C, n_X = minimum_cost_flow_problem_graph_jm(n_X, n_C, D_array, size_min, size_max)
         labels = solve_min_cost_flow_graph(edges, costs, capacities, supplies, n_C, n_X)
             
