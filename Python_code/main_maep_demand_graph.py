@@ -34,7 +34,7 @@ import results_analysis_demand_graph
 import argparse
 import subprocess
 import os
-from k_means_constrained import *
+#from k_means_constrained import *
 
 def read_weights_dict(graph):
     weight_file = 'G_'+graph+'.txt'
