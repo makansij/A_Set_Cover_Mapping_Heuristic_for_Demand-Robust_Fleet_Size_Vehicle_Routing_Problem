@@ -919,19 +919,24 @@ def traverse_arcs_backward(start_edge, edges_left):
 
 
 def get_min(subgraph_agent_j):
+    if len(list(subgraph_agent_j.nodes)) != 2:
+      raise ValueError('error need exactly 2 nodes to call this method')
+
     agent_solutions_dict = {}
-    route1_cost = subgraph_agent_j.edges[(0,1)]['weight']
-    route2_cost = subgraph_agent_j.edges[(1,0)]['weight']
+    node0 = subgraph_agent_j.nodes[0]
+    node1 = subgraph_agent_j.nodes[1]
+    route1_cost = subgraph_agent_j.edges[(node0,node1)]['weight']
+    route2_cost = subgraph_agent_j.edges[(node1,node0)]['weight']
     if route1_cost < route2_cost:
       agent_solutions_dict['true_min']=route1_cost
-      agent_solutions_dict['true_min_path']= [(0,1)]
+      agent_solutions_dict['true_min_path']= [(node0,node1)]
       agent_solutions_dict['route_cost']= route1_cost
-      agent_solutions_dict['route']= [(0,1)]
+      agent_solutions_dict['route']= [(node0,node1)]
     else:
       agent_solutions_dict['true_min']=route2_cost
-      agent_solutions_dict['true_min_path']= [(1,0)]
+      agent_solutions_dict['true_min_path']= [(node1,node0)]
       agent_solutions_dict['route_cost']= route2_cost
-      agent_solutions_dict['route']= [(1,0)]
+      agent_solutions_dict['route']= [(node1,node0)]
     return agent_solutions_dict
 
 

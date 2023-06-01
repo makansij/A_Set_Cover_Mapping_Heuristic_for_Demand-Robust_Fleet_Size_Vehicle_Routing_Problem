@@ -189,19 +189,33 @@ def run_tsp(reduced_graph, agent_ix):
     subgraph_nodes = [ix for ix in list(reduced_graph.nodes) if reduced_graph.nodes[ix]['agent_assigned']==agent_ix]
     subgraph_agent_j = nx.induced_subgraph(reduced_graph, subgraph_nodes)
 
-    G = subgraph_agent_j
-    solver_type = 'qpu'
-    sampler = DWaveSolvers.get_solver(solver_type)
+    
+    if len(subgraph_agent_j.nodes) <= 2:
+      agent_solutions_dict = get_trivial_solution(subgraph_agent_j) 
+      route = agent_solutions_dict['route']
+      path = results_analysis_demand_graph.get_path_from_perm(route)
+      # get route_cost
+      route_cost = results_analysis_demand_graph.get_path_cost(subgraph_agent_j, path)
 
-    # solve 
-    route = dwave_networkx.traveling_salesperson(G, sampler=sampler, start=None)
-    path = results_analysis_demand_graph.get_path_from_perm(route)
-    # get cost of the route in subgraph_agent_j
-    route_cost = results_analysis_demand_graph.get_path_cost(subgraph_agent_j, path)
-    # get cost of the nodes
-    subgraph_nodes_cost = 0 
-    for node in subgraph_nodes:
-        subgraph_nodes_cost += reduced_graph.nodes[node]['subgraph_weight']
+      # get subgraph_nodes_cost
+      subgraph_nodes_cost = 0 
+      for node in subgraph_nodes:
+          subgraph_nodes_cost += reduced_graph.nodes[node]['subgraph_weight']
+
+    else:
+      G = subgraph_agent_j
+      solver_type = 'qpu'
+      sampler = DWaveSolvers.get_solver(solver_type)
+  
+      # solve 
+      route = dwave_networkx.traveling_salesperson(G, sampler=sampler, start=None)
+      path = results_analysis_demand_graph.get_path_from_perm(route)
+      # get cost of the route in subgraph_agent_j
+      route_cost = results_analysis_demand_graph.get_path_cost(subgraph_agent_j, path)
+      # get cost of the nodes
+      subgraph_nodes_cost = 0 
+      for node in subgraph_nodes:
+          subgraph_nodes_cost += reduced_graph.nodes[node]['subgraph_weight']
 
     return route, route_cost, subgraph_nodes_cost
 
@@ -240,7 +254,8 @@ def run_capacity_restriction_algorithm(G_str):
         if agent_cost_max - agent_cost_min < threshold:
             converged = True
 
-        solutions_dict = create_solutions_dict(agent_solutions_dicts) 
+    # TODO: create  agents_solutions_dict={}
+    solutions_dict = create_solutions_dict(agent_solutions_dicts) 
 
     return solutions_dict
 
