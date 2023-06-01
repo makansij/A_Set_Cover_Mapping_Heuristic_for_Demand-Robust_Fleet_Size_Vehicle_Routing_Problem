@@ -1282,7 +1282,7 @@ def rebalance(agent_route_costs, size_min, size_max):                           
         agent_ix = agent_below_tuple[0]
         size_min[agent_ix] += 1
 
-     for agent_above_tuple in agents_above.items():
+    for agent_above_tuple in agents_above.items():
         agent_ix = agent_above_tuple[0]
         size_max[agent_ix] -= 1
         

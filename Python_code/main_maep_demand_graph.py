@@ -240,6 +240,7 @@ def run_capacity_restriction_algorithm(G_str):
     D_array = D.to_numpy()
 
     # initially start the size_min and size_max somewhere near the (number of nodes)/(num agents)
+    num_nodes = len(list(reduced_graph.nodes))
     avg_num_nodes = len(list(reduced_graph.nodes))/graph.m
     size_min = [num_nodes*0.5]*graph.m
     size_max = [num_nodes*1.5]*graph.m
