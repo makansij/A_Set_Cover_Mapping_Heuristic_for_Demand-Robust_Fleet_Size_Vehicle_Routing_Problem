@@ -1138,8 +1138,6 @@ def minimum_cost_flow_problem_graph_jm(n_X, n_C, D, size_min, size_max):
 
     # Capacities - can set for max-k
     capacities_C_dummy_C = size_max
-    import pdb
-    pdb.set_trace()
     cap_non = n_X  # The total supply and therefore wont restrict flow
     capacities = np.concatenate([
         np.ones(edges_X_C_dummy.shape[0]),

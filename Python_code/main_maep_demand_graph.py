@@ -191,6 +191,7 @@ def run_capacity_restriction_algorithm(G_str):
     size_min = [0]*graph.m
     size_max = [100]*graph.m
     solutions_dict = {}
+    agents = list(range(graph.m))
 
     # 0) Get reduced graph of entire demand graph
     reduced_graph = QAOA_MAEP_0_demand_graph.get_reduced_graph(G_str)
@@ -207,8 +208,6 @@ def run_capacity_restriction_algorithm(G_str):
     while not converged:
         
         edges, costs, capacities, supplies, n_C, n_X = minimum_cost_flow_problem_graph_jm(n_X, n_C, D_array, size_min, size_max)
-        import pdb
-        pdb.set_trace()
         labels = solve_min_cost_flow_graph(edges, costs, capacities, supplies, n_C, n_X)
             
         reduced_graph = add_agent_assignments(reduced_graph, labels, graph, agents, non_core_tuples, core_tuples)
@@ -375,8 +374,6 @@ if __name__ == "__main__":
                 agent_solutions_dict['elapsed_time']= 0
                 agent_solutions_dict['agent_arcs_cost']= agent_arcs_cost
               else:  
-                import pdb
-                pdb.set_trace()
                 G = subgraph_agent_j
                 end_preproc_time = time.time()
                 elapsed_preproc_time = end_preproc_time-start_preproc_time
