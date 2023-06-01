@@ -31,11 +31,10 @@ import networkx as nx
 import numpy as np
 from queue import Queue
 import results_analysis_demand_graph
-
 import argparse
 import subprocess
 import os
-
+from k_means_constrained import *
 
 def read_weights_dict(graph):
     weight_file = 'G_'+graph+'.txt'
@@ -177,30 +176,55 @@ G_4_6_2.add_edges_from([(0,1),(1,2),(2,3),(3,0),(0,2),(2,0)])
 G_4_6_2.origin_destination_tuples=[(0,0),(0,0)]
 G_4_6_2.m = 2
 
+def run_tsp(reduced_graph, agent_ix):
+    subgraph_nodes=[ix for ix in list(reduced_graph.nodes) if reduced_graph.nodes[ix]['agent_assigned']==agent_ix]
+    subgraph_agent_j = nx.induced_subgraph(reduced_graph, subgraph_nodes)
+#     sampler=
+    route = 'dnx.traveling_salesperson(subgraph_agent_j, sampler=sampler, start=None)'
+    
+    return route
 
 
 def run_capacity_restriction_algorithm(G_str):
     graph = eval('G_'+G_str)
-    capacities = [np.inf]*graph.m
-    clustering_flag = True
     converged = False
+    size_min = [0]*graph.m
+    size_max = [100]*graph.m
+    solutions_dict = {}
 
     # 0) Get reduced graph of entire demand graph
     reduced_graph = QAOA_MAEP_0_demand_graph.get_reduced_graph(G_str)
 
     # 1) Identify "m" cores
     reduced_graph, core_tuples, non_core_tuples = QAOA_MAEP_0_demand_graph.get_cores(reduced_graph, graph.m)
+    n_X = len(non_core_tuples)
+    n_C = len(core_tuples)
 
-    # 2) solve min cost flow
-    reduced_graph, worst_case_distances = QAOA_MAEP_0_demand_graph.get_distances(reduced_graph, core_tuples, non_core_tuples, G_str)
-    solver, objective, x = QAOA_MAEP_0_demand_graph.solve_knapsack(reduced_graph, capacities, core_tuples, non_core_tuples, G_str)
-    # Don't forget to solve! 
-    status = solver.Solve()
-    reduced_graph = add_agent_assignments(reduced_graph, x, graph)
-    
-    # solve TSP for each agent
+    # 2) Assign non_cores to agents
+    D = get_distances(reduced_graph, core_tuples, non_core_tuples, G_str)
+    D_array = D.to_numpy()
 
-    return agent_subgraph_assignments
+    while not converged:
+        
+        edges, costs, capacities, supplies, n_C, n_X = minimum_cost_flow_problem_graph_jm(n_X, n_C, D_array, size_min, size_max)
+        import pdb
+        pdb.set_trace()
+        labels = solve_min_cost_flow_graph(edges, costs, capacities, supplies, n_C, n_X)
+            
+        reduced_graph = add_agent_assignments(reduced_graph, labels, graph, agents, non_core_tuples, core_tuples)
+
+        for agent_ix in enumerate(agents):
+            print('stuff')
+            # solve TSP for each agent
+            # get cost of each agent
+        
+        # increase/decrease capacities accordingly
+        if agent_cost_max - agent_cost_min < threshold:
+            converged = True
+
+        solutions_dict = create_solutions_dict(agent_solutions_dicts) 
+
+    return solutions_dict
 
 
 #def solve_tsp_for_each_agent(agent_subgraph_assignments):
@@ -322,59 +346,9 @@ if __name__ == "__main__":
             import DWaveSolvers
         except:
             pass
-
-        if capacity_restriction=True:
-          solutions_dict={}
-          solutions_dict = run_capacity_restriction_algorithm(graph,)
-
-          for agent_ix in range(G.m):
-              # save pre-processing time and time it
-              start_preproc_time = time.time()
-              agent_arcs = assigned_arcs[agent_ix]
-              subgraph_agent_j = get_subgraph_agent_j(graph, agent_arcs, False, 0)
-  
-              with open(directory+'assigned_arcs_agent_ix='+str(agent_ix)+'.pickle', 'wb') as file_:
-                cloudpickle.dump(agent_arcs, file_)
-  
-              file_subgraph_agent_j = 'demand_graph_'+graph+'/subgraph_agent_j_agent_ix='+str(agent_ix)+'.pickle'
-  
-              with open(file_subgraph_agent_j, 'wb') as f:
-                  cloudpickle.dump(subgraph_agent_j, f)
-  
-              if len(subgraph_agent_j.nodes) <= 2:
-                agent_solutions_dict = get_trivial_solution(subgraph_agent_j) 
-                end_preproc_time = time.time()
-                elapsed_preproc_time = end_preproc_time-start_preproc_time
-                agent_arcs_cost = results_analysis_demand_graph.get_assigned_arcs_cost(graph, agent_arcs)
-                agent_solutions_dict['elapsed_preproc_time'] = elapsed_preproc_time
-                agent_solutions_dict['elapsed_time']= 0
-                agent_solutions_dict['agent_arcs_cost']= agent_arcs_cost
-              else:  
-                import pdb
-                pdb.set_trace()
-                G = subgraph_agent_j
-                end_preproc_time = time.time()
-                elapsed_preproc_time = end_preproc_time-start_preproc_time
-                solver_type = 'qpu'
-                sampler = DWaveSolvers.get_solver(solver_type)
-        
-                # solve and time it
-                start = time.time()
-                route = dwave_networkx.traveling_salesperson(G, sampler=sampler, start=None)
-                end = time.time()
-                elapsed_time = end-start
-                compute_true_min_flag = False
-                true_min, true_min_path, agent_arcs_cost, route_cost = results_analysis_demand_graph.get_results_analysis_dwave(graph, subgraph_agent_j, agent_ix, agent_arcs, route, compute_true_min_flag=compute_true_min_flag)
-    
-                agent_solutions_dict={}    
-                agent_solutions_dict['true_min']= true_min
-                agent_solutions_dict['true_min_path']= true_min_path
-                agent_solutions_dict['route_cost']= route_cost
-                agent_solutions_dict['route']= route
-                agent_solutions_dict['elapsed_preproc_time'] = elapsed_preproc_time
-                agent_solutions_dict['elapsed_time']= elapsed_time
-                agent_solutions_dict['agent_arcs_cost']= agent_arcs_cost
-              solutions_dict[agent_ix] = agent_solutions_dict
+        capacity_restriction = True
+        if capacity_restriction==True:
+          solutions_dict = run_capacity_restriction_algorithm(graph)
 
         else:
           solutions_dict={}
