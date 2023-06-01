@@ -923,8 +923,9 @@ def get_min(subgraph_agent_j):
       raise ValueError('error need exactly 2 nodes to call this method')
 
     agent_solutions_dict = {}
-    node0 = subgraph_agent_j.nodes[0]
-    node1 = subgraph_agent_j.nodes[1]
+    nodes_list = list(subgraph_agent_j.nodes)
+    node0 = nodes_list[0]
+    node1 = nodes_list[1]
     route1_cost = subgraph_agent_j.edges[(node0,node1)]['weight']
     route2_cost = subgraph_agent_j.edges[(node1,node0)]['weight']
     if route1_cost < route2_cost:
