@@ -1,6 +1,19 @@
 \vspace{-0.2in}
 \section{Introduction}
-This problem is important.  The results of this paper are sufficiently impactful.
+The tail assignment problem (TAP) remains one of the most challenging problems in the aviation industry \cite{Grnkvist2005TheTA}. The problem is assigning a set of flights to aircraft, under practical constraints such as aircraft-route pairing, crew downtime, etc., while minimizing the cost.  
+Existing quantum approaches to solving TAP:
+\begin{itemize}
+    \item Framing TAP as other canonical problems, such as exact cover \cite{Vikstal.Gronkvist.ea:20}, but pose the problem as a feasibility problem, rather than an optimization problem. 
+    \item This one also frames as Exact Cover, and pre-generates routes classically, which is computationally intensive: \cite{willsch2022benchmarking}. 
+    \item Others use QUBO models, but don't benchmark with state-of-the-art classical solutions.  They just benchmark using simulated annealing on the same QUBO model: \cite{martins2021qubo}.
+    \item Others use XXXX but not YYYY: \cite{martins2020applying}.
+\end{itemize}
+Our approach is different because:
+\begin{itemize}
+    \item We solve the problem as a min-max, which is more practical.
+    \item We compare to state-of-the-art classical techniques.
+\end{itemize}
+
 \section{Problem Formulation}
 \subsection{MAEP-0}
 Notation and Terminology:
