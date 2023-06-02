@@ -1019,9 +1019,14 @@ def get_all_distances(ix_non_core, core_tuples, weights_dict):
         ix_core_start_end_tuple = ix_core[1]['start_end']
         core_start = ix_core_start_end_tuple[0]
         core_end = ix_core_start_end_tuple[1]
-        
-        core_to_non_core = weights_dict[(core_start, non_core_end)]
-        non_core_to_core = weights_dict[(core_end, non_core_start)]
+        if core_start==non_core_end:
+          core_to_non_core = 0
+        else: 
+          core_to_non_core = weights_dict[(core_start, non_core_end)]
+        if core_end==non_core_start:
+          non_core_to_core = 0
+        else:
+          non_core_to_core = weights_dict[(core_end, non_core_start)]
         worst_distance = max([core_to_non_core, non_core_to_core])
         all_distances[ix_core[0]] = worst_distance
     return all_distances
@@ -1296,11 +1301,11 @@ def rebalance(agent_route_costs, size_min, size_max):
     agents_cost_avg = np.mean(list(agent_route_costs.values()))
     agents_below = {key:value for (key, value) in agent_route_costs.items() if value <= agents_cost_avg}
     agents_above = {key:value for (key, value) in agent_route_costs.items() if value >= agents_cost_avg}
-    
+ 
     # for now, just use stupid heuristic, and decrease by 1 if above, and increase by 1 if below
-    for agent_below_tuple in agents_below.items():
-        agent_ix = agent_below_tuple[0]
-        size_min[agent_ix] += 1
+    #for agent_below_tuple in agents_below.items():
+    #    agent_ix = agent_below_tuple[0]
+    #    size_min[agent_ix] += 1
 
     for agent_above_tuple in agents_above.items():
         agent_ix = agent_above_tuple[0]
