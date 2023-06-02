@@ -1125,6 +1125,25 @@ def minimum_cost_flow_problem_graph_jm(n_X, n_C, D, size_min, size_max):
     # X-nodes: [0, n(x)-1], C-nodes: [n(X), n(X)+n(C)-1], C-dummy nodes:[n(X)+n(C), n(X)+2*n(C)-1],
     # Artificial node: [n(X)+2*n(C), n(X)+2*n(C)+1-1]
 
+    # Determine min and max sizes if non given
+    if size_min is None:
+        size_min = np.array([0]*n_C)
+    if size_max is None:
+        size_max =   np.array([n_X]*n_C) # Number of data points
+
+    for i in range(n_C):
+        size_max_i = size_max[i]
+        size_min_i = size_min[i]
+        if size_max_i < size_min_i:
+            raise ValueError("size_max must be larger than size_min")
+
+    # sum of minimums must be less than the number of samples
+    if sum(size_min) > n_X:
+        raise ValueError("sum of minimums must be less than (or equal to) the number of samples ")
+    # sum of max's must be greater than the number of samples
+    if sum(size_max) < n_X:
+        raise ValueError("sum of maxs must be greater than (or equal to) the number of samples ")
+
     # Create indices of nodes
     X_ix = np.arange(n_X)
     C_dummy_ix = np.arange(X_ix[-1] + 1, X_ix[-1] + 1 + n_C)

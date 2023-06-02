@@ -241,7 +241,7 @@ def run_capacity_restriction_algorithm(G_str):
     # initially start the size_min and size_max somewhere near the (number of nodes)/(num agents)
     num_non_core_nodes = len(list(non_core_tuples))
     avg_num_nodes = num_non_core_nodes/graph.m
-    size_min = np.round([num_non_core_nodes*0]*graph.m)
+    size_min = np.round([num_non_core_nodes*0.1]*graph.m)
     size_max = np.round([num_non_core_nodes*1.5]*graph.m)
     #size_min = np.round([num_non_core_nodes*0]*graph.m)
     #size_max = np.round([num_non_core_nodes*15]*graph.m)
