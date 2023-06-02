@@ -226,8 +226,6 @@ def run_capacity_restriction_algorithm(G_str):
     agents = list(range(graph.m))
     threshold = 100
 
-    import pdb
-    pdb.set_trace()        
     # 0) Get reduced graph of entire demand graph
     reduced_graph = QAOA_MAEP_0_demand_graph.get_reduced_graph(G_str)
 
@@ -243,16 +241,12 @@ def run_capacity_restriction_algorithm(G_str):
     # initially start the size_min and size_max somewhere near the (number of nodes)/(num agents)
     num_non_core_nodes = len(list(non_core_tuples))
     avg_num_nodes = num_non_core_nodes/graph.m
-    size_min = np.round([num_non_core_nodes*0.25]*graph.m)
+    size_min = np.round([num_non_core_nodes*0]*graph.m)
     size_max = np.round([num_non_core_nodes*1.5]*graph.m)
     #size_min = np.round([num_non_core_nodes*0]*graph.m)
     #size_max = np.round([num_non_core_nodes*15]*graph.m)
     while not converged:
-        import pdb
-        pdb.set_trace()        
         edges, costs, capacities, supplies, n_C, n_X = minimum_cost_flow_problem_graph_jm(n_X, n_C, D_array, size_min, size_max)
-        import pdb
-        pdb.set_trace()        
         labels = solve_min_cost_flow_graph(edges, costs, capacities, supplies, n_C, n_X)
             
         reduced_graph = add_agent_assignments(reduced_graph, labels, graph, agents, non_core_tuples, core_tuples)
