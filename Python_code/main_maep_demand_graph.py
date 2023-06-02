@@ -233,6 +233,8 @@ def run_capacity_restriction_algorithm(G_str):
     reduced_graph, core_tuples, non_core_tuples = QAOA_MAEP_0_demand_graph.get_cores(reduced_graph, graph.m)
     n_X = len(non_core_tuples)
     n_C = len(core_tuples)
+    #import pdb
+    #pdb.set_trace()
 
     # 2) Assign non_cores to agents
     D = get_distances(reduced_graph, core_tuples, non_core_tuples, G_str)
@@ -250,14 +252,16 @@ def run_capacity_restriction_algorithm(G_str):
             
         reduced_graph = add_agent_assignments(reduced_graph, labels, graph, agents, non_core_tuples, core_tuples)
         agent_route_costs={}
+        #import pdb
+        #pdb.set_trace()
         for agent_ix in agents:
             route, route_cost, subgraph_nodes_cost = run_tsp(reduced_graph, agent_ix)
             agent_route_costs[agent_ix] = route_cost + subgraph_nodes_cost
-
         agent_ix_max_cost = max(agent_route_costs, key=agent_route_costs.get) 
         agent_max_cost =  agent_route_costs[agent_ix_max_cost]
         agent_ix_min_cost = min(agent_route_costs, key=agent_route_costs.get) 
         agent_min_cost =  agent_route_costs[agent_ix_min_cost]
+
 
         # increase/decrease capacities accordingly
         if (agent_max_cost - agent_min_cost) < threshold:
@@ -265,8 +269,7 @@ def run_capacity_restriction_algorithm(G_str):
             converged = True
         print('iter='+str(i)+', max_difference = ', agent_max_cost - agent_min_cost)
         # rebalance
-        # compute average
-        size_min, size_max = rebalance(agent_route_costs, size_min, size_max)
+        size_min, size_max = rebalance(agent_route_costs, size_min, size_max, agent_ix_max_cost, agent_ix_min_cost, reduced_graph)
         i += 1
 
     # TODO: create  agents_solutions_dict={}

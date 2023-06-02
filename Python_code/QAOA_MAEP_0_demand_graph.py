@@ -1297,7 +1297,7 @@ def get_ctgs_subgraph_assignments(data, x):
     return agent_subgraph_assignments
 
 
-def rebalance(agent_route_costs, size_min, size_max):
+def rebalance(agent_route_costs, size_min, size_max, agent_ix_max_cost, agent_ix_min_cost, reduced_graph):
     agents_cost_avg = np.mean(list(agent_route_costs.values()))
     agents_below = {key:value for (key, value) in agent_route_costs.items() if value <= agents_cost_avg}
     agents_above = {key:value for (key, value) in agent_route_costs.items() if value >= agents_cost_avg}
@@ -1306,10 +1306,17 @@ def rebalance(agent_route_costs, size_min, size_max):
     #for agent_below_tuple in agents_below.items():
     #    agent_ix = agent_below_tuple[0]
     #    size_min[agent_ix] += 1
+ 
+    max_agent_subgraph_nodes = [ix for ix in list(reduced_graph.nodes) if reduced_graph.nodes[ix]['agent_assigned']==agent_ix_max_cost]
+    max_agent_num_subgraph_nodes = len(max_agent_subgraph_nodes)
+    # need to subtract 2, because one is the core node
+    if size_max[agent_ix_max_cost] > 2:
+      if size_max[agent_ix_max_cost] - size_min[agent_ix_max_cost] > 2:
+        size_max[agent_ix_max_cost] = max_agent_num_subgraph_nodes-2
 
-    for agent_above_tuple in agents_above.items():
-        agent_ix = agent_above_tuple[0]
-        size_max[agent_ix] -= 1
+    #for agent_above_tuple in agents_above.items():
+    #    agent_ix = agent_above_tuple[0]
+    #    size_max[agent_ix] -= 1
         
     return size_min, size_max
 
