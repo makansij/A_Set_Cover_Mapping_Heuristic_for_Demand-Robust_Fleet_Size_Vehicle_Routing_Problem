@@ -212,9 +212,7 @@ def run_tsp(reduced_graph, agent_ix):
       # get cost of the route in subgraph_agent_j
       route_cost = results_analysis_demand_graph.get_path_cost(subgraph_agent_j, path)
       # get cost of the nodes
-      subgraph_nodes_cost = 0 
-      for node in subgraph_nodes:
-          subgraph_nodes_cost += reduced_graph.nodes[node]['subgraph_weight']
+      subgraph_nodes_cost = compute_subgraph_nodes_cost(reduced_graph, subgraph_nodes)
 
     return route, route_cost, subgraph_nodes_cost
 
@@ -283,6 +281,50 @@ def run_capacity_restriction_algorithm(G_str):
 
 def create_solutions_dict(agent_route_costs):
     return agent_route_costs
+
+def multi_max_cut_algorithm(G_str):                                                           
+    subgraphs = get_subgraphs(G_str)
+
+    graph = eval('main_maep_demand_graph.G_'+G_str) 
+    # run TSP for each agent
+    
+
+ def get_subgraphs(G_str):                                                           
+    graph = eval('main_maep_demand_graph.G_'+G_str) 
+    converged = False
+    solutions_dict = {}
+    agents = list(range(graph.m))  
+    # 0) Get reduced graph of entire demand graph
+    reduced_graph = QAOA_MAEP_0_demand_graph.get_reduced_graph(G_str)
+    
+    ix=0
+    if graph.m==1:
+        converged=True
+        subgraphs = {0:reduced_graph}
+    else:
+        subgraphs = {}
+        curr_subgraph = reduced_graph
+    while not converged:
+        # 1) Execute max cut:  ***This maximizes the sum of the edge weights - NOT the worst case***
+        S = dnx.algorithms.max_cut.weighted_maximum_cut(curr_subgraph, sampler)
+        # 2) Create 2 new subgraphs from the resulting nodes
+        subgraph_1 = nx.induced_subgraph(reduced_graph, S)
+        N = set(reduced_graph.nodes)
+        T = N.difference(S)
+        subgraph_2 = nx.induced_subgraph(reduced_graph, T)
+        
+        subgraphs[ix] = subgraph_1
+        subgraphs[ix+1] = subgraph_2
+        ix += 1
+        
+        if len(subgraphs) >= len(agents):
+            converged = True
+            break
+            
+        # Find max subgraph_nodes cost over all subgraphs. Set as new curr_subgraph.
+        subgraph_ix_max_cost = max(subgraphs, key=subgraphs.get)
+        curr_subgraph = subgraphs[subgraph_ix_max_cost]         
+    return subgraphs
 
 if __name__ == "__main__":
     # stuff only to run when not called via 'import' here
