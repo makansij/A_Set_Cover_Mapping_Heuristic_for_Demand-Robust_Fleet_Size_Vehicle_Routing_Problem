@@ -225,7 +225,9 @@ def run_capacity_restriction_algorithm(G_str):
     solutions_dict = {}
     agents = list(range(graph.m))
     threshold = 30
-
+    maxiter = 30
+    
+    start_pre_proc_time = time.time()
     # 0) Get reduced graph of entire demand graph
     reduced_graph = QAOA_MAEP_0_demand_graph.get_reduced_graph(G_str)
 
@@ -240,40 +242,46 @@ def run_capacity_restriction_algorithm(G_str):
     D = get_distances(reduced_graph, core_tuples, non_core_tuples, G_str)
     D_array = D.to_numpy()
 
+    end_pre_proc_time = time.time()
+    elapsed_pre_proc_time = end_pre_proc_time - start_pre_proc_time
     # initially start the size_min and size_max somewhere near the (number of nodes)/(num agents)
     num_non_core_nodes = len(list(non_core_tuples))
     avg_num_nodes = num_non_core_nodes/graph.m
     size_min = np.round([num_non_core_nodes*0]*graph.m)
     size_max = np.round([num_non_core_nodes*1.5]*graph.m)
     i=0
+    start = time.time()
     while not converged:
         edges, costs, capacities, supplies, n_C, n_X = minimum_cost_flow_problem_graph_jm(n_X, n_C, D_array, size_min, size_max)
         labels = solve_min_cost_flow_graph(edges, costs, capacities, supplies, n_C, n_X)
             
         reduced_graph = add_agent_assignments(reduced_graph, labels, graph, agents, non_core_tuples, core_tuples)
-        agent_route_costs={}
+        solutions_dict={}
         #import pdb
         #pdb.set_trace()
         for agent_ix in agents:
             route, route_cost, subgraph_nodes_cost = run_tsp(reduced_graph, agent_ix)
-            agent_route_costs[agent_ix] = route_cost + subgraph_nodes_cost
-        agent_ix_max_cost = max(agent_route_costs, key=agent_route_costs.get) 
-        agent_max_cost =  agent_route_costs[agent_ix_max_cost]
-        agent_ix_min_cost = min(agent_route_costs, key=agent_route_costs.get) 
-        agent_min_cost =  agent_route_costs[agent_ix_min_cost]
+            solutions_dict[agent_ix] = {}
+            solutions_dict[agent_ix]['route'] = route 
+            solutions_dict[agent_ix]['route_cost'] = route_cost 
+            solutions_dict[agent_ix]['agent_arcs_cost'] = subgraph_nodes_cost 
+            solutions_dict[agent_ix]['total_cost'] = route_cost + subgraph_nodes_cost
 
-
+        agent_ix_max_cost, agent_max_cost, agent_ix_min_cost, agent_min_cost = get_agent_ix_max_agent_ix_min_indices(solutions_dict)
         # increase/decrease capacities accordingly
         if (agent_max_cost - agent_min_cost) < threshold:
             print('Threshold reached: \n agent_max_cost - agent_min_cost = ', agent_max_cost - agent_min_cost)
             converged = True
         print('iter='+str(i)+', max_difference = ', agent_max_cost - agent_min_cost)
         # rebalance
-        size_min, size_max = rebalance(agent_route_costs, size_min, size_max, agent_ix_max_cost, agent_ix_min_cost, reduced_graph)
+        size_min, size_max = rebalance(solutions_dict, size_min, size_max, agent_ix_max_cost, agent_ix_min_cost, reduced_graph)
         i += 1
-
-    # TODO: create  agents_solutions_dict={}
-    solutions_dict = create_solutions_dict(agent_route_costs) 
+        if i > maxiter:
+            converged = True
+    end = time.time()
+    elapsed_time = end - start
+    solutions_dict['elapsed_time'] = elapsed_time
+    solutions_dict['elapsed_preproc_time'] = elapsed_preproc_time
 
     return solutions_dict
 
@@ -295,6 +303,7 @@ if __name__ == "__main__":
     parser.add_argument('--alpha', type=float, default=1.0, help='alpha ')
     parser.add_argument('--xy_mixer', action=argparse.BooleanOptionalAction)
     parser.add_argument('--dwave', action=argparse.BooleanOptionalAction)
+    parser.add_argument('--capacity_restriction', action=argparse.BooleanOptionalAction)
    
     args = parser.parse_args()
     warm_start = args.warm_start
@@ -308,6 +317,7 @@ if __name__ == "__main__":
     alpha = args.alpha
     xy_mixer = args.xy_mixer
     dwave = args.dwave
+    capacity_restriction = args.capacity_restriction
 
     assert(not all([warm_start, relaxed]))
       
@@ -372,7 +382,6 @@ if __name__ == "__main__":
             import DWaveSolvers
         except:
             pass
-        capacity_restriction = True
         if capacity_restriction==True:
           solutions_dict = run_capacity_restriction_algorithm(graph)
 

@@ -1296,6 +1296,20 @@ def get_ctgs_subgraph_assignments(data, x):
         agent_subgraph_assignments[b] = ctgs_subgraph_list
     return agent_subgraph_assignments
 
+def get_agent_ix_max_agent_ix_min_indices(solutions_dict):
+    max_cost=0 
+    min_cost=np.inf 
+    for atuple in solutions_dict.items():
+        if atuple[1]['total_cost'] > max_cost:
+            agent_ix_max_cost = atuple[0] 
+            agent_max_cost = atuple[1]['total_cost']
+            max_cost = agent_max_cost
+        if atuple[1]['total_cost'] < min_cost:
+            agent_ix_min_cost = atuple[0] 
+            agent_min_cost = atuple[1]['total_cost']
+            min_cost = agent_min_cost
+    return agent_ix_max_cost, agent_max_cost, agent_ix_min_cost, agent_min_cost
+
 
 def rebalance(agent_route_costs, size_min, size_max, agent_ix_max_cost, agent_ix_min_cost, reduced_graph):
     agents_cost_avg = np.mean(list(agent_route_costs.values()))

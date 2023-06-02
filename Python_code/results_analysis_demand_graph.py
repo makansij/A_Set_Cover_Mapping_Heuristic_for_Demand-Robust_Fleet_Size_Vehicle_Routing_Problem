@@ -171,7 +171,6 @@ def compute_true_min(graph, assigned_arcs, subgraph_agent_j, agent_ix):
     curr_min = np.inf
     curr_min_path = None
     assigned_arcs_cost = get_assigned_arcs_cost(graph, assigned_arcs)
-
     for perm in itertools.permutations(subgraph_agent_j.nodes):
         path = get_path_from_perm(perm)
         obj_val_path = get_path_cost(subgraph_agent_j, path)
