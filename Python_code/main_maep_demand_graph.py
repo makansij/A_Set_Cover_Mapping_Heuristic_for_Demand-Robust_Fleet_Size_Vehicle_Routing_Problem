@@ -356,6 +356,7 @@ if __name__ == "__main__":
     parser.add_argument('--xy_mixer', action=argparse.BooleanOptionalAction)
     parser.add_argument('--dwave', action=argparse.BooleanOptionalAction)
     parser.add_argument('--capacity_restriction', action=argparse.BooleanOptionalAction)
+    parser.add_argument('--multi_max_cut', action=argparse.BooleanOptionalAction)
    
     args = parser.parse_args()
     warm_start = args.warm_start
@@ -370,6 +371,7 @@ if __name__ == "__main__":
     xy_mixer = args.xy_mixer
     dwave = args.dwave
     capacity_restriction = args.capacity_restriction
+    multi_max_cut = args.multi_max_cut
 
     assert(not all([warm_start, relaxed]))
       
