@@ -227,7 +227,7 @@ def run_capacity_restriction_algorithm(G_str):
     threshold = 30
     maxiter = 30
     
-    start_pre_proc_time = time.time()
+    start_preproc_time = time.time()
     # 0) Get reduced graph of entire demand graph
     reduced_graph = QAOA_MAEP_0_demand_graph.get_reduced_graph(G_str)
 
@@ -235,15 +235,13 @@ def run_capacity_restriction_algorithm(G_str):
     reduced_graph, core_tuples, non_core_tuples = QAOA_MAEP_0_demand_graph.get_cores(reduced_graph, graph.m)
     n_X = len(non_core_tuples)
     n_C = len(core_tuples)
-    #import pdb
-    #pdb.set_trace()
 
     # 2) Assign non_cores to agents
     D = get_distances(reduced_graph, core_tuples, non_core_tuples, G_str)
     D_array = D.to_numpy()
 
-    end_pre_proc_time = time.time()
-    elapsed_pre_proc_time = end_pre_proc_time - start_pre_proc_time
+    end_preproc_time = time.time()
+    elapsed_preproc_time = end_preproc_time - start_preproc_time
     # initially start the size_min and size_max somewhere near the (number of nodes)/(num agents)
     num_non_core_nodes = len(list(non_core_tuples))
     avg_num_nodes = num_non_core_nodes/graph.m
@@ -257,8 +255,6 @@ def run_capacity_restriction_algorithm(G_str):
             
         reduced_graph = add_agent_assignments(reduced_graph, labels, graph, agents, non_core_tuples, core_tuples)
         solutions_dict={}
-        #import pdb
-        #pdb.set_trace()
         for agent_ix in agents:
             route, route_cost, subgraph_nodes_cost = run_tsp(reduced_graph, agent_ix)
             solutions_dict[agent_ix] = {}
@@ -438,7 +434,7 @@ if __name__ == "__main__":
         network_name=str(graph)
         directory = 'demand_graph_'+network_name+'/'
 
-        with open(directory+'solutions_dict.pickle', 'wb') as file_:
+        with open(directory+'solutions_dict_capacity_restriction='+str(capacity_restriction)+'.pickle', 'wb') as file_:
               cloudpickle.dump(solutions_dict, file_)
 
     else:

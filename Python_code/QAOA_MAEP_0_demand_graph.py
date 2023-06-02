@@ -1311,10 +1311,11 @@ def get_agent_ix_max_agent_ix_min_indices(solutions_dict):
     return agent_ix_max_cost, agent_max_cost, agent_ix_min_cost, agent_min_cost
 
 
-def rebalance(agent_route_costs, size_min, size_max, agent_ix_max_cost, agent_ix_min_cost, reduced_graph):
-    agents_cost_avg = np.mean(list(agent_route_costs.values()))
-    agents_below = {key:value for (key, value) in agent_route_costs.items() if value <= agents_cost_avg}
-    agents_above = {key:value for (key, value) in agent_route_costs.items() if value >= agents_cost_avg}
+def rebalance(solutions_dict, size_min, size_max, agent_ix_max_cost, agent_ix_min_cost, reduced_graph):
+    agent_total_costs = [solutions_dict[ix]['total_cost'] for ix in solutions_dict.keys()]
+    agents_cost_avg = np.mean(agent_total_costs)
+    #agents_below = {key:value for (key, value) in agent_total_costs.items() if value <= agents_cost_avg}
+    #agents_above = {key:value for (key, value) in agent_total_costs.items() if value >= agents_cost_avg}
  
     # for now, just use stupid heuristic, and decrease by 1 if above, and increase by 1 if below
     #for agent_below_tuple in agents_below.items():
