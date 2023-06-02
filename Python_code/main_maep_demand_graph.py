@@ -185,10 +185,7 @@ G_4_6_2.add_edges_from([(0,1),(1,2),(2,3),(3,0),(0,2),(2,0)])
 G_4_6_2.origin_destination_tuples=[(0,0),(0,0)]
 G_4_6_2.m = 2
 
-def run_tsp(reduced_graph, agent_ix):
-    subgraph_nodes = [ix for ix in list(reduced_graph.nodes) if reduced_graph.nodes[ix]['agent_assigned']==agent_ix]
-    subgraph_agent_j = nx.induced_subgraph(reduced_graph, subgraph_nodes)
-
+def run_tsp(subgraph_agent_j):
     if len(subgraph_agent_j.nodes) <= 2:
       agent_solutions_dict = get_trivial_solution(subgraph_agent_j) 
       route = agent_solutions_dict['route']
@@ -198,9 +195,8 @@ def run_tsp(reduced_graph, agent_ix):
 
       # get subgraph_nodes_cost
       subgraph_nodes_cost = 0 
-      for node in subgraph_nodes:
-          subgraph_nodes_cost += reduced_graph.nodes[node]['subgraph_weight']
-
+      for node in subgraph_agent_j.nodes:
+          subgraph_nodes_cost += subgraph_agent_j.nodes[node]['subgraph_weight']
     else:
       G = subgraph_agent_j
       solver_type = 'qpu'
@@ -212,8 +208,7 @@ def run_tsp(reduced_graph, agent_ix):
       # get cost of the route in subgraph_agent_j
       route_cost = results_analysis_demand_graph.get_path_cost(subgraph_agent_j, path)
       # get cost of the nodes
-      subgraph_nodes_cost = compute_subgraph_nodes_cost(reduced_graph, subgraph_nodes)
-
+      subgraph_nodes_cost = compute_subgraph_nodes_cost(subgraph_agent_j, subgraph_nodes)
     return route, route_cost, subgraph_nodes_cost
 
 
@@ -254,7 +249,9 @@ def run_capacity_restriction_algorithm(G_str):
         reduced_graph = add_agent_assignments(reduced_graph, labels, graph, agents, non_core_tuples, core_tuples)
         solutions_dict={}
         for agent_ix in agents:
-            route, route_cost, subgraph_nodes_cost = run_tsp(reduced_graph, agent_ix)
+            subgraph_nodes = [ix for ix in list(reduced_graph.nodes) if reduced_graph.nodes[ix]['agent_assigned']==agent_ix]
+            subgraph_agent_j = nx.induced_subgraph(reduced_graph, subgraph_nodes)
+            route, route_cost, subgraph_nodes_cost = run_tsp(subgraph_agent_j)
             solutions_dict[agent_ix] = {}
             solutions_dict[agent_ix]['route'] = route 
             solutions_dict[agent_ix]['route_cost'] = route_cost 
@@ -283,20 +280,37 @@ def create_solutions_dict(agent_route_costs):
     return agent_route_costs
 
 def multi_max_cut_algorithm(G_str):                                                           
-    subgraphs = get_subgraphs(G_str)
+    start, elapsed_preproc_time, subgraphs = get_subgraphs(G_str)
 
-    graph = eval('main_maep_demand_graph.G_'+G_str) 
+    solutions_dict={}
+    graph = eval('G_'+G_str)
     # run TSP for each agent
-    
+    for agent_ix in agents:
+        route, route_cost, subgraph_nodes_cost = run_tsp(subgraphs[agent_ix])
+        solutions_dict[agent_ix] = {}
+        solutions_dict[agent_ix]['route'] = route 
+        solutions_dict[agent_ix]['route_cost'] = route_cost 
+        solutions_dict[agent_ix]['agent_arcs_cost'] = subgraph_nodes_cost 
+        solutions_dict[agent_ix]['total_cost'] = route_cost + subgraph_nodes_cost
+
+    end = time.time()
+    solutions_dict['elapsed_time'] = end - start
+    solutions_dict['elapsed_preproc_time'] = elapsed_preproc_time
+
+    return solutions_dict
 
  def get_subgraphs(G_str):                                                           
-    graph = eval('main_maep_demand_graph.G_'+G_str) 
+    graph = eval('G_'+G_str) 
     converged = False
     solutions_dict = {}
     agents = list(range(graph.m))  
     # 0) Get reduced graph of entire demand graph
+    start_preproc_time = time.time()
     reduced_graph = QAOA_MAEP_0_demand_graph.get_reduced_graph(G_str)
-    
+    end_preproc_time = time.time()
+    elapsed_preproc_time = end_preproc_time - start_preproc_time
+   
+    start = time.time() 
     ix=0
     if graph.m==1:
         converged=True
@@ -324,7 +338,7 @@ def multi_max_cut_algorithm(G_str):
         # Find max subgraph_nodes cost over all subgraphs. Set as new curr_subgraph.
         subgraph_ix_max_cost = max(subgraphs, key=subgraphs.get)
         curr_subgraph = subgraphs[subgraph_ix_max_cost]         
-    return subgraphs
+    return start, elapsed_preproc_time, subgraphs
 
 if __name__ == "__main__":
     # stuff only to run when not called via 'import' here
@@ -422,7 +436,8 @@ if __name__ == "__main__":
             pass
         if capacity_restriction==True:
           solutions_dict = run_capacity_restriction_algorithm(graph)
-
+        elif multi_max_cut==True:
+          solutions_dict = multi_max_cut_algorithm(G_str)
         else:
           solutions_dict={}
           for agent_ix in range(G.m):
