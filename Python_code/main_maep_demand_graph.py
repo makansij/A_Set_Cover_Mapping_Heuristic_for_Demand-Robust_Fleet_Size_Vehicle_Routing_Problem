@@ -218,7 +218,7 @@ def run_capacity_restriction_algorithm(G_str):
     solutions_dict = {}
     agents = list(range(graph.m))
     threshold = 30
-    maxiter = 30
+    maxiter = 8
     
     start_preproc_time = time.time()
     # 0) Get reduced graph of entire demand graph
@@ -300,7 +300,7 @@ def multi_max_cut_algorithm(G_str):
 
     return solutions_dict
 
-def get_subgraphs(G_str):                                                           
+def get_subgraphs(G_str):    
     graph = eval('G_'+G_str) 
     converged = False
     subgraph_costs_dict = {}
@@ -312,8 +312,8 @@ def get_subgraphs(G_str):
     elapsed_preproc_time = end_preproc_time - start_preproc_time
     solver_type = 'qpu'
     sampler = DWaveSolvers.get_solver(solver_type)
-   
-    start = time.time() 
+
+    start = time.time()
     ix=0
     if graph.m==1:
         converged=True
@@ -321,21 +321,22 @@ def get_subgraphs(G_str):
     else:
         subgraphs = {}
         curr_subgraph = reduced_graph
+        subgraph_ix_max_cost = 0 
     while not converged:
         # 1) Execute max cut:  ***This maximizes the sum of the edge weights - NOT the worst case***
         S = dwave_networkx.algorithms.max_cut.weighted_maximum_cut(curr_subgraph, sampler)
         # 2) Create 2 new subgraphs from the resulting nodes
-        subgraph_1 = nx.induced_subgraph(reduced_graph, S)
-        N = set(reduced_graph.nodes)
+        subgraph_1 = nx.induced_subgraph(curr_subgraph, S)
+        N = set(curr_subgraph.nodes)
         T = N.difference(S)
-        subgraph_2 = nx.induced_subgraph(reduced_graph, T)
-        
-        subgraphs[ix] = subgraph_1
+        subgraph_2 = nx.induced_subgraph(curr_subgraph, T)
+
+        subgraphs[subgraph_ix_max_cost] = subgraph_1
         subgraphs[ix+1] = subgraph_2
-        subgraph_costs_dict[ix] = compute_subgraph_nodes_cost(subgraph_1)
+        subgraph_costs_dict[subgraph_ix_max_cost] = compute_subgraph_nodes_cost(subgraph_1)
         subgraph_costs_dict[ix+1] = compute_subgraph_nodes_cost(subgraph_2)
         ix += 1
-        
+
         if len(subgraphs) >= len(agents):
             converged = True
             break
@@ -343,7 +344,7 @@ def get_subgraphs(G_str):
         # Find max subgraph_nodes cost over all subgraphs. Set as new curr_subgraph.
         subgraph_ix_max_cost = max(subgraph_costs_dict, key=subgraph_costs_dict.get)
         print(' max subgraph nodes cost so far is ', subgraph_costs_dict[subgraph_ix_max_cost], ' for agent ', str(ix))
-        curr_subgraph = subgraphs[subgraph_ix_max_cost]         
+        curr_subgraph = subgraphs[subgraph_ix_max_cost]
     return start, elapsed_preproc_time, subgraphs, subgraph_costs_dict
 
 if __name__ == "__main__":
@@ -499,7 +500,7 @@ if __name__ == "__main__":
         network_name=str(graph)
         directory = 'demand_graph_'+network_name+'/'
 
-        with open(directory+'solutions_dict_capacity_restriction='+str(capacity_restriction)+'.pickle', 'wb') as file_:
+        with open(directory+'solutions_dict_capacity_restriction='+str(capacity_restriction)+'_multi_max_cut='+str(multi_max_cut)+'.pickle', 'wb') as file_:
               cloudpickle.dump(solutions_dict, file_)
 
     else:
