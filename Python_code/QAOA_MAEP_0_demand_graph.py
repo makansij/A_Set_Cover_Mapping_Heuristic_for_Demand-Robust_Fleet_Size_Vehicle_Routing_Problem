@@ -1335,10 +1335,10 @@ def rebalance(solutions_dict, size_min, size_max, agent_ix_max_cost, agent_ix_mi
         
     return size_min, size_max
 
-def compute_subgraph_subgraph_nodes_cost(reduced_graph, subgraph_nodes):
+def compute_subgraph_nodes_cost(subgraph):
     subgraph_nodes_cost=0
-    for node in subgraph_nodes:
-        subgraph_nodes_cost += reduced_graph.nodes[node]['subgraph_weight']
+    for node in list(subgraph.nodes):
+        subgraph_nodes_cost += subgraph.nodes[node]['subgraph_weight']
     return subgraph_nodes_cost
 
 if __name__ == "__main__":

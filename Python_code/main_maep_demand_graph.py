@@ -208,7 +208,7 @@ def run_tsp(subgraph_agent_j):
       # get cost of the route in subgraph_agent_j
       route_cost = results_analysis_demand_graph.get_path_cost(subgraph_agent_j, path)
       # get cost of the nodes
-      subgraph_nodes_cost = compute_subgraph_nodes_cost(subgraph_agent_j, subgraph_nodes)
+      subgraph_nodes_cost = compute_subgraph_nodes_cost(subgraph_agent_j)
     return route, route_cost, subgraph_nodes_cost
 
 
@@ -280,10 +280,11 @@ def create_solutions_dict(agent_route_costs):
     return agent_route_costs
 
 def multi_max_cut_algorithm(G_str):                                                           
-    start, elapsed_preproc_time, subgraphs = get_subgraphs(G_str)
+    start, elapsed_preproc_time, subgraphs, subgraph_costs_dict = get_subgraphs(G_str)
 
     solutions_dict={}
     graph = eval('G_'+G_str)
+    agents = range(graph.m)
     # run TSP for each agent
     for agent_ix in agents:
         route, route_cost, subgraph_nodes_cost = run_tsp(subgraphs[agent_ix])
@@ -299,16 +300,18 @@ def multi_max_cut_algorithm(G_str):
 
     return solutions_dict
 
- def get_subgraphs(G_str):                                                           
+def get_subgraphs(G_str):                                                           
     graph = eval('G_'+G_str) 
     converged = False
-    solutions_dict = {}
+    subgraph_costs_dict = {}
     agents = list(range(graph.m))  
     # 0) Get reduced graph of entire demand graph
     start_preproc_time = time.time()
     reduced_graph = QAOA_MAEP_0_demand_graph.get_reduced_graph(G_str)
     end_preproc_time = time.time()
     elapsed_preproc_time = end_preproc_time - start_preproc_time
+    solver_type = 'qpu'
+    sampler = DWaveSolvers.get_solver(solver_type)
    
     start = time.time() 
     ix=0
@@ -320,7 +323,7 @@ def multi_max_cut_algorithm(G_str):
         curr_subgraph = reduced_graph
     while not converged:
         # 1) Execute max cut:  ***This maximizes the sum of the edge weights - NOT the worst case***
-        S = dnx.algorithms.max_cut.weighted_maximum_cut(curr_subgraph, sampler)
+        S = dwave_networkx.algorithms.max_cut.weighted_maximum_cut(curr_subgraph, sampler)
         # 2) Create 2 new subgraphs from the resulting nodes
         subgraph_1 = nx.induced_subgraph(reduced_graph, S)
         N = set(reduced_graph.nodes)
@@ -329,16 +332,19 @@ def multi_max_cut_algorithm(G_str):
         
         subgraphs[ix] = subgraph_1
         subgraphs[ix+1] = subgraph_2
+        subgraph_costs_dict[ix] = compute_subgraph_nodes_cost(subgraph_1)
+        subgraph_costs_dict[ix+1] = compute_subgraph_nodes_cost(subgraph_2)
         ix += 1
         
         if len(subgraphs) >= len(agents):
             converged = True
             break
-            
+
         # Find max subgraph_nodes cost over all subgraphs. Set as new curr_subgraph.
-        subgraph_ix_max_cost = max(subgraphs, key=subgraphs.get)
+        subgraph_ix_max_cost = max(subgraph_costs_dict, key=subgraph_costs_dict.get)
+        print(' max subgraph nodes cost so far is ', subgraph_costs_dict[subgraph_ix_max_cost], ' for agent ', str(ix))
         curr_subgraph = subgraphs[subgraph_ix_max_cost]         
-    return start, elapsed_preproc_time, subgraphs
+    return start, elapsed_preproc_time, subgraphs, subgraph_costs_dict
 
 if __name__ == "__main__":
     # stuff only to run when not called via 'import' here
@@ -439,7 +445,7 @@ if __name__ == "__main__":
         if capacity_restriction==True:
           solutions_dict = run_capacity_restriction_algorithm(graph)
         elif multi_max_cut==True:
-          solutions_dict = multi_max_cut_algorithm(G_str)
+          solutions_dict = multi_max_cut_algorithm(graph)
         else:
           solutions_dict={}
           for agent_ix in range(G.m):
