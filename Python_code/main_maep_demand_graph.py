@@ -187,7 +187,7 @@ G_4_6_2.m = 2
 
 def run_tsp(subgraph_agent_j):
     if len(subgraph_agent_j.nodes) <= 2:
-      agent_solutions_dict = get_trivial_solution(subgraph_agent_j) 
+      agent_solutions_dict = get_trivial_solution(subgraph_agent_j)
       route = agent_solutions_dict['route']
       path = results_analysis_demand_graph.get_path_from_perm(route)
       # get route_cost
