@@ -1030,6 +1030,24 @@ def get_all_distances(ix_non_core, core_tuples, weights_dict):
         all_distances[ix_core[0]] = worst_distance
     return all_distances
 
+def get_worst_case_graph(reduced_graph, G_str):
+    worst_case_graph = nx.Graph()
+    nodes_list = list(reduced_graph.nodes)
+    worst_case_graph.add_nodes_from(nodes_list)
+    weights_dict = get_weight_dict(G_str)
+    worst_case_weight_dict = {}
+    for nodes in itertools.combinations(nodes_list, 2):
+        weight1 = weights_dict[nodes]
+        weight2 = weights_dict[(nodes[1], nodes[0])]
+        if weight1 > weight2:
+          worst_case_weight_dict[nodes] = weights_dict[nodes]
+        else:
+          worst_case_weight_dict[(nodes[1], nodes[0])] = weights_dict[(nodes[1], nodes[0])]
+        worst_case_graph.add_edges_from(list(nodes))
+        worst_case_weight_dict
+    nx.set_edge_attributes(worst_case_graph, worst_case_weight_dict, name='weight')
+
+    return worst_case_graph
 
 def get_distances(reduced_graph, core_tuples, non_core_tuples, G_str):
     cores = [str(atuple[0]) for atuple in core_tuples] 
@@ -1043,7 +1061,7 @@ def get_distances(reduced_graph, core_tuples, non_core_tuples, G_str):
         all_distances = get_all_distances(ix_non_core, core_tuples, weights_dict)
         new_row = {key: all_distances[key] for key in non_cores}
         D.loc[index] = new_row.values()
-       
+
     return D
 
 def get_weights_of_non_core_subgraphs(reduced_graph):

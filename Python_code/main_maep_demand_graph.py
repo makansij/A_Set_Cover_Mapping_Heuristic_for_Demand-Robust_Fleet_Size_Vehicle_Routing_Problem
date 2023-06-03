@@ -279,8 +279,8 @@ def run_capacity_restriction_algorithm(G_str):
 def create_solutions_dict(agent_route_costs):
     return agent_route_costs
 
-def multi_max_cut_algorithm(G_str):                                                           
-    start, elapsed_preproc_time, subgraphs, subgraph_costs_dict = get_subgraphs(G_str)
+def multi_max_cut_algorithm(G_str, worst_case=False):      
+    start, elapsed_preproc_time, subgraphs, subgraph_costs_dict = get_subgraphs(G_str, worst_case)
 
     solutions_dict={}
     graph = eval('G_'+G_str)
@@ -300,14 +300,17 @@ def multi_max_cut_algorithm(G_str):
 
     return solutions_dict
 
-def get_subgraphs(G_str):    
+def get_subgraphs(G_str, worst_case=False):
     graph = eval('G_'+G_str) 
     converged = False
     subgraph_costs_dict = {}
-    agents = list(range(graph.m))  
+    agents = list(range(graph.m))
     # 0) Get reduced graph of entire demand graph
     start_preproc_time = time.time()
     reduced_graph = QAOA_MAEP_0_demand_graph.get_reduced_graph(G_str)
+    if worst_case:
+        # for each pair of nodes in reduced graph, get worst case distances
+        worst_case_graph = QAOA_MAEP_0_demand_graph.get_worst_case_graph(reduced_graph, G_str)
     end_preproc_time = time.time()
     elapsed_preproc_time = end_preproc_time - start_preproc_time
     solver_type = 'qpu'
@@ -326,10 +329,10 @@ def get_subgraphs(G_str):
         # 1) Execute max cut:  ***This maximizes the sum of the edge weights - NOT the worst case***
         S = dwave_networkx.algorithms.max_cut.weighted_maximum_cut(curr_subgraph, sampler)
         # 2) Create 2 new subgraphs from the resulting nodes
-        subgraph_1 = nx.induced_subgraph(curr_subgraph, S)
+        subgraph_1 = nx.induced_subgraph(reduced_graph, S)
         N = set(curr_subgraph.nodes)
         T = N.difference(S)
-        subgraph_2 = nx.induced_subgraph(curr_subgraph, T)
+        subgraph_2 = nx.induced_subgraph(reduced_graph, T)
 
         subgraphs[subgraph_ix_max_cost] = subgraph_1
         subgraphs[ix+1] = subgraph_2
@@ -364,6 +367,7 @@ if __name__ == "__main__":
     parser.add_argument('--dwave', action=argparse.BooleanOptionalAction)
     parser.add_argument('--capacity_restriction', action=argparse.BooleanOptionalAction)
     parser.add_argument('--multi_max_cut', action=argparse.BooleanOptionalAction)
+    parser.add_argument('--worst_case', action=argparse.BooleanOptionalAction)
    
     args = parser.parse_args()
     warm_start = args.warm_start
@@ -379,6 +383,7 @@ if __name__ == "__main__":
     dwave = args.dwave
     capacity_restriction = args.capacity_restriction
     multi_max_cut = args.multi_max_cut
+    worst_case = args.worst_case
 
     assert(not all([warm_start, relaxed]))
       
@@ -446,7 +451,7 @@ if __name__ == "__main__":
         if capacity_restriction==True:
           solutions_dict = run_capacity_restriction_algorithm(graph)
         elif multi_max_cut==True:
-          solutions_dict = multi_max_cut_algorithm(graph)
+          solutions_dict = multi_max_cut_algorithm(graph, worst_case)
         else:
           solutions_dict={}
           for agent_ix in range(G.m):
