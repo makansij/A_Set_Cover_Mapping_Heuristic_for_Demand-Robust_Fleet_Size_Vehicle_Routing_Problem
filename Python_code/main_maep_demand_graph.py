@@ -449,10 +449,15 @@ if __name__ == "__main__":
         except:
             pass
         if capacity_restriction==True:
+          print('running capacity_restriction') 
           solutions_dict = run_capacity_restriction_algorithm(graph)
         elif multi_max_cut==True:
+          print('running multi_max_cut with worst_case=', str(worst_case)) 
           solutions_dict = multi_max_cut_algorithm(graph, worst_case)
+        elif all([not capacity_restriction, not multi_max_cut, worst_case]):
+          raise ValueError('cannot have worst_case=True, with capacity_restriction and multi_max_cut False')
         else:
+          print('running reduced graph v1')
           solutions_dict={}
           for agent_ix in range(G.m):
               # save pre-processing time and time it
@@ -505,8 +510,12 @@ if __name__ == "__main__":
         network_name=str(graph)
         directory = 'demand_graph_'+network_name+'/'
 
-        with open(directory+'solutions_dict_capacity_restriction='+str(capacity_restriction)+'_multi_max_cut='+str(multi_max_cut)+'.pickle', 'wb') as file_:
-              cloudpickle.dump(solutions_dict, file_)
+        if not any([capacity_restriction, multi_max_cut, worst_case]):
+            with open(directory+'solutions_dict.pickle', 'wb') as file_:
+                cloudpickle.dump(solutions_dict, file_)
+        else:
+            with open(directory+'solutions_dict_capacity_restriction='+str(capacity_restriction)+'_multi_max_cut='+str(multi_max_cut)+'_worst_case='+str(worst_case)+'.pickle', 'wb') as file_:
+                cloudpickle.dump(solutions_dict, file_)
 
     else:
         for j in range(G.m):
