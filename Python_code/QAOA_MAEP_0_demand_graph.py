@@ -1046,8 +1046,14 @@ def get_worst_case_graph(reduced_graph, G_str):
         start_end_2 = reduced_graph.nodes[node2]['start_end']
         start_2 = start_end_2[0]
         end_2 = start_end_2[1]
-        weight1 = weights_dict[(end_1,start_2)]
-        weight2 = weights_dict[(end_2,start_1)]
+        if end_1==start_2:
+            weight1 = 0
+        else:
+            weight1 = weights_dict[(end_1,start_2)]
+        if end_2==start_1:
+            weight2 = 0
+        else:
+            weight2 = weights_dict[(end_2,start_1)]
         worst_case_weight_dict[nodes] = max(weight1, weight2)
         worst_case_graph.add_edges_from([nodes])
     nx.set_edge_attributes(worst_case_graph, worst_case_weight_dict, name='weight')

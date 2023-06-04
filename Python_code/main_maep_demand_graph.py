@@ -287,6 +287,9 @@ def multi_max_cut_algorithm(G_str, worst_case=False):
     agents = range(graph.m)
     # run TSP for each agent
     for agent_ix in agents:
+        subgraph_agent_ix = subgraphs[agent_ix]
+        if list(subgraph_agent_ix.nodes)==[]:
+          print('agent_ix = ', agent_ix, ' has 0 nodes ')
         route, route_cost, subgraph_nodes_cost = run_tsp(subgraphs[agent_ix])
         solutions_dict[agent_ix] = {}
         solutions_dict[agent_ix]['route'] = route 
