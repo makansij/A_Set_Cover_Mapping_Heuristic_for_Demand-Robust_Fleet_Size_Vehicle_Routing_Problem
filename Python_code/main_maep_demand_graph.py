@@ -279,7 +279,7 @@ def run_capacity_restriction_algorithm(G_str):
 def create_solutions_dict(agent_route_costs):
     return agent_route_costs
 
-def multi_max_cut_algorithm(G_str, worst_case=False):      
+def multi_max_cut_algorithm(G_str, worst_case=False):
     start, elapsed_preproc_time, subgraphs, subgraph_costs_dict = get_subgraphs(G_str, worst_case)
 
     solutions_dict={}
