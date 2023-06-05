@@ -35,7 +35,7 @@ from ortools.linear_solver import pywraplp
 import pandas as pd
 from ortools.graph.python.min_cost_flow import SimpleMinCostFlow
 
-# ### Set up circuit for agent subgraph
+#### Set up circuit for agent subgraph
 def qc_full_graph(G_full):
     num_arcs = len(G_full.edges)
 
@@ -1031,8 +1031,11 @@ def get_all_distances(ix_non_core, core_tuples, weights_dict):
     return all_distances
 
 def get_worst_case_graph(reduced_graph, G_str):
-    worst_case_graph = nx.Graph()
-    nodes_list = list(reduced_graph.nodes)
+    # create worst case graph
+    worst_case_graph = reduced_graph.to_undirected()
+
+    # modify the weights to be max
+    nodes_list = list(worst_case_graph.nodes)
     worst_case_graph.add_nodes_from(nodes_list)
     weights_dict = get_weight_dict(G_str)
     worst_case_weight_dict = {}
@@ -1042,7 +1045,6 @@ def get_worst_case_graph(reduced_graph, G_str):
         start_end_1 = reduced_graph.nodes[node1]['start_end']
         start_1 = start_end_1[0]
         end_1 = start_end_1[1]
-
         start_end_2 = reduced_graph.nodes[node2]['start_end']
         start_2 = start_end_2[0]
         end_2 = start_end_2[1]
@@ -1055,8 +1057,16 @@ def get_worst_case_graph(reduced_graph, G_str):
         else:
             weight2 = weights_dict[(end_2,start_1)]
         worst_case_weight_dict[nodes] = max(weight1, weight2)
-        worst_case_graph.add_edges_from([nodes])
     nx.set_edge_attributes(worst_case_graph, worst_case_weight_dict, name='weight')
+
+    ## set subgraph_weights for each node
+    #weights_dict = get_weight_dict(G_str)
+    #subgraph_weight_dict = {}
+    #for node in worst_case_graph.nodes:
+    #    subgraph_weight_dict[node] = 0
+    #    for edge in worst_case_graph.nodes[node]['ctgs_subgraph'].edges:
+    #      subgraph_weight_dict[node] += weights_dict[edge]
+    #nx.set_node_attributes(worst_case_graph, subgraph_weight_dict, name='subgraph_weight')
 
     return worst_case_graph
 

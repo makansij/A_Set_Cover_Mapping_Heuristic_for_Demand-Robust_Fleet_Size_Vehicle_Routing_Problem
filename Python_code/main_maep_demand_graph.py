@@ -279,10 +279,20 @@ def run_capacity_restriction_algorithm(G_str):
 def create_solutions_dict(agent_route_costs):
     return agent_route_costs
 
-def multi_max_cut_algorithm(G_str, worst_case=False):
-    start, elapsed_preproc_time, subgraphs, subgraph_costs_dict = get_subgraphs(G_str, worst_case)
+def multi_max_cut_algorithm(G_str, worst_case=False, tsp=False):
+    start, elapsed_preproc_time, subgraphs, subgraph_costs_dict = get_subgraphs(G_str, worst_case, tsp)
 
-    solutions_dict={}
+    # if worst_case==True then before running TSP, we need to get the subgraphs of the regularreduced graph.
+    if worst_case:
+      worst_case_subgraphs={}
+      reduced_graph = QAOA_MAEP_0_demand_graph.get_reduced_graph(G_str)
+      for atuple in subgraphs.items():  
+        agent_ix = atuple[0]
+        subgraph = atuple[1]
+        subgraph_agent_j = nx.induced_subgraph(reduced_graph, list(subgraph.nodes))
+        worst_case_subgraphs[agent_ix] = subgraph_agent_j
+      subgraphs = worst_case_subgraphs
+    solutions_dict = {}
     graph = eval('G_'+G_str)
     agents = range(graph.m)
     # run TSP for each agent
@@ -303,7 +313,7 @@ def multi_max_cut_algorithm(G_str, worst_case=False):
 
     return solutions_dict
 
-def get_subgraphs(G_str, worst_case=False):
+def get_subgraphs(G_str, worst_case=False, tsp=False):
     graph = eval('G_'+G_str) 
     converged = False
     subgraph_costs_dict = {}
@@ -313,7 +323,7 @@ def get_subgraphs(G_str, worst_case=False):
     reduced_graph = QAOA_MAEP_0_demand_graph.get_reduced_graph(G_str)
     if worst_case:
         # for each pair of nodes in reduced graph, get worst case distances
-        worst_case_graph = QAOA_MAEP_0_demand_graph.get_worst_case_graph(reduced_graph, G_str)
+        reduced_graph = QAOA_MAEP_0_demand_graph.get_worst_case_graph(reduced_graph, G_str)
     end_preproc_time = time.time()
     elapsed_preproc_time = end_preproc_time - start_preproc_time
     solver_type = 'qpu'
@@ -329,7 +339,6 @@ def get_subgraphs(G_str, worst_case=False):
         curr_subgraph = reduced_graph
         subgraph_ix_max_cost = 0 
     while not converged:
-        # 1) Execute max cut:  ***This maximizes the sum of the edge weights - NOT the worst case***
         S = dwave_networkx.algorithms.max_cut.weighted_maximum_cut(curr_subgraph, sampler)
         # 2) Create 2 new subgraphs from the resulting nodes
         subgraph_1 = nx.induced_subgraph(reduced_graph, S)
