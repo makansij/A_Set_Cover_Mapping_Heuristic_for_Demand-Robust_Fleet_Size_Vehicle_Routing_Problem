@@ -1360,29 +1360,52 @@ def get_agent_ix_max_agent_ix_min_indices(solutions_dict):
     return agent_ix_max_cost, agent_max_cost, agent_ix_min_cost, agent_min_cost
 
 
-def rebalance(solutions_dict, size_min, size_max, agent_ix_max_cost, agent_ix_min_cost, reduced_graph):
+def rebalance(solutions_dict, size_min, size_max, agent_ix_max_cost, agent_ix_min_cost, reduced_graph, c, r):
     agent_total_costs = [solutions_dict[ix]['total_cost'] for ix in solutions_dict.keys()]
+    agent_indices = [ix for ix in solutions_dict.keys()]
+    agent_total_costs_dict = dict(zip(agent_indices, agent_total_costs))
     agents_cost_avg = np.mean(agent_total_costs)
-    #agents_below = {key:value for (key, value) in agent_total_costs.items() if value <= agents_cost_avg}
-    #agents_above = {key:value for (key, value) in agent_total_costs.items() if value >= agents_cost_avg}
- 
-    # for now, just use stupid heuristic, and decrease by 1 if above, and increase by 1 if below
-    #for agent_below_tuple in agents_below.items():
-    #    agent_ix = agent_below_tuple[0]
-    #    size_min[agent_ix] += 1
- 
-    max_agent_subgraph_nodes = [ix for ix in list(reduced_graph.nodes) if reduced_graph.nodes[ix]['agent_assigned']==agent_ix_max_cost]
-    max_agent_num_subgraph_nodes = len(max_agent_subgraph_nodes)
-    # need to subtract 2, because one is the core node
-    if size_max[agent_ix_max_cost] > 2:
-      if size_max[agent_ix_max_cost] - size_min[agent_ix_max_cost] > 2:
-        size_max[agent_ix_max_cost] = max_agent_num_subgraph_nodes-2
+    agents_below = {key:value for (key, value) in agent_total_costs_dict.items() if value <= agents_cost_avg}
+    agents_above = {key:value for (key, value) in agent_total_costs_dict.items() if value >= agents_cost_avg}
+   
+    # get relative drifts
+    relative_drifts = get_relative_drifts(agent_total_costs_dict, agents_cost_avg)
 
-    #for agent_above_tuple in agents_above.items():
-    #    agent_ix = agent_above_tuple[0]
-    #    size_max[agent_ix] -= 1
-        
+    for agent_above_tuple in agents_above.items():
+        agent_ix = agent_above_tuple[0]
+        relative_drift = relative_drifts[agent_ix]
+        size_max[agent_ix] -= c*(relative_drift/float(r))
+ 
+    # sort the agents in agents_below
+    agents_below_sorted = {k: v for k, v in sorted(agents_below.items(), key=lambda item: item[1], reverse=True)}
+    agents_below_sorted_items_list = list(agents_below_sorted.items())
+    agents_below_sorted_items = agents_below_sorted_items_list[:len(agents_above)]
+    for agent_below_tuple in agents_below_sorted_items:
+        agent_ix = agent_below_tuple[0]
+        relative_drift = relative_drifts[agent_ix]
+        size_min[agent_ix] += c*(relative_drift/float(r))
+         
+    #max_agent_subgraph_nodes = [ix for ix in list(reduced_graph.nodes) if reduced_graph.nodes[ix]['agent_assigned']==agent_ix_max_cost]
+    #max_agent_num_subgraph_nodes = len(max_agent_subgraph_nodes)
+    ## need to subtract 2, because one is the core node
+    #if size_max[agent_ix_max_cost] > 2:
+    #  if size_max[agent_ix_max_cost] - size_min[agent_ix_max_cost] > 2:
+    #    size_max[agent_ix_max_cost] = max_agent_num_subgraph_nodes-2
+
     return size_min, size_max
+
+def get_relative_drifts(agent_total_costs_dict, agents_cost_avg):
+    relative_drifts = {}
+    for atuple in agent_total_costs_dict.items():
+        agent_ix = atuple[0]
+        total_cost = atuple[1]
+        relative_drift = np.abs(total_cost - agents_cost_avg)/agents_cost_avg
+        relative_drifts[agent_ix] = relative_drift 
+    return relative_drifts
+    
+
+
+
 
 def compute_subgraph_nodes_cost(subgraph):
     subgraph_nodes_cost=0

@@ -217,8 +217,10 @@ def run_capacity_restriction_algorithm(G_str, assignment=False):
     converged = False
     solutions_dict = {}
     agents = list(range(graph.m))
-    threshold = 30
+    #threshold = 30
     maxiter = 8
+    r = 0.25
+    c = 1
     
     start_preproc_time = time.time()
     # 0) Get reduced graph of entire demand graph
@@ -239,7 +241,6 @@ def run_capacity_restriction_algorithm(G_str, assignment=False):
     num_non_core_nodes = len(list(non_core_tuples))
     avg_num_nodes = num_non_core_nodes/graph.m
     size_min = np.round([num_non_core_nodes*0]*graph.m)
-    # size_max = np.round([num_non_core_nodes*1.5]*graph.m)
     size_max = np.round([num_non_core_nodes*1.5]*graph.m).astype('int32')
     i=0
     start = time.time()
@@ -272,15 +273,15 @@ def run_capacity_restriction_algorithm(G_str, assignment=False):
 
         agent_ix_max_cost, agent_max_cost, agent_ix_min_cost, agent_min_cost = get_agent_ix_max_agent_ix_min_indices(solutions_dict)
 
-        if (agent_max_cost - agent_min_cost) < threshold:
-            print('Threshold reached: \n agent_max_cost - agent_min_cost = ', agent_max_cost - agent_min_cost)
+        if float(agent_max_cost - agent_min_cost)/float(agent_max_cost) <= r:
+            print('Threshold reached: \n (agent_max_cost - agent_min_cost)/agent_max_cost = ', float(agent_max_cost - agent_min_cost)/float(agent_max_cost))
             converged = True
         print('iter='+str(i)+', max_difference = ', agent_max_cost - agent_min_cost)
         if i > maxiter:
             converged = True
 
         # rebalance
-        size_min, size_max = rebalance(solutions_dict, size_min, size_max, agent_ix_max_cost, agent_ix_min_cost, reduced_graph)
+        size_min, size_max = rebalance(solutions_dict, size_min, size_max, agent_ix_max_cost, agent_ix_min_cost, reduced_graph, c, r)
         i += 1
 
     end = time.time()
@@ -475,8 +476,8 @@ if __name__ == "__main__":
         except:
             pass
         if capacity_restriction==True:
-          print('running capacity_restriction') 
-          assignment=True
+          assignment=False
+          print('running capacity_restriction with assignment=', assignment) 
           solutions_dict = run_capacity_restriction_algorithm(graph, assignment)
         elif multi_max_cut==True:
           print('running multi_max_cut with worst_case=', str(worst_case)) 
