@@ -229,7 +229,7 @@ def run_capacity_restriction_algorithm(G_str):
     n_X = len(non_core_tuples)
     n_C = len(core_tuples)
 
-    # 2) Assign non_cores to agents
+    # 2) Get distances
     D = get_distances(reduced_graph, core_tuples, non_core_tuples, G_str)
     D_array = D.to_numpy()
 
@@ -243,10 +243,13 @@ def run_capacity_restriction_algorithm(G_str):
     i=0
     start = time.time()
     while not converged:
+        # 3) Solve assignment problem
         edges, costs, capacities, supplies, n_C, n_X = minimum_cost_flow_problem_graph_jm(n_X, n_C, D_array, size_min, size_max)
         labels = solve_min_cost_flow_graph(edges, costs, capacities, supplies, n_C, n_X)
             
         reduced_graph = add_agent_assignments(reduced_graph, labels, graph, agents, non_core_tuples, core_tuples)
+
+        # 4) Solve TSP for each agent
         solutions_dict={}
         for agent_ix in agents:
             subgraph_nodes = [ix for ix in list(reduced_graph.nodes) if reduced_graph.nodes[ix]['agent_assigned']==agent_ix]
@@ -259,16 +262,18 @@ def run_capacity_restriction_algorithm(G_str):
             solutions_dict[agent_ix]['total_cost'] = route_cost + subgraph_nodes_cost
 
         agent_ix_max_cost, agent_max_cost, agent_ix_min_cost, agent_min_cost = get_agent_ix_max_agent_ix_min_indices(solutions_dict)
-        # increase/decrease capacities accordingly
+
         if (agent_max_cost - agent_min_cost) < threshold:
             print('Threshold reached: \n agent_max_cost - agent_min_cost = ', agent_max_cost - agent_min_cost)
             converged = True
         print('iter='+str(i)+', max_difference = ', agent_max_cost - agent_min_cost)
+        if i > maxiter:
+            converged = True
+
         # rebalance
         size_min, size_max = rebalance(solutions_dict, size_min, size_max, agent_ix_max_cost, agent_ix_min_cost, reduced_graph)
         i += 1
-        if i > maxiter:
-            converged = True
+
     end = time.time()
     elapsed_time = end - start
     solutions_dict['elapsed_time'] = elapsed_time

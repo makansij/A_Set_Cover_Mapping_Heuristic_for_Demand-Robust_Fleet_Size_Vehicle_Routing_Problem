@@ -1059,15 +1059,6 @@ def get_worst_case_graph(reduced_graph, G_str):
         worst_case_weight_dict[nodes] = max(weight1, weight2)
     nx.set_edge_attributes(worst_case_graph, worst_case_weight_dict, name='weight')
 
-    ## set subgraph_weights for each node
-    #weights_dict = get_weight_dict(G_str)
-    #subgraph_weight_dict = {}
-    #for node in worst_case_graph.nodes:
-    #    subgraph_weight_dict[node] = 0
-    #    for edge in worst_case_graph.nodes[node]['ctgs_subgraph'].edges:
-    #      subgraph_weight_dict[node] += weights_dict[edge]
-    #nx.set_node_attributes(worst_case_graph, subgraph_weight_dict, name='subgraph_weight')
-
     return worst_case_graph
 
 def get_distances(reduced_graph, core_tuples, non_core_tuples, G_str):
@@ -1378,6 +1369,14 @@ def compute_subgraph_nodes_cost(subgraph):
     for node in list(subgraph.nodes):
         subgraph_nodes_cost += subgraph.nodes[node]['subgraph_weight']
     return subgraph_nodes_cost
+
+
+def solve_assignment_problem(core_tuples, non_core_tuples):
+    # weight of node i for agent j is sum of worst case distances to all current members
+    return labels
+
+
+
 
 if __name__ == "__main__":
     # stuff only to run when not called via 'import' here
