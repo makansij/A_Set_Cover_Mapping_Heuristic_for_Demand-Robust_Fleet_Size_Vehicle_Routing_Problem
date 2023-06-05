@@ -212,7 +212,7 @@ def run_tsp(subgraph_agent_j):
     return route, route_cost, subgraph_nodes_cost
 
 
-def run_capacity_restriction_algorithm(G_str):
+def run_capacity_restriction_algorithm(G_str, assignment=False):
     graph = eval('G_'+G_str)
     converged = False
     solutions_dict = {}
@@ -239,15 +239,24 @@ def run_capacity_restriction_algorithm(G_str):
     num_non_core_nodes = len(list(non_core_tuples))
     avg_num_nodes = num_non_core_nodes/graph.m
     size_min = np.round([num_non_core_nodes*0]*graph.m)
-    size_max = np.round([num_non_core_nodes*1.5]*graph.m)
+    # size_max = np.round([num_non_core_nodes*1.5]*graph.m)
+    size_max = np.round([num_non_core_nodes*1.5]*graph.m).astype('int32')
     i=0
     start = time.time()
     while not converged:
         # 3) Solve assignment problem
-        edges, costs, capacities, supplies, n_C, n_X = minimum_cost_flow_problem_graph_jm(n_X, n_C, D_array, size_min, size_max)
-        labels = solve_min_cost_flow_graph(edges, costs, capacities, supplies, n_C, n_X)
-            
-        reduced_graph = add_agent_assignments(reduced_graph, labels, graph, agents, non_core_tuples, core_tuples)
+        if assignment:
+            costs = D_array.transpose()
+            num_workers = np.shape(D)[1]
+            num_tasks = np.shape(D)[0]
+            task_sizes = [1]*num_tasks
+            x,solver = solve_assignment_problem(costs, num_workers, num_tasks, task_sizes, size_max)
+            reduced_graph = add_agent_assignments_assignment_problem(reduced_graph, solver, x, graph, agents, non_core_tuples, core_tuples)
+        else:
+            edges, costs, capacities, supplies, n_C, n_X = minimum_cost_flow_problem_graph_jm(n_X, n_C, D_array, size_min, size_max)
+            labels = solve_min_cost_flow_graph(edges, costs, capacities, supplies, n_C, n_X)
+                
+            reduced_graph = add_agent_assignments(reduced_graph, labels, graph, agents, non_core_tuples, core_tuples)
 
         # 4) Solve TSP for each agent
         solutions_dict={}
@@ -467,7 +476,8 @@ if __name__ == "__main__":
             pass
         if capacity_restriction==True:
           print('running capacity_restriction') 
-          solutions_dict = run_capacity_restriction_algorithm(graph)
+          assignment=True
+          solutions_dict = run_capacity_restriction_algorithm(graph, assignment)
         elif multi_max_cut==True:
           print('running multi_max_cut with worst_case=', str(worst_case)) 
           solutions_dict = multi_max_cut_algorithm(graph, worst_case)

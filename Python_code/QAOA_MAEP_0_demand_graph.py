@@ -34,6 +34,7 @@ import copy
 from ortools.linear_solver import pywraplp
 import pandas as pd
 from ortools.graph.python.min_cost_flow import SimpleMinCostFlow
+from ortools.sat.python import cp_model
 
 #### Set up circuit for agent subgraph
 def qc_full_graph(G_full):
@@ -1117,13 +1118,15 @@ def add_agent_assignments(reduced_graph, labels, graph, agents, non_core_tuples,
     return reduced_graph
     
 def add_agent_assignments_assignment_problem(reduced_graph, solver, x, graph, agents, non_core_tuples, core_tuples):
-    
+    num_workers = len(agents)
+    num_tasks = len(non_core_tuples)
+    # the column index is the core_node_index
     agent_assignments_dict = {}
-    for ix,worker in enumerate(num_workers):
-        for ix,task in enumerate(num_tasks):
+    for ix,worker in enumerate(range(num_workers)):
+        for ix,task in enumerate(range(num_tasks)):
             if solver.BooleanValue(x[worker, task]):
                 non_core_node = non_core_tuples[ix][0]
-                agent_assignments_dict[non_core_node] = agents[core_node_ix] 
+                agent_assignments_dict[non_core_node] = agents[worker] 
 
     for ix, core_node_tuple in enumerate(core_tuples):
         core_node = core_node_tuple[0]
@@ -1388,9 +1391,54 @@ def compute_subgraph_nodes_cost(subgraph):
     return subgraph_nodes_cost
 
 
-def solve_assignment_problem(core_tuples, non_core_tuples):
-    # weight of node i for agent j is sum of worst case distances to all current members
-    return labels
+def solve_assignment_problem(costs, num_workers, num_tasks, task_sizes, size_max):
+    # Model
+    model = cp_model.CpModel()
+
+    # Variables
+    x = {}
+    for worker in range(num_workers):
+        for task in range(num_tasks):
+            x[worker, task] = model.NewBoolVar(f'x[{worker},{task}]')
+
+    # Constraints
+    # Each worker is assigned to at most one task.
+    for worker in range(num_workers):
+        try:
+            model.Add(
+                sum(task_sizes[task] * x[worker, task]
+                    for task in range(num_tasks)) <= size_max[worker]) 
+        except:
+            import pdb
+            pdb.set_trace()
+
+    # Each task is assigned to exactly one worker.
+    for task in range(num_tasks):
+        model.AddExactlyOne(x[worker, task] for worker in range(num_workers))
+
+    # Objective
+    objective_terms = []
+    for worker in range(num_workers):
+        for task in range(num_tasks):
+            objective_terms.append(costs[worker][task] * x[worker, task])
+    model.Minimize(sum(objective_terms))
+
+    # Solve
+    solver = cp_model.CpSolver()
+    status = solver.Solve(model)
+
+    # Print solution
+    if status == cp_model.OPTIMAL or status == cp_model.FEASIBLE:
+        print(f'Total cost = {solver.ObjectiveValue()}\n')
+        for worker in range(num_workers):
+            for task in range(num_tasks):
+                if solver.BooleanValue(x[worker, task]):
+                    print(f'Worker {worker} assigned to task {task}.' +
+                          f' Cost = {costs[worker][task]}')
+    else:
+        print('No solution found.')
+    
+    return x, solver
 
 
 
