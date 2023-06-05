@@ -218,9 +218,9 @@ def run_capacity_restriction_algorithm(G_str, assignment=False):
     solutions_dict = {}
     agents = list(range(graph.m))
     #threshold = 30
-    maxiter = 8
+    maxiter = 30
     r = 0.25
-    c = 1
+    c = 2
     
     start_preproc_time = time.time()
     # 0) Get reduced graph of entire demand graph
@@ -254,6 +254,9 @@ def run_capacity_restriction_algorithm(G_str, assignment=False):
             x,solver = solve_assignment_problem(costs, num_workers, num_tasks, task_sizes, size_max)
             reduced_graph = add_agent_assignments_assignment_problem(reduced_graph, solver, x, graph, agents, non_core_tuples, core_tuples)
         else:
+            #if i==2:
+            #  import pdb
+            #  pdb.set_trace()
             edges, costs, capacities, supplies, n_C, n_X = minimum_cost_flow_problem_graph_jm(n_X, n_C, D_array, size_min, size_max)
             labels = solve_min_cost_flow_graph(edges, costs, capacities, supplies, n_C, n_X)
                 
@@ -277,6 +280,8 @@ def run_capacity_restriction_algorithm(G_str, assignment=False):
             print('Threshold reached: \n (agent_max_cost - agent_min_cost)/agent_max_cost = ', float(agent_max_cost - agent_min_cost)/float(agent_max_cost))
             converged = True
         print('iter='+str(i)+', max_difference = ', agent_max_cost - agent_min_cost)
+        print('and relative difference is : \n (agent_max_cost - agent_min_cost)/agent_max_cost = ', float(agent_max_cost - agent_min_cost)/float(agent_max_cost))
+        print('and max agent cost is : \n agent_max_cost', float(agent_max_cost))
         if i > maxiter:
             converged = True
 
@@ -476,7 +481,7 @@ if __name__ == "__main__":
         except:
             pass
         if capacity_restriction==True:
-          assignment=False
+          assignment=True
           print('running capacity_restriction with assignment=', assignment) 
           solutions_dict = run_capacity_restriction_algorithm(graph, assignment)
         elif multi_max_cut==True:
