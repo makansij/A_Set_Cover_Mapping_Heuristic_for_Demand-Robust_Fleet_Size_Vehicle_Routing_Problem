@@ -1116,6 +1116,23 @@ def add_agent_assignments(reduced_graph, labels, graph, agents, non_core_tuples,
     nx.set_node_attributes(reduced_graph, agent_assignments_dict, name='agent_assigned')
     return reduced_graph
     
+def add_agent_assignments_assignment_problem(reduced_graph, solver, x, graph, agents, non_core_tuples, core_tuples):
+    
+    agent_assignments_dict = {}
+    for ix,worker in enumerate(num_workers):
+        for ix,task in enumerate(num_tasks):
+            if solver.BooleanValue(x[worker, task]):
+                non_core_node = non_core_tuples[ix][0]
+                agent_assignments_dict[non_core_node] = agents[core_node_ix] 
+
+    for ix, core_node_tuple in enumerate(core_tuples):
+        core_node = core_node_tuple[0]
+        agent_assignments_dict[core_node] = agents[ix] 
+            
+    nx.set_node_attributes(reduced_graph, agent_assignments_dict, name='agent_assigned')
+    return reduced_graph
+    
+
 
 def solve_knapsack(reduced_graph, capacities, core_tuples, non_core_tuples, G_str):
     graph = eval('main_maep_demand_graph.G_'+G_str)
