@@ -240,8 +240,8 @@ def run_capacity_restriction_algorithm(G_str, assignment=False):
     # initially start the size_min and size_max somewhere near the (number of nodes)/(num agents)
     num_non_core_nodes = len(list(non_core_tuples))
     avg_num_nodes = num_non_core_nodes/graph.m
-    size_min = np.round([num_non_core_nodes*0]*graph.m)
-    size_max = np.round([num_non_core_nodes*1.5]*graph.m).astype('int32')
+    size_min = np.round([0]*graph.m)
+    size_max = np.round([num_non_core_nodes/2.0]*graph.m).astype('int32')
     i=0
     start = time.time()
     while not converged:
@@ -282,6 +282,7 @@ def run_capacity_restriction_algorithm(G_str, assignment=False):
         print('iter='+str(i)+', max_difference = ', agent_max_cost - agent_min_cost)
         print('and relative difference is : \n (agent_max_cost - agent_min_cost)/agent_max_cost = ', float(agent_max_cost - agent_min_cost)/float(agent_max_cost))
         print('and max agent cost is : \n agent_max_cost', float(agent_max_cost))
+        print('solutions dict is ', solutions_dict)
         if i > maxiter:
             converged = True
 
