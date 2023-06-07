@@ -222,6 +222,8 @@ def get_weight_dict(G_str):
       weights_dict = main_maep_demand_graph.G_100_2000_20.weights_dict 
     if G_str=='30_60_5':
       weights_dict = main_maep_demand_graph.G_30_60_5.weights_dict 
+    if G_str=='20_60_5':
+      weights_dict = main_maep_demand_graph.G_20_60_5.weights_dict 
     if G_str=='realistic':
       weights_dict = main_maep_demand_graph.G_realistic.weights_dict 
     if G_str=='cycle':

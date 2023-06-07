@@ -1373,30 +1373,39 @@ def rebalance(solutions_dict, size_min, size_max, agent_ix_max_cost, agent_ix_mi
     # get relative drifts
     relative_drifts = get_relative_drifts(agent_total_costs_dict, agents_cost_avg)
 
-    # sort the agents in agents_below reverse=True -> descending order
-    agents_below_sorted = {k: v for k, v in sorted(agents_below.items(), key=lambda item: item[1], reverse=False)}
-    agents_below_sorted_items_list = list(agents_below_sorted.items())
-
     for agent_above_tuple in agents_above.items():
         agent_ix = agent_above_tuple[0]
         relative_drift = relative_drifts[agent_ix]
-        size_max[agent_ix] -= c*(relative_drift)
+        # change by (curr_num_nodes - 1)*d
+        agent_subgraph_nodes = [ix for ix in list(reduced_graph.nodes) if reduced_graph.nodes[ix]['agent_assigned']==agent_ix]
+        curr_num_nodes = len(agent_subgraph_nodes)
+        size_max[agent_ix] = size_max[agent_ix] - c*(relative_drift)*(curr_num_nodes - 1)
         if size_max[agent_ix] < 0:
           size_max[agent_ix] = 0
 
-        if size_max[agent_ix] < size_min[agent_ix]:
-           size_min[agent_ix] = size_max[agent_ix]
+        #if size_max[agent_ix] < size_min[agent_ix]:
+        #   size_min[agent_ix] = size_max[agent_ix]
 
-    # Make sure sum of maxs >= num non-core-nodes, and if not, then increase size_max for least burdened agent
+    ## sort the agents in agents_below reverse=True -> descending order
+    agents_below_sorted = {k: v for k, v in sorted(agents_below.items(), key=lambda item: item[1], reverse=False)}
+    agents_below_sorted_items_list = list(agents_below_sorted.items())
+
+    ## Make sure sum of maxs >= num non-core-nodes, and if not, then increase size_max starting at least burdened agent
     num_non_core_tuples = len(list(reduced_graph.nodes))-len(size_min)
     if sum(size_max) < num_non_core_tuples:
-      ix = 0
-      while sum(size_max) < num_non_core_tuples:  
-        agent_ix = agents_below_sorted_items_list[ix][0]
-        relative_drift = relative_drifts[agent_ix]
-        size_max[agent_ix] += c*(relative_drift)
-        ix += 1
- 
+      n = 0
+      while sum(size_max) < num_non_core_tuples:
+        try:
+          ix = n%len(agents_below_sorted_items_list)
+          agent_ix = agents_below_sorted_items_list[ix][0]
+          agent_subgraph_nodes = [ix for ix in list(reduced_graph.nodes) if reduced_graph.nodes[ix]['agent_assigned']==agent_ix]
+          curr_num_nodes = len(agent_subgraph_nodes)
+          relative_drift = relative_drifts[agent_ix]
+          size_max[agent_ix] = size_max[agent_ix] + 1
+          n += 1
+        except:
+          import pdb
+          pdb.set_trace() 
     # sort the agents in agents_below.  reverse=False -> ascending order
     #agents_below_sorted = {k: v for k, v in sorted(agents_below.items(), key=lambda item: item[1], reverse=False)}
     #agents_below_sorted_items_list = list(agents_below_sorted.items())
@@ -1419,9 +1428,9 @@ def rebalance(solutions_dict, size_min, size_max, agent_ix_max_cost, agent_ix_mi
     print('size_min ', size_min)
     print('size_max ', size_max)
     # Check for infeasible size_min,size_max pairs, and set size_max=size_min if so 
-    #for agent_ix in range(len(size_min)):
-    #  if size_max[agent_ix] < size_min[agent_ix]:
-    #    size_max[agent_ix] = size_min[agent_ix]
+    for agent_ix in range(len(size_min)):
+      if size_max[agent_ix] < size_min[agent_ix]:
+        size_max[agent_ix] = size_min[agent_ix]
     return size_min, size_max
 
 def get_relative_drifts(agent_total_costs_dict, agents_cost_avg):
@@ -1527,6 +1536,8 @@ if __name__ == "__main__":
       G = G_100_2000_20
     if graph=='30_60_5':
       G = G_30_60_5
+    if graph=='20_60_5':
+      G = G_20_60_5
     if graph=='realistic':
       G = G_realistic
     if graph=='10_5_1_non_homo':

@@ -66,6 +66,8 @@ with open('G_100_2000_20.pickle', 'rb') as file:
 
 with open('G_30_60_5.pickle', 'rb') as file:
   G_30_60_5=cloudpickle.load(file)
+with open('G_20_60_5.pickle', 'rb') as file:
+  G_20_60_5=cloudpickle.load(file)
 
 ### graph test
 G_test = nx.DiGraph()
@@ -218,9 +220,9 @@ def run_capacity_restriction_algorithm(G_str, assignment=False):
     solutions_dict = {}
     agents = list(range(graph.m))
     #threshold = 30
-    maxiter = 30
-    r = 0.5
-    c = 2
+    maxiter = 8
+    r = 0.5 # This parameter depends on the distribution of costs of virtual arcs vs dist'b'n of costs of demand arcs. The more similar the distributions (e.g. the means), the closer to 1 this needs to be.
+    c = 1
     
     start_preproc_time = time.time()
     # 0) Get reduced graph of entire demand graph
@@ -244,6 +246,8 @@ def run_capacity_restriction_algorithm(G_str, assignment=False):
     size_max = np.round([num_non_core_nodes/2.0]*graph.m).astype('int32')
     i=0
     start = time.time()
+    best_solutions_dict = {}
+    min_max_agent_cost = np.inf
     while not converged:
         # 3) Solve assignment problem
         if assignment:
@@ -254,9 +258,6 @@ def run_capacity_restriction_algorithm(G_str, assignment=False):
             x,solver = solve_assignment_problem(costs, num_workers, num_tasks, task_sizes, size_max)
             reduced_graph = add_agent_assignments_assignment_problem(reduced_graph, solver, x, graph, agents, non_core_tuples, core_tuples)
         else:
-            #if i==2:
-            #  import pdb
-            #  pdb.set_trace()
             edges, costs, capacities, supplies, n_C, n_X = minimum_cost_flow_problem_graph_jm(n_X, n_C, D_array, size_min, size_max)
             labels = solve_min_cost_flow_graph(edges, costs, capacities, supplies, n_C, n_X)
                 
@@ -276,26 +277,31 @@ def run_capacity_restriction_algorithm(G_str, assignment=False):
 
         agent_ix_max_cost, agent_max_cost, agent_ix_min_cost, agent_min_cost = get_agent_ix_max_agent_ix_min_indices(solutions_dict)
 
-        if float(agent_max_cost - agent_min_cost)/float(agent_max_cost) <= r:
-            print('Threshold reached: \n (agent_max_cost - agent_min_cost)/agent_max_cost = ', float(agent_max_cost - agent_min_cost)/float(agent_max_cost))
-            converged = True
         print('iter='+str(i)+', max_difference = ', agent_max_cost - agent_min_cost)
         print('and relative difference is : \n (agent_max_cost - agent_min_cost)/agent_max_cost = ', float(agent_max_cost - agent_min_cost)/float(agent_max_cost))
         print('and max agent cost is : \n agent_max_cost', float(agent_max_cost))
         print('solutions dict is ', solutions_dict)
-        if i > maxiter:
-            converged = True
 
-        # rebalance
-        size_min, size_max = rebalance(solutions_dict, size_min, size_max, agent_ix_max_cost, agent_ix_min_cost, reduced_graph, c, r)
-        i += 1
+        if agent_max_cost < min_max_agent_cost:
+            best_solutions_dict = solutions_dict
+            min_max_agent_cost = agent_max_cost
+
+        if float(agent_max_cost - agent_min_cost)/float(agent_max_cost) <= r:
+            print('Threshold reached: \n (agent_max_cost - agent_min_cost)/agent_max_cost = ', float(agent_max_cost - agent_min_cost)/float(agent_max_cost))
+            converged = True
+        elif i > maxiter:
+            converged = True
+        else:
+            # rebalance
+            size_min, size_max = rebalance(solutions_dict, size_min, size_max, agent_ix_max_cost, agent_ix_min_cost, reduced_graph, c, r)
+            i += 1
 
     end = time.time()
     elapsed_time = end - start
-    solutions_dict['elapsed_time'] = elapsed_time
-    solutions_dict['elapsed_preproc_time'] = elapsed_preproc_time
+    best_solutions_dict['elapsed_time'] = elapsed_time
+    best_solutions_dict['elapsed_preproc_time'] = elapsed_preproc_time
 
-    return solutions_dict
+    return best_solutions_dict
 
 def create_solutions_dict(agent_route_costs):
     return agent_route_costs
@@ -425,6 +431,8 @@ if __name__ == "__main__":
       G = G_100_2000_20
     if graph=='30_60_5':
       G = G_30_60_5
+    if graph=='20_60_5':
+      G = G_20_60_5
     if graph=='realistic':
       G = G_realistic
     if graph=='cycle':
