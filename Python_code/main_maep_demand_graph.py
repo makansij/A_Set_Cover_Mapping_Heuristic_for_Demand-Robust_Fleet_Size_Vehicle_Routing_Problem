@@ -64,6 +64,9 @@ def read_weights_dict(graph):
 with open('G_100_2000_20.pickle', 'rb') as file:
   G_100_2000_20=cloudpickle.load(file)
 
+with open('G_200_2000_50.pickle', 'rb') as file:
+  G_200_2000_50=cloudpickle.load(file)
+
 with open('G_30_60_5.pickle', 'rb') as file:
   G_30_60_5=cloudpickle.load(file)
 with open('G_20_60_5.pickle', 'rb') as file:
@@ -429,6 +432,8 @@ if __name__ == "__main__":
     
     if graph=='100_2000_20':
       G = G_100_2000_20
+    if graph=='200_2000_50':
+      G = G_200_2000_50
     if graph=='30_60_5':
       G = G_30_60_5
     if graph=='20_60_5':
