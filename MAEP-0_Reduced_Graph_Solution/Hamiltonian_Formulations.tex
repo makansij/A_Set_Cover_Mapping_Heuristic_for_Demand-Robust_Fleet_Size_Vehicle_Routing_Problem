@@ -61,7 +61,7 @@ Notice:
 \end{itemize}
 \section{Main Results}
 The problem \ref{eq:maep_0} in its original form requires too many qubits to implement. There are thre common encodings that can be used:  binary encoding, vertex-based encoding, arc-based encoding.  All are quantum circuit resource intensive either in terms of number of gates, depth of circuit, or number of qubits. 
-\subsection{"Reduced Graph" Solution}
+\subsection{"Reduced Graph" Approach}
 An informal description of the procedure to solve \ref{eq:maep_0} using the  "Reduced Graph" approach is given first, and then a more formal algorithm is presented.
 \begin{itemize}
     \item Assign arcs from $E'$ to each agent by solving $\min\limits_{E'_j} \max\limits_{j=1....m} c(E'_j)$.  Notice this objective is different from $c(P_j)$ in equation \eqref{eq:maep_0}.  We use it as an approximation by only considering arcs in the demand graph. The assigned arcs for each agent form $G'_j$.\\
@@ -137,6 +137,13 @@ Each agent solves the following problem:
 & &  & \text{s.t.} \, \, P_{j, \text{red}} \cap V_{j, \text{red}} = V_{j, \text{red}}
 \end{alignat}
 \end{subequations}
+\subsection{"Capacity Restriction" Approach}
+This approach differs from the previous approach in primarily two ways:
+\begin{itemize}
+\item Contiguous subpaths are identified first, and are later assigned to agents.
+\item There is an outer loop which rebalances the allocation of contiguous subpaths to agents.
+\end{itemize}
+The routing of agents in the inner loop may still be run in parallel, similar to the
 \subsection{Quantum Resources Required}
 To justify why this classical pre-processing will not result in much lossin optimality in solving \ref{eq:maep_0}, we have the following lemmas. 
 \begin{asu} \label{asu:cost_structure}
@@ -160,9 +167,16 @@ Given 2 demand arcs, $e'_1=(u'_1, v'_1)$, $e'_2=(u'_2, v'_2)$, it is always lowe
 If an intermediate vertex $v$ were visited in going from $v'_1$ to $u'_2$, then because of assumption \ref{asu:cost_structure}, the cost will always be greater.
 \end{proof}
 \begin{lemma} \label{ctgs_subpaths}
-It is always without loss in optimality to maintain as large contiguous subpaths as possible.
+On average, it is always without loss in optimality to maintain as few as possible contiguous subpaths.
 \end{lemma}
 \begin{proof}
+We'll prove this for single agent case. Consider two cases, one with as few as possible contiguous subpaths, and another where one of the contiguous subpaths is divided into two smaller subtours of approximately equal cost.
+\\
+The total cost of the demand arcs for any candidate solution is $|V_{j,red}|\sum_{j=1}^{N_s} c(e'_j)$.
+The total cost of virtual arcs $\sum_{j=1}^{N_s} c(e'_j)$ 
+\\
+The total cost for any candidate solution is $|V_{j,red}|*(\bar{N_s}*\bar{c(e')})$
+Let $N=|V_{j,red}|$.
 \end{proof}
 
 \subsection{D-Wave Results}
