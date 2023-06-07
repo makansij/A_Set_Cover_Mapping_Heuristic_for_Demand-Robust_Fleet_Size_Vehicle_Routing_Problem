@@ -1376,22 +1376,23 @@ def rebalance(solutions_dict, size_min, size_max, agent_ix_max_cost, agent_ix_mi
     for agent_above_tuple in agents_above.items():
         agent_ix = agent_above_tuple[0]
         relative_drift = relative_drifts[agent_ix]
-        size_max[agent_ix] -= c*(relative_drift/float(r))
-        if size_max[agent_ix] <= size_min[agent_ix]:
-          size_max[agent_ix] += c*(relative_drift/float(r))
+        size_max[agent_ix] -= c*(relative_drift)
+        if size_max[agent_ix] < size_min[agent_ix]:
+          size_min[agent_ix] = size_max[agent_ix]
+          #size_max[agent_ix] += c*(relative_drift/float(r))
  
-    # sort the agents in agents_below
-    agents_below_sorted = {k: v for k, v in sorted(agents_below.items(), key=lambda item: item[1], reverse=True)}
-    agents_below_sorted_items_list = list(agents_below_sorted.items())
-    agents_below_sorted_items = agents_below_sorted_items_list[:len(agents_above)]
-    for agent_below_tuple in agents_below_sorted_items:
-      agent_ix = agent_below_tuple[0]
-      relative_drift = relative_drifts[agent_ix]
-      size_min[agent_ix] += c*(relative_drift/float(r))
-      num_non_core_tuples = len(list(reduced_graph.nodes))-len(size_min)
-      if sum(size_min) >= num_non_core_tuples:
-        size_min[agent_ix] -= c*(relative_drift/float(r))
-        break
+    # sort the agents in agents_below.  reverse=False -> ascending order
+    #agents_below_sorted = {k: v for k, v in sorted(agents_below.items(), key=lambda item: item[1], reverse=False)}
+    #agents_below_sorted_items_list = list(agents_below_sorted.items())
+    #agents_below_sorted_items = agents_below_sorted_items_list[:len(agents_above)]
+    #for agent_below_tuple in agents_below_sorted_items:
+    #  agent_ix = agent_below_tuple[0]
+    #  relative_drift = relative_drifts[agent_ix]
+    #  size_min[agent_ix] += c*(relative_drift)
+    #  num_non_core_tuples = len(list(reduced_graph.nodes))-len(size_min)
+    #  if sum(size_min) >= num_non_core_tuples:
+    #    size_min[agent_ix] -= c*(relative_drift/float(r))
+    #    break
          
     #max_agent_subgraph_nodes = [ix for ix in list(reduced_graph.nodes) if reduced_graph.nodes[ix]['agent_assigned']==agent_ix_max_cost]
     #max_agent_num_subgraph_nodes = len(max_agent_subgraph_nodes)
@@ -1417,9 +1418,6 @@ def get_relative_drifts(agent_total_costs_dict, agents_cost_avg):
         relative_drifts[agent_ix] = relative_drift 
     return relative_drifts
     
-
-
-
 
 def compute_subgraph_nodes_cost(subgraph):
     subgraph_nodes_cost=0

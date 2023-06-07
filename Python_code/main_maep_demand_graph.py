@@ -219,7 +219,7 @@ def run_capacity_restriction_algorithm(G_str, assignment=False):
     agents = list(range(graph.m))
     #threshold = 30
     maxiter = 30
-    r = 0.25
+    r = 0.5
     c = 2
     
     start_preproc_time = time.time()
@@ -481,7 +481,7 @@ if __name__ == "__main__":
         except:
             pass
         if capacity_restriction==True:
-          assignment=True
+          assignment=False
           print('running capacity_restriction with assignment=', assignment) 
           solutions_dict = run_capacity_restriction_algorithm(graph, assignment)
         elif multi_max_cut==True:
