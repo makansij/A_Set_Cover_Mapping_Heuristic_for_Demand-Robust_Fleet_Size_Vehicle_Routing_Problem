@@ -167,16 +167,16 @@ Given 2 demand arcs, $e'_1=(u'_1, v'_1)$, $e'_2=(u'_2, v'_2)$, it is always lowe
 If an intermediate vertex $v$ were visited in going from $v'_1$ to $u'_2$, then because of assumption \ref{asu:cost_structure}, the cost will always be greater.
 \end{proof}
 \begin{lemma} \label{ctgs_subpaths}
-On average, it is always without loss in optimality to maintain as few as possible contiguous subpaths.
+It is always without loss in optimality to maintain as few as possible contiguous subpaths.
 \end{lemma}
 \begin{proof}
-We'll prove this for single agent case. Consider two cases, one with as few as possible contiguous subpaths, and another where one of the contiguous subpaths is divided into two smaller subtours of approximately equal cost.
+Consider a single agent. Consider two cases, one with as few as possible contiguous subpaths, and another where one of the contiguous subpaths is divided into two smaller subtours of approximately equal cost, introducing an additional node in the reduced graph.
 \\
-The total cost of the demand arcs for any candidate solution is $|V_{j,red}|\sum_{j=1}^{N_s} c(e'_j)$.
-The total cost of virtual arcs $\sum_{j=1}^{N_s} c(e'_j)$ 
+Since the demand arcs all must be traversed for both cases, the objective function value for the two cases will only differ in the cost of virtual arcs.  The total cost of virtual arcs $\sum_{j=1}^{N_v} c(e_j)$.
 \\
-The total cost for any candidate solution is $|V_{j,red}|*(\bar{N_s}*\bar{c(e')})$
-Let $N=|V_{j,red}|$.
+%If the cost of virtual arcs are sampled from a distribution, then the total cost of virtual arcs $N_v *\bar{c(e')}$. 
+Introducing another node in the reduced graph will introduce one additional virtual arc.  Since $c(e)>c(e')$, then introducing an additional virtual arc will increase the total cost.
+%The total cost for any candidate solution is $|V_{j,red}|*(\bar{N_s}*\bar{c(e')})$
 \end{proof}
 
 \subsection{D-Wave Results}
