@@ -1536,8 +1536,12 @@ if __name__ == "__main__":
       G = G_200_2000_50
     if graph=='100_2000_20':
       G = G_100_2000_20
+    if graph=='100_2000_20_new':
+      G = G_100_2000_20_new
     if graph=='30_60_5':
       G = G_30_60_5
+    if graph=='30_60_5_new':
+      G = G_30_60_5_new
     if graph=='20_60_5':
       G = G_20_60_5
     if graph=='realistic':
