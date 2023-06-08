@@ -154,7 +154,7 @@ The routing of agents in the inner loop may still be run in parallel, similar to
 \State Find contiguous subpaths $P_k$
 \State Form the reduced graph $G_{j,\text{red}}$, as in the "Reduced Graph" approach.
 \State Identify $m$ contiguous subpaths with highest costs.  These become "cores" in the assignment step.
-\While neither $i \ge N$ nor $\frac{(c(P_{min}) - c(P_{max})}{c(P_{max})} < r$
+\While {neither $i \ge N$ nor $\frac{(c(P_{min}) - c(P_{max})}{c(P_{max})} < r$}
     \State Solve assignment problem to assign subpaths $P_k$ to cores, and assign one agent to each core (details below).
     \For {$j \in 1....m$}
         \State Solve shortest path visiting all contiguous subpaths assigned to agent $j$..
