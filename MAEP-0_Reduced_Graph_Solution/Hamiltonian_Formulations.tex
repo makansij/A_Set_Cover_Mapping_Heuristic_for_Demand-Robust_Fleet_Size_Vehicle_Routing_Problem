@@ -154,7 +154,7 @@ The routing of agents in the inner loop may still be run in parallel, similar to
 \State Find contiguous subpaths $P_k$
 \State Form the reduced graph $G_{j,\text{red}}$, as in the "Reduced Graph" approach.
 \State Identify $m$ contiguous subpaths with highest costs.  These become "cores" in the assignment step.
-\While {neither $i \ge N$ nor $\frac{(c(P_{min}) - c(P_{max})}{c(P_{max})} < r$}
+\While {neither $i \ge N$ nor $\frac{(c(P)_{min} - c(P)_{max}}{c(P)_{max}} < r$}
     \State Solve assignment problem to assign subpaths $P_k$ to cores, and assign one agent to each core (details below).
     \For {$j \in 1....m$}
         \State Solve shortest path visiting all contiguous subpaths assigned to agent $j$..
@@ -197,26 +197,21 @@ Since the demand arcs all must be traversed for both cases, the objective functi
 Introducing another node in the reduced graph will introduce one additional virtual arc.  Since $c(e)>c(e')$, then introducing an additional virtual arc will increase the total cost.
 %The total cost for any candidate solution is $|V_{j,red}|*(\bar{N_s}*\bar{c(e')})$
 \end{proof}
-\subsection{D-Wave Results}
-\tiny
-\begin{center}
-\begin{tabular}{||c c c c c ||} 
- \hline 
- Graph & Classical TTS & Classical Obj & Quantum TTS & Quantum Obj \\ [0.8ex]
- \hline\hline
- 1 & 00:00:22 & &  &\\ 
- \hline
- 2 & 00:00:40 & & &\\
- \hline
- 3 & 00:01:01  & & &\\
- \hline
- 5 & 00:02:53  & & & \\
- \hline
- 10 & 00:05:38  & & &\\
- \hline
- \hline
-\end{tabular}
-\end{center}
-\section{Classical algorithm}
-\subsection{Results-Classical}
-\section{Comparing results Classical and Quantum}
+\subsection{Results}
+When the sufficient conditions for Capacity Restriction to perform better are satisfied, then it performs better than the Reduced Graph approach.
+\begin{wrapfigure}[H]{R}{0.6\textwidth}
+\centering
+\vspace{0.2in}
+    \includegraphics[width =0.575\textwidth]{Figures/30_60_5_new_RG.png}
+\label{fig:30_60_5_new_RG}
+\end{wrapfigure}
+\vspace{0.2in}
+\begin{wrapfigure}[H]{R}{0.6\textwidth}
+\centering
+\vspace{0.2in}
+    \includegraphics[width =0.575\textwidth]{Figures/30_60_5_new_CR.png}
+\label{fig:30_60_5_new_CR}
+\end{wrapfigure}
+\vspace{0.2in}
+\clearpage
+\section{Next section}
