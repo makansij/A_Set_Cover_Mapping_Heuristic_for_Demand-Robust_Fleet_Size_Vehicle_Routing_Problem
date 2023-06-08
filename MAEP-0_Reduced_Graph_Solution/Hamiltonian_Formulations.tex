@@ -138,14 +138,33 @@ Each agent solves the following problem:
 \end{alignat}
 \end{subequations}
 \subsection{"Capacity Restriction" Approach}
-This approach differs from the previous approach in primarily two ways:
+This approach differs from the previous approach in primarily three ways:
 \begin{itemize}
 \item Contiguous subpaths are identified first, and are later assigned to agents.
+\item Assignment of subtours to agents is done by clustering subpaths together before assigning clusters to agents.
 \item There is an outer loop which rebalances the allocation of contiguous subpaths to agents.
 \end{itemize}
-The routing of agents in the inner loop may still be run in parallel, similar to the
+The routing of agents in the inner loop may still be run in parallel, similar to the "Reduced Graph" approach.
+\begin{algorithm}
+\caption{"Capacity Restriction" Algorithm}\label{alg:cr_algo}
+\begin{algorithmic}
+\State Set $N$ (max iterations)
+\State Set capacities for each of the agents $b_j$, the maximum number of contiguous subpaths to service.
+\State Set $r$ (ratio threshold, which depends on cost distribution of demand arcs and virtual arcs - details below).
+\State Find contiguous subpaths $P_k$
+\State Form the reduced graph $G_{j,\text{red}}$, as in the "Reduced Graph" approach.
+\State Identify $m$ contiguous subpaths with highest costs.  These become "cores" in the assignment step.
+\While neither $i \ge N$ nor $\frac{(c(P_{min}) - c(P_{max})}{c(P_{max})} < r$
+    \State Solve assignment problem to assign subpaths $P_k$ to cores, and assign one agent to each core (details below).
+    \For {$j \in 1....m$}
+        \State Solve shortest path visiting all contiguous subpaths assigned to agent $j$..
+    \EndFor
+    \State Rebalance the capacities of each of the agents, by reducing the capacity if an agent's cost is above average (details below).
+\EndWhile
+\end{algorithmic}
+\end{algorithm}
 \subsection{Quantum Resources Required}
-To justify why this classical pre-processing will not result in much lossin optimality in solving \ref{eq:maep_0}, we have the following lemmas. 
+To justify why this classical pre-processing is without loss in optimality in solving \ref{eq:maep_0}, we have the following lemmas. 
 \begin{asu} \label{asu:cost_structure}
   The cost of virtual arcs $c(e)$ have the following properties: 
 \begin{itemize}
@@ -178,7 +197,6 @@ Since the demand arcs all must be traversed for both cases, the objective functi
 Introducing another node in the reduced graph will introduce one additional virtual arc.  Since $c(e)>c(e')$, then introducing an additional virtual arc will increase the total cost.
 %The total cost for any candidate solution is $|V_{j,red}|*(\bar{N_s}*\bar{c(e')})$
 \end{proof}
-
 \subsection{D-Wave Results}
 \tiny
 \begin{center}
