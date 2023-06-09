@@ -30,7 +30,8 @@ Notation and Terminology:
     \item edge $e \in E\setminus E'$ = "virtual arc"
     \item cost $c(e)$ of virtual arc $e$
     \item cost $c(e')$ of demand arc $e'$
-
+    \item $y_j$, capacity of agent $j$ 
+    \item $v_{k}$, subtour $k$ in reduced graph (same as vertex $k$ in reduced graph).
 \end{itemize}
 Inputs:
 \begin{itemize}
@@ -90,7 +91,7 @@ We transform the original problem \ref{eq:maep_0} into solving a series of small
 \end{algorithmic}
 \end{algorithm}
 We'll analyze the complexity of the pre-processing, and the quantum resources required to implement solving the reduced graph subproblem for each agent. 
-\subsection{Classical Pre-processing Required}
+\subsubsection{"Reduced Graph" Approach - Classical Pre-processing}
 There are two parts to the classical pre-processing:
 \begin{enumerate}
 \item Partition demand arcs into approximately equal total cost.
@@ -149,11 +150,11 @@ The routing of agents in the inner loop may still be run in parallel, similar to
 \caption{"Capacity Restriction" Algorithm}\label{alg:cr_algo}
 \begin{algorithmic}
 \State Set $N$ (max iterations)
-\State Set capacities for each of the agents $b_j$, the maximum number of contiguous subpaths to service.
+\State Set capacities for each of the agents $y_j$, the maximum number of contiguous subpaths to service.
 \State Set $r$ (ratio threshold, which depends on cost distribution of demand arcs and virtual arcs - details below).
 \State Find contiguous subpaths $P_k$
 \State Form the reduced graph $G_{j,\text{red}}$, as in the "Reduced Graph" approach.
-\State Identify $m$ contiguous subpaths with highest costs.  These become "cores" in the assignment step.
+\State Identify $m$ contiguous subpaths with highest costs.  These become "cores" in the assignment step.  One core per agent, assigned arbitrarily.
 \While {neither $i \ge N$ nor $\frac{(c(P)_{min} - c(P)_{max}}{c(P)_{max}} < r$}
     \State Solve assignment problem to assign subpaths $P_k$ to cores, and assign one agent to each core (details below).
     \For {$j \in 1....m$}
@@ -163,41 +164,85 @@ The routing of agents in the inner loop may still be run in parallel, similar to
 \EndWhile
 \end{algorithmic}
 \end{algorithm}
-\subsection{Quantum Resources Required}
-To justify why this classical pre-processing is without loss in optimality in solving \ref{eq:maep_0}, we have the following lemmas. 
-\begin{asu} \label{asu:cost_structure}
-  The cost of virtual arcs $c(e)$ have the following properties: 
+The sub-problem of assigning subpaths $v_{k}$ to cores/agents is equivalent to solving min cost flow:
 \begin{itemize}
+\item The capacities $y_j$ are the maximum number of subpaths that can be assigned to agent $j$
+\item The cost of flow from a subpath $v_{k}$ to core subpath $v^{*}_j$ is the maximum of the distance in both directions: from subpath $v_{k}$ to core $v^{*}_j$, and vice versa.
+\item Objective function is to minimize the sum of costs while not exceeding capacities.
+\end{itemize}
+\subsubsection{Rebalancing}
+Now we describe the rebalancing procedure:
+\begin{itemize}
+\item TO BE COMPLETED
+\end{itemize}
+\subsection{"Capacity Restriction" Approach - Classical Pre-processing}
+\section{Analysis}
+For our analysis we have the following practical assumptions. 
+\begin{asu} \label{asu:cost_structure}
+The cost of virtual arcs $c(e)$ have the following properties: 
+\begin{enumerate}
 \item The cost of each virtual arc is much higher than the cost of any demand arc: 
 $$c(e) > c(e'), \,\, \forall e' \in E', \forall e\in E$$
 \item The cost of virtual arcs obey the triangle inequality:
-$$c(v_i, v_k) \le c(v_i, v_j) + c(v_j, v_k), \,\, \forall v_i, v_j, v_k \in V $$
-\end{itemize}
+$$c(v_i, v_k) \le c(v_i, v_j) + c(v_j, v_k), \,\, \forall v_i, v_j, v_k \in V $$ \label{triangle}
+\end{enumerate}
 \end{asu}
-The resources required for each agent are those required to find the shortest path visiting all vertices in the reduced graph, with arbitrary starting and ending vertices. Let $K$ be the number of contiguous paths.
-
-\begin{itemize}
-\item Number of qubits = $K^2$
-\end{itemize}
+\subsection{Single-Agent}
+\begin{lemma} \label{ctgs_subpaths}
+For single agent, on average it is always without loss in optimality to maintain as few as possible contiguous subpaths, if costs of all virtual arcs are drawn from the same distribution.
+\end{lemma}
+\begin{proof}
+Consider two cases, one with as few as possible contiguous subpaths, and another where one of the contiguous subpaths is divided into two smaller subtours of approximately equal cost, introducing an additional node in the reduced graph.
+%\\
+Since the demand arcs all must be traversed for both cases, the objective function value for the two cases will only differ in the cost of virtual arcs.  The total cost of virtual arcs $\sum_{j=1}^{N_v} c(e_j)$, which on average will be higher if there are more virtual arcs, where $N_v$ is number of virtual arcs.
+%\\
+%Introducing another node in the reduced graph will introduce one additional virtual arc.  Since $c(e)>c(e')$, then introducing an additional virtual arc will increase the total cost.
+\end{proof}
 \begin{lemma} \label{direct}
 Given 2 demand arcs, $e'_1=(u'_1, v'_1)$, $e'_2=(u'_2, v'_2)$, it is always lower cost to go directly from end of one demand arc to start of another demand arc, without any intermediate vertices.
 \end{lemma}
 \begin{proof}
-If an intermediate vertex $v$ were visited in going from $v'_1$ to $u'_2$, then because of assumption \ref{asu:cost_structure}, the cost will always be greater.
+If an intermediate vertex $v$ were visited in going from $v'_1$ to $u'_2$, then because of assumption \ref{asu:cost_structure}, part \ref{triangle}, the cost will always be greater.
 \end{proof}
-\begin{lemma} \label{ctgs_subpaths}
-It is always without loss in optimality to maintain as few as possible contiguous subpaths.
+\subsection{"Reduced Graph" vs "Capacity Restriction"}
+The main points in this section are:
+\begin{enumerate}
+\item If the contiguous subpaths are the same for both CR and RG, then CR will outperform RG, under minimal assumptions. (This is not always the case since identifying contiguous subpaths is non-deterministic).\label{same_ctgs_paths} 
+\item RG will outperform CR if there exists a contiguous subpath $v_{k}$ (vertex in the reduced graph) whose cost is higher than the cost of the path of any agent in the optimal solution to the reduced graph with $v_{k}$ removed. \label{rg_outperform}
+\item Under sufficient conditions on the cost of the virtual arcs, CR outperforms RG. 
+\end{enumerate}
+\begin{lemma} \label{suff_cond}
+If the average cost of the virtual arcs is large enough, then observation \ref{rg_outperform} above will not happen.
 \end{lemma}
 \begin{proof}
-Consider a single agent. Consider two cases, one with as few as possible contiguous subpaths, and another where one of the contiguous subpaths is divided into two smaller subtours of approximately equal cost, introducing an additional node in the reduced graph.
-\\
-Since the demand arcs all must be traversed for both cases, the objective function value for the two cases will only differ in the cost of virtual arcs.  The total cost of virtual arcs $\sum_{j=1}^{N_v} c(e_j)$.
-\\
-%If the cost of virtual arcs are sampled from a distribution, then the total cost of virtual arcs $N_v *\bar{c(e')}$. 
-Introducing another node in the reduced graph will introduce one additional virtual arc.  Since $c(e)>c(e')$, then introducing an additional virtual arc will increase the total cost.
-%The total cost for any candidate solution is $|V_{j,red}|*(\bar{N_s}*\bar{c(e')})$
+The general idea is:
+\begin{itemize}
+\item If we isolate $v_{k}$ and it gets assigned to an agent, notice that this agent will not traverse any virtual arcs, so its cost will only be the cost of the vertex in the reduced graph: $c(v_{k})$.
+\item We can prevent the sufficient conditions in \ref{rg_outperform} by increasing the costs of the virtual arcs.
+\end{itemize}
 \end{proof}
-\subsection{Results}
+\begin{lemma} \label{suff_cond}
+Under the assumptions:
+\begin{itemize}
+\item The optimal solution has approximately equal costs for all agents
+\item The  cost for a virtual arc is sampled from distribution: $c(e) \sim U[a,b] $ with mean value $\bar{c}(e)$.
+\item The costs of the contiguous subpaths are sampled from distribution: $c(v_{k}) \sim U[a_k, b_k]$.
+\item The total number of contiguous subpaths is $N$.
+\end{itemize}
+ if the average cost for a virtual arc is 
+  \begin{equation}\label{eqn:avg_cost}
+    \bar{c}(e) > \bar{c}(v_k)*\left[ \frac{m-1-N}{N} \right]
+  \end{equation}
+  \eqref{eqn:avg_cost}
+\end{lemma}
+\begin{proof}
+The proof sketch is:
+\begin{itemize}
+\item To prevent \ref{rg_outperform}, we need to ensure that on average, if we divide any contiguous subpath $v_k$ into $m$ parts of approximately equal cost, and reassign them to all agents, then the average cost of the virtual arc to connect them with $m$ subpaths must satisfy the inequality \eqref{eqn:avg_cost} above.
+\item We can prevent the sufficient conditions in \ref{rg_outperform} by increasing the costs of the virtual arcs.
+\end{itemize}
+\end{proof}
+\section{Simulation Results}
 When the sufficient conditions for Capacity Restriction to perform better are satisfied, then it performs better than the Reduced Graph approach.
 \begin{wrapfigure}[H]{R}{0.6\textwidth}
 \centering
@@ -213,7 +258,6 @@ When the sufficient conditions for Capacity Restriction to perform better are sa
 \label{fig:30_60_5_new_CR}
 \end{wrapfigure}
 \vspace{0.2in}
-And similarly for a larger network:
 \begin{wrapfigure}[H]{R}{0.6\textwidth}
 \centering
 \vspace{0.2in}
