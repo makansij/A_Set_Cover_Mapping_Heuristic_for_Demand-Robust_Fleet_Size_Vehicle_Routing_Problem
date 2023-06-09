@@ -33,6 +33,8 @@ Notation and Terminology:
     \item $y_j$, capacity of agent $j$ 
     \item $v_{k}$, subtour $k$ in reduced graph (same as vertex $k$ in reduced graph).
     \item $v^{*}_{j}$, core subgraph assigned to agent $j$
+    \item $d_j$, node deviation for agent $j$
+    \item $N$, number of contiguous subpaths.
 \end{itemize}
 Inputs:
 \begin{itemize}
@@ -174,7 +176,9 @@ The sub-problem of assigning subpaths $v_{k}$ to cores/agents is equivalent to s
 \subsubsection{Rebalancing}
 Now we describe the rebalancing procedure:
 \begin{itemize}
-\item TO BE COMPLETED
+\item For each agent, compute the "cost deviation" $d_j=\frac{c(P_j) - \bar{c}(P)}{\bar{c}(P)}$ where $\bar{c}(P)$ is the average cost of all of the agents.
+\item For agents whose cost is above average, decrease their capacities $y_j$ by $c*d_j$, where $c$ is an algorithm parameter, starting with the agent with highest cost.
+\item If too much total capacity was decreased, then the assignment problem will become infeasible: $\sum_{j=1}^{m} y_j < N$. In this case sort agents with negative cost deviations (below the average) in ascending order, and add one to each of their capacities until the sum of capacities $\sum_{j=1}^{m} y_j = N$.
 \end{itemize}
 \subsection{"Capacity Restriction" Approach - Classical Pre-processing}
 \section{Analysis}
@@ -213,9 +217,18 @@ The main observations in this section are:
 \item Under sufficient conditions on the cost of the virtual arcs, CR outperforms RG.
 \end{enumerate}
 \begin{lemma} \label{cr_outperform}
-If contiguous subpaths are the same, then CR outperforms RG.
+If contiguous subpaths are the same, assuming the right choice of algorithmic parameters,$c$, and threshold $r$, and assuming the TSP subproblem always finds the best solution, then CR outperforms RG.
 \end{lemma}
 \begin{proof}
+There are two cases:
+\begin{enumerate}
+  \item Assignments of subtours to agents are same as RG.  In which case TSP will identify the best solution and RG and CR will find the same solution.
+  \item Assignments of subtours to agents are different.
+\end{enumerate}
+If assignment is different between RG and CR then for CR there are 2 cases. Either:
+\begin{itemize}
+  \item Capacity would have been exceeded by assigning them the way RG assigns them. In which case if they were assigned the way that RG has them, then it would have had a higher maximum agent cost in the previous iteration.  So, the cost in the current iteration would be lower.
+  \item Worst case distance is lower for other, different subtours, and the assigment step assigns them differently. Because the worst case distance is lower, then obviously the cost in the opposite direction is smaller, and hence smaller than that for RG, so TSP would find this smaller cost, and hence CR would outperform RG.
 \end{itemize}
 \end{proof}
 \begin{lemma} \label{suff_cond}
@@ -224,31 +237,20 @@ If the average cost of the virtual arcs is large enough, then on average \ref{rg
 \begin{proof}
 The general idea is:
 \begin{itemize}
-\item Consider a demand graph with the maximum number of contiguous paths is $N=m+1$, with $c(v_N) > c(v_k) \forall k=1....m$, and $c(v_k)$. If $c(v_N)$ did not exist and they were all equal costs Then because of \label{cr_outperform}, CR would perform better.  
-\item Without loss of generality, assume that CR finds all $N$ contiguous subpaths. Since CR first finds cores by largest contiguous subpath cost, then $c(v_N)$ becomes a core. 
+\item Given an arbitrary demand graph with the maximum number of contiguous paths is $N=m+1$, with $c(v_N) > c(v_k) \,\, \forall k=1....m$, and $c(v_k)$. If they were all equal costs then because of Lemma \ref{cr_outperform}, CR would perform better.  
+\item Without loss of generality, assume that CR finds all $N$ contiguous subpaths. If it did not, then the assignment step will group subpaths in $v_N$ together to eventually form $v_N$.  Since CR first finds cores by largest contiguous subpath cost, then $c(v_N)$ becomes a core and gets assigned to one agent.
 \item Since RG finds contiguous subpaths by first distributing them such that equal cost of demand arcs amongst agents, then RG will divide $c(v_N)$ so that the cost is balanced amongst all $m$ agents.  This will introduce at least one virtual arc $\bar{c}(e)$.  The greater the gap between $c(v_N)$ and the largest agent's assigned contiguous subpaths, then the more virtual arcs  will be introduced, incurring more cost on average.
 \end{itemize}
-\end{proof}
-\begin{lemma} \label{suff_cond}
-Under the assumptions:
-\begin{itemize}
-\item The optimal solution has approximately equal costs for all agents
-\item The  cost for a virtual arc is sampled from distribution: $c(e) \sim U[a,b] $ with mean value $\bar{c}(e)$.
-\item The costs of the contiguous subpaths are sampled from distribution: $c(v_{k}) \sim U[a_k, b_k]$.
-\item The total number of contiguous subpaths is $N$.
-\end{itemize}
- if the average cost for a virtual arc is 
-  \begin{equation}\label{eqn:avg_cost}
-    \bar{c}(e) > \bar{c}(v_k)*\left[ \frac{m-1-N}{N} \right]
-  \end{equation}
-  \eqref{eqn:avg_cost}
-\end{lemma}
-\begin{proof}
-The proof sketch is:
-\begin{itemize}
-\item To prevent \ref{rg_outperform}, we need to ensure that on average, if we divide any contiguous subpath $v_k$ into $m$ parts of approximately equal cost, and reassign them to all agents, then the average cost of the virtual arc to connect them with $m$ subpaths must satisfy the inequality \eqref{eqn:avg_cost} above.
-\item We can prevent the sufficient conditions in \ref{rg_outperform} by increasing the costs of the virtual arcs.
-\end{itemize}
+The figure below illustrates two scenarios, one where RG outperforms CR, and another when the $\bar{c}(e)$ is increased and CR outperforms RG \ref{fig:suff_cond_example}
+:
+\begin{wrapfigure}[H]{R}{0.6\textwidth}
+\centering
+\vspace{0.2in}
+    \includegraphics[width =0.875\textwidth]{Figures/suff_cond_example.jpeg}
+\label{fig:suff_cond_example}
+\end{wrapfigure}
+\clearpage
+\vspace{0.2in}
 \end{proof}
 \section{Simulation Results}
 When the sufficient conditions for Capacity Restriction to perform better are satisfied, then it performs better than the Reduced Graph approach.
