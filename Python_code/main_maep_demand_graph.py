@@ -197,7 +197,7 @@ G_4_6_2.add_edges_from([(0,1),(1,2),(2,3),(3,0),(0,2),(2,0)])
 G_4_6_2.origin_destination_tuples=[(0,0),(0,0)]
 G_4_6_2.m = 2
 
-def run_tsp(subgraph_agent_j):
+def run_tsp(subgraph_agent_j, classical=True):
     if len(subgraph_agent_j.nodes) <= 2:
       agent_solutions_dict = get_trivial_solution(subgraph_agent_j)
       route = agent_solutions_dict['route']
@@ -215,7 +215,10 @@ def run_tsp(subgraph_agent_j):
       sampler = DWaveSolvers.get_solver(solver_type)
   
       # solve 
-      route = dwave_networkx.traveling_salesperson(G, sampler=sampler, start=None)
+      if classical:
+        route = solve_tsp(G)
+      else:
+        route = dwave_networkx.traveling_salesperson(G, sampler=sampler, start=None)
       path = results_analysis_demand_graph.get_path_from_perm(route)
       # get cost of the route in subgraph_agent_j
       route_cost = results_analysis_demand_graph.get_path_cost(subgraph_agent_j, path)
@@ -243,7 +246,7 @@ def run_capacity_restriction_algorithm(G_str, assignment=False):
     n_X = len(non_core_tuples)
     n_C = len(core_tuples)
 
-    # 2) Get distances
+    # 2) Get worst case distances to each core
     D = get_distances(reduced_graph, core_tuples, non_core_tuples, G_str)
     D_array = D.to_numpy()
 

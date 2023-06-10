@@ -1500,6 +1500,10 @@ def solve_assignment_problem(costs, num_workers, num_tasks, task_sizes, size_max
     return x, solver
 
 
+#def solve_tsp(G):
+
+
+
 
 
 if __name__ == "__main__":
