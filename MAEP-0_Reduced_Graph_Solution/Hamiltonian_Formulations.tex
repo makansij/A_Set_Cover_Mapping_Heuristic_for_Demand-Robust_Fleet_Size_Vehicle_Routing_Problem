@@ -167,20 +167,21 @@ The routing of agents in the inner loop may still be run in parallel, similar to
 \EndWhile
 \end{algorithmic}
 \end{algorithm}
+\clearpage
+\subsubsection{Assignment sub-problem}
 The sub-problem of assigning subpaths $v_{k}$ to cores/agents is equivalent to solving min cost flow:
 \begin{itemize}
 \item The capacities $y_j$ are the maximum number of subpaths that can be assigned to agent $j$
-\item The cost of flow from a subpath $v_{k}$ to core subpath $v^{*}_j$ is the maximum of the distance in both directions: from subpath $v_{k}$ to core $v^{*}_j$, and vice versa.
+\item The cost of flow from a subpath $v_{k}$ to core subpath $v^{*}_j$ is the maximum of the distance in both directions (i.e. the "worst-case distance"): from subpath $v_{k}$ to core $v^{*}_j$, and vice versa.
 \item Objective function is to minimize the sum of costs while not exceeding capacities.
 \end{itemize}
-\subsubsection{Rebalancing}
+\subsubsection{Rebalancing sub-problem}
 Now we describe the rebalancing procedure:
 \begin{itemize}
 \item For each agent, compute the "cost deviation" $d_j=\frac{c(P_j) - \bar{c}(P)}{\bar{c}(P)}$ where $\bar{c}(P)$ is the average cost of all of the agents.
 \item For agents whose cost is above average, decrease their capacities $y_j$ by $c*d_j$, where $c$ is an algorithm parameter, starting with the agent with highest cost.
 \item If too much total capacity was decreased, then the assignment problem will become infeasible: $\sum_{j=1}^{m} y_j < N$. In this case sort agents with negative cost deviations (below the average) in ascending order, and add one to each of their capacities until the sum of capacities $\sum_{j=1}^{m} y_j = N$.
 \end{itemize}
-\subsection{"Capacity Restriction" Approach - Classical Pre-processing}
 \section{Analysis}
 For our analysis we have the following practical assumptions. 
 \begin{asu} \label{asu:cost_structure}
@@ -231,6 +232,7 @@ If assignment is different between RG and CR then for CR there are 2 cases. Eith
   \item Worst case distance is lower for other, different subtours, and the assigment step assigns them differently. Because the worst case distance is lower, then obviously the cost in the opposite direction is smaller, and hence smaller than that for RG, so TSP would find this smaller cost, and hence CR would outperform RG.
 \end{itemize}
 \end{proof}
+\clearpage
 \begin{lemma} \label{suff_cond}
 If the average cost of the virtual arcs is large enough, then on average \ref{rg_outperform} won't happen.
 \end{lemma}
