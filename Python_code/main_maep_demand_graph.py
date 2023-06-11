@@ -417,10 +417,10 @@ if __name__ == "__main__":
     parser.add_argument('--alpha', type=float, default=1.0, help='alpha ')
     parser.add_argument('--xy_mixer', action=argparse.BooleanOptionalAction)
     parser.add_argument('--dwave', action=argparse.BooleanOptionalAction)
-    parser.add_argument('--capacity_restriction', action=argparse.BooleanOptionalAction)
-    parser.add_argument('--multi_max_cut', action=argparse.BooleanOptionalAction)
-    parser.add_argument('--worst_case', action=argparse.BooleanOptionalAction)
-    parser.add_argument('--assignment', action=argparse.BooleanOptionalAction)
+    parser.add_argument('--capacity_restriction', default=False, action=argparse.BooleanOptionalAction)
+    parser.add_argument('--multi_max_cut', default=False, action=argparse.BooleanOptionalAction)
+    parser.add_argument('--worst_case', default=False, action=argparse.BooleanOptionalAction)
+    parser.add_argument('--assignment', default=False, action=argparse.BooleanOptionalAction)
    
     args = parser.parse_args()
     warm_start = args.warm_start
@@ -511,7 +511,6 @@ if __name__ == "__main__":
         except:
             pass
         if capacity_restriction==True:
-          assignment=True
           print('running capacity_restriction with assignment=', assignment) 
           solutions_dict = run_capacity_restriction_algorithm(graph, assignment)
         elif multi_max_cut==True:
@@ -572,17 +571,8 @@ if __name__ == "__main__":
         print(solutions_dict)
         network_name=str(graph)
         directory = 'demand_graph_'+network_name+'/'
-
-        if not any([capacity_restriction, multi_max_cut, worst_case]):
-            with open(directory+'solutions_dict.pickle', 'wb') as file_:
-                cloudpickle.dump(solutions_dict, file_)
-        else:
-          if assignment:
-              with open(directory+'solutions_dict_capacity_restriction='+str(capacity_restriction)+'_multi_max_cut='+str(multi_max_cut)+'_worst_case='+str(worst_case)+'_assignment='+str(assignment)+'.pickle', 'wb') as file_:
-                  cloudpickle.dump(solutions_dict, file_)
-          else:
-              with open(directory+'solutions_dict_capacity_restriction='+str(capacity_restriction)+'_multi_max_cut='+str(multi_max_cut)+'_worst_case='+str(worst_case)+'.pickle', 'wb') as file_:
-                  cloudpickle.dump(solutions_dict, file_)
+        with open(directory+'solutions_dict_capacity_restriction='+str(capacity_restriction)+'_multi_max_cut='+str(multi_max_cut)+'_worst_case='+str(worst_case)+'_assignment='+str(assignment)+'.pickle', 'wb') as file_:
+          cloudpickle.dump(solutions_dict, file_)
 
     else:
         for j in range(G.m):

@@ -264,17 +264,8 @@ def get_graph(G_str):
 def get_solutions_dict(G_str, capacity_restriction, multi_max_cut, worst_case, assignment):
     graph=get_graph(G_str)
     directory = 'demand_graph_'+G_str+'/'
-    if not any([capacity_restriction, multi_max_cut, worst_case, assignment]):
-        with open(directory+'solutions_dict.pickle', 'rb') as file_:
-            solutions_dict=cloudpickle.load(file_)
-    else:
-        if assignment:
-          with open(directory+'solutions_dict_capacity_restriction='+str(capacity_restriction)+'_multi_max_cut='+str(multi_max_cut)+'_worst_case='+str(worst_case)+'_assignment='+str(assignment)+'.pickle', 'rb') as file_:
-              solutions_dict=cloudpickle.load(file_)
-        else:
-          with open(directory+'solutions_dict_capacity_restriction='+str(capacity_restriction)+'_multi_max_cut='+str(multi_max_cut)+'_worst_case='+str(worst_case)+'.pickle', 'rb') as file_:
-              solutions_dict=cloudpickle.load(file_)
-
+    with open(directory+'solutions_dict_capacity_restriction='+str(capacity_restriction)+'_multi_max_cut='+str(multi_max_cut)+'_worst_case='+str(worst_case)+'_assignment='+str(assignment)+'.pickle', 'rb') as file_:
+      solutions_dict=cloudpickle.load(file_)
     return solutions_dict
 
 def get_subgraph(G_str, agent_ix):
