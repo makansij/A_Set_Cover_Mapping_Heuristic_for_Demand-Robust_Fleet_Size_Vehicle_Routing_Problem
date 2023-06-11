@@ -1372,7 +1372,7 @@ def get_agent_ix_max_agent_ix_min_indices(solutions_dict):
     return agent_ix_max_cost, agent_max_cost, agent_ix_min_cost, agent_min_cost
 
 
-def rebalance(solutions_dict, size_min, size_max, agent_ix_max_cost, agent_ix_min_cost, reduced_graph, c, r):
+def rebalance(solutions_dict, size_min, size_max, agent_ix_max_cost, agent_ix_min_cost, reduced_graph, c, r, assignment):
     agent_total_costs = [solutions_dict[ix]['total_cost'] for ix in solutions_dict.keys()]
     agent_indices = [ix for ix in solutions_dict.keys()]
     agent_total_costs_dict = dict(zip(agent_indices, agent_total_costs))
@@ -1402,14 +1402,14 @@ def rebalance(solutions_dict, size_min, size_max, agent_ix_max_cost, agent_ix_mi
 
     ## Make sure sum of maxs >= num non-core-nodes, and if not, then increase size_max starting at least burdened agent
     if assignment:
-        upper_limit = get_total_weight_of_non_core_subgraphs(reduced_graph)
+        lower_limit = get_total_weight_of_non_core_subgraphs(reduced_graph)
     else:
-        upper_limit= len(list(reduced_graph.nodes))-len(size_min)
+        lower_limit= len(list(reduced_graph.nodes))-len(size_min)
         
-    if sum(size_max) < upper_limit:
+    if sum(size_max) < lower_limit:
       n = 0
-      residual =  upper_limit - sum(size_max)
-      while sum(size_max) < upper_limit:
+      residual =  lower_limit - sum(size_max)
+      while sum(size_max) < lower_limit:
           ix = n%len(agents_below_sorted_items_list)
           agent_ix = agents_below_sorted_items_list[ix][0]
           # agent_subgraph_nodes = [ix for ix in list(reduced_graph.nodes) if reduced_graph.nodes[ix]['agent_assigned']==agent_ix]

@@ -233,10 +233,9 @@ def run_capacity_restriction_algorithm(G_str, assignment=False):
     solutions_dict = {}
     agents = list(range(graph.m))
     #threshold = 30
-    maxiter = 8
-    r = 0.5 # This parameter depends on the distribution of costs of virtual arcs vs dist'b'n of costs of demand arcs. The more similar the distributions (e.g. the means), the closer to 1 this needs to be.
-    c = 1
-    
+    maxiter = 30
+    r = 0.2 # This parameter depends on the distribution of costs of virtual arcs vs dist'b'n of costs of demand arcs. The more similar the distributions (e.g. the means), the closer to 1 this needs to be.
+    c = 10
     start_preproc_time = time.time()
     # 0) Get reduced graph of entire demand graph
     reduced_graph = QAOA_MAEP_0_demand_graph.get_reduced_graph(G_str)
@@ -256,7 +255,11 @@ def run_capacity_restriction_algorithm(G_str, assignment=False):
     num_non_core_nodes = len(list(non_core_tuples))
     avg_num_nodes = num_non_core_nodes/graph.m
     size_min = np.round([0]*graph.m)
-    size_max = np.round([num_non_core_nodes/2.0]*graph.m).astype('int32')
+    if assignment:
+      lower_limit = get_total_weight_of_non_core_subgraphs(reduced_graph)
+      size_max = np.round([float(lower_limit)/5]*graph.m).astype('int32')
+    else:
+      size_max = np.round([num_non_core_nodes/2.0]*graph.m).astype('int32')
     i=0
     start = time.time()
     best_solutions_dict = {}
@@ -306,7 +309,7 @@ def run_capacity_restriction_algorithm(G_str, assignment=False):
             converged = True
         else:
             # rebalance
-            size_min, size_max = rebalance(solutions_dict, size_min, size_max, agent_ix_max_cost, agent_ix_min_cost, reduced_graph, c, r)
+            size_min, size_max = rebalance(solutions_dict, size_min, size_max, agent_ix_max_cost, agent_ix_min_cost, reduced_graph, c, r, assignment)
             i += 1
 
     end = time.time()
