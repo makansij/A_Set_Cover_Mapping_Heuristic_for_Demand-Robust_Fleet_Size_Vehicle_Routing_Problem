@@ -874,7 +874,7 @@ def find_new_subgraph(edge_list, G_str):
     # compute total weight of graph
     # add weights
     weights_dict = get_weight_dict(G_str)
-    subgraph_weight = sum([weights_dict[arc] for arc in path])
+    subgraph_weight = sum([weights_dict[arc] for arc in list(set(path))])
 
     return new_graph, edge_list, subgraph_weight
 
