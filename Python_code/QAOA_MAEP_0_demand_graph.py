@@ -777,7 +777,7 @@ def is_eulerian_path(assigned_arcs):
     else:
         eulerian_bool = False
         start_end = None
-    return eulerian_bool, start_end
+    return eulerian_bool, start_end, G_assigned_arcs
 
 
 def connect_arcs(arc1, arc2):
@@ -831,11 +831,10 @@ def get_ctgs_subgraphs_dict(agent_arcs, G_str):
 
 def get_ctgs_subgraphs(assigned_arcs, G_str):
     # first, check if eulerian path exists
-    eulerian_bool, start_end = is_eulerian_path(assigned_arcs)
+    eulerian_bool, start_end, G_assigned_arcs = is_eulerian_path(assigned_arcs)
     if eulerian_bool:
-        new_graph = nx.DiGraph()
-        new_graph.add_edges_from(assigned_arcs)
-        new_graph.start_end = (assigned_arcs[0][0], assigned_arcs[0][0])
+        new_graph = G_assigned_arcs
+        new_graph.start_end = start_end
 
         # add weights
         weights_dict = get_weight_dict(G_str)
