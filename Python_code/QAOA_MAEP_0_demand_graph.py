@@ -868,7 +868,10 @@ def find_new_subgraph(edge_list, G_str):
     new_graph.add_edges_from(list(set(path)))
     # the last edge in the path_forward is the end, and first edge in path_backward is start
     end = path_forward[-1][1]
-    start = path_backward[0][0]
+    if path_backward == []:
+      start = path_forward[-1][0]
+    else:
+      start = path_backward[0][0]
     new_graph.start_end = (start, end)
 
     # compute total weight of graph
