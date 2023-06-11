@@ -1087,12 +1087,12 @@ def get_distances(reduced_graph, core_tuples, non_core_tuples, G_str):
 
     return D
 
-def get_weights_of_non_core_subgraphs(reduced_graph):
-    # return [non_core_tuples[ix][1]['subgraph_weight'] for ix in range(len(non_core_tuples))]
+def get_total_weight_of_non_core_subgraphs(reduced_graph):
+    total_weight=0
     for ix in range(len(reduced_graph.nodes)):
         if reduced_graph.nodes[ix]['core'] == 0:
-          reduced_graph.nodes[ix]['subgraph_weight']
-    return reduced_graph
+          total_weight += reduced_graph.nodes[ix]['subgraph_weight']
+    return total_weight
 
 def get_bin_capacities(capacities):
     return capacities
@@ -1388,53 +1388,38 @@ def rebalance(solutions_dict, size_min, size_max, agent_ix_max_cost, agent_ix_mi
         relative_drift = relative_drifts[agent_ix]
         # change by (curr_num_nodes - 1)*d
         agent_subgraph_nodes = [ix for ix in list(reduced_graph.nodes) if reduced_graph.nodes[ix]['agent_assigned']==agent_ix]
-        curr_num_nodes = len(agent_subgraph_nodes)
-        size_max[agent_ix] = size_max[agent_ix] - c*(relative_drift)*(curr_num_nodes - 1)
+        if assignment:
+          size_max[agent_ix] = size_max[agent_ix] - c*(relative_drift)
+        else:
+          curr_num_nodes = len(agent_subgraph_nodes)
+          size_max[agent_ix] = size_max[agent_ix] - c*(relative_drift)*(curr_num_nodes - 1)
         if size_max[agent_ix] < 0:
           size_max[agent_ix] = 0
-
-        #if size_max[agent_ix] < size_min[agent_ix]:
-        #   size_min[agent_ix] = size_max[agent_ix]
 
     ## sort the agents in agents_below reverse=True -> descending order
     agents_below_sorted = {k: v for k, v in sorted(agents_below.items(), key=lambda item: item[1], reverse=False)}
     agents_below_sorted_items_list = list(agents_below_sorted.items())
 
     ## Make sure sum of maxs >= num non-core-nodes, and if not, then increase size_max starting at least burdened agent
-    num_non_core_tuples = len(list(reduced_graph.nodes))-len(size_min)
-    if sum(size_max) < num_non_core_tuples:
+    if assignment:
+        upper_limit = get_total_weight_of_non_core_subgraphs(reduced_graph)
+    else:
+        upper_limit= len(list(reduced_graph.nodes))-len(size_min)
+        
+    if sum(size_max) < upper_limit:
       n = 0
-      while sum(size_max) < num_non_core_tuples:
-        try:
+      residual =  upper_limit - sum(size_max)
+      while sum(size_max) < upper_limit:
           ix = n%len(agents_below_sorted_items_list)
           agent_ix = agents_below_sorted_items_list[ix][0]
-          agent_subgraph_nodes = [ix for ix in list(reduced_graph.nodes) if reduced_graph.nodes[ix]['agent_assigned']==agent_ix]
-          curr_num_nodes = len(agent_subgraph_nodes)
+          # agent_subgraph_nodes = [ix for ix in list(reduced_graph.nodes) if reduced_graph.nodes[ix]['agent_assigned']==agent_ix]
           relative_drift = relative_drifts[agent_ix]
-          size_max[agent_ix] = size_max[agent_ix] + 1
+          if assignment:
+            size_max[agent_ix] = size_max[agent_ix] + float(residual)/len(agents_below_sorted_items_list)
+          else:
+            size_max[agent_ix] = size_max[agent_ix] + 1
           n += 1
-        except:
-          import pdb
-          pdb.set_trace() 
-    # sort the agents in agents_below.  reverse=False -> ascending order
-    #agents_below_sorted = {k: v for k, v in sorted(agents_below.items(), key=lambda item: item[1], reverse=False)}
-    #agents_below_sorted_items_list = list(agents_below_sorted.items())
-    #agents_below_sorted_items = agents_below_sorted_items_list[:len(agents_above)]
-    #for agent_below_tuple in agents_below_sorted_items:
-    #  agent_ix = agent_below_tuple[0]
-    #  relative_drift = relative_drifts[agent_ix]
-    #  size_min[agent_ix] += c*(relative_drift)
-    #  num_non_core_tuples = len(list(reduced_graph.nodes))-len(size_min)
-    #  if sum(size_min) >= num_non_core_tuples:
-    #    size_min[agent_ix] -= c*(relative_drift/float(r))
-    #    break
-         
-    #max_agent_subgraph_nodes = [ix for ix in list(reduced_graph.nodes) if reduced_graph.nodes[ix]['agent_assigned']==agent_ix_max_cost]
-    #max_agent_num_subgraph_nodes = len(max_agent_subgraph_nodes)
-    ## need to subtract 2, because one is the core node
-    #if size_max[agent_ix_max_cost] > 2:
-    #  if size_max[agent_ix_max_cost] - size_min[agent_ix_max_cost] > 2:
-    #    size_max[agent_ix_max_cost] = max_agent_num_subgraph_nodes-2
+
     print('size_min ', size_min)
     print('size_max ', size_max)
     # Check for infeasible size_min,size_max pairs, and set size_max=size_min if so 
@@ -1471,12 +1456,12 @@ def solve_assignment_problem(costs, num_workers, num_tasks, task_sizes, size_max
             x[worker, task] = model.NewBoolVar(f'x[{worker},{task}]')
 
     # Constraints
-    # Each worker is assigned to at most one task.
+    # each worker must have total burden less than size_max
     for worker in range(num_workers):
         try:
             model.Add(
                 sum(task_sizes[task] * x[worker, task]
-                    for task in range(num_tasks)) <= size_max[worker]) 
+                    for task in range(num_tasks)) <= size_max[worker])
         except:
             import pdb
             pdb.set_trace()
@@ -1508,12 +1493,6 @@ def solve_assignment_problem(costs, num_workers, num_tasks, task_sizes, size_max
         print('No solution found.')
     
     return x, solver
-
-
-#def solve_tsp(G):
-
-
-
 
 
 if __name__ == "__main__":
