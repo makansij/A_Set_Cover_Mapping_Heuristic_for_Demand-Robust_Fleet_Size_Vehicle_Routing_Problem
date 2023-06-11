@@ -763,14 +763,21 @@ def get_initial_path(assigned_arcs):
 
 def is_eulerian_path(assigned_arcs):
     # create graph from assigned arcs, and see if eulerian path exists
-    G_assigned_arcs = nx.DiGraph()    
-    G_assigned_arcs.add_edges_from(assigned_arcs)    
-    
-    if nx.has_eulerian_path(G_assigned_arcs):
-        eulerian_path = nx.eulerian_path(G_assigned_arcs, source=None, keys=False)
+    G_assigned_arcs = nx.DiGraph()
+    G_assigned_arcs.add_edges_from(assigned_arcs)
+    eulerian_bool=True 
+    if nx.is_eulerian(G_assigned_arcs):
+        eulerian_path = list(nx.eulerian_path(G_assigned_arcs, source=None, keys=False))
+        # we know it's a circuit, but still need to know what the start and end is
+        start_end = (eulerian_path[0][0], eulerian_path[0][0])
+    elif nx.has_eulerian_path(G_assigned_arcs):
+        eulerian_path = list(nx.eulerian_path(G_assigned_arcs, source=None, keys=False))
+        # we know it has eulerian path but still need to know what the start and end is
+        start_end = (eulerian_path[0][0], eulerian_path[-1][1])
     else:
-        eulerian_path = []
-    return eulerian_path
+        eulerian_bool = False
+        start_end = None
+    return eulerian_bool, start_end
 
 
 def connect_arcs(arc1, arc2):
@@ -824,7 +831,8 @@ def get_ctgs_subgraphs_dict(agent_arcs, G_str):
 
 def get_ctgs_subgraphs(assigned_arcs, G_str):
     # first, check if eulerian path exists
-    if is_eulerian_path(assigned_arcs):
+    eulerian_bool, start_end = is_eulerian_path(assigned_arcs)
+    if eulerian_bool:
         new_graph = nx.DiGraph()
         new_graph.add_edges_from(assigned_arcs)
         new_graph.start_end = (assigned_arcs[0][0], assigned_arcs[0][0])
