@@ -1494,6 +1494,10 @@ def solve_assignment_problem(costs, num_workers, num_tasks, task_sizes, size_max
     
     return x, solver
 
+def solve_tsp(G):
+    pass 
+
+
 
 if __name__ == "__main__":
     # stuff only to run when not called via 'import' here

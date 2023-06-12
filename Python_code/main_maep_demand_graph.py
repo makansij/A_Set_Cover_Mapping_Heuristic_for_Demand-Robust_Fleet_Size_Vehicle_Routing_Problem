@@ -210,14 +210,13 @@ def run_tsp(subgraph_agent_j, classical=False):
       for node in subgraph_agent_j.nodes:
           subgraph_nodes_cost += subgraph_agent_j.nodes[node]['subgraph_weight']
     else:
-      G = subgraph_agent_j
-      solver_type = 'qpu'
-      sampler = DWaveSolvers.get_solver(solver_type)
-  
-      # solve 
       if classical:
         route = solve_tsp(G)
+ 
       else:
+        G = subgraph_agent_j
+        solver_type = 'qpu'
+        sampler = DWaveSolvers.get_solver(solver_type)
         route = dwave_networkx.traveling_salesperson(G, sampler=sampler, start=None)
       path = results_analysis_demand_graph.get_path_from_perm(route)
       # get cost of the route in subgraph_agent_j
