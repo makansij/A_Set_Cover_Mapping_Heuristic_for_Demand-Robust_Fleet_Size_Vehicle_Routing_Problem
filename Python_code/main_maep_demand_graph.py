@@ -309,7 +309,9 @@ def run_capacity_restriction_algorithm(G_str, assignment=False):
         else:
             # rebalance
             size_min, size_max = rebalance(solutions_dict, size_min, size_max, agent_ix_max_cost, agent_ix_min_cost, reduced_graph, c, r, assignment)
-            i += 1
+        # check for over-sized demand subpath
+        reduced_graph = reduce_oversized_demand_subpath(solutions_dict, agent_ix_max_cost, agent_ix_min_cost, reduced_graph)
+        i += 1
 
     end = time.time()
     elapsed_time = end - start
