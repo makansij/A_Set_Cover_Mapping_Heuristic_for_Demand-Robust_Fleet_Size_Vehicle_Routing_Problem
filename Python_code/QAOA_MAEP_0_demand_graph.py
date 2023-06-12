@@ -1497,6 +1497,8 @@ def solve_assignment_problem(costs, num_workers, num_tasks, task_sizes, size_max
 def solve_tsp(G):
     pass 
 
+def reduce_oversized_demand_subpath(solutions_dict, agent_ix_max_cost, agent_ix_min_cost, reduced_graph):
+    return reduced_graph 
 
 
 if __name__ == "__main__":
