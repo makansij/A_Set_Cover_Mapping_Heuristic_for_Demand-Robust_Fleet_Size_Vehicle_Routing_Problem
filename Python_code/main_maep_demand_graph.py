@@ -257,7 +257,7 @@ def run_capacity_restriction_algorithm(G_str, assignment=False):
     size_min = np.round([0]*graph.m)
     if assignment:
       lower_limit = get_total_weight_of_non_core_subgraphs(reduced_graph)
-      size_max = np.round([float(lower_limit)/5]*graph.m).astype('int32')
+      size_max = np.round([float(lower_limit)/20]*graph.m).astype('int32')
     else:
       size_max = np.round([num_non_core_nodes/2.0]*graph.m).astype('int32')
     i=0
