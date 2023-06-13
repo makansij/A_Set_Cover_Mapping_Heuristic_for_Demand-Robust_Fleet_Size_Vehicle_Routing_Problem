@@ -842,7 +842,7 @@ def get_ctgs_subgraphs(assigned_arcs, G_str):
         return [new_graph]
     else:
         ctgs_subgraphs = []
-        edge_list = copy.deepcopy(assigned_arcs)
+        edge_list = list(copy.deepcopy(assigned_arcs))
         while edge_list!=[]:
             new_graph, edge_list, subgraph_weight = find_new_subgraph(edge_list, G_str)
             new_graph.subgraph_weight = subgraph_weight
@@ -881,7 +881,7 @@ def find_new_subgraph(edge_list, G_str):
 
     return new_graph, edge_list, subgraph_weight
 
-def traverse_arcs_forward(start_edge, edges_left):
+def traverse_arcs_forward(start_edge, edges_left, max_core_cost=None, max_cost_node=None):
     # traverse forward as far as possible
     path=[]
     path.append(start_edge)
