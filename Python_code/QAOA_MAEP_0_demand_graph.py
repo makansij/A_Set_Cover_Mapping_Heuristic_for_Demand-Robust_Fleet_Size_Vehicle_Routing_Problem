@@ -1506,6 +1506,117 @@ def reduce_oversized_demand_subpath(solutions_dict, agent_ix_max_cost, agent_ix_
     return reduced_graph 
 
 
+def check_oversized_subgraph_node(solutions_dict, agent_ix_max_cost, reduced_graph):
+    max_cost_nodes = [ix for ix in list(reduced_graph.nodes) if reduced_graph.nodes[ix]['agent_assigned']==agent_ix_max_cost]
+    max_cost_node=max_cost_nodes[0]
+    if len(agent_subgraph_nodes)==1:
+        # sanity check
+        if not reduced_graph.nodes[max_cost_node]['core']:
+            raise ValueError('max cost node should be a core. something is wrong')
+        else:
+            return True
+    return False
+        
+def compute_max_cost(solutions_dict, agent_ix_max_cost, max_cost_node):
+    agent_keys = list(filter(lambda item: type(item)==int, list(solutions_dict.keys())))
+    total_cost = sum([solutions_dict[ix]['total_cost'] for ix in agent_keys])
+    m = len(agent_keys)
+    max_core_cost = (total_cost - solutions_dict[agent_ix_max_cost]['total_cost'])/(m-1)
+    max_non_core_cost = (solutions_dict[agent_ix_max_cost]['total_cost'] - max_core_cost)/(m-1)
+    return max_core_cost, max_non_core_cost
+
+def get_new_reduced_graph(reduced_graph, nodes_dict):
+    subgraph_nodes = nodes_dict.keys()
+    reduced_graph.add_nodes_from(subgraph_nodes)
+    reduced_graph.add_edges_from(itertools.permutations(subgraph_nodes, 2))
+    ctgs_subgraphs_dict, start_end_dict, subgraph_weight_dict, cores_dict, agent_assigned_dict = get_attribute_dicts(nodes_dict)
+
+    nx.set_node_attributes(reduced_graph, ctgs_subgraphs_dict, name='ctgs_subgraph')
+    nx.set_node_attributes(reduced_graph, start_end_dict, name='start_end')
+    nx.set_node_attributes(reduced_graph, subgraph_weight_dict, name='subgraph_weight')
+    nx.set_node_attributes(reduced_graph, cores_dict, name='core')
+    nx.set_node_attributes(reduced_graph, agent_assigned_dict, name='agent_assigned')
+
+    return reduced_graph
+
+def reduce_oversized_demand_subpath(solutions_dict, agent_ix_max_cost, reduced_graph, G_str):
+    if not check_oversized_subgraph_node(solutions_dict, agent_ix_max_cost, reduced_graph):
+        return reduced_graph
+    else:
+        max_cost_node = [ix for ix in list(reduced_graph.nodes) if reduced_graph.nodes[ix]['agent_assigned']==agent_ix_max_cost]
+        ctgs_subgraph = reduced_graph.nodes[max_cost_node]['ctgs_subgraph']
+        start_end = reduced_graph.nodes[max_cost_node]['start_end']
+        start = start_end[0]
+
+        max_core_cost, max_non_core_cost = compute_max_cost(solutions_dict, max_cost_node)
+        edges_left = list(ctgs_subgraph.edges)
+        m = len(solutions_dict.keys())
+        nodes_dict = {}        
+        
+        # first, add largest subgraph node
+        agent_ix = agent_ix_max_cost
+        node_ix = max_cost_node
+        core = 1
+        max_cost = max_core_cost
+        outgoing_arcs = [edge for edge in edges_left if edge[0]==start]
+        start_edge = outgoing_arcs[0]
+        
+        new_nodes_dict = {}
+        # create new subgraph
+        path, edges_left = traverse_arcs_forward(start_edge, edges_left, max_cost, G_str)
+        end = path[-1][1]
+
+        # create new graph, and add other things to new_nodes_dict
+        new_graph = nx.DiGraph()
+        new_graph.add_edges_from(list(set(path)))
+        weights_dict = get_weight_dict(G_str)
+        subgraph_weight = sum([weights_dict[arc] for arc in list(set(path))])
+
+        new_nodes_dict['ctgs_subgraph'] = new_graph
+        new_nodes_dict['start_end'] = (start, end)
+        new_nodes_dict['subgraph_weight'] = subgraph_weight
+        new_nodes_dict['agent_assigned'] = agent_ix
+        new_nodes_dict['core'] = core
+        nodes_dict[node_ix] = new_nodes_dict
+
+        # For next iteration, we need start=end
+        start = end
+
+        while edges_left != []:
+            agent_ix = agent_ix%m
+            node_ix = max(list(reduced_graph.nodes))+1
+            core = 0
+            max_cost = max_non_core_cost
+        
+            outgoing_arcs = [edge for edge in edges_left if edge[0]==start]
+            start_edge = outgoing_arcs[0]
+
+            new_nodes_dict = {}
+            path, edges_left = traverse_arcs_forward(start_edge, edges_left, max_cost, G_str)
+            end = path[-1][1]
+            # For next iteration, we need start=end
+            start = end
+
+            new_graph = nx.DiGraph()
+            new_graph.add_edges_from(list(set(path)))
+            weights_dict = get_weight_dict(G_str)
+            subgraph_weight = sum([weights_dict[arc] for arc in list(set(path))])
+            
+            new_nodes_dict['ctgs_subgraph'] = new_graph
+            new_nodes_dict['start_end'] = (start, end)
+            new_nodes_dict['subgraph_weight'] = subgraph_weight
+            new_nodes_dict['agent_assigned'] = agent_ix
+            new_nodes_dict['core'] = core
+            nodes_dict[node_ix] = new_nodes_dict
+            node_ix += 1
+            agent_ix += 1
+
+        # sanity check:  make sure end of last ctgs_subgraph = end of original
+        end = start_end[1]
+
+        new_reduced_graph = get_new_reduced_graph(reduced_graph, nodes_dict)
+        return new_reduced_graph
+        
 if __name__ == "__main__":
     # stuff only to run when not called via 'import' here
     ##'python3 QAOA_MAEP_0_demand_graph.py  --graph 3_4_1 --arc_indices 0 2 9  --warm_start --penalty 10 --p 1'
