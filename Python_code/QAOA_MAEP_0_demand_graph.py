@@ -881,7 +881,7 @@ def find_new_subgraph(edge_list, G_str):
 
     return new_graph, edge_list, subgraph_weight
 
-def traverse_arcs_forward(start_edge, edges_left, max_cost=np.inf):
+def traverse_arcs_forward(start_edge, edges_left, max_cost=np.inf, G_str=None):
     # traverse forward as far as possible
     path=[]
     path.append(start_edge)
@@ -894,6 +894,8 @@ def traverse_arcs_forward(start_edge, edges_left, max_cost=np.inf):
     edges_left.remove(prev_edge)
     stop_flag = False
     running_cost = 0
+    if G_str:
+        weights_dict = get_weight_dict(G_str)
     while all([not stop_flag, edges_left!=None, running_cost < max_cost]):
         # check if there exists an outgoing arc that is in "edges_left"
         outgoing_arcs=[edge for edge in edges_left if edge[0]==prev_edge[1]]
@@ -904,6 +906,8 @@ def traverse_arcs_forward(start_edge, edges_left, max_cost=np.inf):
             path.append(next_arc)
             edges_left.remove(next_arc)
             prev_edge = next_arc
+            if G_str:
+                running_cost += weights_dict[next_arc]
     return path, edges_left
 
 def traverse_arcs_backward(start_edge, edges_left):
