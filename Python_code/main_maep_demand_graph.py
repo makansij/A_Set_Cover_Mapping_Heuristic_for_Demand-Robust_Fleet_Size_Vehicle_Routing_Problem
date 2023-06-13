@@ -79,6 +79,9 @@ with open('G_30_60_5_new.pickle', 'rb') as file:
 with open('G_20_60_5.pickle', 'rb') as file:
   G_20_60_5=cloudpickle.load(file)
 
+with open('G_imbalanced.pickle', 'rb') as file:
+  G_imbalanced=cloudpickle.load(file)
+
 ### graph test
 G_test = nx.DiGraph()
 G_test.add_edges_from([(0,1),(1,2),(2,0), (0,2), (2,3), (3,0), (4,3)])
@@ -237,11 +240,16 @@ def run_capacity_restriction_algorithm(G_str, assignment=False):
         r = 0.2 # This parameter depends on the distribution of costs of virtual arcs vs dist'b'n of costs of demand arcs. The more similar the distributions (e.g. the means), the closer to 1 this needs to be.
         c = 10
     else:
-        r = 0.5 # This parameter depends on the distribution of costs of virtual arcs vs dist'b'n of costs of demand arcs. The more similar the distributions (e.g. the means), the closer to 1 this needs to be.
+        r = 0.2 # This parameter depends on the distribution of costs of virtual arcs vs dist'b'n of costs of demand arcs. The more similar the distributions (e.g. the means), the closer to 1 this needs to be.
         c = 1
     start_preproc_time = time.time()
     # 0) Get reduced graph of entire demand graph
     reduced_graph = QAOA_MAEP_0_demand_graph.get_reduced_graph(G_str)
+
+    # 0.5) Check for len(reduced_graph.nodes) < m:
+    if len(reduced_graph.nodes) < graph.m:
+      solutions_dict = {}
+      reduced_graph = reduce_oversized_demand_subpath_num_agents(reduced_graph, G_str)
 
     # 1) Identify "m" cores
     reduced_graph, core_tuples, non_core_tuples = QAOA_MAEP_0_demand_graph.get_cores(reduced_graph, graph.m)
@@ -314,7 +322,7 @@ def run_capacity_restriction_algorithm(G_str, assignment=False):
             # rebalance
             size_min, size_max = rebalance(solutions_dict, size_min, size_max, agent_ix_max_cost, agent_ix_min_cost, reduced_graph, c, r, assignment)
         # check for over-sized demand subpath
-        reduced_graph = reduce_oversized_demand_subpath(solutions_dict, agent_ix_max_cost, agent_ix_min_cost, reduced_graph)
+        reduced_graph = reduce_oversized_demand_subpath(solutions_dict, agent_ix_max_cost, reduced_graph, G_str)
         i += 1
 
     end = time.time()
@@ -462,6 +470,8 @@ if __name__ == "__main__":
       G = G_30_60_5_new
     if graph=='20_60_5':
       G = G_20_60_5
+    if graph=='imbalanced':
+      G = G_imbalanced
     if graph=='realistic':
       G = G_realistic
     if graph=='cycle':

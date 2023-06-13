@@ -903,11 +903,15 @@ def traverse_arcs_forward(start_edge, edges_left, max_cost=np.inf, G_str=None):
             stop_flag = True
         else:
             next_arc = outgoing_arcs[0]
+            if G_str:
+                if (running_cost + weights_dict[next_arc]) >  max_cost:
+                    stop_flag=True
+                    break
+                else:
+                    running_cost += weights_dict[next_arc]
             path.append(next_arc)
             edges_left.remove(next_arc)
             prev_edge = next_arc
-            if G_str:
-                running_cost += weights_dict[next_arc]
     return path, edges_left
 
 def traverse_arcs_backward(start_edge, edges_left):
@@ -1204,8 +1208,6 @@ def minimum_cost_flow_problem_graph_jm(n_X, n_C, D, size_min, size_max):
         size_max_i = size_max[i]
         size_min_i = size_min[i]
         if size_max_i < size_min_i:
-            import pdb
-            pdb.set_trace()
             raise ValueError("size_max must be greater or equal to size_min")
 
     # sum of minimums must be less than the number of samples
@@ -1502,15 +1504,11 @@ def solve_assignment_problem(costs, num_workers, num_tasks, task_sizes, size_max
 def solve_tsp(G):
     pass 
 
-def reduce_oversized_demand_subpath(solutions_dict, agent_ix_max_cost, agent_ix_min_cost, reduced_graph):
-    return reduced_graph 
-
-
 def check_oversized_subgraph_node(solutions_dict, agent_ix_max_cost, reduced_graph):
     max_cost_nodes = [ix for ix in list(reduced_graph.nodes) if reduced_graph.nodes[ix]['agent_assigned']==agent_ix_max_cost]
-    max_cost_node=max_cost_nodes[0]
-    if len(agent_subgraph_nodes)==1:
+    if len(max_cost_nodes)==1:
         # sanity check
+        max_cost_node=max_cost_nodes[0]
         if not reduced_graph.nodes[max_cost_node]['core']:
             raise ValueError('max cost node should be a core. something is wrong')
         else:
@@ -1539,16 +1537,23 @@ def get_new_reduced_graph(reduced_graph, nodes_dict):
 
     return reduced_graph
 
+def reduce_oversized_demand_subpath_num_agents(reduced_graph, G_str):
+    print('to be implemented')
+    return reduced_graph
+
+
 def reduce_oversized_demand_subpath(solutions_dict, agent_ix_max_cost, reduced_graph, G_str):
     if not check_oversized_subgraph_node(solutions_dict, agent_ix_max_cost, reduced_graph):
         return reduced_graph
     else:
-        max_cost_node = [ix for ix in list(reduced_graph.nodes) if reduced_graph.nodes[ix]['agent_assigned']==agent_ix_max_cost]
+        print('running reduce_oversized_demand_subpath....')
+        max_cost_nodes = [ix for ix in list(reduced_graph.nodes) if reduced_graph.nodes[ix]['agent_assigned']==agent_ix_max_cost]
+        max_cost_node = max_cost_nodes[0]
         ctgs_subgraph = reduced_graph.nodes[max_cost_node]['ctgs_subgraph']
         start_end = reduced_graph.nodes[max_cost_node]['start_end']
         start = start_end[0]
 
-        max_core_cost, max_non_core_cost = compute_max_cost(solutions_dict, max_cost_node)
+        max_core_cost, max_non_core_cost = compute_max_cost(solutions_dict, agent_ix_max_cost, max_cost_node)
         edges_left = list(ctgs_subgraph.edges)
         m = len(solutions_dict.keys())
         nodes_dict = {}        
@@ -1581,10 +1586,11 @@ def reduce_oversized_demand_subpath(solutions_dict, agent_ix_max_cost, reduced_g
 
         # For next iteration, we need start=end
         start = end
+        agent_ix += 1
 
         while edges_left != []:
             agent_ix = agent_ix%m
-            node_ix = max(list(reduced_graph.nodes))+1
+            node_ix = max(list(reduced_graph.nodes)) + 1
             core = 0
             max_cost = max_non_core_cost
         
@@ -1647,6 +1653,8 @@ if __name__ == "__main__":
     dwave = args.dwave
 
     # get the **full graph** which is the scenario we're running this for
+    if graph=='imbalanced':
+      G = G_imbalanced
     if graph=='200_2000_50':
       G = G_200_2000_50
     if graph=='100_2000_20':
