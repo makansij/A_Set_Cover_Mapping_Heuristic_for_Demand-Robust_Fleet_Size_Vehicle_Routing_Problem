@@ -197,21 +197,22 @@ For our analysis we have the following practical assumptions.
 The cost of virtual arcs $c(e)$ have the following properties: 
 \begin{enumerate}
 \item The cost of each virtual arc is much higher than the cost of any demand arc: 
-$$c(e) > c(e'), \,\, \forall e' \in E', \forall e\in E$$
+$$c(e) > c(e'), \,\, \forall e' \in E', \forall e\in E$$ \label{cost}
 \item The cost of virtual arcs obey the triangle inequality:
 $$c(v_i, v_k) \le c(v_i, v_j) + c(v_j, v_k), \,\, \forall v_i, v_j, v_k \in V $$ \label{triangle}
+\item The "worst-case" cost of virtual arcs in the reduced graph $G_{j,\text{red}}$ obey the triangle inequality:
+$$ c_{i,k}^w \le c_{i,j}^w + c_{j,k}^w, \,\, \forall v_i, v_j, v_k \in V $$ \label{worst_case_triangle}
+where $c_{i,k}^w = \max \{ c(v_i, v_k), c(v_k, v_i) \} $, the maximum of the costs in each direction.
 \end{enumerate}
 \end{asu}
 \subsection{Single-Agent}
 \begin{lemma} \label{ctgs_subpaths}
-For single agent, on average it is always without loss in optimality to maintain as few as possible contiguous subpaths, if costs of all virtual arcs are drawn from the same distribution.
+For single agent, on average it is always without loss in optimality to traverse as few virtual arcs as possible if costs of all virtual arcs are drawn from the same distribution.
 \end{lemma}
 \begin{proof}
-Consider two cases, one with as few as possible contiguous subpaths, and another where one of the contiguous subpaths is divided into two smaller subtours of approximately equal cost, introducing an additional node in the reduced graph.
-%\\
+Consider two cases, one with as few as possible subpaths, and another where one of the  subpaths is divided into two smaller subpaths of approximately equal cost.
 Since the demand arcs all must be traversed for both cases, the objective function value for the two cases will only differ in the cost of virtual arcs.  The total cost of virtual arcs $\sum_{j=1}^{N_v} c(e_j)$, which on average will be higher if there are more virtual arcs, where $N_v$ is number of virtual arcs.
-%\\
-%Introducing another node in the reduced graph will introduce one additional virtual arc.  Since $c(e)>c(e')$, then introducing an additional virtual arc will increase the total cost.
+If the subpaths were divided further, even more virtual arcs will be introduced and hence on average incur a larger cost. Because of assumption \ref{asu:cost_structure}, part \ref{cost}, the cost will always be greater.
 \end{proof}
 \begin{lemma} \label{direct}
 Given 2 demand arcs, $e'_1=(u'_1, v'_1)$, $e'_2=(u'_2, v'_2)$, it is always lower cost to go directly from end of one demand arc to start of another demand arc, without any intermediate vertices.
