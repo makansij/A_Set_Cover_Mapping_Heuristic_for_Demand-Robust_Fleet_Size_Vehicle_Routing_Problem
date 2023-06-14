@@ -118,14 +118,22 @@ Finding contiguous subpaths is done through the following procedure:
 \end{algorithm}
 The complexity of \ref{alg:find_new_subpath} is linear in the number arcs assigned to agent $j$: $O(|E'_j|)$.
 \begin{algorithm}
-\caption{Subroutine to find new subpath $P^k$}\label{alg:find_new_subpath}
+\caption{FindSubpath}\label{alg:find_new_subpath}
 \begin{algorithmic}
-    \State Start at arbitrary arc $e'=(u',v') \in E'_j$  
-    \State Traverse forward, and remove traversed arcs from $E'_j$ in the process. \Comment Notice since $G'_j$ is a multi-graph, only remove one of the duplicated arcs.  
-    \State Stop when there are no more outgoing arcs from current vertex $v'$
-    \State Traverse backward starting from $u'$, and remove traversed arcs from $E'_j$ in the process.
-    \State Stop when there are no more incoming arcs to current vertex $u'$
-    \State Connect the path forward, and the path backward, and return the resulting joined path
+    \Function{FindSubpath}{$V', E'$} \funclabel{alg:find_subpath} \label{alg:find_subpath}
+        \State $P_f \gets \emptyset$ \Comment Start path forward with empty set
+        \State $e'=(u',v') \in E'$ \Comment Start at arbitrary arc
+        \While {$\exists (v',w') \in E'$}
+            \State $P_f \gets P_f + \{(v',w')\} $ \Comment Select arbitrary arc outgoing from vertex $v'$  
+            \State $E'\gets E' \setminus \{ (v',w') \} $ \Comment Remove arc $(v',w')$ from $E'$
+
+            \State Traverse forward, and remove traversed arcs from $E'_j$ in the process. \Comment Notice since $G'_j$ is a multi-graph, only remove one of the duplicated arcs.  
+            \State Stop when there are no more outgoing arcs from current vertex $v'$
+            \State Traverse backward starting from $u'$, and remove traversed arcs from $E'_j$ in the process.
+            \State Stop when there are no more incoming arcs to current vertex $u'$
+            \State Connect the path forward, and the path backward, and return the resulting joined path
+        \EndWhile
+    \EndFunction
 \end{algorithmic}
 \end{algorithm}
 To form the reduced graph $G_{j,\text{red}}$ we need 2 things:
