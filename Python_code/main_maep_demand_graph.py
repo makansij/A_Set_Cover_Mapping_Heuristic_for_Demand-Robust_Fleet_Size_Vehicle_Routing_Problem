@@ -83,6 +83,11 @@ with open('G_imbalanced.pickle', 'rb') as file:
   G_imbalanced=cloudpickle.load(file)
 with open('G_imbalanced_2.pickle', 'rb') as file:
   G_imbalanced_2=cloudpickle.load(file)
+with open('G_imbalanced_3.pickle', 'rb') as file:
+  G_imbalanced_3=cloudpickle.load(file)
+
+with open('G_imbalanced_4.pickle', 'rb') as file:
+  G_imbalanced_4=cloudpickle.load(file)
 
 ### graph test
 G_test = nx.DiGraph()
@@ -477,6 +482,8 @@ if __name__ == "__main__":
       G = G_imbalanced
     if graph=='imbalanced_2':
       G = G_imbalanced_2
+    if graph=='imbalanced_3':
+      G = G_imbalanced_3
     if graph=='realistic':
       G = G_realistic
     if graph=='cycle':

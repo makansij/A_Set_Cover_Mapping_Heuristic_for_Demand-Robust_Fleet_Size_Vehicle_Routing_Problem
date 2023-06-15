@@ -1815,6 +1815,10 @@ if __name__ == "__main__":
       G = G_imbalanced
     if graph=='imbalanced_2':
       G = G_imbalanced_2
+    if graph=='imbalanced_3':
+      G = G_imbalanced_3
+    if graph=='imbalanced_4':
+      G = G_imbalanced_4
     if graph=='200_2000_50':
       G = G_200_2000_50
     if graph=='100_2000_20':
