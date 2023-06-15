@@ -296,7 +296,7 @@ def run_capacity_restriction_algorithm(G_str, assignment=False):
         for agent_ix in agents:
             subgraph_nodes = [ix for ix in list(reduced_graph.nodes) if reduced_graph.nodes[ix]['agent_assigned']==agent_ix]
             subgraph_agent_j = nx.induced_subgraph(reduced_graph, subgraph_nodes)
-            classical=True
+            classical = True
             route, route_cost, subgraph_nodes_cost = run_tsp(subgraph_agent_j, classical)
             solutions_dict[agent_ix] = {}
             solutions_dict[agent_ix]['route'] = route 

@@ -1506,24 +1506,20 @@ def get_distance_matrix(G):
     N = len(G.nodes)
     D = np.empty((N, N))
     nodes_list = sorted(list(G.nodes))
+    indices = list(range(len(nodes_list)))
     # itertools.combinations should always return same order if the input is sorted: https://stackoverflow.com/questions/53112861/
-    combo_list = list(itertools.combinations(nodes_list, 2))
-    for u, v in combo_list:
-        for pos in range(N):
-            # going from u -> v
-            try:
-                value = G.edges[(u,v)]['weight']
-            except KeyError:
-                value = 0
+    indices_list = list(itertools.combinations(indices, 2))
+    for ix_1, ix_2 in indices_list:
+        u = nodes_list[ix_1]
+        v = nodes_list[ix_2]
 
-            D[u, v] = value
+        # going from u -> v
+        value = G.edges[(u, v)]['weight']
+        D[ix_1, ix_2] = value
 
-            # going from v -> u
-            try:
-                value = G.edges[(v,u)]['weight']
-            except KeyError:
-                value = 0
-            D[v, u] = value
+        # going from v -> u
+        value = G.edges[(v, u)]['weight']
+        D[ix_2, ix_1] = value
     return D, nodes_list
 
 def modify_distance_matrix(D):
