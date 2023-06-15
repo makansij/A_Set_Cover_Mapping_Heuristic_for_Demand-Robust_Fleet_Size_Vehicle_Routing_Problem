@@ -161,19 +161,21 @@ The routing of agents in the inner loop may still be run in parallel, similar to
 \begin{algorithm}
 \caption{"Capacity Restriction" Algorithm}\label{alg:cr_algo}
 \begin{algorithmic}
-\State Set $N$ (max iterations)
-\State Set capacities for each of the agents $y_j$, the maximum number of subpaths to service.
-\State Set $r$ (ratio threshold, which depends on cost distribution of demand arcs and virtual arcs - details below).
-\State Find subpaths $v_k$
+\Require $G'=(V', E'), \,\, c(e') \forall e' \in E', \,\, G=(V,E), \,\, c(e) \forall e \in E, T \text{(max iterations)}, c, r$
+\Ensure $P_j, \,\, \forall j \in \{1....m\}$  \Comment Output paths for all agents 
+%\Function{CapacityRestriction} % \funclabel{alg:CR} \label{alg:CR}
+\State $\{v_1,..v_k,...v_N \} \gets$ \Call{FindSubpaths}{$E'$}
+\State $\{v_1,...v_m\} \gets$ \Call{IdentifyCores}{$V_{\text{red}$} \Comment Identify core subpaths
+\State $y_j^t \gets \, 1.5*(N-m)$ \Comment To prevent an infeasible assignment sub-problem, $\sum y_j > N-m$ at all times
 \State Form the reduced graph $G_{j,\text{red}}$, using subpaths $v_k$ found.
-\State Identify $m$ subpaths with highest costs.  These become "cores" in the assignment step.  One core per agent, assigned arbitrarily.
-\While {neither $i \ge N$ nor $\frac{(c(P)_{min} - c(P)_{max}}{c(P)_{max}} < r$}
+\While {neither $t \ge T$ nor $\frac{(c(P)_{min} - c(P)_{max}}{c(P)_{max}} < r$}
     \State Solve assignment problem to assign subpaths $v_k$ to cores, and assign one agent to each core (details below).
     \For {$j \in 1....m$}
         \State Solve shortest path visiting all subpaths assigned to agent $j$..
     \EndFor
     \State Rebalance the capacities of each of the agents, by reducing the capacity if an agent's cost is above average (details below).
 \EndWhile
+%\EndFunction
 \end{algorithmic}
 \end{algorithm}
 \clearpage
@@ -237,11 +239,12 @@ There are two cases:
   \item Multiple cores identified by CR are assigned to the same agent in RG, and at least one agent was assigned zero cores in RG.
 \end{enumerate}
 \textbf{Case 1:}
-
 \begin{itemize}
-  \item RG: The costs of agents differ only in the cost of the virtual arcs they traverse, and subpaths are assigned to agents without regard to their proximity to other subpaths assigned to that agent.  However, the assignment of subpaths to agents is fixed after the initial assignment.
-  \item CR: CR assigns subpaths $v_k$ to agents by solving $\min_{k,j} \sum c_{k,j} x_{k,j}$.  Initially the capacities are not a binding constraint in the assignment sub-problem "ref assignment" in CR. So, the worst case cost for the TSP subproblem for any agent can only change by reassigning one of its subpaths $v_k$ to another agent.  After solving TSP sub-problem for each agent, if the costs are the same, then it would perform no worse than RG.  If the costs are different, then in subsequent iterations, the most burdened agents' capacity would be reduced and the subpath with greatest worst-case distance from that agent's core would be reassigned to another agent, rebalancing the worst-case TSP costs.
+  \item RG: The costs of agents differ only in the cost of the virtual arcs they traverse, and subpaths are assigned to agents without regard to their proximity to other subpaths assigned to that agent.  So, it is possible that an agent can be assigned two subpaths with a large worst-case cost.  And since the assignment of subpaths to agents is fixed after the initial assignment, this cost cannot be balanced.
+  \item CR: CR assigns subpaths $v_k$ to agents by solving $\min_{k,j} \sum c_{k,j} x_{k,j}$.  Initially the capacities are not a binding constraint in the assignment sub-problem "ref assignment" in CR. So, the worst case cost for the TSP subproblem for any agent can only change by reassigning one of its subpaths $v_k$ to another agent.  After solving TSP sub-problem for each agent, if the costs are the same, then it would perform no worse than RG.  If the costs are different, then in subsequent iterations, the most burdened agent's capacity would be reduced and the subpath with greatest worst-case distance from that agent's core would be reassigned to another agent, rebalancing the worst-case TSP costs.
 \end{itemize}
+\textbf{Case 2:}
+**** Not done yet ****
 \begin{itemize}
   \item Capacity would have been exceeded by assigning them the way RG assigns them. In which case if they were assigned the way that RG has them, then it would have had a higher maximum agent cost in the previous iteration.  So, the cost in the current iteration would be lower.
   \item Worst case distance is lower for other, different subtours, and the assigment step assigns them differently. Because the worst case distance is lower, then obviously the cost in the opposite direction is smaller, and hence smaller than that for RG, so TSP would find this smaller cost, and hence CR would outperform RG.
@@ -252,7 +255,6 @@ There are two cases:
 If the average cost of the virtual arcs is large enough, then on average \ref{rg_outperform} won't happen.
 \end{lemma}
 \begin{proof}
-The general idea is:
 \begin{itemize}
 \item Given an arbitrary demand graph with the maximum number of subpaths is $N=m+1$, with $c(v_N) > c(v_k) \,\, \forall k=1....m$, and $c(v_k)$. If they were all equal costs then because of Lemma \ref{cr_outperform}, CR would perform better.  
 \item Without loss of generality, assume that CR finds all $N$ subpaths. If it did not, then the assignment step will group subpaths in $v_N$ together to eventually form $v_N$.  Since CR first finds cores by largest subpath cost, then $c(v_N)$ becomes a core and gets assigned to one agent.
