@@ -236,12 +236,12 @@ def run_capacity_restriction_algorithm(G_str, assignment=False):
     solutions_dict = {}
     agents = list(range(graph.m))
     #threshold = 30
-    maxiter = 30
+    maxiter = 50
     if assignment:
         r = 0.2 # This parameter depends on the distribution of costs of virtual arcs vs dist'b'n of costs of demand arcs. The more similar the distributions (e.g. the means), the closer to 1 this needs to be.
         c = 10
     else:
-        r = 0.2 # This parameter depends on the distribution of costs of virtual arcs vs dist'b'n of costs of demand arcs. The more similar the distributions (e.g. the means), the closer to 1 this needs to be.
+        r = 0.1 # This parameter depends on the distribution of costs of virtual arcs vs dist'b'n of costs of demand arcs. The more similar the distributions (e.g. the means), the closer to 1 this needs to be.
         c = 1
     start_preproc_time = time.time()
     # 0) Get reduced graph of entire demand graph
@@ -249,7 +249,6 @@ def run_capacity_restriction_algorithm(G_str, assignment=False):
 
     # 0.5) Check for len(reduced_graph.nodes) < m:
     if len(reduced_graph.nodes) < graph.m:
-      solutions_dict = {}
       reduced_graph = reduce_oversized_demand_subpath_num_agents(reduced_graph, G_str)
 
     # 1) Identify "m" cores

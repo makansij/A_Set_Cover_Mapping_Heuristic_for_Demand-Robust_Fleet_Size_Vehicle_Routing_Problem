@@ -842,7 +842,7 @@ def get_ctgs_subgraphs(assigned_arcs, G_str):
         return [new_graph]
     else:
         ctgs_subgraphs = []
-        edge_list = list(copy.deepcopy(assigned_arcs))
+        edge_list = sorted(list(copy.deepcopy(assigned_arcs)))
         while edge_list!=[]:
             new_graph, edge_list, subgraph_weight = find_new_subgraph(edge_list, G_str)
             new_graph.subgraph_weight = subgraph_weight
@@ -866,10 +866,10 @@ def find_new_subgraph(edge_list, G_str):
     new_graph = nx.DiGraph()
     path = path_forward + path_backward
     new_graph.add_edges_from(list(set(path)))
-    # the last edge in the path_forward is the end, and first edge in path_backward is start
+    # the last node in the path_forward is the end, and first node in path_backward is start
     end = path_forward[-1][1]
     if path_backward == []:
-      start = path_forward[-1][0]
+      start = path_forward[0][0]
     else:
       start = path_backward[0][0]
     new_graph.start_end = (start, end)
@@ -1636,7 +1636,6 @@ def solve_tsp(G):
         solution = routing.SolveWithParameters(search_parameters)
     
         if solution:
-            print('solution was found')
             routes = get_routes(solution, routing, manager)
         else:
             solution = None
@@ -1667,6 +1666,17 @@ def compute_max_cost(solutions_dict, agent_ix_max_cost, max_cost_node):
     max_core_cost = (total_cost - solutions_dict[agent_ix_max_cost]['total_cost'])/(m-1)
     max_non_core_cost = (solutions_dict[agent_ix_max_cost]['total_cost'] - max_core_cost)/(m-1)
     return max_core_cost, max_non_core_cost
+
+
+def get_attribute_dicts(nodes_dict):
+    nodes_dict_keys = nodes_dict.keys()
+    ctgs_subgraphs_dict = dict(zip(nodes_dict_keys, [node_dict['ctgs_subgraph'] for node_dict in nodes_dict.values()]))
+    start_end_dict = dict(zip(nodes_dict_keys, [node_dict['start_end'] for node_dict in nodes_dict.values()]))
+    subgraph_weight_dict = dict(zip(nodes_dict_keys, [node_dict['subgraph_weight'] for node_dict in nodes_dict.values()]))
+    cores_dict = dict(zip(nodes_dict_keys, [node_dict['core'] for node_dict in nodes_dict.values()]))
+    agent_assigned_dict = dict(zip(nodes_dict_keys, [node_dict['agent_assigned'] for node_dict in nodes_dict.values()]))
+    
+    return ctgs_subgraphs_dict, start_end_dict, subgraph_weight_dict, cores_dict, agent_assigned_dict
 
 def get_new_reduced_graph(reduced_graph, nodes_dict):
     subgraph_nodes = nodes_dict.keys()
@@ -1699,7 +1709,7 @@ def reduce_oversized_demand_subpath(solutions_dict, agent_ix_max_cost, reduced_g
         start = start_end[0]
 
         max_core_cost, max_non_core_cost = compute_max_cost(solutions_dict, agent_ix_max_cost, max_cost_node)
-        edges_left = list(ctgs_subgraph.edges)
+        edges_left = sorted(list(ctgs_subgraph.edges))
         m = len(solutions_dict.keys())
         nodes_dict = {}        
         
@@ -1732,7 +1742,6 @@ def reduce_oversized_demand_subpath(solutions_dict, agent_ix_max_cost, reduced_g
         # For next iteration, we need start=end
         start = end
         agent_ix += 1
-
         while edges_left != []:
             agent_ix = agent_ix%m
             node_ix = max(list(reduced_graph.nodes)) + 1
