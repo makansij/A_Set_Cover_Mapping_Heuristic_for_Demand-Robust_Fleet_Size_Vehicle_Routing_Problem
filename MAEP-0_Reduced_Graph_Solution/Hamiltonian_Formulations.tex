@@ -61,7 +61,7 @@ Description:
 Notice:
 \begin{itemize}
 \item $G'_j$ need not be a connected graph.
-\item $c(P_j) =$ cost of demand arcs assigned to agent $j$ plus cost of virtual arcs agent $j$ traverses when going between contiguous subpaths of demand arcs, i.e.  $ c(P_j) = c(E'_j) + c(P_{j,\text{red}})$ 
+\item $c(P_j) =$ cost of demand arcs assigned to agent $j$ plus cost of virtual arcs agent $j$ traverses when going between subpaths of demand arcs, i.e.  $ c(P_j) = c(E'_j) + c(P_{j,\text{red}})$ 
 \end{itemize}
 \section{Main Results}
 The problem \ref{eq:maep_0} in its original form requires too many qubits to implement. There are thre common encodings that can be used:  binary encoding, vertex-based encoding, arc-based encoding.  All are quantum circuit resource intensive either in terms of number of gates, depth of circuit, or number of qubits. 
@@ -71,11 +71,11 @@ An informal description of the procedure to solve \ref{eq:maep_0} using the  "Re
     \item Assign arcs from $E'$ to each agent by solving $\min\limits_{E'_j} \max\limits_{j=1....m} c(E'_j)$.  Notice this objective is different from $c(P_j)$ in equation \eqref{eq:maep_0}.  We use it as an approximation by only considering arcs in the demand graph. The assigned arcs for each agent form $G'_j$.\\
     For each agent, do the following:
     \begin{itemize}
-        \item Find approximately the largest set of contiguous paths within the assigned arcs.
-        \item Form the "reduced graph", and solve the problem of visiting all contiguous subpaths exactly once.
+        \item Find approximately the largest set of subpaths within the assigned arcs.
+        \item Form the "reduced graph", and solve the problem of visiting all subpaths exactly once.
     \end{itemize}
 \end{itemize}
-The contiguous subpaths become vertices in the reduced graph.  This allows us to encode the each agent's subproblem in a new graph.  Each agent solves the problem of finding the shortest path that visits all vertices in the graph $G_{j,\text{red}}$.
+The subpaths become vertices in the reduced graph.  This allows us to encode the each agent's subproblem in a new graph.  Each agent solves the problem of finding the shortest path that visits all vertices in the graph $G_{j,\text{red}}$.
 \\
 Note:
 \begin{itemize}
@@ -87,7 +87,7 @@ We transform the original problem \ref{eq:maep_0} into solving a series of small
 \caption{"Reduced Graph" Algorithm}\label{alg:cap}
 \begin{algorithmic}
 \For {$j \in 1....m$} \Comment for each agent
-    \State Find contiguous subpaths $v_k$
+    \State Find subpaths $v_k$
     \State Form the reduced graph $G_{j,\text{red}}$
     \State Solve shortest path visiting all vertices in the reduced graph, with arbitrary starting and ending vertices.
 \EndFor
@@ -98,10 +98,10 @@ We'll analyze the complexity of the pre-processing, and the quantum resources re
 There are two parts to the classical pre-processing:
 \begin{enumerate}
 \item Partition demand arcs into approximately equal total cost.
-\item For each agent, find contiguous subpaths.
+\item For each agent, find subpaths.
 \end{enumerate}
 Partitioning demand arcs into approximately equal total cost is the same as the $k$-way partitioning problem \cite{mertens2003easiest}. This is solved using the largest differencing method \cite{karmarkar1982differencing}, which is linear in the number of values being partitioned, in our case $O(|E'|)$. For brevity, we only show the subroutine for finding the forward path.  Finding the backward path is similar except traverse incoming arcs rather than outgoing arcs.
-Finding contiguous subpaths is done through the following procedure:
+Finding subpaths is done through the following procedure:
 \begin{algorithm}
 \caption{FindSubpaths}\label{alg:find_ctgs_subpath}
 \begin{algorithmic}
@@ -139,8 +139,8 @@ The complexity of \ref{alg:find_subpath} is linear in the number arcs assigned t
 \end{algorithm}
 To form the reduced graph $G_{j,\text{red}}$ we need 2 things:
 \begin{itemize}
-\item Designated start and end vertex for each contiguous subpath $P^k$. The last vertex in the path forward is the end vertex.  And, the first vertex in the path backward is the start vertex.
-\item Costs connecting the end vertices of each $P^{k_1}$ to the start vertices of other contiguous subpaths $P^{k_2}$.  Notice that these costs are inherited from the complete graph $G$.
+\item Designated start and end vertex for each subpath $P^k$. The last vertex in the path forward is the end vertex.  And, the first vertex in the path backward is the start vertex.
+\item Costs connecting the end vertices of each $P^{k_1}$ to the start vertices of other subpaths $P^{k_2}$.  Notice that these costs are inherited from the complete graph $G$.
 \end{itemize}
 Each agent solves the following problem:
 \begin{subequations} \label{eq:red_graph_problem}
@@ -153,24 +153,24 @@ Each agent solves the following problem:
 \subsection{"Capacity Restriction" Approach}
 This approach differs from the previous approach in primarily three ways:
 \begin{itemize}
-\item Contiguous subpaths are identified first, and are later assigned to agents, so there is a possibility that the agents will have contiguous subpaths of different costs.
+\item Contiguous subpaths are identified first, and are later assigned to agents, so there is a possibility that the agents will have subpaths of different costs.
 \item Assignment of subtours to agents is done by clustering subpaths together before assigning clusters to agents.
-\item There is an outer loop which rebalances the allocation of contiguous subpaths to agents.
+\item There is an outer loop which rebalances the allocation of subpaths to agents.
 \end{itemize}
 The routing of agents in the inner loop may still be run in parallel, similar to the "Reduced Graph" approach.
 \begin{algorithm}
 \caption{"Capacity Restriction" Algorithm}\label{alg:cr_algo}
 \begin{algorithmic}
 \State Set $N$ (max iterations)
-\State Set capacities for each of the agents $y_j$, the maximum number of contiguous subpaths to service.
+\State Set capacities for each of the agents $y_j$, the maximum number of subpaths to service.
 \State Set $r$ (ratio threshold, which depends on cost distribution of demand arcs and virtual arcs - details below).
-\State Find contiguous subpaths $v_k$
-\State Form the reduced graph $G_{j,\text{red}}$, using contiguous subpaths $v_k$ found.
-\State Identify $m$ contiguous subpaths with highest costs.  These become "cores" in the assignment step.  One core per agent, assigned arbitrarily.
+\State Find subpaths $v_k$
+\State Form the reduced graph $G_{j,\text{red}}$, using subpaths $v_k$ found.
+\State Identify $m$ subpaths with highest costs.  These become "cores" in the assignment step.  One core per agent, assigned arbitrarily.
 \While {neither $i \ge N$ nor $\frac{(c(P)_{min} - c(P)_{max}}{c(P)_{max}} < r$}
     \State Solve assignment problem to assign subpaths $v_k$ to cores, and assign one agent to each core (details below).
     \For {$j \in 1....m$}
-        \State Solve shortest path visiting all contiguous subpaths assigned to agent $j$..
+        \State Solve shortest path visiting all subpaths assigned to agent $j$..
     \EndFor
     \State Rebalance the capacities of each of the agents, by reducing the capacity if an agent's cost is above average (details below).
 \EndWhile
@@ -212,7 +212,7 @@ For single agent, on average it is always without loss in optimality to traverse
 \begin{proof}
 Consider two cases, one with as few as possible subpaths, and another where one of the  subpaths is divided into two smaller subpaths of approximately equal cost.
 Since the demand arcs all must be traversed for both cases, the objective function value for the two cases will only differ in the cost of virtual arcs.  The total cost of virtual arcs $\sum_{j=1}^{N_v} c(e_j)$, which on average will be higher if there are more virtual arcs, where $N_v$ is number of virtual arcs.
-If the subpaths were divided further, even more virtual arcs will be introduced and hence on average incur a larger cost. Because of assumption \ref{asu:cost_structure}, part \ref{cost}, the cost will always be greater.
+If the subpaths were divided further, even more virtual arcs will be introduced and hence on average incur a larger cost.
 \end{proof}
 \begin{lemma} \label{direct}
 Given 2 demand arcs, $e'_1=(u'_1, v'_1)$, $e'_2=(u'_2, v'_2)$, it is always lower cost to go directly from end of one demand arc to start of another demand arc, without any intermediate vertices.
@@ -223,20 +223,25 @@ If an intermediate vertex $v$ were visited in going from $v'_1$ to $u'_2$, then 
 \subsection{"Reduced Graph" vs "Capacity Restriction"}
 The main observations in this section are:
 \begin{enumerate}
-\item If the contiguous subpaths are the same for both CR and RG, then CR will outperform RG, under minimal assumptions. (This is not always the case since identifying contiguous subpaths is non-deterministic).\label{same_ctgs_paths} 
-\item RG will outperform CR if there exists a contiguous subpath $v_{k}$ (vertex in the reduced graph) whose cost is higher than the cost of the path of any agent in the optimal solution to \ref{eq:maep_0} with the demand arcs in $v_{k}$ removed. \label{rg_outperform}
+\item If the subpaths are the same for both CR and RG, then CR will outperform RG, under minimal assumptions. (This is not always the case since identifying subpaths is non-deterministic).\label{same_ctgs_paths} 
+\item RG will outperform CR if there exists a subpath $v_{k}$ (vertex in the reduced graph) whose cost is higher than the cost of the path of any agent in the optimal solution to \ref{eq:maep_0} with the demand arcs in $v_{k}$ removed. \label{rg_outperform}
 \item Under sufficient conditions on the cost of the virtual arcs, CR outperforms RG.
 \end{enumerate}
 \begin{lemma} \label{cr_outperform}
-If contiguous subpaths are the same, assuming the right choice of algorithmic parameters,$c$, and threshold $r$, and assuming the TSP subproblem always finds the best solution, then CR outperforms RG.
+If CR uses the same subpaths as RG, and assuming the TSP subproblem always finds the best solution, then CR outperforms RG.
 \end{lemma}
 \begin{proof}
 There are two cases:
 \begin{enumerate}
-  \item Assignments of subtours to agents are same as RG.  In which case TSP will identify the best solution and RG and CR will find the same solution.
-  \item Assignments of subtours to agents are different.
+  \item The cores identified by CR, in step "ref identify cores", were assigned to different agents in RG.
+  \item Multiple cores identified by CR are assigned to the same agent in RG, and at least one agent was assigned zero cores in RG.
 \end{enumerate}
-If assignment is different between RG and CR then for CR there are 2 cases. Either:
+\textbf{Case 1:}
+
+\begin{itemize}
+  \item RG: The costs of agents differ only in the cost of the virtual arcs they traverse, and subpaths are assigned to agents without regard to their proximity to other subpaths assigned to that agent.  However, the assignment of subpaths to agents is fixed after the initial assignment.
+  \item CR: CR assigns subpaths $v_k$ to agents by solving $\min_{k,j} \sum c_{k,j} x_{k,j}$.  Initially the capacities are not a binding constraint in the assignment sub-problem "ref assignment" in CR. So, the worst case cost for the TSP subproblem for any agent can only change by reassigning one of its subpaths $v_k$ to another agent.  After solving TSP sub-problem for each agent, if the costs are the same, then it would perform no worse than RG.  If the costs are different, then in subsequent iterations, the most burdened agents' capacity would be reduced and the subpath with greatest worst-case distance from that agent's core would be reassigned to another agent, rebalancing the worst-case TSP costs.
+\end{itemize}
 \begin{itemize}
   \item Capacity would have been exceeded by assigning them the way RG assigns them. In which case if they were assigned the way that RG has them, then it would have had a higher maximum agent cost in the previous iteration.  So, the cost in the current iteration would be lower.
   \item Worst case distance is lower for other, different subtours, and the assigment step assigns them differently. Because the worst case distance is lower, then obviously the cost in the opposite direction is smaller, and hence smaller than that for RG, so TSP would find this smaller cost, and hence CR would outperform RG.
@@ -249,9 +254,9 @@ If the average cost of the virtual arcs is large enough, then on average \ref{rg
 \begin{proof}
 The general idea is:
 \begin{itemize}
-\item Given an arbitrary demand graph with the maximum number of contiguous paths is $N=m+1$, with $c(v_N) > c(v_k) \,\, \forall k=1....m$, and $c(v_k)$. If they were all equal costs then because of Lemma \ref{cr_outperform}, CR would perform better.  
-\item Without loss of generality, assume that CR finds all $N$ contiguous subpaths. If it did not, then the assignment step will group subpaths in $v_N$ together to eventually form $v_N$.  Since CR first finds cores by largest contiguous subpath cost, then $c(v_N)$ becomes a core and gets assigned to one agent.
-\item Since RG finds contiguous subpaths by first distributing them such that equal cost of demand arcs amongst agents, then RG will divide $c(v_N)$ so that the cost is balanced amongst all $m$ agents.  This will introduce at least one virtual arc $\bar{c}(e)$.  The greater the gap between $c(v_N)$ and the largest agent's assigned contiguous subpaths, then the more virtual arcs  will be introduced, incurring more cost on average.
+\item Given an arbitrary demand graph with the maximum number of subpaths is $N=m+1$, with $c(v_N) > c(v_k) \,\, \forall k=1....m$, and $c(v_k)$. If they were all equal costs then because of Lemma \ref{cr_outperform}, CR would perform better.  
+\item Without loss of generality, assume that CR finds all $N$ subpaths. If it did not, then the assignment step will group subpaths in $v_N$ together to eventually form $v_N$.  Since CR first finds cores by largest subpath cost, then $c(v_N)$ becomes a core and gets assigned to one agent.
+\item Since RG finds subpaths by first distributing them such that equal cost of demand arcs amongst agents, then RG will divide $c(v_N)$ so that the cost is balanced amongst all $m$ agents.  This will introduce at least one virtual arc $\bar{c}(e)$.  The greater the gap between $c(v_N)$ and the largest agent's assigned subpaths, then the more virtual arcs  will be introduced, incurring more cost on average.
 \end{itemize}
 The figure below illustrates two scenarios, one where RG outperforms CR, and another when the $\bar{c}(e)$ is increased and CR outperforms RG \ref{fig:suff_cond_example}
 :
