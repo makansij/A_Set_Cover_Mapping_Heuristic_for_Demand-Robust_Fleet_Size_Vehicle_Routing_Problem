@@ -900,11 +900,13 @@ def traverse_arcs_forward(start_edge, edges_left, max_cost=np.inf, G_str=None):
         # check if there exists an outgoing arc that is in "edges_left"
         outgoing_arcs=[edge for edge in edges_left if edge[0]==prev_edge[1]]
         if outgoing_arcs==[]:
+            print('got stopped because no more outgoing arcs')
             stop_flag = True
         else:
             next_arc = outgoing_arcs[0]
             if G_str:
                 if (running_cost + weights_dict[next_arc]) >  max_cost:
+                    print('got stopped by max cost')
                     stop_flag=True
                     break
                 else:
@@ -1723,6 +1725,8 @@ def reduce_oversized_demand_subpath(solutions_dict, agent_ix_max_cost, reduced_g
         
         new_nodes_dict = {}
         # create new subgraph
+        import pdb
+        pdb.set_trace()
         path, edges_left = traverse_arcs_forward(start_edge, edges_left, max_cost, G_str)
         end = path[-1][1]
 
@@ -1742,6 +1746,8 @@ def reduce_oversized_demand_subpath(solutions_dict, agent_ix_max_cost, reduced_g
         # For next iteration, we need start=end
         start = end
         agent_ix += 1
+        import pdb
+        pdb.set_trace()
         while edges_left != []:
             agent_ix = agent_ix%m
             node_ix = max(list(reduced_graph.nodes)) + 1
@@ -1749,7 +1755,11 @@ def reduce_oversized_demand_subpath(solutions_dict, agent_ix_max_cost, reduced_g
             max_cost = max_non_core_cost
         
             outgoing_arcs = [edge for edge in edges_left if edge[0]==start]
-            start_edge = outgoing_arcs[0]
+            try:
+              start_edge = outgoing_arcs[0]
+            except:
+              import pdb
+              pdb.set_trace()
 
             new_nodes_dict = {}
             path, edges_left = traverse_arcs_forward(start_edge, edges_left, max_cost, G_str)
@@ -1809,6 +1819,8 @@ if __name__ == "__main__":
     # get the **full graph** which is the scenario we're running this for
     if graph=='imbalanced':
       G = G_imbalanced
+    if graph=='imbalanced_2':
+      G = G_imbalanced_2
     if graph=='200_2000_50':
       G = G_200_2000_50
     if graph=='100_2000_20':

@@ -256,6 +256,8 @@ def get_weight_dict(G_str):
       weights_dict = main_maep_demand_graph.G_6_3_1.weights_dict 
     if G_str=='imbalanced':
       weights_dict = main_maep_demand_graph.G_imbalanced.weights_dict 
+    if G_str=='imbalanced_2':
+      weights_dict = main_maep_demand_graph.G_imbalanced_2.weights_dict 
     return weights_dict
 
 
