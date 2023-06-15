@@ -1680,10 +1680,10 @@ def get_attribute_dicts(nodes_dict):
     
     return ctgs_subgraphs_dict, start_end_dict, subgraph_weight_dict, cores_dict, agent_assigned_dict
 
-def get_new_reduced_graph(reduced_graph, nodes_dict):
+def get_new_reduced_graph(reduced_graph, nodes_dict, G_str):
     subgraph_nodes = nodes_dict.keys()
     reduced_graph.add_nodes_from(subgraph_nodes)
-    reduced_graph.add_edges_from(itertools.permutations(subgraph_nodes, 2))
+    reduced_graph.add_edges_from(itertools.permutations(reduced_graph.nodes, 2))
     ctgs_subgraphs_dict, start_end_dict, subgraph_weight_dict, cores_dict, agent_assigned_dict = get_attribute_dicts(nodes_dict)
 
     nx.set_node_attributes(reduced_graph, ctgs_subgraphs_dict, name='ctgs_subgraph')
@@ -1691,6 +1691,9 @@ def get_new_reduced_graph(reduced_graph, nodes_dict):
     nx.set_node_attributes(reduced_graph, subgraph_weight_dict, name='subgraph_weight')
     nx.set_node_attributes(reduced_graph, cores_dict, name='core')
     nx.set_node_attributes(reduced_graph, agent_assigned_dict, name='agent_assigned')
+
+    weights_dict = get_weight_dict(G_str)
+    subgraph_agent_j = add_weights(reduced_graph, weights_dict)
 
     return reduced_graph
 
@@ -1725,8 +1728,6 @@ def reduce_oversized_demand_subpath(solutions_dict, agent_ix_max_cost, reduced_g
         
         new_nodes_dict = {}
         # create new subgraph
-        import pdb
-        pdb.set_trace()
         path, edges_left = traverse_arcs_forward(start_edge, edges_left, max_cost, G_str)
         end = path[-1][1]
 
@@ -1746,8 +1747,6 @@ def reduce_oversized_demand_subpath(solutions_dict, agent_ix_max_cost, reduced_g
         # For next iteration, we need start=end
         start = end
         agent_ix += 1
-        import pdb
-        pdb.set_trace()
         while edges_left != []:
             agent_ix = agent_ix%m
             node_ix = max(list(reduced_graph.nodes)) + 1
@@ -1755,11 +1754,7 @@ def reduce_oversized_demand_subpath(solutions_dict, agent_ix_max_cost, reduced_g
             max_cost = max_non_core_cost
         
             outgoing_arcs = [edge for edge in edges_left if edge[0]==start]
-            try:
-              start_edge = outgoing_arcs[0]
-            except:
-              import pdb
-              pdb.set_trace()
+            start_edge = outgoing_arcs[0]
 
             new_nodes_dict = {}
             path, edges_left = traverse_arcs_forward(start_edge, edges_left, max_cost, G_str)
@@ -1783,8 +1778,7 @@ def reduce_oversized_demand_subpath(solutions_dict, agent_ix_max_cost, reduced_g
 
         # sanity check:  make sure end of last ctgs_subgraph = end of original
         end = start_end[1]
-
-        new_reduced_graph = get_new_reduced_graph(reduced_graph, nodes_dict)
+        new_reduced_graph = get_new_reduced_graph(reduced_graph, nodes_dict, G_str)
         return new_reduced_graph
         
 if __name__ == "__main__":
