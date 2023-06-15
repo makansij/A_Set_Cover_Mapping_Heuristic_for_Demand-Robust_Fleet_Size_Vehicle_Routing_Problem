@@ -131,7 +131,7 @@ The complexity of \ref{alg:find_subpath} is linear in the number arcs assigned t
 \\
     \Function{FindSubpath}{$V', E'$} \funclabel{alg:find_subpath} \label{alg:find_subpath}
         \State ${P_f, E'} \gets $ \Call{FindForwardSubpath}{$E'$} 
-        \State ${P_b, E'} \gets $ \Call{FindBackwardSubpath}{$E'$} 
+        \State ${P_b, E'} \gets $ \Call{FindBackwardSubpath}{$E'$} \Comment \Call{FindBackwardSubpath} is similar to \Call{FindForwardSubpath} and has been ommitted for brevity.
         \State ${P} \gets P_f \cup P_b$  
         \State \Return ${P, E'}$
     \EndFunction
@@ -160,22 +160,20 @@ This approach differs from the previous approach in primarily three ways:
 The routing of agents in the inner loop may still be run in parallel, similar to the "Reduced Graph" approach.
 \begin{algorithm}
 \caption{"Capacity Restriction" Algorithm}\label{alg:cr_algo}
-\begin{algorithmic}
+\begin{algorithmic}[1]
 \Require $G'=(V', E'), \,\, c(e') \forall e' \in E', \,\, G=(V,E), \,\, c(e) \forall e \in E, T \text{(max iterations)}, c, r$
-\Ensure $P_j, \,\, \forall j \in \{1....m\}$  \Comment Output paths for all agents 
-%\Function{CapacityRestriction} % \funclabel{alg:CR} \label{alg:CR}
-\State $\{v_1,..v_k,...v_N \} \gets$ \Call{FindSubpaths}{$E'$}
-\State $\{v_1,...v_m\} \gets$ \Call{IdentifyCores}{$V_{\text{red}$} \Comment Identify core subpaths
-\State $y_j^t \gets \, 1.5*(N-m)$ \Comment To prevent an infeasible assignment sub-problem, $\sum y_j > N-m$ at all times
-\State Form the reduced graph $G_{j,\text{red}}$, using subpaths $v_k$ found.
-\While {neither $t \ge T$ nor $\frac{(c(P)_{min} - c(P)_{max}}{c(P)_{max}} < r$}
-    \State Solve assignment problem to assign subpaths $v_k$ to cores, and assign one agent to each core (details below).
+\Ensure $P_j, \,\, \forall j \in \{1....m\}$  \Comment Paths for all agents 
+\State $\{v_1,..v_k,...v_N \} \gets$ \Call{FindSubpaths}{$E'$} \Comment Different input from Reduced Graph approach.
+\State $\{v_1,...v_m\} \gets$ \Call{IdentifyCores}{$V_{\text{red}}$} \Comment Identify core subpaths
+\State $y_j^t \gets \, (N-m)$ \Comment $\sum y_j \ge N-m$ req'd for feasibility of \Call{SolveAssignment}
+\State Construct reduced graph $G_{\text{red}}$, using subpaths $v_k$ found.
+\While {$t < T$ and $\frac{c(P)_{min} - c(P)_{max}}{c(P)_{max}} \ge r$}
+    \State $(V_{1,\text{red}},...,V_{j,\text{red}},...V_{m,\text{red}}) \gets$  \Call{SolveAssignment}{$v_1,...v_k,...v_N$} 
     \For {$j \in 1....m$}
-        \State Solve shortest path visiting all subpaths assigned to agent $j$..
+        \State $P_j \gets$ \Call{openTSP}{$G_{j,\text{red}}, G$}
     \EndFor
-    \State Rebalance the capacities of each of the agents, by reducing the capacity if an agent's cost is above average (details below).
+    \State $y_j \gets$ \Call{Rebalance}{$(P_1,...P_j,...P_m)$}
 \EndWhile
-%\EndFunction
 \end{algorithmic}
 \end{algorithm}
 \clearpage
@@ -191,7 +189,7 @@ Now we describe the rebalancing procedure:
 \begin{itemize}
 \item For each agent, compute the "cost deviation" $d_j=\frac{c(P_j) - \bar{c}(P)}{\bar{c}(P)}$ where $\bar{c}(P)$ is the average cost of all of the agents.
 \item For agents whose cost is above average, decrease their capacities $y_j$ by $c*d_j$, where $c$ is an algorithm parameter, starting with the agent with highest cost.
-\item If too much total capacity was decreased, then the assignment problem will become infeasible: $\sum_{j=1}^{m} y_j < N$. In this case sort agents with negative cost deviations (below the average) in ascending order, and add one to each of their capacities until the sum of capacities $\sum_{j=1}^{m} y_j = N$.
+\item If too much total capacity was decreased, then the assignment problem will become infeasible: $\sum_{j=1}^{m} y_j < N-m$. In this case sort agents with negative cost deviations (below the average) in ascending order, and add one to each of their capacities until the sum of capacities $\sum_{j=1}^{m} y_j = N$.
 \end{itemize}
 \section{Analysis}
 For our analysis we have the following practical assumptions. 
