@@ -262,6 +262,10 @@ def get_weight_dict(G_str):
       weights_dict = main_maep_demand_graph.G_imbalanced_3.weights_dict 
     if G_str=='imbalanced_4':
       weights_dict = main_maep_demand_graph.G_imbalanced_4.weights_dict 
+    if G_str=='21_17_3_1_3_3_5':
+      weights_dict = main_maep_demand_graph.G_21_17_3_1_3_3_5.weights_dict 
+    if G_str=='21_17_3_1_2_2_3':
+      weights_dict = main_maep_demand_graph.G_21_17_3_1_2_2_3.weights_dict 
     return weights_dict
 
 

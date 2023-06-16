@@ -61,6 +61,12 @@ def read_weights_dict(graph):
 
 ### Demand Graphs 
 
+with open('G_21_17_3_1_3_3_5.pickle', 'rb') as file:
+  G_21_17_3_1_3_3_5=cloudpickle.load(file)
+
+with open('G_21_17_3_1_2_2_3.pickle', 'rb') as file:
+  G_21_17_3_1_2_2_3=cloudpickle.load(file)
+
 with open('G_100_2000_20.pickle', 'rb') as file:
   G_100_2000_20=cloudpickle.load(file)
 
@@ -469,6 +475,10 @@ if __name__ == "__main__":
     assert(not all([warm_start, relaxed]))
       
     
+    if graph=='21_17_3_1_2_2_3':
+      G = G_21_17_3_1_2_2_3
+    if graph=='21_17_3_1_3_3_5':
+      G = G_21_17_3_1_3_3_5
     if graph=='100_2000_20':
       G = G_100_2000_20
     if graph=='100_2000_20_new':
