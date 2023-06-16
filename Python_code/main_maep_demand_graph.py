@@ -556,6 +556,7 @@ if __name__ == "__main__":
         else:
           print('running reduced graph v1')
           solutions_dict={}
+          
           for agent_ix in range(G.m):
               # save pre-processing time and time it
               start_preproc_time = time.time()

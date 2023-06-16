@@ -165,14 +165,14 @@ The routing of agents in the inner loop may still be run in parallel, similar to
 \Ensure $P_j, \,\, \forall j \in \{1....m\}$  \Comment Paths for all agents 
 \State $\{v_1,..v_k,...v_N \} \gets$ \Call{FindSubpaths}{$E'$} \Comment Different input from Reduced Graph approach.
 \State $\{v_1,...v_m\} \gets$ \Call{IdentifyCores}{$V_{\text{red}}$} \Comment Identify core subpaths
-\State $y_j^t \gets \, (N-m)$ \Comment $\sum y_j \ge N-m$ req'd for feasibility of \Call{SolveAssignment}
+\State $y_j^t \gets \, (N-m)$ \Comment $\sum y_j^t \ge N-m$ req'd for feasibility of assignment problem
 \State Construct reduced graph $G_{\text{red}}$, using subpaths $v_k$ found.
 \While {$t < T$ and $\frac{c(P)_{min} - c(P)_{max}}{c(P)_{max}} \ge r$}
     \State $(V_{1,\text{red}},...,V_{j,\text{red}},...V_{m,\text{red}}) \gets$  \Call{SolveAssignment}{$v_1,...v_k,...v_N$} 
     \For {$j \in 1....m$}
         \State $P_j \gets$ \Call{openTSP}{$G_{j,\text{red}}, G$}
     \EndFor
-    \State $y_j \gets$ \Call{Rebalance}{$(P_1,...P_j,...P_m)$}
+    \State $y_j^t \gets$ \Call{Rebalance}{$(P_1,...P_j,...P_m)$}
 \EndWhile
 \end{algorithmic}
 \end{algorithm}
@@ -270,34 +270,24 @@ The figure below illustrates two scenarios, one where RG outperforms CR, and ano
 \vspace{0.2in}
 \end{proof}
 \section{Simulation Results}
-When the sufficient conditions for Capacity Restriction to perform better are satisfied, then it performs better than the Reduced Graph approach.
-\begin{wrapfigure}[H]{R}{0.6\textwidth}
-\centering
-\vspace{0.2in}
-    \includegraphics[width =0.575\textwidth]{Figures/30_60_5_new_RG.png}
-\label{fig:30_60_5_new_RG}
-\end{wrapfigure}
-\vspace{0.2in}
-\begin{wrapfigure}[H]{R}{0.6\textwidth}
-\centering
-\vspace{0.2in}
-    \includegraphics[width =0.575\textwidth]{Figures/30_60_5_new_CR.png}
-\label{fig:30_60_5_new_CR}
-\end{wrapfigure}
-\vspace{0.2in}
-\begin{wrapfigure}[H]{R}{0.6\textwidth}
-\centering
-\vspace{0.2in}
-    \includegraphics[width =0.575\textwidth]{Figures/100_2000_20_new_RG.png}
-\label{fig:100_2000_20_new_RG}
-\end{wrapfigure}
-\vspace{0.2in}
-\begin{wrapfigure}[H]{R}{0.6\textwidth}
-\centering
-\vspace{0.2in}
-    \includegraphics[width =0.575\textwidth]{Figures/100_2000_20_new_CR.png}
-\label{fig:100_2000_20_new_CR}
-\end{wrapfigure}
-\vspace{0.2in}
-\clearpage
-\section{Next section}
+The main observations in the results in this section are:
+\begin{itemize}
+    \item If subpaths are of approximately similar cost, then C.R. performs no worse than R.G.
+    \item If there is a subpath that is much larger cost than the other subpaths, R.G. can outperform C.R.
+    \item If an step is added to detect a disproportionally large subpath and dissolve them, this potential pitfall can be overcome, by incurring an additional computational cost.
+\end{itemize}
+The table below shows results for each of the three approaches, for various problem sizes.  We use $V-E-m$ to denote problem size. 
+\begin{center}
+\begin{tabular}{||c c c c c c ||}
+ \hline
+ Scenario & $c(e')$ Dist'b'n & $c(e)$ Distbn & RG & CR & CR-RO \\ [0.95ex] 
+ \hline\hline
+ 21-17 & $U[1,5]$ & $U[10,20]$ & 34 & 2 & 34\\ 
+ \hline
+ 30-60-5 & 6 & 4 & 36 & 34 & 2 \\
+ \hline
+ 31-27-4 & 8  & 6 & 40 & 34 & 2\\
+ \hline
+ \hline
+\end{tabular}
+\end{center}
