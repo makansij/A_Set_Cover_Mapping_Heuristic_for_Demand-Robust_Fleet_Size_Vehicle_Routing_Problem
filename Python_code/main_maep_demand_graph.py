@@ -237,7 +237,7 @@ def run_tsp(subgraph_agent_j, classical=False):
     return route, route_cost, subgraph_nodes_cost
 
 
-def run_capacity_restriction_algorithm(G_str, assignment=False):
+def run_capacity_restriction_algorithm(G_str, redoversized=False, assignment=False):
     graph = eval('G_'+G_str)
     converged = False
     solutions_dict = {}
@@ -329,8 +329,9 @@ def run_capacity_restriction_algorithm(G_str, assignment=False):
         else:
             # rebalance
             size_min, size_max = rebalance(solutions_dict, size_min, size_max, agent_ix_max_cost, agent_ix_min_cost, reduced_graph, c, r, assignment)
-        # check for over-sized demand subpath
-        reduced_graph = reduce_oversized_demand_subpath(solutions_dict, agent_ix_max_cost, reduced_graph, G_str)
+        if redoversized:
+            # check for over-sized demand subpath
+            reduced_graph = reduce_oversized_demand_subpath(solutions_dict, agent_ix_max_cost, reduced_graph, G_str)
         i += 1
 
     end = time.time()
@@ -445,6 +446,7 @@ if __name__ == "__main__":
     parser.add_argument('--multi_max_cut', default=False, action=argparse.BooleanOptionalAction)
     parser.add_argument('--worst_case', default=False, action=argparse.BooleanOptionalAction)
     parser.add_argument('--assignment', default=False, action=argparse.BooleanOptionalAction)
+    parser.add_argument('--redoversized', default=False, action=argparse.BooleanOptionalAction)
    
     args = parser.parse_args()
     warm_start = args.warm_start
@@ -462,6 +464,7 @@ if __name__ == "__main__":
     multi_max_cut = args.multi_max_cut
     worst_case = args.worst_case
     assignment = args.assignment
+    redoversized = args.redoversized
 
     assert(not all([warm_start, relaxed]))
       
@@ -484,6 +487,8 @@ if __name__ == "__main__":
       G = G_imbalanced_2
     if graph=='imbalanced_3':
       G = G_imbalanced_3
+    if graph=='imbalanced_4':
+      G = G_imbalanced_4
     if graph=='realistic':
       G = G_realistic
     if graph=='cycle':
@@ -542,7 +547,7 @@ if __name__ == "__main__":
             pass
         if capacity_restriction==True:
           print('running capacity_restriction with assignment=', assignment) 
-          solutions_dict = run_capacity_restriction_algorithm(graph, assignment)
+          solutions_dict = run_capacity_restriction_algorithm(graph, assignment=assignment, redoversized=redoversized)
         elif multi_max_cut==True:
           print('running multi_max_cut with worst_case=', str(worst_case)) 
           solutions_dict = multi_max_cut_algorithm(graph, worst_case)
@@ -573,16 +578,18 @@ if __name__ == "__main__":
                 agent_solutions_dict['elapsed_preproc_time'] = elapsed_preproc_time
                 agent_solutions_dict['elapsed_time']= 0
                 agent_solutions_dict['agent_arcs_cost']= agent_arcs_cost
-              else:  
+              else:
                 G = subgraph_agent_j
                 end_preproc_time = time.time()
                 elapsed_preproc_time = end_preproc_time-start_preproc_time
-                solver_type = 'qpu'
-                sampler = DWaveSolvers.get_solver(solver_type)
+                classical=True
+                start = time.time()
+                route, route_cost, subgraph_nodes_cost = run_tsp(subgraph_agent_j, classical)
+                #solver_type = 'qpu'
+                #sampler = DWaveSolvers.get_solver(solver_type)
         
                 # solve and time it
-                start = time.time()
-                route = dwave_networkx.traveling_salesperson(G, sampler=sampler, start=None)
+                #route = dwave_networkx.traveling_salesperson(G, sampler=sampler, start=None)
                 end = time.time()
                 elapsed_time = end-start
                 compute_true_min_flag = False
@@ -601,7 +608,7 @@ if __name__ == "__main__":
         print(solutions_dict)
         network_name=str(graph)
         directory = 'demand_graph_'+network_name+'/'
-        with open(directory+'solutions_dict_capacity_restriction='+str(capacity_restriction)+'_multi_max_cut='+str(multi_max_cut)+'_worst_case='+str(worst_case)+'_assignment='+str(assignment)+'.pickle', 'wb') as file_:
+        with open(directory+'solutions_dict_capacity_restriction='+str(capacity_restriction)+'_multi_max_cut='+str(multi_max_cut)+'_worst_case='+str(worst_case)+'_assignment='+str(assignment)+'_redoversized='+str(redoversized)+'.pickle', 'wb') as file_:
           cloudpickle.dump(solutions_dict, file_)
 
     else:

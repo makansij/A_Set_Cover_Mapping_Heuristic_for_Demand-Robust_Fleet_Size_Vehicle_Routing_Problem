@@ -261,11 +261,11 @@ def get_graph(G_str):
     graph=eval('main_maep_demand_graph.G_'+G_str)
     return graph
 
-def get_solutions_dict(G_str, capacity_restriction, multi_max_cut, worst_case, assignment):
+def get_solutions_dict(G_str, capacity_restriction, multi_max_cut, worst_case, assignment, redoversized):
     graph=get_graph(G_str)
     directory = 'demand_graph_'+G_str+'/'
-    with open(directory+'solutions_dict_capacity_restriction='+str(capacity_restriction)+'_multi_max_cut='+str(multi_max_cut)+'_worst_case='+str(worst_case)+'_assignment='+str(assignment)+'.pickle', 'rb') as file_:
-      solutions_dict=cloudpickle.load(file_)
+    with open(directory+'solutions_dict_capacity_restriction='+str(capacity_restriction)+'_multi_max_cut='+str(multi_max_cut)+'_worst_case='+str(worst_case)+'_assignment='+str(assignment)+'_redoversized='+str(redoversized)+'.pickle', 'rb') as file_:
+      solutions_dict = cloudpickle.load(file_)
     return solutions_dict
 
 def get_subgraph(G_str, agent_ix):
