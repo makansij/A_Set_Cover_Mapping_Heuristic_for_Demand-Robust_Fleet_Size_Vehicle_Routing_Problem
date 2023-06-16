@@ -150,10 +150,10 @@ Each agent solves the following problem:
 & &  & \text{s.t.} \, \, P_{j, \text{red}} \cap V_{j, \text{red}} = V_{j, \text{red}}
 \end{alignat}
 \end{subequations}
-\subsection{"Capacity Restriction" Approach}
+\subsection{"Capacity Restriction" Algorithm}
 This approach differs from the previous approach in primarily three ways:
 \begin{itemize}
-\item Contiguous subpaths are identified first, and are later assigned to agents, so there is a possibility that the agents will have subpaths of different costs.
+\item Contiguous subpaths are identified first, and are later assigned to agents, so there is a possibility that the agents will be assigned subpaths of different total costs.
 \item Assignment of subtours to agents is done by clustering subpaths together before assigning clusters to agents.
 \item There is an outer loop which rebalances the allocation of subpaths to agents.
 \end{itemize}
@@ -177,6 +177,11 @@ The routing of agents in the inner loop may still be run in parallel, similar to
 \end{algorithmic}
 \end{algorithm}
 \clearpage
+\subsubsection{IdentifyCores}
+\begin{itemize}
+\item Core subpaths $v^*_j$ are identified by selecting the $m$ largest subpaths, and assigning one to each agent.
+\item The justification for this is that the largest subpaths will have the most impact on the agent's cost, without considering the cost of virtual arcs.
+\end{itemize}
 \subsubsection{Assignment sub-problem}
 The sub-problem of assigning subpaths $v_{k}$ to cores/agents is equivalent to solving min cost flow:
 \begin{itemize}
@@ -191,6 +196,24 @@ Now we describe the rebalancing procedure:
 \item For agents whose cost is above average, decrease their capacities $y_j$ by $c*d_j$, where $c$ is an algorithm parameter, starting with the agent with highest cost.
 \item If too much total capacity was decreased, then the assignment problem will become infeasible: $\sum_{j=1}^{m} y_j < N-m$. In this case sort agents with negative cost deviations (below the average) in ascending order, and add one to each of their capacities until the sum of capacities $\sum_{j=1}^{m} y_j = N$.
 \end{itemize}
+\subsubsection{ReduceOversizedSubpath}
+First we justify the necessity for this subroutine:
+\begin{itemize}
+\item The approaches RG and CR differ in how they identify subpaths. Since the number and size of subpaths $v_k$ is unknown at the start of the algorithm, given a set of demand arcs (in the case of RG, a subset of $E'_j$ is given for each agent), from the demand graph a greedy approach is used to find subpaths, starting at an arbitrary arc. \\
+\item In larger graphs however, this can create an oversized subpath that is disproportionally high cost as compared to the other subpaths.  
+\item In RG the consequences ofthis potential pitfall are less severe because it divides the demand arcs amongst the agents initially, before finding subpaths. In CR however, subpaths are found first, which can lead to a single oversized subpath assigned to one agent.
+\end{itemize}
+We use the following procedure to detect, and dissolve oversized subpaths.
+\begin{itemize}
+\item If in an iteration of Algorithm \ref{alg:cr_algo} there is an agent $j^*$ who is assigned only a single subpath $v_N$, and its cost is the largest, then dissolve subpath $v_N$.
+\item Dissolve $v_N$ into $m$ segments:  One segment of cost $c(v^{*}_N)=\frac{\sum c(P_j)-c(v_N)}{m-1}$ and the remaining $m-1$ segments of cost $\frac{c(v_N) - c(v^{*}_N)}{m-1}$ (justification below).  
+\item Assign $v^*_N$ to agent $j^*$, and assign the remaining $m-1$ segments to each of the other agents arbtrarily.
+\end{itemize}
+The justification for the cost division:
+\begin{itemize}
+\item $\sum c(P_j)-c(v_N)$ is the burden at the current iteration incurred by all agents except $j^*$.  If we assume that the rebalancing procedure has approximately leveled the cost across all agents except agent $j^*$, then we can assign approximately the same buren to agent $j^*$ by assigning this largest segment to agent $j^*$.
+\item The remaining demand arcs in subpath $v_N$ are divided into segments of approximately equal cost and assigned to the agents, again in an effort to maintain balanced costs across agents.
+\end{itemize}  
 \section{Analysis}
 For our analysis we have the following practical assumptions. 
 \begin{asu} \label{asu:cost_structure}
