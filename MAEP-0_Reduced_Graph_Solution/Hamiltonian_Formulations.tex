@@ -85,21 +85,18 @@ Note:
 We transform the original problem \ref{eq:maep_0} into solving a series of smaller problems of visiting all vertices as follows:
 \begin{algorithm}
 \caption{"Reduced Graph" Algorithm}\label{alg:cap}
-\begin{algorithmic}
-\For {$j \in 1....m$} \Comment for each agent
-    \State Find subpaths $v_k$
+\begin{algorithmic}[1]
+\Require $G'=(V', E'), \,\, c(e') \forall e' \in E', \,\, G=(V,E), \,\, c(e) \forall e \in E$
+\Ensure $P_j, \,\, \forall j \in \{1....m\}$   
+\State $\{E'_1,...E'_j,...E'_m\} \gets$ \Call{SolvePartitioning}{$E'$}
+\For {$j \in 1....m$} 
+    \State $\{V_{j, \text{red}}\} \gets$ \Call{FindSubpaths}{$E'_j$}
     \State Form the reduced graph $G_{j,\text{red}}$
-    \State Solve shortest path visiting all vertices in the reduced graph, with arbitrary starting and ending vertices.
+    \State $P_j \gets$ \Call{openTSP}{$G_{j,\text{red}}, G$}
 \EndFor
 \end{algorithmic}
 \end{algorithm}
-We'll analyze the complexity of the pre-processing, and the quantum resources required to implement solving the reduced graph subproblem for each agent. 
-\subsubsection{"Reduced Graph" Approach - Classical Pre-processing}
-There are two parts to the classical pre-processing:
-\begin{enumerate}
-\item Partition demand arcs into approximately equal total cost.
-\item For each agent, find subpaths.
-\end{enumerate}
+\subsubsection{Partitioning Sub-problem} 
 Partitioning demand arcs into approximately equal total cost is the same as the $k$-way partitioning problem \cite{mertens2003easiest}. This is solved using the largest differencing method \cite{karmarkar1982differencing}, which is linear in the number of values being partitioned, in our case $O(|E'|)$. For brevity, we only show the subroutine for finding the forward path.  Finding the backward path is similar except traverse incoming arcs rather than outgoing arcs.
 Finding subpaths is done through the following procedure:
 \begin{algorithm}
@@ -115,7 +112,7 @@ Finding subpaths is done through the following procedure:
 \EndFunction
 \end{algorithmic}
 \end{algorithm}
-The complexity of \ref{alg:find_subpath} is linear in the number arcs assigned to agent $j$: $O(|E'_j|)$.
+The complexity of Algorithm \ref{alg:find_subpath} is linear in the number arcs assigned to agent $j$: $O(|E'_j|)$.
 \begin{algorithm}
 \caption{FindSubpath}\label{alg:find_subpath}
 \begin{algorithmic}
@@ -131,12 +128,13 @@ The complexity of \ref{alg:find_subpath} is linear in the number arcs assigned t
 \\
     \Function{FindSubpath}{$V', E'$} \funclabel{alg:find_subpath} \label{alg:find_subpath}
         \State ${P_f, E'} \gets $ \Call{FindForwardSubpath}{$E'$} 
-        \State ${P_b, E'} \gets $ \Call{FindBackwardSubpath}{$E'$} \Comment \Call{FindBackwardSubpath} is similar to \Call{FindForwardSubpath} and has been ommitted for brevity.
+        \State ${P_b, E'} \gets $ \Call{FindBackwardSubpath}{$E'$} 
         \State ${P} \gets P_f \cup P_b$  
         \State \Return ${P, E'}$
     \EndFunction
 \end{algorithmic}
 \end{algorithm}
+The algorithm \Call{FindBackwardSubpath} is similar to \Call{FindForwardSubpath} except with backward traversal and has been ommitted for brevity.
 To form the reduced graph $G_{j,\text{red}}$ we need 2 things:
 \begin{itemize}
 \item Designated start and end vertex for each subpath $P^k$. The last vertex in the path forward is the end vertex.  And, the first vertex in the path backward is the start vertex.
@@ -172,7 +170,7 @@ The routing of agents in the inner loop may still be run in parallel, similar to
     \For {$j \in 1....m$}
         \State $P_j \gets$ \Call{openTSP}{$G_{j,\text{red}}, G$}
     \EndFor
-    \State $y_j^t \gets$ \Call{Rebalance}{$(P_1,...P_j,...P_m)$}
+    \State $y_j^t \gets$ \Call{Rebalance}{$(P_1,...P_j,...P_m), c$}
 \EndWhile
 \end{algorithmic}
 \end{algorithm}
