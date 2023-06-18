@@ -259,6 +259,9 @@ def run_capacity_restriction_algorithm(G_str, redoversized=False, assignment=Fal
     start_preproc_time = time.time()
     # 0) Get reduced graph of entire demand graph
     reduced_graph = QAOA_MAEP_0_demand_graph.get_reduced_graph(G_str)
+    print('run forward traversal on all subpaths')
+    import pdb
+    pdb.set_trace()
 
     # 0.5) Check for len(reduced_graph.nodes) < m:
     if len(reduced_graph.nodes) < graph.m:

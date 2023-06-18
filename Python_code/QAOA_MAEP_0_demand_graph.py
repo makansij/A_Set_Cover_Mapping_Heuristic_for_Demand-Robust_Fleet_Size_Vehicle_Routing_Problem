@@ -864,8 +864,13 @@ def find_new_subgraph(edge_list, G_str):
 
     # merge path_forward and path_backward
     new_graph = nx.DiGraph()
-    path = path_forward + path_backward
-    new_graph.add_edges_from(list(set(path)))
+    if path_backward == []:
+      path = path_forward
+    elif path_forward == []:
+      path = path_backward 
+    else:
+      path = path_backward[:-1] + path_forward 
+    new_graph.add_edges_from(path)
     # the last node in the path_forward is the end, and first node in path_backward is start
     end = path_forward[-1][1]
     if path_backward == []:
@@ -881,13 +886,38 @@ def find_new_subgraph(edge_list, G_str):
 
     return new_graph, edge_list, subgraph_weight
 
+
+def forward_traverse_all_subpaths(reduced_graph):
+    nodes_list = sorted(list(reduced_graph.nodes))
+    node_indices=[]
+    for ix in nodes_list:
+        node = reduced_graph.nodes[ix]
+        subpath = node['ctgs_subgraph']
+        start_end = node['start_end']
+        start = start_end[0]
+        end = start_end[1]
+        edges_left = sorted(list(reduced_graph.edges))
+        outgoing_arcs = [edge for edge in edges_left if edge[0]==start]
+        start_edge = outgoing_arcs[0]
+        path, edges_left = traverse_arcs_forward(start_edge, edges_left)
+        if edges_left!=[]:
+            #print('edges left is not empty')
+            node_indices.append((ix,'edges_left'))
+            #return node_indices
+        if path[-1][1]!=end:
+            #print('end of path is not consistent with end attribute')
+            node_indices.append((ix,'end_of_path'))
+            #return node_indices
+    return node_indices
+        
+        
 def traverse_arcs_forward(start_edge, edges_left, max_cost=np.inf, G_str=None):
     # traverse forward as far as possible
     path=[]
     path.append(start_edge)
     prev_edge=start_edge
-    # if no outgoing args from start_edge, then return path with just the start edge
     outgoing_arcs=[edge for edge in edges_left if edge[0]==prev_edge[1]]
+    # if no outgoing arcs from start_edge, then return path with just the start edge
     if outgoing_arcs==[]:
         edges_left.remove(prev_edge)
         return [start_edge], edges_left
@@ -905,12 +935,13 @@ def traverse_arcs_forward(start_edge, edges_left, max_cost=np.inf, G_str=None):
         else:
             next_arc = outgoing_arcs[0]
             if G_str:
-                if (running_cost + weights_dict[next_arc]) >  max_cost:
-                    print('got stopped by max cost')
-                    stop_flag=True
-                    break
-                else:
-                    running_cost += weights_dict[next_arc]
+                running_cost += weights_dict[next_arc]
+                #if (running_cost + weights_dict[next_arc]) >  max_cost:
+                #    print('got stopped by max cost')
+                #    stop_flag=True
+                #    break
+                #else:
+                #    running_cost += weights_dict[next_arc]
             path.append(next_arc)
             edges_left.remove(next_arc)
             prev_edge = next_arc
@@ -1706,6 +1737,8 @@ def reduce_oversized_demand_subpath(solutions_dict, agent_ix_max_cost, reduced_g
     if not check_oversized_subgraph_node(solutions_dict, agent_ix_max_cost, reduced_graph):
         return reduced_graph
     else:
+        import pdb
+        pdb.set_trace()
         print('running reduce_oversized_demand_subpath....')
         max_cost_nodes = [ix for ix in list(reduced_graph.nodes) if reduced_graph.nodes[ix]['agent_assigned']==agent_ix_max_cost]
         max_cost_node = max_cost_nodes[0]
@@ -1730,6 +1763,8 @@ def reduce_oversized_demand_subpath(solutions_dict, agent_ix_max_cost, reduced_g
         # create new subgraph
         path, edges_left = traverse_arcs_forward(start_edge, edges_left, max_cost, G_str)
         end = path[-1][1]
+        import pdb
+        pdb.set_trace()
 
         # create new graph, and add other things to new_nodes_dict
         new_graph = nx.DiGraph()
@@ -1754,7 +1789,11 @@ def reduce_oversized_demand_subpath(solutions_dict, agent_ix_max_cost, reduced_g
             max_cost = max_non_core_cost
         
             outgoing_arcs = [edge for edge in edges_left if edge[0]==start]
-            start_edge = outgoing_arcs[0]
+            try:
+              start_edge = outgoing_arcs[0]
+            except:
+              import pdb
+              pdb.set_trace()
 
             new_nodes_dict = {}
             path, edges_left = traverse_arcs_forward(start_edge, edges_left, max_cost, G_str)
