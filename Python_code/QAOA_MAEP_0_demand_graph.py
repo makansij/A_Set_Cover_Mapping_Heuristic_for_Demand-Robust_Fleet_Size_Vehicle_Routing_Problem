@@ -842,7 +842,8 @@ def get_ctgs_subgraphs(assigned_arcs, G_str):
         return [new_graph]
     else:
         ctgs_subgraphs = []
-        edge_list = sorted(list(copy.deepcopy(assigned_arcs)))
+        #edge_list = sorted(list(copy.deepcopy(assigned_arcs)))
+        edge_list = list(assigned_arcs)
         while edge_list!=[]:
             new_graph, edge_list, subgraph_weight = find_new_subgraph(edge_list, G_str)
             new_graph.subgraph_weight = subgraph_weight
@@ -896,7 +897,7 @@ def forward_traverse_all_subpaths(reduced_graph):
         start_end = node['start_end']
         start = start_end[0]
         end = start_end[1]
-        edges_left = sorted(list(reduced_graph.edges))
+        edges_left = list(subpath.edges)
         outgoing_arcs = [edge for edge in edges_left if edge[0]==start]
         start_edge = outgoing_arcs[0]
         path, edges_left = traverse_arcs_forward(start_edge, edges_left)
@@ -1498,13 +1499,7 @@ def solve_assignment_problem(costs, num_workers, num_tasks, task_sizes, size_max
     # Constraints
     # each worker must have total burden less than size_max
     for worker in range(num_workers):
-        try:
-            model.Add(
-                sum(task_sizes[task] * x[worker, task]
-                    for task in range(num_tasks)) <= size_max[worker])
-        except:
-            import pdb
-            pdb.set_trace()
+        model.Add( sum(task_sizes[task] * x[worker, task] for task in range(num_tasks)) <= size_max[worker])
 
     # Each task is assigned to exactly one worker.
     for task in range(num_tasks):
@@ -1737,8 +1732,6 @@ def reduce_oversized_demand_subpath(solutions_dict, agent_ix_max_cost, reduced_g
     if not check_oversized_subgraph_node(solutions_dict, agent_ix_max_cost, reduced_graph):
         return reduced_graph
     else:
-        import pdb
-        pdb.set_trace()
         print('running reduce_oversized_demand_subpath....')
         max_cost_nodes = [ix for ix in list(reduced_graph.nodes) if reduced_graph.nodes[ix]['agent_assigned']==agent_ix_max_cost]
         max_cost_node = max_cost_nodes[0]
@@ -1747,7 +1740,7 @@ def reduce_oversized_demand_subpath(solutions_dict, agent_ix_max_cost, reduced_g
         start = start_end[0]
 
         max_core_cost, max_non_core_cost = compute_max_cost(solutions_dict, agent_ix_max_cost, max_cost_node)
-        edges_left = sorted(list(ctgs_subgraph.edges))
+        edges_left = list(ctgs_subgraph.edges)
         m = len(solutions_dict.keys())
         nodes_dict = {}        
         
@@ -1763,8 +1756,6 @@ def reduce_oversized_demand_subpath(solutions_dict, agent_ix_max_cost, reduced_g
         # create new subgraph
         path, edges_left = traverse_arcs_forward(start_edge, edges_left, max_cost, G_str)
         end = path[-1][1]
-        import pdb
-        pdb.set_trace()
 
         # create new graph, and add other things to new_nodes_dict
         new_graph = nx.DiGraph()
@@ -1789,11 +1780,7 @@ def reduce_oversized_demand_subpath(solutions_dict, agent_ix_max_cost, reduced_g
             max_cost = max_non_core_cost
         
             outgoing_arcs = [edge for edge in edges_left if edge[0]==start]
-            try:
-              start_edge = outgoing_arcs[0]
-            except:
-              import pdb
-              pdb.set_trace()
+            start_edge = outgoing_arcs[0]
 
             new_nodes_dict = {}
             path, edges_left = traverse_arcs_forward(start_edge, edges_left, max_cost, G_str)
