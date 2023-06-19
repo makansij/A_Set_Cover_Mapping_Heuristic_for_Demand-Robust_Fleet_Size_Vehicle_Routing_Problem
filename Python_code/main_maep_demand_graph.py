@@ -252,7 +252,7 @@ def run_capacity_restriction_algorithm(G_str, redoversized=False, assignment=Fal
     maxiter = 50
     if assignment:
         r = 0.2 # This parameter depends on the distribution of costs of virtual arcs vs dist'b'n of costs of demand arcs. The more similar the distributions (e.g. the means), the closer to 1 this needs to be.
-        c = 1
+        c = 2
     else:
         r = 0.1 # This parameter depends on the distribution of costs of virtual arcs vs dist'b'n of costs of demand arcs. The more similar the distributions (e.g. the means), the closer to 1 this needs to be to account for the cost of subpaths, which is not considered in load balancing.
         c = 1
