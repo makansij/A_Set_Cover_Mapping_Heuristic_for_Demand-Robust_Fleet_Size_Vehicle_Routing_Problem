@@ -931,7 +931,6 @@ def traverse_arcs_forward(start_edge, edges_left, max_cost=np.inf, G_str=None):
         # check if there exists an outgoing arc that is in "edges_left"
         outgoing_arcs=[edge for edge in edges_left if edge[0]==prev_edge[1]]
         if outgoing_arcs==[]:
-            print('got stopped because no more outgoing arcs')
             stop_flag = True
         else:
             next_arc = outgoing_arcs[0]
@@ -1179,7 +1178,7 @@ def add_agent_assignments_assignment_problem(reduced_graph, solver, x, graph, ag
         for ix,task in enumerate(range(num_tasks)):
             if solver.BooleanValue(x[worker, task]):
                 non_core_node = non_core_tuples[ix][0]
-                agent_assignments_dict[non_core_node] = agents[worker] 
+                agent_assignments_dict[non_core_node] = agents[worker]
 
     for ix, core_node_tuple in enumerate(core_tuples):
         core_node = core_node_tuple[0]
@@ -1399,9 +1398,16 @@ def get_ctgs_subgraph_assignments(data, x):
     return agent_subgraph_assignments
 
 def get_agent_ix_max_agent_ix_min_indices(solutions_dict):
-    max_cost=0 
-    min_cost=np.inf 
+    max_cost = 0 
+    min_cost = np.inf
+    solutions_dict_items = []
     for atuple in solutions_dict.items():
+      if any([atuple[0]=='elapsed_time', atuple[0]=='elapsed_preproc_time']):
+        continue
+      else:
+        solutions_dict_items.append(atuple)
+    
+    for atuple in solutions_dict_items:
         if atuple[1]['total_cost'] > max_cost:
             agent_ix_max_cost = atuple[0] 
             agent_max_cost = atuple[1]['total_cost']
@@ -1456,7 +1462,7 @@ def rebalance(solutions_dict, size_min, size_max, agent_ix_max_cost, agent_ix_mi
           # agent_subgraph_nodes = [ix for ix in list(reduced_graph.nodes) if reduced_graph.nodes[ix]['agent_assigned']==agent_ix]
           relative_drift = relative_drifts[agent_ix]
           if assignment:
-            size_max[agent_ix] = size_max[agent_ix] + float(residual)/len(agents_below_sorted_items_list)
+            size_max[agent_ix] = size_max[agent_ix] + float(residual)/len(agents_below_sorted_items_list)+1
           else:
             size_max[agent_ix] = size_max[agent_ix] + 1
           n += 1
@@ -1724,6 +1730,9 @@ def get_new_reduced_graph(reduced_graph, nodes_dict, G_str):
     return reduced_graph
 
 def reduce_oversized_demand_subpath_num_agents(reduced_graph, G_str):
+    # get largest subgraph
+    # mostly same as agent_ix_max_cost, except:
+    # In this case the goal is to make at least "m" subpaths, by maximizing the minimum size of subpaths
     print('to be implemented')
     return reduced_graph
 
@@ -1751,7 +1760,7 @@ def reduce_oversized_demand_subpath(solutions_dict, agent_ix_max_cost, reduced_g
         max_cost = max_core_cost
         outgoing_arcs = [edge for edge in edges_left if edge[0]==start]
         start_edge = outgoing_arcs[0]
-        
+
         new_nodes_dict = {}
         # create new subgraph
         path, edges_left = traverse_arcs_forward(start_edge, edges_left, max_cost, G_str)
@@ -1759,7 +1768,7 @@ def reduce_oversized_demand_subpath(solutions_dict, agent_ix_max_cost, reduced_g
 
         # create new graph, and add other things to new_nodes_dict
         new_graph = nx.DiGraph()
-        new_graph.add_edges_from(list(set(path)))
+        new_graph.add_edges_from(list(path))
         weights_dict = get_weight_dict(G_str)
         subgraph_weight = sum([weights_dict[arc] for arc in list(set(path))])
 
@@ -1789,7 +1798,7 @@ def reduce_oversized_demand_subpath(solutions_dict, agent_ix_max_cost, reduced_g
             start = end
 
             new_graph = nx.DiGraph()
-            new_graph.add_edges_from(list(set(path)))
+            new_graph.add_edges_from(list(path))
             weights_dict = get_weight_dict(G_str)
             subgraph_weight = sum([weights_dict[arc] for arc in list(set(path))])
             

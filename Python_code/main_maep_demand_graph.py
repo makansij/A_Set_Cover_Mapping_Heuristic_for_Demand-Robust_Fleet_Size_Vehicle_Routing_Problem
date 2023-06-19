@@ -252,9 +252,9 @@ def run_capacity_restriction_algorithm(G_str, redoversized=False, assignment=Fal
     maxiter = 50
     if assignment:
         r = 0.2 # This parameter depends on the distribution of costs of virtual arcs vs dist'b'n of costs of demand arcs. The more similar the distributions (e.g. the means), the closer to 1 this needs to be.
-        c = 10
+        c = 1
     else:
-        r = 0.1 # This parameter depends on the distribution of costs of virtual arcs vs dist'b'n of costs of demand arcs. The more similar the distributions (e.g. the means), the closer to 1 this needs to be.
+        r = 0.1 # This parameter depends on the distribution of costs of virtual arcs vs dist'b'n of costs of demand arcs. The more similar the distributions (e.g. the means), the closer to 1 this needs to be to account for the cost of subpaths, which is not considered in load balancing.
         c = 1
     start_preproc_time = time.time()
     # 0) Get reduced graph of entire demand graph
@@ -344,7 +344,8 @@ def run_capacity_restriction_algorithm(G_str, redoversized=False, assignment=Fal
     elapsed_time = end - start
     best_solutions_dict['elapsed_time'] = elapsed_time
     best_solutions_dict['elapsed_preproc_time'] = elapsed_preproc_time
-
+    agent_ix_max_cost, agent_max_cost, agent_ix_min_cost, agent_min_cost = get_agent_ix_max_agent_ix_min_indices(best_solutions_dict)
+    print('best solution found has objective value of ', agent_max_cost)
     return best_solutions_dict
 
 def create_solutions_dict(agent_route_costs):
