@@ -251,7 +251,7 @@ def run_capacity_restriction_algorithm(G_str, redoversized=False, assignment=Fal
     #threshold = 30
     maxiter = 100
     if assignment:
-        r = 0.2 # This parameter depends on the distribution of costs of virtual arcs vs dist'b'n of costs of demand arcs. The more similar the distributions (e.g. the means), the closer to 1 this needs to be.
+        r = 0.1 # This parameter depends on the distribution of costs of virtual arcs vs dist'b'n of costs of demand arcs. The more similar the distributions (e.g. the means), the closer to 1 this needs to be.
         c = 1
     else:
         r = 0.1 # This parameter depends on the distribution of costs of virtual arcs vs dist'b'n of costs of demand arcs. The more similar the distributions (e.g. the means), the closer to 1 this needs to be to account for the cost of subpaths, which is not considered in load balancing.
@@ -281,7 +281,8 @@ def run_capacity_restriction_algorithm(G_str, redoversized=False, assignment=Fal
     size_min = np.round([0]*graph.m)
     if assignment:
       lower_limit = get_total_weight_of_non_core_subgraphs(reduced_graph)
-      size_max = np.round([float(lower_limit)/20]*graph.m).astype('int32')
+      #size_max = np.round([float(lower_limit)/20]*graph.m).astype('int32')
+      size_max = np.round([float(lower_limit)/graph.m]*graph.m).astype('int32')
     else:
       size_max = np.round([num_non_core_nodes]*graph.m).astype('int32')
     i=0
@@ -296,7 +297,9 @@ def run_capacity_restriction_algorithm(G_str, redoversized=False, assignment=Fal
             num_tasks = np.shape(D)[0]
             # task sizes are "weight" of the item/task
             task_sizes = [atuple[1]['subgraph_weight'] for atuple in non_core_tuples]
+            assignment_start=time.time()
             x,solver = solve_assignment_problem(costs, num_workers, num_tasks, task_sizes, size_max)
+            print('solving assignment took ', time.time()-assignment_start, ' seconds')
             reduced_graph = add_agent_assignments_assignment_problem(reduced_graph, solver, x, graph, agents, non_core_tuples, core_tuples)
         else:
             edges, costs, capacities, supplies, n_C, n_X = minimum_cost_flow_problem_graph_jm(n_X, n_C, D_array, size_min, size_max)

@@ -1115,7 +1115,7 @@ def get_worst_case_graph(reduced_graph, G_str):
     return worst_case_graph
 
 def get_distances(reduced_graph, core_tuples, non_core_tuples, G_str):
-    cores = [str(atuple[0]) for atuple in core_tuples] 
+    cores = [str(atuple[0]) for atuple in core_tuples]
     D_dict = {key: [] for key in cores}
     cores_integers = [atuple[0] for atuple in core_tuples]
     D = pd.DataFrame.from_dict(D_dict)
@@ -1186,8 +1186,6 @@ def add_agent_assignments_assignment_problem(reduced_graph, solver, x, graph, ag
             
     nx.set_node_attributes(reduced_graph, agent_assignments_dict, name='agent_assigned')
     return reduced_graph
-    
-
 
 def solve_knapsack(reduced_graph, capacities, core_tuples, non_core_tuples, G_str):
     graph = eval('main_maep_demand_graph.G_'+G_str)
@@ -1224,6 +1222,58 @@ def solve_knapsack(reduced_graph, capacities, core_tuples, non_core_tuples, G_st
     objective.SetMaximization()
     return solver, objective, x
 
+
+def solve_multi_knapsack(size_max, task_sizes):
+    data = {}
+    size_max = [121,11]
+    task_sizes = [13,4]
+    data['weights'] = task_sizes
+    data['values'] = [1]*len(task_sizes) 
+    assert len(data['weights']) == len(data['values'])
+    data['num_items'] = len(data['weights'])
+    data['all_items'] = range(data['num_items'])
+
+    data['bin_capacities'] = size_max
+    data['num_bins'] = len(data['bin_capacities'])
+    data['all_bins'] = range(data['num_bins'])
+
+    model = cp_model.CpModel()
+
+    # Variables.
+    # x[i, b] = 1 if item i is packed in bin b.
+    x = {}
+    for i in data['all_items']:
+        for b in data['all_bins']:
+            x[i, b] = model.NewBoolVar(f'x_{i}_{b}')
+
+    # Constraints.
+    # Each item is assigned to at most one bin.
+    for i in data['all_items']:
+#         model.AddAtMostOne(x[i, b] for b in data['all_bins'])
+        model.AddExactlyOne(x[i, b] for b in data['all_bins'])
+
+    # The amount packed in each bin cannot exceed its capacity.
+    for b in data['all_bins']:
+        model.Add(
+            sum(x[i, b] * data['weights'][i]
+                for i in data['all_items']) <= data['bin_capacities'][b])
+
+    # Objective.
+    # Maximize total value of packed items.
+    objective = []
+    for i in data['all_items']:
+        for b in data['all_bins']:
+            objective.append(
+                cp_model.LinearExpr.Term(x[i, b], data['values'][i]))
+    model.Maximize(cp_model.LinearExpr.Sum(objective))
+
+    solver = cp_model.CpSolver()
+    status = solver.Solve(model)
+
+    if status == cp_model.OPTIMAL:
+        return True
+    else:
+        return False
 
 def minimum_cost_flow_problem_graph_jm(n_X, n_C, D, size_min, size_max):
     # Setup minimum cost flow formulation graph
@@ -1452,19 +1502,26 @@ def rebalance(solutions_dict, size_min, size_max, agent_ix_max_cost, agent_ix_mi
         lower_limit = get_total_weight_of_non_core_subgraphs(reduced_graph)
     else:
         lower_limit= len(list(reduced_graph.nodes))-len(size_min)
-        
+         
     if sum(size_max) < lower_limit:
       n = 0
       residual =  lower_limit - sum(size_max)
-      while sum(size_max) < lower_limit:
+      stop_flag = False
+      while not stop_flag:
           ix = n%len(agents_below_sorted_items_list)
           agent_ix = agents_below_sorted_items_list[ix][0]
           # agent_subgraph_nodes = [ix for ix in list(reduced_graph.nodes) if reduced_graph.nodes[ix]['agent_assigned']==agent_ix]
           relative_drift = relative_drifts[agent_ix]
           if assignment:
             size_max[agent_ix] = size_max[agent_ix] + float(residual)/len(agents_below_sorted_items_list)+1
+            # make sure multiple knapsack has a solution
+            feasible = solve_multi_knapsack(size_max, task_sizes)
+            if feasible:
+              stop_flag=True
           else:
             size_max[agent_ix] = size_max[agent_ix] + 1
+            if sum(size_max) < lower_limit:
+              stop_flag=True
           n += 1
 
     print('size_min ', size_min)
@@ -1525,11 +1582,11 @@ def solve_assignment_problem(costs, num_workers, num_tasks, task_sizes, size_max
     # Print solution
     if status == cp_model.OPTIMAL or status == cp_model.FEASIBLE:
         print(f'Total cost = {solver.ObjectiveValue()}\n')
-        for worker in range(num_workers):
-            for task in range(num_tasks):
-                if solver.BooleanValue(x[worker, task]):
-                    print(f'Worker {worker} assigned to task {task}.' +
-                          f' Cost = {costs[worker][task]}')
+    #    for worker in range(num_workers):
+    #        for task in range(num_tasks):
+    #            if solver.BooleanValue(x[worker, task]):
+    #                print(f'Worker {worker} assigned to task {task}.' +
+    #                      f' Cost = {costs[worker][task]}')
     else:
         print('No solution found.')
     

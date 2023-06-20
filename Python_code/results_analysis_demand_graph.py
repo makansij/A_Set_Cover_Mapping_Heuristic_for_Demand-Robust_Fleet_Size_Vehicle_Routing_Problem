@@ -284,6 +284,11 @@ def get_assigned_arcs(G_str, agent_ix):
         assigned_arcs=cloudpickle.load(file_)
     return assigned_arcs
     
+def get_objective_value(solutions_dict):
+    try:
+      return  max([item[1]['total_cost'] for item in solutions_dict.items() if item[0] not in ('elapsed_time', 'elapsed_preproc_time')])
+    except:
+      return  max([item[1]['route_cost'] + item[1]['agent_arcs_cost'] for item in solutions_dict.items() if item[0] not in ('elapsed_time', 'elapsed_preproc_time')])
 
 if __name__ == "__main__":
     # stuff only to run when not called via 'import' here
