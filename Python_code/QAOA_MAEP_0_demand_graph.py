@@ -1117,14 +1117,14 @@ def get_worst_case_graph(reduced_graph, G_str):
 def get_distances(reduced_graph, core_tuples, non_core_tuples, G_str):
     cores = [str(atuple[0]) for atuple in core_tuples] 
     D_dict = {key: [] for key in cores}
-    non_cores = [atuple[0] for atuple in core_tuples]
+    cores_integers = [atuple[0] for atuple in core_tuples]
     D = pd.DataFrame.from_dict(D_dict)
     # for each non_core_tuple, get distances to all of the core_tuples
     weights_dict = get_weight_dict(G_str)
     for ix_non_core in non_core_tuples:
         index = ix_non_core[0]
         all_distances = get_all_distances(ix_non_core, core_tuples, weights_dict)
-        new_row = {key: all_distances[key] for key in non_cores}
+        new_row = {key: all_distances[key] for key in cores_integers}
         D.loc[index] = new_row.values()
 
     return D

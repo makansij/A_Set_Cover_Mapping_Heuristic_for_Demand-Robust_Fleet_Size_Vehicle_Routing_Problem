@@ -249,10 +249,10 @@ def run_capacity_restriction_algorithm(G_str, redoversized=False, assignment=Fal
     solutions_dict = {}
     agents = list(range(graph.m))
     #threshold = 30
-    maxiter = 50
+    maxiter = 100
     if assignment:
         r = 0.2 # This parameter depends on the distribution of costs of virtual arcs vs dist'b'n of costs of demand arcs. The more similar the distributions (e.g. the means), the closer to 1 this needs to be.
-        c = 2
+        c = 1
     else:
         r = 0.1 # This parameter depends on the distribution of costs of virtual arcs vs dist'b'n of costs of demand arcs. The more similar the distributions (e.g. the means), the closer to 1 this needs to be to account for the cost of subpaths, which is not considered in load balancing.
         c = 1
@@ -294,7 +294,8 @@ def run_capacity_restriction_algorithm(G_str, redoversized=False, assignment=Fal
             costs = D_array.transpose()
             num_workers = np.shape(D)[1]
             num_tasks = np.shape(D)[0]
-            task_sizes = [1]*num_tasks
+            # task sizes are "weight" of the item/task
+            task_sizes = [atuple[1]['subgraph_weight'] for atuple in non_core_tuples]
             x,solver = solve_assignment_problem(costs, num_workers, num_tasks, task_sizes, size_max)
             reduced_graph = add_agent_assignments_assignment_problem(reduced_graph, solver, x, graph, agents, non_core_tuples, core_tuples)
         else:
