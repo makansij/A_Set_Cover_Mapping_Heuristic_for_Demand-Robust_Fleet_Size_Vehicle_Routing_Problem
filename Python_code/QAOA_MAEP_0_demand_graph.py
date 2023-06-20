@@ -1474,7 +1474,8 @@ def rebalance(solutions_dict, size_min, size_max, agent_ix_max_cost, agent_ix_mi
     agents_cost_avg = np.mean(agent_total_costs)
     agents_below = {key:value for (key, value) in agent_total_costs_dict.items() if value <= agents_cost_avg}
     agents_above = {key:value for (key, value) in agent_total_costs_dict.items() if value >= agents_cost_avg}
-    sorted_subgraphs = sorted([(ix, reduced_graph.nodes[ix]) for ix in range(len(reduced_graph.nodes))], key=lambda atuple: atuple[1]['ctgs_subgraph'].subgraph_weight)
+    #sorted_subgraphs = sorted([(ix, reduced_graph.nodes[ix]) for ix in range(len(reduced_graph.nodes))], key=lambda atuple: atuple[1]['ctgs_subgraph'].subgraph_weight)
+    sorted_subgraphs = sorted([(ix, reduced_graph.nodes[ix]) for ix in range(len(reduced_graph.nodes))], key=lambda atuple: atuple[1]['subgraph_weight'])
     task_sizes = [atuple[1]['subgraph_weight'] for atuple in sorted_subgraphs if not atuple[1]['core']]  
     # get relative drifts
     relative_drifts = get_relative_drifts(agent_total_costs_dict, agents_cost_avg)

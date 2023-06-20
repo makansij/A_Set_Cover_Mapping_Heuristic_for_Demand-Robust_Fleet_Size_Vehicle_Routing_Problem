@@ -244,19 +244,22 @@ def run_tsp(subgraph_agent_j, classical=False):
 
 
 def run_capacity_restriction_algorithm(G_str, redoversized=False, assignment=False):
+    start_preproc_time = time.time()
     graph = eval('G_'+G_str)
     converged = False
     solutions_dict = {}
     agents = list(range(graph.m))
     #threshold = 30
-    maxiter = 100
+    maxiter = 30
     if assignment:
         r = 0.1 # This parameter depends on the distribution of costs of virtual arcs vs dist'b'n of costs of demand arcs. The more similar the distributions (e.g. the means), the closer to 1 this needs to be.
-        c = 1
+        #if G_str=='100_2000_20':
+        c = 10
+        #if G_str=='100_2000_20':
+        #  c = 10
     else:
         r = 0.1 # This parameter depends on the distribution of costs of virtual arcs vs dist'b'n of costs of demand arcs. The more similar the distributions (e.g. the means), the closer to 1 this needs to be to account for the cost of subpaths, which is not considered in load balancing.
         c = 1
-    start_preproc_time = time.time()
     # 0) Get reduced graph of entire demand graph
     reduced_graph = QAOA_MAEP_0_demand_graph.get_reduced_graph(G_str)
 
@@ -273,8 +276,6 @@ def run_capacity_restriction_algorithm(G_str, redoversized=False, assignment=Fal
     D = get_distances(reduced_graph, core_tuples, non_core_tuples, G_str)
     D_array = D.to_numpy()
 
-    end_preproc_time = time.time()
-    elapsed_preproc_time = end_preproc_time - start_preproc_time
     # initially start the size_min and size_max somewhere near the (number of nodes)/(num agents)
     num_non_core_nodes = len(list(non_core_tuples))
     avg_num_nodes = num_non_core_nodes/graph.m
@@ -283,13 +284,29 @@ def run_capacity_restriction_algorithm(G_str, redoversized=False, assignment=Fal
       lower_limit = get_total_weight_of_non_core_subgraphs(reduced_graph)
       #size_max = np.round([float(lower_limit)/20]*graph.m).astype('int32')
       size_max = np.round([float(lower_limit)/graph.m]*graph.m).astype('int32')
+      #size_max = np.round([float(lower_limit)/2]*graph.m).astype('int32')
+      sorted_subgraphs = sorted([(ix, reduced_graph.nodes[ix]) for ix in range(len(reduced_graph.nodes))], key=lambda atuple: atuple[1]['subgraph_weight'])
+      task_sizes = [atuple[1]['subgraph_weight'] for atuple in sorted_subgraphs if not atuple[1]['core']]  
+      print('solving multi-knapsack to get feasible size_max')
+      feasible = solve_multi_knapsack(size_max, task_sizes)
+      if not feasible:
+        while not stop_flag:
+          size_max = [size_max[ix]*1.5 for ix  in range(len(size_max))]
+          size_max = np.array(size_max).astype('int32')
+          # make sure multiple knapsack has a solution
+          feasible = solve_multi_knapsack(size_max, task_sizes)
+          if feasible:
+            stop_flag=True
     else:
       size_max = np.round([num_non_core_nodes]*graph.m).astype('int32')
     i=0
-    start = time.time()
     best_solutions_dict = {}
     min_max_agent_cost = np.inf
+    end_preproc_time = time.time()
+    elapsed_preproc_time = end_preproc_time - start_preproc_time
+    running_time = 0 
     while not converged:
+        start_time_before_tsp = time.time()
         # 3) Solve assignment problem
         if assignment:
             costs = D_array.transpose()
@@ -298,6 +315,7 @@ def run_capacity_restriction_algorithm(G_str, redoversized=False, assignment=Fal
             # task sizes are "weight" of the item/task
             task_sizes = [atuple[1]['subgraph_weight'] for atuple in non_core_tuples]
             assignment_start=time.time()
+            print('starting to solve assignment problem...')
             x,solver = solve_assignment_problem(costs, num_workers, num_tasks, task_sizes, size_max)
             print('solving assignment took ', time.time()-assignment_start, ' seconds')
             reduced_graph = add_agent_assignments_assignment_problem(reduced_graph, solver, x, graph, agents, non_core_tuples, core_tuples)
@@ -309,7 +327,12 @@ def run_capacity_restriction_algorithm(G_str, redoversized=False, assignment=Fal
 
         # 4) Solve TSP for each agent
         solutions_dict={}
+        elapsed_time_before_tsp = time.time() - start_time_before_tsp
+        max_agent_tsp_time = 0
+        print('starting tsp for all agents...')
         for agent_ix in agents:
+            print('    running tsp for agent ', agent_ix)
+            start_agent_tsp_time = time.time()
             subgraph_nodes = [ix for ix in list(reduced_graph.nodes) if reduced_graph.nodes[ix]['agent_assigned']==agent_ix]
             subgraph_agent_j = nx.induced_subgraph(reduced_graph, subgraph_nodes)
             classical = True
@@ -319,6 +342,12 @@ def run_capacity_restriction_algorithm(G_str, redoversized=False, assignment=Fal
             solutions_dict[agent_ix]['route_cost'] = route_cost 
             solutions_dict[agent_ix]['agent_arcs_cost'] = subgraph_nodes_cost 
             solutions_dict[agent_ix]['total_cost'] = route_cost + subgraph_nodes_cost
+
+            elapsed_agent_tsp_time= time.time() - start_agent_tsp_time
+            if elapsed_agent_tsp_time> max_agent_tsp_time:
+              max_agent_tsp_time = elapsed_agent_tsp_time
+
+        start_time_after_tsp = time.time()
 
         agent_ix_max_cost, agent_max_cost, agent_ix_min_cost, agent_min_cost = get_agent_ix_max_agent_ix_min_indices(solutions_dict)
 
@@ -343,13 +372,14 @@ def run_capacity_restriction_algorithm(G_str, redoversized=False, assignment=Fal
             # check for over-sized demand subpath
             reduced_graph = reduce_oversized_demand_subpath(solutions_dict, agent_ix_max_cost, reduced_graph, G_str)
         i += 1
-
-    end = time.time()
-    elapsed_time = end - start
-    best_solutions_dict['elapsed_time'] = elapsed_time
+        elapsed_time_after_tsp = time.time() - start_time_after_tsp
+        running_time = running_time + elapsed_time_before_tsp + max_agent_tsp_time + elapsed_time_after_tsp
+    total_time = elapsed_preproc_time + running_time
+    best_solutions_dict['elapsed_time'] = total_time
     best_solutions_dict['elapsed_preproc_time'] = elapsed_preproc_time
     agent_ix_max_cost, agent_max_cost, agent_ix_min_cost, agent_min_cost = get_agent_ix_max_agent_ix_min_indices(best_solutions_dict)
     print('best solution found has objective value of ', agent_max_cost)
+    print('and elapsed time was  ', total_time)
     return best_solutions_dict
 
 def create_solutions_dict(agent_route_costs):
