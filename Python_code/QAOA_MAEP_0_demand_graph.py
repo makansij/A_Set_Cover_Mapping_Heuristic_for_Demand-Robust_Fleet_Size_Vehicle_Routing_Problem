@@ -1225,8 +1225,6 @@ def solve_knapsack(reduced_graph, capacities, core_tuples, non_core_tuples, G_st
 
 def solve_multi_knapsack(size_max, task_sizes):
     data = {}
-    size_max = [121,11]
-    task_sizes = [13,4]
     data['weights'] = task_sizes
     data['values'] = [1]*len(task_sizes) 
     assert len(data['weights']) == len(data['values'])
@@ -1476,7 +1474,8 @@ def rebalance(solutions_dict, size_min, size_max, agent_ix_max_cost, agent_ix_mi
     agents_cost_avg = np.mean(agent_total_costs)
     agents_below = {key:value for (key, value) in agent_total_costs_dict.items() if value <= agents_cost_avg}
     agents_above = {key:value for (key, value) in agent_total_costs_dict.items() if value >= agents_cost_avg}
-   
+    sorted_subgraphs = sorted([(ix, reduced_graph.nodes[ix]) for ix in range(len(reduced_graph.nodes))], key=lambda atuple: atuple[1]['ctgs_subgraph'].subgraph_weight)
+    task_sizes = [atuple[1]['subgraph_weight'] for atuple in sorted_subgraphs if not atuple[1]['core']]  
     # get relative drifts
     relative_drifts = get_relative_drifts(agent_total_costs_dict, agents_cost_avg)
 
@@ -1502,26 +1501,30 @@ def rebalance(solutions_dict, size_min, size_max, agent_ix_max_cost, agent_ix_mi
         lower_limit = get_total_weight_of_non_core_subgraphs(reduced_graph)
     else:
         lower_limit= len(list(reduced_graph.nodes))-len(size_min)
-         
-    if sum(size_max) < lower_limit:
-      n = 0
-      residual =  lower_limit - sum(size_max)
-      stop_flag = False
-      while not stop_flag:
-          ix = n%len(agents_below_sorted_items_list)
-          agent_ix = agents_below_sorted_items_list[ix][0]
-          # agent_subgraph_nodes = [ix for ix in list(reduced_graph.nodes) if reduced_graph.nodes[ix]['agent_assigned']==agent_ix]
-          relative_drift = relative_drifts[agent_ix]
-          if assignment:
+    
+    if assignment:
+      feasible = solve_multi_knapsack(size_max, task_sizes)
+      if any([sum(size_max) < lower_limit, not feasible]):
+        n = 0
+        residual =  lower_limit - sum(size_max)
+        stop_flag = False
+        while not stop_flag:
+            ix = n%len(agents_below_sorted_items_list)
+            agent_ix = agents_below_sorted_items_list[ix][0]
             size_max[agent_ix] = size_max[agent_ix] + float(residual)/len(agents_below_sorted_items_list)+1
             # make sure multiple knapsack has a solution
             feasible = solve_multi_knapsack(size_max, task_sizes)
             if feasible:
               stop_flag=True
-          else:
-            size_max[agent_ix] = size_max[agent_ix] + 1
-            if sum(size_max) < lower_limit:
-              stop_flag=True
+            n += 1
+
+    elif sum(size_max) < lower_limit:
+      n = 0
+      residual =  lower_limit - sum(size_max)
+      while sum(size_max) < lower_limit:
+          ix = n%len(agents_below_sorted_items_list)
+          agent_ix = agents_below_sorted_items_list[ix][0]
+          size_max[agent_ix] = size_max[agent_ix] + 1
           n += 1
 
     print('size_min ', size_min)
