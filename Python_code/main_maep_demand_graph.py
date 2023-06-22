@@ -601,7 +601,7 @@ if __name__ == "__main__":
         else:
           print('running reduced graph v1')
           solutions_dict={}
-          
+          total_start = time.time() 
           for agent_ix in range(G.m):
               # save pre-processing time and time it
               start_preproc_time = time.time()
@@ -650,7 +650,7 @@ if __name__ == "__main__":
                 agent_solutions_dict['elapsed_time']= elapsed_time
                 agent_solutions_dict['agent_arcs_cost']= agent_arcs_cost
               solutions_dict[agent_ix] = agent_solutions_dict
-
+          solutions_dict['elapsed_time'] = time.time() - total_start
         print(solutions_dict)
         network_name=str(graph)
         directory = 'demand_graph_'+network_name+'/'
