@@ -217,13 +217,15 @@ For our analysis we have the following practical assumptions.
 \begin{asu} \label{asu:cost_structure}
 The cost of virtual arcs $c(e)$ have the following properties: 
 \begin{enumerate}
-\item The cost of each virtual arc is much higher than the cost of any demand arc: 
-$$c(e) > c(e'), \,\, \forall e' \in E', \forall e\in E$$ \label{cost}
+\item The cost of the virtual arc between two vertices $i,j$ is higher than the cost of the demand arc between them: 
+$$c(e_{i,j}) > c(e'_{i,j}), \,\, \forall e' \in E', \forall e\in E$$ \label{cost}
 \item The cost of virtual arcs obey the triangle inequality:
 $$c(v_i, v_k) \le c(v_i, v_j) + c(v_j, v_k), \,\, \forall v_i, v_j, v_k \in V $$ \label{triangle}
-\item The "worst-case" cost of virtual arcs in the reduced graph $G_{j,\text{red}}$ obey the triangle inequality:
+\item The "worst-case" cost of virtual arcs in the reduced graph $G_{j,\text{red}}$ obey the triangle inequality on average:
 $$ c_{i,k}^w \le c_{i,j}^w + c_{j,k}^w, \,\, \forall v_i, v_j, v_k \in V $$ \label{worst_case_triangle}
 where $c_{i,k}^w = \max \{ c(v_i, v_k), c(v_k, v_i) \} $, the maximum of the costs in each direction.
+\item The cost of the virtual arcs is distributed uniformly upper/lower bounds $a>0$ and $b>0$.
+$$c(e) ~ U[a,b] $$ \label{distbn}
 \end{enumerate}
 \end{asu}
 \subsection{Single-Agent}
@@ -249,17 +251,24 @@ The main observations in this section are:
 \item By adding an extra step which detects and "dissolves" large subpaths $v_k$, CR can avoid this potential pitfall, and outperform RG, at extra computational cost.
 \end{enumerate}
 \begin{lemma} \label{cr_outperform}
-If CR uses the same subpaths as RG, and assuming the TSP subproblem always finds the best solution, then CR outperforms RG.
+Assuming:
+\begin{itemize}
+\item CR and RG use the same set of subpaths $\{v_1,...v_k,...v_N\}$.
+\item Each one of the $m$ most costly subpaths $c(v_k)$ is assigned to a different agent in RG.
+\item The capacities $y_j$ to the assignment problem are set such that the solution yields approximately equal cost for all agents.
+\item The number of subpaths $N=2m$, and exactly one subpath $v_k$ that is not a core is assigned to each agent.
+\item The cost of virtual arcs are uniformly distributed $c(e) ~ U[a,b]$.
+\end{itemize}
+CR outperforms RG in expectation:
+$$\mathbb{E} \left[ \max_{j} \Call{ReducedGraph}{G', c(e), ...}  \right] \ge \mathbb{E} \left[ \max_{j}  \Call{CapacityRestriction}{G', c(e),...} \right] $$
 \end{lemma}
 \begin{proof}
-To give some intuition for this consider two cases:
-\begin{enumerate}
-  \item The cores identified by CR, in step "ref identify cores", were assigned to different agents in RG.
-  \item Multiple cores identified by CR are assigned to the same agent in RG, and at least one agent was assigned zero cores in RG.
-\end{enumerate}
-\textbf{Case 1:}
+We will obtain expected value for the maximum burden on any agent for RG and CR separately.
+\textbf{RG}
 \begin{itemize}
-  \item RG: The costs of agents differ only in the cost of the virtual arcs they traverse, and subpaths are assigned to agents without regard to their proximity to other subpaths assigned to that agent.  So, it is possible that an agent can be assigned two subpaths with a large worst-case cost.  And since the assignment of subpaths to agents is fixed after the initial assignment, this cost cannot be balanced.
+  \item The demand arcs are initially divided amongst the agents equally, so that each agent incurs a cost of $\frac{c(E')}{m}$. Then since $N=2m$, the remaining cost for each agent is determined by the virtual arc connecting the "core" subpath $v_j^*$, and the non-core subpath $v_k$.  Since the costs of virtual arcs are i.i.d. and uniformly distributed, the expected value of the maximum over $m$ agents can be determined using order statistics:
+$$\mathbb{E} \left[ \max_{j}\,\,\, \Call{ReducedGraph}{G', c(e), ...}  \right] = \mathbb{E} \left[ \max_{j} \,\,\, \frac{c(E')}{m} + c(e_{k,j}) \right] $$
+$$ \mathbb{E} \left[ \max_{j}\,\, c(e_{k,j}) \right] = \frac{(b-a)(a+bm+b)}{(m+1)(m+2)}$$
   \item CR: CR assigns subpaths $v_k$ to agents by solving $\min_{k,j} \sum c_{k,j} x_{k,j}$.  Initially the capacities are not a binding constraint in the assignment sub-problem "ref assignment" in CR. So, the worst case cost for the TSP subproblem for any agent can only change by reassigning one of its subpaths $v_k$ to another agent.  After solving TSP sub-problem for each agent, if the costs are the same, then it would perform no worse than RG.  If the costs are different, then in subsequent iterations, the most burdened agent's capacity would be reduced and the subpath with greatest worst-case distance from that agent's core would be reassigned to another agent, rebalancing the worst-case TSP costs.
 \end{itemize}
 \textbf{Case 2:}
