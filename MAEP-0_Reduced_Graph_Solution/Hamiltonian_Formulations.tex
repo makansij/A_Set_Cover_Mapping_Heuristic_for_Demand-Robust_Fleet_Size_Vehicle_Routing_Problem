@@ -60,7 +60,13 @@ Notice:
 \item $c(P_j) =$ cost of demand arcs assigned to agent $j$ plus cost of virtual arcs agent $j$ traverses when going between subpaths of demand arcs, i.e.  $ c(P_j) = c(E'_j) + c(P_{j,\text{red}})$ 
 \end{itemize}
 \section{Main Results}
-The problem \ref{eq:maep_0} in its original form requires too many qubits to implement. There are thre common encodings that can be used:  binary encoding, vertex-based encoding, arc-based encoding.  All are quantum circuit resource intensive either in terms of number of gates, depth of circuit, or number of qubits. 
+First we describe the methodological step of forming the "Reduced Graph" by making several observations:
+\begin{itemize}
+    \item Graph $G'$ can be divided into $N$ eulerian trails, each of which we call a "subpath" $v_k$. (Details for finding subpaths below in).
+    \item Each subpath has start and end vertices $s_k,t_k$. 
+    \item Notice that the end of one subpath $t_k$ may be connected to the start of a different subpath $s_j$, by a virtual arc $e$. 
+    \item Given a set of subpaths $\{v_k\}$, finding the path of minimum cost to traverse all subpaths in the set $\{v_k\}$, becomes a problem of finding the minimum cost to visit all subpaths without needing to return to the starting subpath.
+\end{itemize}
 \subsection{"Reduced Graph" Approach}
 An informal description of the procedure to solve \ref{eq:maep_0} using the  "Reduced Graph" approach is given first, and then a more formal algorithm is presented.
 \begin{itemize}
