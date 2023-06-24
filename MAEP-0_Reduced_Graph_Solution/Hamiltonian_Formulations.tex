@@ -1,19 +1,15 @@
 \vspace{-0.2in}
 \section{Introduction}
 The tail assignment problem (TAP) remains one of the most challenging problems in the aviation industry \cite{Grnkvist2005TheTA}. The problem is assigning a set of flights to aircraft, under practical constraints such as aircraft-route pairing, crew downtime, etc., while minimizing the cost.  
-Existing quantum approaches to solving TAP:
-\begin{itemize}
-    \item Framing TAP as other canonical problems, such as exact cover \cite{Vikstal.Gronkvist.ea:20}, but pose the problem as a feasibility problem, rather than an optimization problem. 
-    \item This one also frames as Exact Cover, and pre-generates routes classically, which is computationally intensive: \cite{willsch2022benchmarking}. 
-    \item Others use QUBO models, but don't benchmark with state-of-the-art classical solutions.  They just benchmark using simulated annealing on the same QUBO model: \cite{martins2021qubo}.
-    \item Others use XXXX but not YYYY: \cite{martins2020applying}.
-\end{itemize}
-Our approach is different because:
-\begin{itemize}
-    \item We solve the problem as a min-max, which is more practical.
-    \item We compare to state-of-the-art classical techniques.
-\end{itemize}
-
+Existing approaches to solving TAP have primarily focused on framing the problem as a feasibility problem, and solve the problem using constraint programming \cite{cdi_springer_journals_10_1007_s10479_008_0379_1}. The approach presented here poses the problem as a Min-Max problem, by minimizing the maximum cost incurred by any single aircraft and crew, which we believe to be more practical.  To our knowledge, no algorithm for solving the TAP when framed as a Min-Max problem, has ever been presented.\\
+Another methodological contribution of this work is that we map the TAP onto other canonical sub-problems in the literature, namely the traveling salesman problem (TSP), and the linear assignment problem (LAP).   This allows us to take advantage of specialized solvers for these canonical problems, rather than solving using generic MIP or IP approaches. \\
+We offer two algorithms to solve the Min-Max TAP: An initial heuristic that runs in $O()$, and another approach that runs in $O()$ but outperforms other state-of-the-art algorithms for similar Min-Max problems:   First we provide a Problem Formulation, and offer some intuition for both algorithms,  then present an analysis on each algorithm separately, show computational results, and conclude.  
+%\begin{itemize}
+%    \item Framing TAP as other canonical problems, such as exact cover \cite{Vikstal.Gronkvist.ea:20}, but pose the problem as a feasibility problem, rather than an optimization problem. 
+%    \item This one also frames as Exact Cover, and pre-generates routes classically, which is computationally intensive: \cite{willsch2022benchmarking}. 
+%    \item Others use QUBO models, but don't benchmark with state-of-the-art classical solutions.  They just benchmark using simulated annealing on the same QUBO model: \cite{martins2021qubo}.
+%    \item Others use XXXX but not YYYY: \cite{martins2020applying}.
+%\end{itemize}
 \section{Problem Formulation}
 \subsection{MAEP-0}
 Notation and Terminology:
@@ -181,11 +177,13 @@ The routing of agents in the inner loop may still be run in parallel, similar to
 \item The justification for this is that the largest subpaths will have the most impact on the agent's cost, without considering the cost of virtual arcs.
 \end{itemize}
 \subsubsection{Assignment sub-problem}
-The sub-problem of assigning subpaths $v_{k}$ to cores/agents is equivalent to solving min cost flow:
+The sub-problem of assigning subpaths $v_{k}$ to cores/agents is equivalent to solving an assignment problem, which in its most common form is described by tasks and workers:
 \begin{itemize}
-\item The capacities $y_j$ are the maximum number of subpaths that can be assigned to agent $j$
-\item The cost of flow from a subpath $v_{k}$ to core subpath $v^{*}_j$ is the maximum of the distance in both directions (i.e. the "worst-case distance"): from subpath $v_{k}$ to core $v^{*}_j$, and vice versa.
-\item Objective function is to minimize the sum of costs while not exceeding capacities.
+\item The subpaths  $v_{k}$ are the tasks.
+\item The cores  $v_j^*$ are the workers.
+\item The capacities $y_j$ are the limits on total size that core $v_j^*$ can carry.
+\item The cost of assigning a subpath $v_{k}$ to core subpath $v^{*}_j$ is the maximum of the distance in both directions (i.e. the "worst-case distance"): from subpath $v_{k}$ to core $v^{*}_j$, and vice versa.
+\item Objective is to minimize the sum of costs while not exceeding capacities.
 \end{itemize}
 \subsubsection{Rebalancing sub-problem}
 Now we describe the rebalancing procedure:
@@ -225,7 +223,7 @@ $$c(v_i, v_k) \le c(v_i, v_j) + c(v_j, v_k), \,\, \forall v_i, v_j, v_k \in V $$
 $$ c_{i,k}^w \le c_{i,j}^w + c_{j,k}^w, \,\, \forall v_i, v_j, v_k \in V $$ \label{worst_case_triangle}
 where $c_{i,k}^w = \max \{ c(v_i, v_k), c(v_k, v_i) \} $, the maximum of the costs in each direction.
 \item The cost of the virtual arcs is distributed uniformly upper/lower bounds $a>0$ and $b>0$.
-$$c(e) ~ U[a,b] $$ \label{distbn}
+$$c(e) ~ U[a_v,b_v] $$ \label{distbn}
 \end{enumerate}
 \end{asu}
 \subsection{Single-Agent}
@@ -257,7 +255,8 @@ Assuming:
 \item Each one of the $m$ most costly subpaths $c(v_k)$ is assigned to a different agent in RG.
 \item The capacities $y_j$ to the assignment problem are set such that the solution yields approximately equal cost for all agents.
 \item The number of subpaths $N=2m$, and exactly one subpath $v_k$ that is not a core is assigned to each agent.
-\item The cost of virtual arcs are uniformly distributed $c(e) ~ U[a,b]$.
+\item The cost of virtual arcs are uniformly distributed $c(e) ~ U[a_v,b_v]$.
+\item Assuming that the optimal assignment of the assignment sub-problem is unique.
 \end{itemize}
 CR outperforms RG in expectation:
 $$\mathbb{E} \left[ \max_{j} \Call{ReducedGraph}{G', c(e), ...}  \right] \ge \mathbb{E} \left[ \max_{j}  \Call{CapacityRestriction}{G', c(e),...} \right] $$
@@ -266,16 +265,22 @@ $$\mathbb{E} \left[ \max_{j} \Call{ReducedGraph}{G', c(e), ...}  \right] \ge \ma
 We will obtain expected value for the maximum burden on any agent for RG and CR separately.
 \textbf{RG}
 \begin{itemize}
-  \item The demand arcs are initially divided amongst the agents equally, so that each agent incurs a cost of $\frac{c(E')}{m}$. Then since $N=2m$, the remaining cost for each agent is determined by the virtual arc connecting the "core" subpath $v_j^*$, and the non-core subpath $v_k$.  Since the costs of virtual arcs are i.i.d. and uniformly distributed, the expected value of the maximum over $m$ agents can be determined using order statistics:
-$$\mathbb{E} \left[ \max_{j}\,\,\, \Call{ReducedGraph}{G', c(e), ...}  \right] = \mathbb{E} \left[ \max_{j} \,\,\, \frac{c(E')}{m} + c(e_{k,j}) \right] $$
-$$ \mathbb{E} \left[ \max_{j}\,\, c(e_{k,j}) \right] = \frac{(b-a)(a+bm+b)}{(m+1)(m+2)}$$
-  \item CR: CR assigns subpaths $v_k$ to agents by solving $\min_{k,j} \sum c_{k,j} x_{k,j}$.  Initially the capacities are not a binding constraint in the assignment sub-problem "ref assignment" in CR. So, the worst case cost for the TSP subproblem for any agent can only change by reassigning one of its subpaths $v_k$ to another agent.  After solving TSP sub-problem for each agent, if the costs are the same, then it would perform no worse than RG.  If the costs are different, then in subsequent iterations, the most burdened agent's capacity would be reduced and the subpath with greatest worst-case distance from that agent's core would be reassigned to another agent, rebalancing the worst-case TSP costs.
+  \item The demand arcs are initially divided amongst the agents equally, so that each agent incurs a cost of $\frac{c(E')}{m}$. 
+  \item Then since $N=2m$, the remaining cost for each agent is determined by the virtual arc connecting the "core" subpath $v_j^*$, and the non-core subpath $v_k$.  
+  \item By assumption, each agent's path consists of exactly one core $v_k$ and one non-core $v^*_j$.  
+  \item Since the costs of virtual arcs are i.i.d. and uniformly distributed, the expected value of the maximum over $m$ agents can be determined using order statistics:
+$\mathbb{E} \left[ \max_{j}\,\,\, \Call{ReducedGraph}{G', c(e), ...}  \right] = \mathbb{E} \left[ \max_{j} \,\,\, \frac{c(E')}{m} + c(e_{k,j}) \right] $, and since $c(e)$ are iid and uniformly distributed
+$ \mathbb{E} \left[ \max_{j}\,\, c(e_{k,j}) \right] = \frac{(b_v-a_v)(a_v+b_v m+b_v)}{(m+1)(m+2)}$.
+So 
+$$\mathbb{E} \left[ \max_{j}\,\,\, \Call{ReducedGraph}{G', c(e), ...}  \right] =  \frac{c(E')}{m} +  \frac{(b_v-a_v)(a_v+b_v m+b_v)}{(m+1)(m+2)}$$.
 \end{itemize}
-\textbf{Case 2:}
-**** Not done yet ****
+\textbf{CR}
 \begin{itemize}
-  \item Capacity would have been exceeded by assigning them the way RG assigns them. In which case if they were assigned the way that RG has them, then it would have had a higher maximum agent cost in the previous iteration.  So, the cost in the current iteration would be lower.
-  \item Worst case distance is lower for other, different subtours, and the assigment step assigns them differently. Because the worst case distance is lower, then obviously the cost in the opposite direction is smaller, and hence smaller than that for RG, so TSP would find this smaller cost, and hence CR would outperform RG.
+  \item The cost for any agent is the sum of exactly one core $v_k$ and one non-core $v^*_j$ subpath and virtual arc connecting them $c(e_{k,j})$.
+$$\mathbb{E} \left[  \max_{j}\,\,\, c(v_k) + c(v_j^*) + c(e_{k,j})  \right]$$.
+  \item We borrow the analysis from \cite{KARP19871} by considering rather than $U[0,1]$, more generally $U[a_v,b_v]$.  The assignment sub-problem with the costs $c(e_{k,j})$ uniformly distributed $U[a_v,b_v]$  objective value $J^*$ has a distribution with expected value bounded by
+$$ \mathbb{E} \left[ J^* \right] \le m*(b-a) - (m-2+\frac{1}{m})$$
+  \item By assumption the capacities are set such that the solution yields equal cost for all agents, then the expected cost per agent is bounded above by $ \mathbb{E} \left[c(e_{k,j}) \right] \le (b-a) - (1-\frac{2}{m}+\frac{1}{m^2})$.
 \end{itemize}
 \end{proof}
 \clearpage
@@ -288,8 +293,7 @@ If the average cost of the virtual arcs is large enough, then on average \ref{rg
 \item Without loss of generality, assume that CR finds all $N$ subpaths. If it did not, then the assignment step will group subpaths in $v_N$ together to eventually form $v_N$.  Since CR first finds cores by largest subpath cost, then $c(v_N)$ becomes a core and gets assigned to one agent.
 \item Since RG finds subpaths by first distributing them such that equal cost of demand arcs amongst agents, then RG will divide $c(v_N)$ so that the cost is balanced amongst all $m$ agents.  This will introduce at least one virtual arc $\bar{c}(e)$.  The greater the gap between $c(v_N)$ and the largest agent's assigned subpaths, then the more virtual arcs  will be introduced, incurring more cost on average.
 \end{itemize}
-The figure below illustrates two scenarios, one where RG outperforms CR, and another when the $\bar{c}(e)$ is increased and CR outperforms RG \ref{fig:suff_cond_example}
-:
+The figure below illustrates two scenarios, one where RG outperforms CR, and another when the $\bar{c}(e)$ is increased and CR outperforms RG \ref{fig:suff_cond_example} :
 \begin{wrapfigure}[H]{R}{0.6\textwidth}
 \centering
 \vspace{0.2in}
@@ -300,18 +304,18 @@ The figure below illustrates two scenarios, one where RG outperforms CR, and ano
 \vspace{0.2in}
 \end{proof}
 \section{Simulation Results}
-The main observations this section are:
+We benchmark our results by using the LoadBalancing algorithm from \cite{939e1b7e-dfb5-3b2f-8859-c82b8e471a10}, which solves a similar problem called the Min-Max Multi-Depot Vehicle Routing Problem (MDVRP). We adapt the LoadBalancing algorithm to our problem, by replacing the Assignment subproblem, and the Rebalancing subproblem with the corresponding steps in the LoadBalancing Algorithm.  The main observations this section are:
 \begin{itemize}    
-        \item As expected, CR does not outperform RG when large ctgs subpaths, and margin between demand and virtual arcs is small.  This illustrates the necessity for reducing the oversized subpaths in CR-RO.
-         \item As expected CR performs better than RG when large ctgs subpaths and margin between demand and virtual is large, e.g. in 31-27-8.
-         \item As expected CR-RO performs better than both CR and RG, at increased computational cost.
+        \item As expected, CR outperforms RG.
+        \item In most cases CR performs better than LoadBalancing at increased computational cost.
+        \item CR incurs an additional computational cost by solving an IP rather than an LP during the Assignment sub-problem.
 \end{itemize}
 As explained in the analyisis if there are no subpaths whose cost is larger than any other agent's subpath,  then C.R. performs no worse than R.G.  In the example 21-17-3, there is a subpaths whose cost is larger than any agent's path in the remaining nodes in the redued graph. 
 The table below shows results for each of the three approaches, for various problem sizes.  We use $V'-E'-m$ to denote size of the demand graph $G'$. 
 \begin{center}
 \begin{tabular}{||c c c c c c ||}
  \hline
- Scenario & $c(e')$ Dist'b'n & $c(e)$ Dist'b'n & RG & CR-RO & LP-LoadBalancing \\ [0.95ex] 
+ Scenario & $c(e')$ Dist'b'n & $c(e)$ Dist'b'n & RG & CR & Load Balancing \\ [0.95ex] 
  \hline\hline
  31-27-8 & $U[1,5]$ & $U[10,20]$ & 53 & 41 & \textbf{37}\\ 
  \hline
@@ -321,7 +325,7 @@ The table below shows results for each of the three approaches, for various prob
 %\begin{center}
 %\begin{tabular}{||c c c c c c ||}
 % \hline
-% Scenario & $c(e')$ Dist'b'n & $c(e)$ Dist'b'n & RG & CR & LP-LoadBalancing \\ [0.95ex] 
+% Scenario & $c(e')$ Dist'b'n & $c(e)$ Dist'b'n & RG & CR & LoadBalancing \\ [0.95ex] 
 % \hline\hline
 % 21-17-3 & $U[1,3]$ & $U[3,5]$ & 34 & 28 & \textbf{14}\\
 % \hline
@@ -332,7 +336,7 @@ The table below shows results for each of the three approaches, for various prob
 \begin{center}
 \begin{tabular}{||c c c c c c ||}
  \hline
- Scenario & $c(e')$ Dist'b'n & $c(e)$ Dist'b'n & RG & CR-RO & LP-Load Balancing \\ [0.95ex] 
+ Scenario & $c(e')$ Dist'b'n & $c(e)$ Dist'b'n & RG & CR & Load Balancing \\ [0.95ex] 
  \hline\hline
  30-60-5 & $U[1,5]$ & $U[10,20]$ & 159 & \textbf{79} & 85\\
  \hline
