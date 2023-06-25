@@ -2,7 +2,7 @@
 \section{Introduction}
 The tail assignment problem (TAP) remains one of the most challenging problems in the aviation industry \cite{Grnkvist2005TheTA}. The problem is assigning a set of flights to aircraft, under practical constraints such as aircraft-route pairing, crew downtime, etc., while minimizing the cost.  
 Existing approaches to solving TAP have primarily focused on framing the problem as a feasibility problem, and solve the problem using constraint programming \cite{cdi_springer_journals_10_1007_s10479_008_0379_1}. The approach presented here poses the problem as a Min-Max problem, by minimizing the maximum cost incurred by any single aircraft and crew, which we believe to be more practical.  To our knowledge, no algorithm for solving the TAP when framed as a Min-Max problem, has ever been presented.\\
-Another methodological contribution of this work is that we map the TAP onto other canonical sub-problems in the literature, namely the traveling salesman problem (TSP), and the linear assignment problem (LAP).   This allows us to take advantage of specialized solvers for these canonical problems, rather than solving using generic MIP or IP approaches. \\
+Another methodological contribution of this work is that we map the TAP onto other canonical sub-problems in the literature, namely the traveling salesman problem (TSP), and the assignment problem (AP).   This allows us to take advantage of specialized solvers for these canonical problems, rather than solving using generic MIP or IP approaches. \\
 We offer two algorithms to solve the Min-Max TAP: An initial heuristic that runs in $O()$, and another approach that runs in $O()$ but outperforms other state-of-the-art algorithms for similar Min-Max problems:   First we provide a Problem Formulation, and then for each algorihm, we offer some intuition and some analysis, before comparing them, and finally show computational results, and conclude.
 %\begin{itemize}
 %    \item Framing TAP as other canonical problems, such as exact cover \cite{Vikstal.Gronkvist.ea:20}, but pose the problem as a feasibility problem, rather than an optimization problem. 
@@ -27,7 +27,7 @@ Notation and Terminology:
     \item cost $c(e)$ of virtual arc $e$
     \item cost $c(e')$ of demand arc $e'$
     \item $y_j$, capacity of agent $j$ 
-    \item $v_{k}$, subpath $k$ in reduced graph (same as vertex $k$ in reduced graph).
+    \item $v_{k}$, subpath with start and end vertices $s_k, t_k$.
     \item $v^{*}_{j}$, core subpath assigned to agent $j$
     \item $d_j$, node deviation for agent $j$
     \item $N$, number of subpaths.
@@ -225,16 +225,17 @@ The cost of virtual arcs $c(e)$ have the following properties:
 $$c(e_{i,j}) > c(e'_{i,j}), \,\, \forall e' \in E', \forall e\in E$$ \label{cost}
 \item The cost of virtual arcs obey the triangle inequality:
 $$c(v_i, v_k) \le c(v_i, v_j) + c(v_j, v_k), \,\, \forall v_i, v_j, v_k \in V $$ \label{triangle}
-\item The "worst-case" cost of virtual arcs in the reduced graph $G_{j,\text{red}}$ obey the triangle inequality on average:
-$$ c_{i,k}^w \le c_{i,j}^w + c_{j,k}^w, \,\, \forall v_i, v_j, v_k \in V $$ \label{worst_case_triangle}
-where $c_{i,k}^w = \max \{ c(v_i, v_k), c(v_k, v_i) \} $, the maximum of the costs in each direction.
+%\item The "worst-case" cost of virtual arcs in the reduced graph $G_{j,\text{red}}$ obey the triangle inequality on average:
+%$$ c_{i,k}^w \le c_{i,j}^w + c_{j,k}^w, \,\, \forall v_i, v_j, v_k \in V $$ \label{worst_case_triangle}
+%where $c_{i,k}^w = \max \{ c(v_i, v_k), c(v_k, v_i) \} $, the maximum of the costs in each direction.
 \item The cost of the virtual arcs is distributed uniformly upper/lower bounds $a>0$ and $b>0$.
-$$c(e) ~ U[a_v,b_v] $$ \label{distbn}
+$$c(e) \tilde U[a_v,b_v] $$ \label{distbn}
 \end{enumerate}
 \end{asu}
 \subsection{Single-Agent}
 \begin{lemma} \label{ctgs_subpaths}
-For single agent, on average it is always without loss in optimality to traverse as few virtual arcs as possible if costs of all virtual arcs are drawn from the same distribution.
+For single agent, on average it is always without loss in optimality to traverse as few virtual arcs as possible.
+$$  $$
 \end{lemma}
 \begin{proof}
 Consider two cases, one with as few as possible subpaths, and another where one of the  subpaths is divided into two smaller subpaths of approximately equal cost.
@@ -257,28 +258,20 @@ The main observations in this section are:
 \begin{lemma} \label{cr_outperform}
 Assuming:
 \begin{itemize}
-\item CR and RG use the same set of subpaths $\{v_1,...v_k,...v_N\}$.
-\item Each one of the $m$ most costly subpaths $c(v_k)$ is assigned to a different agent in RG.
-\item The capacities $y_j$ to the assignment problem are set such that the solution yields approximately equal cost for all agents.
-\item The number of subpaths $N=2m$, and exactly one subpath $v_k$ that is not a core is assigned to each agent.
-\item The cost of virtual arcs are uniformly distributed $c(e) ~ U[a_v,b_v]$.
-\item Assuming that the optimal assignment of the assignment sub-problem is unique.
+\item The degree of all vertices $v$ in the demand graph is less than or equal to 2: $d(v) \le 2$.
+\item The number of arcs in each subpath is less than or equal to $K$:  $|v_k| \le K \forall k$.
 \end{itemize}
-CR outperforms RG in expectation:
-$$\mathbb{E} \left[ \max_{j} \Call{ReducedGraph}{G', c(e), ...}  \right] \ge \mathbb{E} \left[ \max_{j}  \Call{CapacityRestriction}{G', c(e),...} \right] $$
+The solution given as output from $\Call{ReducedGraph}{G', c(e), ...}$ is bounded above by: 
+$$\mathbb{E} \left[ \Call{ReducedGraph}{G', c(e), ...} \right] \le \frac{c(E')}{m} + \left[\frac{K}{m}*N - 1 \right]*\frac{b-a}{2} $$
+where the expectation is taken with respect to $c(e)$.
 \end{lemma}
 \begin{proof}
-We will obtain expected value for the maximum burden on any agent for RG and CR separately.
-\textbf{RG}
+The proof sketch is as follows:
 \begin{itemize}
   \item The demand arcs are initially divided amongst the agents equally, so that each agent incurs a cost of $\frac{c(E')}{m}$. 
-  \item Then since $N=2m$, the remaining cost for each agent is determined by the virtual arc connecting the "core" subpath $v_j^*$, and the non-core subpath $v_k$.  
-  \item By assumption, each agent's path consists of exactly one core $v_k$ and one non-core $v^*_j$.  
-  \item Since the costs of virtual arcs are i.i.d. and uniformly distributed, the expected value of the maximum over $m$ agents can be determined using order statistics:
-$\mathbb{E} \left[ \max_{j}\,\,\, \Call{ReducedGraph}{G', c(e), ...}  \right] = \mathbb{E} \left[ \max_{j} \,\,\, \frac{c(E')}{m} + c(e_{k,j}) \right] $, and since $c(e)$ are iid and uniformly distributed
+  \item $\Call{SolvePartitioning}{}$ may have non-deterministic output since there may be multiple solutions to the multi-way partitioning problem.  We consider the worst case in terms of the cost of any single agent: 
+  \item The arcs in all of the $N$ subpaths are assigned to agents in such a way that in traversing the unique path between $s_k$ and $t_k$, each adjacent arc is assigned to a different agent.   
 $ \mathbb{E} \left[ \max_{j}\,\, c(e_{k,j}) \right] = \frac{(b_v-a_v)(a_v+b_v m+b_v)}{(m+1)(m+2)}$.
-So 
-$$\mathbb{E} \left[ \max_{j}\,\,\, \Call{ReducedGraph}{G', c(e), ...}  \right] =  \frac{c(E')}{m} +  \frac{(b_v-a_v)(a_v+b_v m+b_v)}{(m+1)(m+2)}$$.
 \end{itemize}
 \textbf{CR}
 \begin{itemize}
@@ -315,7 +308,9 @@ We benchmark our results by using the LoadBalancing algorithm from \cite{939e1b7
         \item As expected, CR outperforms RG.
         \item In most cases CR performs better than LoadBalancing at increased computational cost.
         \item CR incurs an additional computational cost by solving an IP rather than an LP during the Assignment sub-problem.
-\end{itemize}
+\end{itemize} 
+Simulations were run using XYZ.  \\
+Parameters were set to $c$ and $r$ for implementation.  \\
 As explained in the analyisis if there are no subpaths whose cost is larger than any other agent's subpath,  then C.R. performs no worse than R.G.  In the example 21-17-3, there is a subpaths whose cost is larger than any agent's path in the remaining nodes in the redued graph. 
 The table below shows results for each of the three approaches, for various problem sizes.  We use $V'-E'-m$ to denote size of the demand graph $G'$. 
 \begin{center}
