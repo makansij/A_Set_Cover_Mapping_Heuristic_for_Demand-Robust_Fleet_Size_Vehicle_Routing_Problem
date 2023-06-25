@@ -31,6 +31,7 @@ Notation and Terminology:
     \item $v^{*}_{j}$, core subpath assigned to agent $j$
     \item $d_j$, node deviation for agent $j$
     \item $N$, number of subpaths.
+    \item $K$, maximum number of arcs in a subpath.
 \end{itemize}
 Inputs:
 \begin{itemize}
@@ -104,10 +105,10 @@ Finding subpaths is done through the following procedure:
 \begin{algorithm}
 \caption{FindSubpaths}\label{alg:find_ctgs_subpath}
 \begin{algorithmic}
-\Function{FindSubpaths}{$V', E'$} \funclabel{alg:find_subpaths} \label{alg:find_subpaths}
+\Function{FindSubpaths}{$V', E', K$} \funclabel{alg:find_subpaths} \label{alg:find_subpaths}
 \State $s \gets \emptyset$
 \While {$E' \neq \emptyset$}
-    \State ${P, E'} \gets $ \Call{FindSubpath}{$E'$} 
+    \State ${P, E'} \gets $ \Call{FindSubpath}{$V', E', K$} 
     \State $s \gets s \cup \{P\}$
 \EndWhile
 \State \Return $s$
@@ -118,7 +119,7 @@ The complexity of Algorithm \ref{alg:find_subpath} is linear in the number arcs 
 \begin{algorithm}
 \caption{FindSubpath}\label{alg:find_subpath}
 \begin{algorithmic}
-    \Function{FindForwardSubpath}{$V', E'$} \funclabel{alg:find_forward_subpath} \label{alg:find_forward_subpath}
+    \Function{FindForwardSubpath}{$V', E', K$} \funclabel{alg:find_forward_subpath} \label{alg:find_forward_subpath}
         \State $P_f \gets \{(u',v')\}$ \Comment Start path forward with arbitrary arc
         \While {$\exists (v',w') \in E'$}
             \State $P_f \gets P_f \cup \{(v',w')\} $ \Comment Select arbitrary arc outgoing from vertex $v'$  
@@ -229,7 +230,7 @@ $$c(v_i, v_k) \le c(v_i, v_j) + c(v_j, v_k), \,\, \forall v_i, v_j, v_k \in V $$
 %$$ c_{i,k}^w \le c_{i,j}^w + c_{j,k}^w, \,\, \forall v_i, v_j, v_k \in V $$ \label{worst_case_triangle}
 %where $c_{i,k}^w = \max \{ c(v_i, v_k), c(v_k, v_i) \} $, the maximum of the costs in each direction.
 \item The cost of the virtual arcs is distributed uniformly upper/lower bounds $a>0$ and $b>0$.
-$$c(e) \tilde U[a_v,b_v] $$ \label{distbn}
+$$c(e) \sim U[a_v,b_v] $$ \label{distbn}
 \end{enumerate}
 \end{asu}
 \subsection{Single-Agent}
@@ -262,7 +263,7 @@ Assuming:
 \item The number of arcs in each subpath is less than or equal to $K$:  $|v_k| \le K \forall k$.
 \end{itemize}
 The solution given as output from $\Call{ReducedGraph}{G', c(e), ...}$ is bounded above by: 
-$$\mathbb{E} \left[ \Call{ReducedGraph}{G', c(e), ...} \right] \le \frac{c(E')}{m} + \left[\frac{K}{m}*N - 1 \right]*\frac{b-a}{2} $$
+$$\mathbb{E} \left[ \Call{ReducedGraph}{G', c(e), ...} \right] \le \frac{c(E')}{m} + \left[\frac{K}{2}N - 1 \right]\frac{a+b}{2} $$
 where the expectation is taken with respect to $c(e)$.
 \end{lemma}
 \begin{proof}
@@ -270,9 +271,14 @@ The proof sketch is as follows:
 \begin{itemize}
   \item The demand arcs are initially divided amongst the agents equally, so that each agent incurs a cost of $\frac{c(E')}{m}$. 
   \item $\Call{SolvePartitioning}{}$ may have non-deterministic output since there may be multiple solutions to the multi-way partitioning problem.  We consider the worst case in terms of the cost of any single agent: 
-  \item The arcs in all of the $N$ subpaths are assigned to agents in such a way that in traversing the unique path between $s_k$ and $t_k$, each adjacent arc is assigned to a different agent.   
-$ \mathbb{E} \left[ \max_{j}\,\, c(e_{k,j}) \right] = \frac{(b_v-a_v)(a_v+b_v m+b_v)}{(m+1)(m+2)}$.
+  \item In a worst-case, one of the agents $j$ is assigned  arcs in all of the $N$ subpaths in such a way that in traversing the unique path between $s_k$ and $t_k$, this agent is assigned every other arc.  When the reduced graph $G_{j,\text{red}}$ is formed for this agent, the number of vertices $|V_{j,\text{red}}|$ will equal the numberof disconnected arcs $\frac{K}{2}N$.
+  \item This makes the objective value for the problem $\Call{openTSP}{V_{j,\text{red}}}$ solved by each agent dependent on the size of $V_{j,\text{red}}$. In the worst case scenario described above, $|V_{j,\text{red}}| = \frac{K}{2}N$.  Let $\bar{V}$ be the set of vertices in the reduced graph of size $\frac{K}{2}N$.
+  \item Even if the costs of virtual arcs were known a priori, an upper bound $\Call{openTSP}{V_{j,\text{red}}} \le \Call{openTSP}{\bar{V}}$ may not hold in general, since more vertices as input to $\Call{openTSP}{}$ does not necessarily imply a higher cost.  However, the inequality does hold in expectation on the cost of the virtual arcs:  
+$$\mathbb{E} \left[ \Call{openTSP}{V_{j,\text{red}}} \right]  \le \mathbb{E} \left[\Call{openTSP}{\bar{V}} \right]$$
+Finally, combined with the cost of the demand arcs:  
+$$\mathbb{E} \left[ \Call{ReducedGraph}{G', c(e), ...} \right] \le \frac{c(E')}{m} + \left[\frac{K}{2}N - 1 \right]\frac{a+b}{2} $$
 \end{itemize}
+Notice nothing was assumed about the cost of the demand arcs $c(e')$.
 \textbf{CR}
 \begin{itemize}
   \item The cost for any agent is the sum of exactly one core $v_k$ and one non-core $v^*_j$ subpath and virtual arc connecting them $c(e_{k,j})$.
@@ -308,6 +314,11 @@ We benchmark our results by using the LoadBalancing algorithm from \cite{939e1b7
         \item As expected, CR outperforms RG.
         \item In most cases CR performs better than LoadBalancing at increased computational cost.
         \item CR incurs an additional computational cost by solving an IP rather than an LP during the Assignment sub-problem.
+\end{itemize} 
+For a fair comparison, we adapt LoadBalancing to our problem in 2 ways:
+\begin{itemize}    
+        \item We adjust the residuals in proportion to the total cost incurred by the agent.
+        \item We still use other relevant features in our algorithm such as "ReduceOversize", etc.
 \end{itemize} 
 Simulations were run using XYZ.  \\
 Parameters were set to $c$ and $r$ for implementation.  \\
