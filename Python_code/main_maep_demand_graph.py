@@ -243,7 +243,7 @@ def run_tsp(subgraph_agent_j, classical=False):
     return route, route_cost, subgraph_nodes_cost
 
 
-def run_capacity_restriction_algorithm(G_str, redoversized=False, assignment=False):
+def run_capacity_restriction_algorithm(G_str, redoversized=True, assignment=False):
     start_preproc_time = time.time()
     graph = eval('G_'+G_str)
     converged = False
@@ -305,6 +305,8 @@ def run_capacity_restriction_algorithm(G_str, redoversized=False, assignment=Fal
     end_preproc_time = time.time()
     elapsed_preproc_time = end_preproc_time - start_preproc_time
     running_time = 0 
+    timeout = time.time()
+    max_time = 21600 # 21600 seconds is 6 hours 
     while not converged:
         start_time_before_tsp = time.time()
         # 3) Solve assignment problem
@@ -374,6 +376,9 @@ def run_capacity_restriction_algorithm(G_str, redoversized=False, assignment=Fal
         i += 1
         elapsed_time_after_tsp = time.time() - start_time_after_tsp
         running_time = running_time + elapsed_time_before_tsp + max_agent_tsp_time + elapsed_time_after_tsp
+        if (time.time() - timeout) > max_time:
+            converged = True
+
     total_time = elapsed_preproc_time + running_time
     best_solutions_dict['elapsed_time'] = total_time
     best_solutions_dict['elapsed_preproc_time'] = elapsed_preproc_time
@@ -487,7 +492,7 @@ if __name__ == "__main__":
     parser.add_argument('--multi_max_cut', default=False, action=argparse.BooleanOptionalAction)
     parser.add_argument('--worst_case', default=False, action=argparse.BooleanOptionalAction)
     parser.add_argument('--assignment', default=False, action=argparse.BooleanOptionalAction)
-    parser.add_argument('--redoversized', default=False, action=argparse.BooleanOptionalAction)
+    parser.add_argument('--redoversized', default=True, action=argparse.BooleanOptionalAction)
    
     args = parser.parse_args()
     warm_start = args.warm_start
