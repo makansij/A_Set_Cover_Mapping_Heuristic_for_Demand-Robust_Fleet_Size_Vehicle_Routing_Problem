@@ -24,7 +24,7 @@ Notation and Terminology:
     \item $P_{j, \text{red}}$ = path of agent $j$ in the reduced graph $G_{j,\text{red}}$
     \item $m$ = number of agents available to serve the demand
     \item edge $e \in E\setminus E'$ = "virtual arc"
-    \item cost $c(e)$ of virtual arc $e$
+    \item cost $c(e)$ of virtual arc $e$, and when necessary we denote $c(t_k, s_j)$ as the virtual arc cost between vertices $t_k$ and $s_j$.
     \item cost $c(e')$ of demand arc $e'$
     \item $y_j$, capacity of agent $j$ 
     \item $v_{k}$, subpath with start and end vertices $s_k, t_k$.
@@ -78,7 +78,7 @@ An informal description of the procedure to solve \ref{eq:maep_0} using the  "Re
         \item Form the "reduced graph", and solve the problem of visiting all subpaths exactly once.
     \end{itemize}
 \end{itemize}
-The subpaths become vertices in the reduced graph.  This allows us to encode the each agent's subproblem in a new graph.  Each agent solves the problem of finding the shortest path that visits all vertices in the graph $G_{j,\text{red}}$.
+The subpaths become vertices in the reduced graph.  This allows us to encode the each agent's subproblem in a new graph.  Each agent solves the problem of finding the shortest path that visits all vertices in the graph $G_{j,\text{red}}$.  We denote the openTSP subproblem over vertices $V$  as $\Call{openTSP}{V}$.
 \\
 Note:
 \begin{itemize}
@@ -95,7 +95,7 @@ We transform the original problem \ref{eq:maep_0} into solving a series of small
 \For {$j \in 1....m$} 
     \State $\{V_{j, \text{red}}\} \gets$ \Call{FindSubpaths}{$E'_j$}
     \State Form the reduced graph $G_{j,\text{red}}$
-    \State $P_j \gets$ \Call{openTSP}{$G_{j,\text{red}}, G$}
+    \State $P_j \gets$ \Call{openTSP}{$V_{j,\text{red}}, G$}
 \EndFor
 \end{algorithmic}
 \end{algorithm}
@@ -123,7 +123,7 @@ The complexity of Algorithm \ref{alg:find_subpath} is linear in the number arcs 
         \State $P_f \gets \{(u',v')\}$ \Comment Start path forward with arbitrary arc
         \While {$\exists (v',w') \in E'$}
             \State $P_f \gets P_f \cup \{(v',w')\} $ \Comment Select arbitrary arc outgoing from vertex $v'$  
-            \State $E'\gets E' \setminus \{ (v',w') \} $ \Comment Remove arc $(v',w')$ from $E'$
+            \State $E'\gets E' \setminus \{(v',w')\} $ \Comment Remove arc $(v',w')$ from $E'$
             \State $v' \gets w'$ 
         \EndWhile
     \State \Return ${P_f, E'}$
@@ -137,13 +137,13 @@ The complexity of Algorithm \ref{alg:find_subpath} is linear in the number arcs 
     \EndFunction
 \end{algorithmic}
 \end{algorithm}
-The algorithm \Call{FindBackwardSubpath} is similar to \Call{FindForwardSubpath} except with backward traversal and has been ommitted for brevity.
+The algorithm \Call{FindBackwardSubpath}{} is similar to \Call{FindForwardSubpath}{} except with backward traversal and has been ommitted for brevity.
 To form the reduced graph $G_{j,\text{red}}$ we need 2 things:
 \begin{itemize}
 \item Designated start and end vertex for each subpath $P^k$. The last vertex in the path forward is the end vertex.  And, the first vertex in the path backward is the start vertex.
 \item Costs connecting the end vertices of each $P^{k_1}$ to the start vertices of other subpaths $P^{k_2}$.  Notice that these costs are inherited from the complete graph $G$.
 \end{itemize}
-Each agent solves the following problem:
+The $\Call{openTSP}{V_{j,\text{red}}}$ subproblem is equivalent to the following problem:
 \begin{subequations} \label{eq:red_graph_problem}
 \begin{alignat}{2}
 && \min_{P_{j, \text{red}}} & c(P_{j, \text{red}})
@@ -171,7 +171,7 @@ The routing of agents in the inner loop may still be run in parallel, similar to
 \While {$t < T$ and $\frac{c(P)_{min} - c(P)_{max}}{c(P)_{max}} \ge r$}
     \State $(V_{1,\text{red}},...,V_{j,\text{red}},...V_{m,\text{red}}) \gets$  \Call{SolveAssignment}{$v_1,...v_k,...v_N$} 
     \For {$j \in 1....m$}
-        \State $P_j \gets$ \Call{openTSP}{$G_{j,\text{red}}, G$}
+        \State $P_j \gets$ \Call{openTSP}{$V_{j,\text{red}}, G$}
     \EndFor
     \State $y_j^t \gets$ \Call{Rebalance}{$(P_1,...P_j,...P_m), c$}
 \EndWhile
@@ -181,16 +181,27 @@ The routing of agents in the inner loop may still be run in parallel, similar to
 \subsubsection{IdentifyCores}
 \begin{itemize}
 \item Core subpaths $v^*_j$ are identified by selecting the $m$ largest subpaths, and assigning one to each agent.
-\item The justification for this is that the largest subpaths will have the most impact on the agent's cost, without considering the cost of virtual arcs.
+\item The justification for this is without knowing the costs of the virtual arcs connecting the subpaths, the $m$ most costly subpaths $\{v^{*}_1,...,v^{*}_j, ...v^{*}_m\}$  will have the most impact on the agent's cost.
 \end{itemize}
 \subsubsection{Assignment sub-problem}
-The sub-problem of assigning subpaths $v_{k}$ to cores/agents is equivalent to solving an assignment problem, which in its most common form is described by tasks and workers:
+The sub-problem of assigning subpaths $v_{k}$ to cores/agents is equivalent to solving an assignment problem.  We explain it through the lense of the common task/worker interpretation:
 \begin{itemize}
-\item The subpaths  $v_{k}$ are the tasks.
+\item The subpaths $v_{k}$ are the tasks.
 \item The cores  $v_j^*$ are the workers.
 \item The capacities $y_j$ are the limits on total size that core $v_j^*$ can carry.
-\item The cost of assigning a subpath $v_{k}$ to core subpath $v^{*}_j$ is the maximum of the distance in both directions (i.e. the "worst-case distance"): from subpath $v_{k}$ to core $v^{*}_j$, and vice versa.
+\item The cost of assigning a subpath $v_{k}$ to core subpath $v^{*}_j$ is the maximum of the distance in both directions (i.e. the "worst-case distance"): from subpath $v_{k}$ to core $v^{*}_j$, and vice versa.  In other words, if $c_{k,j}$ is the cost of assigning subpath $v_k$ to core $v^{*}_j$, then $c_{k,j}=\max \{c(t_k, s_j), c(t_j, s_k)\}$.
 \item Objective is to minimize the sum of costs while not exceeding capacities.
+Stated in terms of our notation:
+\begin{subequations} \label{eq:assignment_subprob}
+\begin{alignat}{2}
+&& \min_{x_{k,j}} & \sum_{k,j} c_{k,j} x_{k,j}
+\\
+&&& \text{s.t.} \, \, \sum_{j} x_{k,j} =1 \forall k
+\\
+&&& \text{s.t.} \, \, \sum_{k} c(v_k) x_{k,j} \le y_j \forall j 
+\end{alignat}
+\end{subequations}
+The assignment sub-problem is parameterized by the capacities $y_j$ which are controlled by the outer loop of the $\Call{CapacityRestriction}{}$ algorithm.
 \end{itemize}
 \subsubsection{Rebalancing sub-problem}
 Now we describe the rebalancing procedure:
