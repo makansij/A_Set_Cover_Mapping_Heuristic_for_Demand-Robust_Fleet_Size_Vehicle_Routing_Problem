@@ -326,7 +326,9 @@ The figure below illustrates two scenarios, one where RG outperforms CR, and ano
 \vspace{0.2in}
 \end{proof}
 \section{Simulation Results}
-We benchmark our results by using the LoadBalancing algorithm from \cite{939e1b7e-dfb5-3b2f-8859-c82b8e471a10}, which solves a similar problem called the Min-Max Multi-Depot Vehicle Routing Problem (MDVRP). We adapt the LoadBalancing algorithm to our problem, by replacing the Assignment subproblem, and the Rebalancing subproblem with the corresponding steps in the LoadBalancing Algorithm.  The main observations this section are:
+We benchmark our results by using the LoadBalancing algorithm from \cite{939e1b7e-dfb5-3b2f-8859-c82b8e471a10}, which solves a similar problem called the Min-Max Multi-Depot Vehicle Routing Problem (MDVRP). We adapt the LoadBalancing algorithm to our problem, by replacing the Assignment subproblem, and the Rebalancing subproblem with the corresponding steps in the LoadBalancing Algorithm. \\
+For diversity, we also benchmark with an algorithm suited for solving capacitated vehicle routing problem (CCVRP).
+ The main observations this section are:
 \begin{itemize}    
         \item As expected, CR outperforms RG.
         \item In most cases CR performs better than LoadBalancing at increased computational cost.

@@ -379,8 +379,6 @@ def run_capacity_restriction_algorithm(G_str, redoversized=True, assignment=Fals
         running_time = running_time + elapsed_time_before_tsp + max_agent_tsp_time + elapsed_time_after_tsp
         curr_time = time.time()
         if (curr_time - timeout) > max_time:
-            import pdb
-            pdb.set_trace()
             print(' max_time was exceeded:  ', curr_time)
             converged = True
 
