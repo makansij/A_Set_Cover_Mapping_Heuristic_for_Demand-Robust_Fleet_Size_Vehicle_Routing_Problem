@@ -271,28 +271,35 @@ The main observations in this section are:
 Assuming:
 \begin{itemize}
 \item The degree of all vertices $v$ in the demand graph is less than or equal to 2: $d(v) \le 2$.
-\item The number of arcs in each subpath is less than or equal to $K$:  $|v_k| \le K \forall k$.
+\item $G'$ is connected.
 \end{itemize}
 The solution given as output from $\Call{ReducedGraph}{G', c(e), ...}$ is bounded above by: 
-$$\mathbb{E} \left[ \Call{ReducedGraph}{G', c(e), ...} \right] \le \frac{c(E')}{m} + \left[\frac{K}{2}N - 1 \right]\frac{a_v+b_v}{2} $$
+$$\mathbb{E} \left[ \Call{ReducedGraph}{G', c(e), ...} \right] \le \frac{c(E')}{m} + \left[ |E'| - m \right]\frac{a_v+b_v}{2} $$
 where the expectation is taken with respect to $c(e)$.
 \end{lemma}
 \begin{proof}
-The proof sketch is as follows:
+The proof is as follows:
 \begin{itemize}
   \item The demand arcs are initially divided amongst the agents equally, so that each agent incurs a cost of $\frac{c(E')}{m}$. 
   \item $\Call{SolvePartitioning}{}$ may have non-deterministic output since there may be multiple solutions to the multi-way partitioning problem.  We consider the worst case in terms of the cost of any single agent: 
-  \item In a worst-case, one of the agents $j$ is assigned  arcs in all of the $N$ subpaths in such a way that in traversing the unique path between $s_k$ and $t_k$, this agent is assigned every other arc.  When the reduced graph $G_{j,\text{red}}$ is formed for this agent, the number of vertices $|V_{j,\text{red}}|$ will equal the numberof disconnected arcs $\frac{K}{2}N$.
-  \item This makes the objective value for the problem $\Call{openTSP}{V_{j,\text{red}}}$ solved by each agent dependent on the size of $V_{j,\text{red}}$. In the worst case scenario described above, $|V_{j,\text{red}}| = \frac{K}{2}N$.  Let $\bar{V}$ be the set of vertices in the reduced graph of size $\frac{K}{2}N$.
+  \item If $G'$ were strongly connected, then since $d(v)\le 2$, then $|E'|=2$, and the problem would not be well-posed for $m>2$, and for $m \le 2$ each agent would be assigned a single arc.  If $G'$ were weakly connected, then since $d(v) \le 2$, then $G'$ consists of a line of weakly connected arcs.  In a worst-case scenario, one of the agents $j$ is assigned $|E'|-(m-1)$ arcs, none of which are connected, and the remaining $m-1$ arcs are assigned one per agent for the remaining $m-1$ agents.
+%is assigned  arcs in all of the $N$ subpaths in such a way that in traversing the unique path between $s_k$ and $t_k$, this agent is assigned every other arc.  When the reduced graph $G_{j,\text{red}}$ is formed for this agent, the number of vertices $|V_{j,\text{red}}|$ will equal the numberof disconnected arcs $\frac{K}{2}N$.
+  \item This makes the objective value for the problem $\Call{openTSP}{V_{j,\text{red}}}$ solved by each agent dependent on the size of $V_{j,\text{red}}$. In the worst case scenario described above, $|V_{j,\text{red}}| = |E'|-(m-1)$.  Let $\bar{V}$ be the set of vertices in the reduced graph of size $|E'|-(m-1)$.
   \item Even if the costs of virtual arcs were known a priori the following inequality may not hold for all $j$ in general
 $$\Call{openTSP}{V_{j,\text{red}}} \le \Call{openTSP}{\bar{V}} \,\, \forall j$$
  since more vertices as input to $\Call{openTSP}{}$ does not necessarily imply a higher cost.  However, the inequality does hold in expectation on the cost of the virtual arcs:  
 $$\mathbb{E} \left[ \max_j \Call{openTSP}{V_{j,\text{red}}} \right]  \le \mathbb{E} \left[\Call{openTSP}{\bar{V}} \right]$$
-and because a uniform distribution was assumed $\mathbb{E} \left[\Call{openTSP}{\bar{V}} \right] = \left[\frac{K}{2}N - 1 \right]\frac{a_v+b_v}{2}$.
+and because a uniform distribution was assumed $\mathbb{E} \left[\Call{openTSP}{\bar{V}} \right] = \left[ |E'|-m \right]\frac{a_v+b_v}{2}$.
 Finally, combined with the cost of the demand arcs:  
-$$\mathbb{E} \left[ \Call{ReducedGraph}{G', c(e), ...} \right] \le \frac{c(E')}{m} + \left[\frac{K}{2}N - 1 \right]\frac{a_v+b_v}{2}$$
+$$\mathbb{E} \left[ \Call{ReducedGraph}{G', c(e), ...} \right] \le \frac{c(E')}{m} + \left[ |E'|-m \right]\frac{a_v+b_v}{2}$$
 \end{itemize}
-Notice nothing was assumed about the cost of the demand arcs $c(e')$.
+Notice nothing was assumed about the cost of the demand arcs $c(e')$.\\
+\begin{remark}
+This statement is true, I guess.
+\end{remark}
+\begin{remark}
+This statement is true, I guess.
+\end{remark}
 \textbf{CR}
 \begin{itemize}
   \item The cost for any agent is the sum of exactly one core $v_k$ and one non-core $v^*_j$ subpath and virtual arc connecting them $c(e_{k,j})$.
