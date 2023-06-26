@@ -240,7 +240,7 @@ $$c(v_i, v_k) \le c(v_i, v_j) + c(v_j, v_k), \,\, \forall v_i, v_j, v_k \in V $$
 %\item The "worst-case" cost of virtual arcs in the reduced graph $G_{j,\text{red}}$ obey the triangle inequality on average:
 %$$ c_{i,k}^w \le c_{i,j}^w + c_{j,k}^w, \,\, \forall v_i, v_j, v_k \in V $$ \label{worst_case_triangle}
 %where $c_{i,k}^w = \max \{ c(v_i, v_k), c(v_k, v_i) \} $, the maximum of the costs in each direction.
-\item The cost of the virtual arcs is distributed uniformly upper/lower bounds $a>0$ and $b>0$.
+\item The cost of the virtual arcs is distributed uniformly upper/lower bounds $0<a_v<b_v$.
 $$c(e) \sim U[a_v,b_v] $$ \label{distbn}
 \end{enumerate}
 \end{asu}
@@ -274,7 +274,7 @@ Assuming:
 \item The number of arcs in each subpath is less than or equal to $K$:  $|v_k| \le K \forall k$.
 \end{itemize}
 The solution given as output from $\Call{ReducedGraph}{G', c(e), ...}$ is bounded above by: 
-$$\mathbb{E} \left[ \Call{ReducedGraph}{G', c(e), ...} \right] \le \frac{c(E')}{m} + \left[\frac{K}{2}N - 1 \right]\frac{a+b}{2} $$
+$$\mathbb{E} \left[ \Call{ReducedGraph}{G', c(e), ...} \right] \le \frac{c(E')}{m} + \left[\frac{K}{2}N - 1 \right]\frac{a_v+b_v}{2} $$
 where the expectation is taken with respect to $c(e)$.
 \end{lemma}
 \begin{proof}
@@ -284,10 +284,13 @@ The proof sketch is as follows:
   \item $\Call{SolvePartitioning}{}$ may have non-deterministic output since there may be multiple solutions to the multi-way partitioning problem.  We consider the worst case in terms of the cost of any single agent: 
   \item In a worst-case, one of the agents $j$ is assigned  arcs in all of the $N$ subpaths in such a way that in traversing the unique path between $s_k$ and $t_k$, this agent is assigned every other arc.  When the reduced graph $G_{j,\text{red}}$ is formed for this agent, the number of vertices $|V_{j,\text{red}}|$ will equal the numberof disconnected arcs $\frac{K}{2}N$.
   \item This makes the objective value for the problem $\Call{openTSP}{V_{j,\text{red}}}$ solved by each agent dependent on the size of $V_{j,\text{red}}$. In the worst case scenario described above, $|V_{j,\text{red}}| = \frac{K}{2}N$.  Let $\bar{V}$ be the set of vertices in the reduced graph of size $\frac{K}{2}N$.
-  \item Even if the costs of virtual arcs were known a priori, an upper bound $\Call{openTSP}{V_{j,\text{red}}} \le \Call{openTSP}{\bar{V}}$ may not hold in general, since more vertices as input to $\Call{openTSP}{}$ does not necessarily imply a higher cost.  However, the inequality does hold in expectation on the cost of the virtual arcs:  
-$$\mathbb{E} \left[ \Call{openTSP}{V_{j,\text{red}}} \right]  \le \mathbb{E} \left[\Call{openTSP}{\bar{V}} \right]$$
+  \item Even if the costs of virtual arcs were known a priori the following inequality may not hold for all $j$ in general
+$$\Call{openTSP}{V_{j,\text{red}}} \le \Call{openTSP}{\bar{V}} \,\, \forall j$$
+ since more vertices as input to $\Call{openTSP}{}$ does not necessarily imply a higher cost.  However, the inequality does hold in expectation on the cost of the virtual arcs:  
+$$\mathbb{E} \left[ \max_j \Call{openTSP}{V_{j,\text{red}}} \right]  \le \mathbb{E} \left[\Call{openTSP}{\bar{V}} \right]$$
+and because a uniform distribution was assumed $\mathbb{E} \left[\Call{openTSP}{\bar{V}} \right] = \left[\frac{K}{2}N - 1 \right]\frac{a_v+b_v}{2}$.
 Finally, combined with the cost of the demand arcs:  
-$$\mathbb{E} \left[ \Call{ReducedGraph}{G', c(e), ...} \right] \le \frac{c(E')}{m} + \left[\frac{K}{2}N - 1 \right]\frac{a+b}{2} $$
+$$\mathbb{E} \left[ \Call{ReducedGraph}{G', c(e), ...} \right] \le \frac{c(E')}{m} + \left[\frac{K}{2}N - 1 \right]\frac{a_v+b_v}{2}$$
 \end{itemize}
 Notice nothing was assumed about the cost of the demand arcs $c(e')$.
 \textbf{CR}
