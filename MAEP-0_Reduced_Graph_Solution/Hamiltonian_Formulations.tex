@@ -282,7 +282,7 @@ The proof is as follows:
 \begin{itemize}
   \item The demand arcs are initially divided amongst the agents equally, so that each agent incurs a cost of $\frac{c(E')}{m}$. 
   \item $\Call{SolvePartitioning}{}$ may have non-deterministic output since there may be multiple solutions to the multi-way partitioning problem.  We consider the worst case in terms of the cost of any single agent: 
-  \item If $G'$ were strongly connected, then since $d(v)\le 2$, then $|E'|=2$, and the problem would not be well-posed for $m>2$, and for $m \le 2$ each agent would be assigned a single arc.  If $G'$ were weakly connected, then since $d(v) \le 2$, then $G'$ consists of a line of weakly connected arcs.  In a worst-case scenario, one of the agents $j$ is assigned $|E'|-(m-1)$ arcs, none of which are connected, and the remaining $m-1$ arcs are assigned one per agent for the remaining $m-1$ agents.
+  \item If $G'$ were strongly connected, then since $d(v)\le 2$, then $|E'|=2$,  the maximum number of disconnected arcs that could be assigned to an agent would be 1.  If $G'$ were weakly connected, then since $d(v) \le 2$, then $G'$ consists of a line of weakly connected arcs.  In a worst-case scenario, one of the agents $j$ is assigned $|E'|-(m-1)$ arcs, none of which are connected, and the remaining $m-1$ arcs are assigned one per agent for the remaining $m-1$ agents.
   \item This makes the objective value for the problem $\Call{openTSP}{V_{j,\text{red}}}$ solved by each agent dependent on the size of $V_{j,\text{red}}$. In the worst case scenario described above, $|V_{j,\text{red}}| = |E'|-(m-1)$.  Let $\bar{V}$ be the set of vertices in the reduced graph of size $|E'|-(m-1)$.
   \item Even if the costs of virtual arcs were known a priori the following inequality may not hold for all $j$ in general
 $$\Call{openTSP}{V_{j,\text{red}}} \le \Call{openTSP}{\bar{V}} \,\, \forall j$$
@@ -328,7 +328,7 @@ The figure below illustrates two scenarios, one where RG outperforms CR, and ano
 \section{Simulation Results}
 We benchmark our results by using the LoadBalancing algorithm from \cite{939e1b7e-dfb5-3b2f-8859-c82b8e471a10}, which solves a similar problem called the Min-Max Multi-Depot Vehicle Routing Problem (MDVRP). We adapt the LoadBalancing algorithm to our problem, by replacing the Assignment subproblem, and the Rebalancing subproblem with the corresponding steps in the LoadBalancing Algorithm. \\
 For diversity, we also benchmark with an algorithm suited for solving capacitated vehicle routing problem (CCVRP).
- The main observations this section are:
+The main observations this section are:
 \begin{itemize}    
         \item As expected, CR outperforms RG.
         \item In most cases CR performs better than LoadBalancing at increased computational cost.
