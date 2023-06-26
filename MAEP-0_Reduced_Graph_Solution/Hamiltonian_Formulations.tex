@@ -283,7 +283,6 @@ The proof is as follows:
   \item The demand arcs are initially divided amongst the agents equally, so that each agent incurs a cost of $\frac{c(E')}{m}$. 
   \item $\Call{SolvePartitioning}{}$ may have non-deterministic output since there may be multiple solutions to the multi-way partitioning problem.  We consider the worst case in terms of the cost of any single agent: 
   \item If $G'$ were strongly connected, then since $d(v)\le 2$, then $|E'|=2$, and the problem would not be well-posed for $m>2$, and for $m \le 2$ each agent would be assigned a single arc.  If $G'$ were weakly connected, then since $d(v) \le 2$, then $G'$ consists of a line of weakly connected arcs.  In a worst-case scenario, one of the agents $j$ is assigned $|E'|-(m-1)$ arcs, none of which are connected, and the remaining $m-1$ arcs are assigned one per agent for the remaining $m-1$ agents.
-%is assigned  arcs in all of the $N$ subpaths in such a way that in traversing the unique path between $s_k$ and $t_k$, this agent is assigned every other arc.  When the reduced graph $G_{j,\text{red}}$ is formed for this agent, the number of vertices $|V_{j,\text{red}}|$ will equal the numberof disconnected arcs $\frac{K}{2}N$.
   \item This makes the objective value for the problem $\Call{openTSP}{V_{j,\text{red}}}$ solved by each agent dependent on the size of $V_{j,\text{red}}$. In the worst case scenario described above, $|V_{j,\text{red}}| = |E'|-(m-1)$.  Let $\bar{V}$ be the set of vertices in the reduced graph of size $|E'|-(m-1)$.
   \item Even if the costs of virtual arcs were known a priori the following inequality may not hold for all $j$ in general
 $$\Call{openTSP}{V_{j,\text{red}}} \le \Call{openTSP}{\bar{V}} \,\, \forall j$$
@@ -295,10 +294,7 @@ $$\mathbb{E} \left[ \Call{ReducedGraph}{G', c(e), ...} \right] \le \frac{c(E')}{
 \end{itemize}
 Notice nothing was assumed about the cost of the demand arcs $c(e')$.\\
 \begin{remark}
-This statement is true, I guess.
-\end{remark}
-\begin{remark}
-This statement is true, I guess.
+The above analysis was conservative and obviously impractical for many demand graphs.
 \end{remark}
 \textbf{CR}
 \begin{itemize}
