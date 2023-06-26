@@ -307,6 +307,7 @@ def run_capacity_restriction_algorithm(G_str, redoversized=True, assignment=Fals
     running_time = 0 
     timeout = time.time()
     max_time = 21600 # 21600 seconds is 6 hours 
+    max_time = 2 # 21600 seconds is 6 hours 
     while not converged:
         start_time_before_tsp = time.time()
         # 3) Solve assignment problem
@@ -376,7 +377,11 @@ def run_capacity_restriction_algorithm(G_str, redoversized=True, assignment=Fals
         i += 1
         elapsed_time_after_tsp = time.time() - start_time_after_tsp
         running_time = running_time + elapsed_time_before_tsp + max_agent_tsp_time + elapsed_time_after_tsp
-        if (time.time() - timeout) > max_time:
+        curr_time = time.time()
+        if (curr_time - timeout) > max_time:
+            import pdb
+            pdb.set_trace()
+            print(' max_time was exceeded:  ', curr_time)
             converged = True
 
     total_time = elapsed_preproc_time + running_time
