@@ -220,6 +220,10 @@ def get_weight_dict(G_str):
 
     if G_str=='100_2000_20':
       weights_dict = main_maep_demand_graph.G_100_2000_20.weights_dict 
+    if G_str=='100_2000_20_1_5_10_500':
+      weights_dict = main_maep_demand_graph.G_100_2000_20_1_5_10_500.weights_dict 
+    if G_str=='100_2000_20_1_5_10_50':
+      weights_dict = main_maep_demand_graph.G_100_2000_20_1_5_10_50.weights_dict 
     if G_str=='100_2000_20_new':
       weights_dict = main_maep_demand_graph.G_100_2000_20_new.weights_dict 
     if G_str=='200_2000_50':

@@ -61,6 +61,12 @@ def read_weights_dict(graph):
 
 ### Demand Graphs 
 
+with open('G_100_2000_20_1_5_10_500.pickle', 'rb') as file:
+  G_100_2000_20_1_5_10_500=cloudpickle.load(file)
+
+with open('G_100_2000_20_1_5_10_50.pickle', 'rb') as file:
+  G_100_2000_20_1_5_10_50=cloudpickle.load(file)
+
 with open('G_21_17_3_1_3_3_5.pickle', 'rb') as file:
   G_21_17_3_1_3_3_5=cloudpickle.load(file)
 
@@ -287,6 +293,7 @@ def run_capacity_restriction_algorithm(G_str, redoversized=True, assignment=Fals
       #size_max = np.round([float(lower_limit)/2]*graph.m).astype('int32')
       sorted_subgraphs = sorted([(ix, reduced_graph.nodes[ix]) for ix in range(len(reduced_graph.nodes))], key=lambda atuple: atuple[1]['subgraph_weight'])
       task_sizes = [atuple[1]['subgraph_weight'] for atuple in sorted_subgraphs if not atuple[1]['core']]  
+      stop_flag=False
       print('solving multi-knapsack to get feasible size_max')
       feasible = solve_multi_knapsack(size_max, task_sizes)
       if not feasible:
@@ -307,7 +314,6 @@ def run_capacity_restriction_algorithm(G_str, redoversized=True, assignment=Fals
     running_time = 0 
     timeout = time.time()
     max_time = 21600 # 21600 seconds is 6 hours 
-    max_time = 2 # 21600 seconds is 6 hours 
     while not converged:
         start_time_before_tsp = time.time()
         # 3) Solve assignment problem
@@ -524,6 +530,10 @@ if __name__ == "__main__":
       G = G_21_17_3_1_3_3_5
     if graph=='100_2000_20':
       G = G_100_2000_20
+    if graph=='100_2000_20_1_5_10_500':
+      G = G_100_2000_20_1_5_10_500
+    if graph=='100_2000_20_1_5_10_50':
+      G = G_100_2000_20_1_5_10_50
     if graph=='100_2000_20_new':
       G = G_100_2000_20_new
     if graph=='200_2000_50':

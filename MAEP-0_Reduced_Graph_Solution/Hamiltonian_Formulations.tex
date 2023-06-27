@@ -2,7 +2,7 @@
 \section{Introduction}
 The tail assignment problem (TAP) remains one of the most challenging problems in the aviation industry \cite{Grnkvist2005TheTA}. The problem is assigning a set of flights to aircraft, under practical constraints such as aircraft-route pairing, crew downtime, etc., while minimizing the cost.  
 Existing approaches to solving TAP have primarily focused on framing the problem as a feasibility problem, and solve the problem using constraint programming \cite{cdi_springer_journals_10_1007_s10479_008_0379_1}. The approach presented here poses the problem as a Min-Max problem, by minimizing the maximum cost incurred by any single aircraft and crew, which we believe to be more practical.  To our knowledge, no algorithm for solving the TAP when framed as a Min-Max problem, has ever been presented.\\
-Another methodological contribution of this work is that we map the TAP onto other canonical sub-problems in the literature, namely the traveling salesman problem (TSP), and the assignment problem (AP).   This allows us to take advantage of specialized solvers for these canonical problems, rather than solving using generic MIP or IP approaches. \\
+Another methodological contribution of this work is that we map the TAP onto other canonical sub-problems in the literature. By forming what we call the "Reduced Graph", we are able to map TAP to other canonical problems such as traveling salesman problem (TSP), Multi-Depot Vehicle Routing (MDVRP), and Capacitated Vehicle Routing (CVRP) and the assignment problem (AP).    This allows us to take advantage of specialized solvers for these canonical problems, rather than solving using generic MIP or IP approaches.  Based on our survey of the literature, the only canonical problem that has been mapped under TAP is the exact cover problem \cite{Vikstal.Gronkvist.ea:20}. \\
 We offer two algorithms to solve the Min-Max TAP: An initial heuristic that runs in $O()$, and another approach that runs in $O()$ but outperforms other state-of-the-art algorithms for similar Min-Max problems:   First we provide a Problem Formulation, and then for each algorihm, we offer some intuition and some analysis, before comparing them, and finally show computational results, and conclude.
 %\begin{itemize}
 %    \item Framing TAP as other canonical problems, such as exact cover \cite{Vikstal.Gronkvist.ea:20}, but pose the problem as a feasibility problem, rather than an optimization problem. 
@@ -10,6 +10,7 @@ We offer two algorithms to solve the Min-Max TAP: An initial heuristic that runs
 %    \item Others use QUBO models, but don't benchmark with state-of-the-art classical solutions.  They just benchmark using simulated annealing on the same QUBO model: \cite{martins2021qubo}.
 %    \item Others use XXXX but not YYYY: \cite{martins2020applying}.
 %\end{itemize}
+\section{Literature Review}
 \section{Problem Formulation}
 \subsection{MAEP-0}
 Notation and Terminology:
