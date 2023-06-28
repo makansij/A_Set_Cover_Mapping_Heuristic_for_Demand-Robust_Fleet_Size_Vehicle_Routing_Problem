@@ -1904,7 +1904,7 @@ def has_capacity(closest_core_ix, non_core_tuple, size_max, curr_sizes):
 def get_agent_ix_of_closest_core_with_available_capacity(size_max, non_core_tuple, D, core_tuples, curr_sizes):
     # ix corresponds to the agent, since we maintain the same order of core_tuples throughout
     cores_tried = []
-    converged=False
+    converged = False
     while not converged:
         closest_core_ix, closest_core = get_closest_core(core_tuples, non_core_tuple, D, cores_tried)
         if has_capacity(closest_core_ix, non_core_tuple, size_max, curr_sizes):
