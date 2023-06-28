@@ -323,7 +323,7 @@ def run_capacity_restriction_algorithm(G_str, redoversized=True, assignment=Fals
             num_tasks = np.shape(D)[0]
             # task sizes are "weight" of the item/task
             task_sizes = [atuple[1]['subgraph_weight'] for atuple in non_core_tuples]
-            assignment_start=time.time()
+            assignment_start = time.time()
             print('starting to solve assignment problem...')
             x,solver = solve_assignment_problem(costs, num_workers, num_tasks, task_sizes, size_max)
             print('solving assignment took ', time.time()-assignment_start, ' seconds')
