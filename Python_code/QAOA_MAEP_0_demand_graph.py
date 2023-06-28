@@ -1931,8 +1931,24 @@ def get_curr_sizes(reduced_graph):
     return 
 
 def solve_clustering(non_core_tuples, core_tuples, D, size_max, reduced_graph, curr_sizes):
-    return 
-
+    agent_assignments_dict={}
+    for agent_ix_1, core_tuple_1 in enumerate(core_tuples):
+        assigned_subpaths = [(ix,reduced_graph.nodes[ix]) for ix in reduced_graph.nodes if reduced_graph.nodes[ix]['agent_assigned']==agent_ix_1]
+        assigned_non_cores = [atuple for atuple in assigned_subpaths if atuple[1]['core']==0]
+        for non_core_tuple in assigned_non_cores:
+            for agent_ix_2, core_tuple_2 in enumerate(core_tuples):
+                row = non_core_tuple[0]
+                col_1 = str(core_tuple_1[0])
+                distance_1 = D[col_1].loc[row]
+                col_2 = str(core_tuple_2[0])
+                distance_2 = D[col_2].loc[row]
+                if distance_2 < distance_1:
+                    if has_capacity(agent_ix_2, non_core_tuple, size_max, curr_sizes):
+                        non_core_node = non_core_tuple[1]
+                        agent_assignments_dict[non_core_node] = agent_ix_2
+                        
+    nx.set_node_attributes(reduced_graph, agent_assignments_dict, name='agent_assigned') 
+    return reduced_graph
  
 if __name__ == "__main__":
     # stuff only to run when not called via 'import' here
