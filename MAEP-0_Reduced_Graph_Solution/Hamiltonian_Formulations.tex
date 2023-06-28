@@ -189,11 +189,11 @@ We now describe each of the sub-routines.
 \subsubsection{Assignment sub-problem}
 First we define the "worst-case distance".
 \begin{definition}[Worst-case Distance]
-The worst-case distance from subpath $v_{k}$ to core $v_{l}$ with start and end vertices $(s_k, t_k), (s_l, t_l)$ in the demand graph, respectively, is 
-$$\max \{c(t_k, s_l), c(t_l, s_k)\}$$
+The worst-case distance $c_{w.c.}(k,l)$ from subpath $v_{k}$ to core $v_{l}$ with start and end vertices $(s_k, t_k), (s_l, t_l)$ in the demand graph, respectively, is 
+$$c_{w.c.}(k,l) = \max \{c(t_k, s_l), c(t_l, s_k)\}$$
 \end{definition}
 The sub-problem of assigning subpaths $v_{k}$ to cores/agents is based on our "worst-case triangle inequality".  The idea is that given any three subpaths, the the worst-case distance between each pair of them is likely to satisfy the triangle inequality (details are left to the Analysis section).  We feel that using the maximum as a distance metric is reasonable because our objective is to minimize the maximum cost since ultimately the $\Call{openTSP}{}$ sub-problem solved by each agent will determine which of the two directions between two subpaths is more optimal in $P_j$.  As a result of the "worst-case triangle inequality", assigning two subpaths $v_k, v_l$ to the same core $v_j^*$ based on the "worst-case" distance may be done by only considering their distance to $v_j^*$, without considering their distance to each other.\\
-The sub-problem of assigning subpaths to cores/agents each with capacities, can be solved by casting the subproblem as an assignment problem. The assignment problem will be explained through the lense of the common task/worker interpretation:
+The worst-case triangle inequality allows us to solve the assignment sub-problem by mapping it to some canonical vehicle routing problems, which typically take place in a planar graph (automatically satisfying the triangle inequality).  The sub-problem of assigning subpaths to cores/agents each with capacities, can be solved by casting the subproblem as an assignment problem. The assignment problem will be explained through the lense of the common task/worker interpretation:
 \begin{itemize}
 \item The subpaths $v_{k}$ are the tasks.
 \item The cores  $v_j^*$ are the workers.
@@ -249,7 +249,7 @@ $$c(v_i, v_k) \le c(v_i, v_j) + c(v_j, v_k), \,\, \forall v_i, v_j, v_k \in V $$
 %\item The "worst-case" cost of virtual arcs in the reduced graph $G_{j,\text{red}}$ obey the triangle inequality on average:
 %$$ c_{i,k}^w \le c_{i,j}^w + c_{j,k}^w, \,\, \forall v_i, v_j, v_k \in V $$ \label{worst_case_triangle}
 %where $c_{i,k}^w = \max \{ c(v_i, v_k), c(v_k, v_i) \} $, the maximum of the costs in each direction.
-\item The cost of the virtual arcs is distributed uniformly upper/lower bounds $0<a_v<b_v$.
+\item The cost of the virtual arcs are i.i.d. and distributed uniformly with upper/lower bounds $0<a_v<b_v$.
 $$c(e) \sim U[a_v,b_v] $$ \label{distbn}
 \end{enumerate}
 \end{asu}
@@ -315,25 +315,38 @@ $$ \mathbb{E} \left[ J^* \right] \le m*(b-a) - (m-2+\frac{1}{m})$$
 \end{itemize}
 \end{proof}
 \clearpage
-\begin{lemma} \label{suff_cond}
-If the average cost of the virtual arcs is large enough, then on average \ref{rg_outperform} won't happen.
+\begin{lemma} \label{wc_triangle}
+For subpaths $v_k, v_l, v_j$ as $b_v$ increases the following holds asymptotically almost surely:
+$$\mathbb{P}\left[ c_{w.c.}(k,l) \le c_{w.c.}(k,j) + c_{w.c.}(j,l) \right] $$
 \end{lemma}
 \begin{proof}
 \begin{itemize}
-\item Given an arbitrary demand graph with the maximum number of subpaths is $N=m+1$, with $c(v_N) > c(v_k) \,\, \forall k=1....m$, and $c(v_k)$. If they were all equal costs then because of Lemma \ref{cr_outperform}, CR would perform better.  
-\item Without loss of generality, assume that CR finds all $N$ subpaths. If it did not, then the assignment step will group subpaths in $v_N$ together to eventually form $v_N$.  Since CR first finds cores by largest subpath cost, then $c(v_N)$ becomes a core and gets assigned to one agent.
-\item Since RG finds subpaths by first distributing them such that equal cost of demand arcs amongst agents, then RG will divide $c(v_N)$ so that the cost is balanced amongst all $m$ agents.  This will introduce at least one virtual arc $\bar{c}(e)$.  The greater the gap between $c(v_N)$ and the largest agent's assigned subpaths, then the more virtual arcs  will be introduced, incurring more cost on average.
+\item With the help of mathematica, we notice that this distribution approaches 1 as we increase $b_v$.
 \end{itemize}
-The figure below illustrates two scenarios, one where RG outperforms CR, and another when the $\bar{c}(e)$ is increased and CR outperforms RG \ref{fig:suff_cond_example} :
-\begin{wrapfigure}[H]{R}{0.6\textwidth}
-\centering
-\vspace{0.2in}
-    \includegraphics[width =0.875\textwidth]{Figures/suff_cond_example.jpeg}
-\label{fig:suff_cond_example}
-\end{wrapfigure}
-\clearpage
-\vspace{0.2in}
 \end{proof}
+\begin{remark}
+The above analysis was conservative and is sufficient but not necessary.  However, if something is known about the distribution of the costs of the subpaths $c(v_k)$, then if the following holds, thenthe worst case triangle inequality also holds:
+$$\mathbb{P}\left[ c_{w.c.}(k,l) + c(v_k) \le c_{w.c.}(k,j) + c_{w.c.}(j,l) \right]$$
+Because of assumption \ref{asu:cost} then it might be practical that $c(v_k)$ is not very costly as compared to the virtual arcs connecting the subpaths.
+\end{remark}
+%If the average cost of the virtual arcs is large enough, then on average \ref{rg_outperform} won't happen.
+%\end{lemma}
+%\begin{proof}
+%\begin{itemize}
+%\item Given an arbitrary demand graph with the maximum number of subpaths is $N=m+1$, with $c(v_N) > c(v_k) \,\, \forall k=1....m$, and $c(v_k)$. If they were all equal costs then because of Lemma \ref{cr_outperform}, CR would perform better.  
+%\item Without loss of generality, assume that CR finds all $N$ subpaths. If it did not, then the assignment step will group subpaths in $v_N$ together to eventually form $v_N$.  Since CR first finds cores by largest subpath cost, then $c(v_N)$ becomes a core and gets assigned to one agent.
+%\item Since RG finds subpaths by first distributing them such that equal cost of demand arcs amongst agents, then RG will divide $c(v_N)$ so that the cost is balanced amongst all $m$ agents.  This will introduce at least one virtual arc $\bar{c}(e)$.  The greater the gap between $c(v_N)$ and the largest agent's assigned subpaths, then the more virtual arcs  will be introduced, incurring more cost on average.
+%\end{itemize}
+%The figure below illustrates two scenarios, one where RG outperforms CR, and another when the $\bar{c}(e)$ is increased and CR outperforms RG \ref{fig:suff_cond_example} :
+%\begin{wrapfigure}[H]{R}{0.6\textwidth}
+%\centering
+%\vspace{0.2in}
+%    \includegraphics[width =0.875\textwidth]{Figures/suff_cond_example.jpeg}
+%\label{fig:suff_cond_example}
+%\end{wrapfigure}
+%\clearpage
+%\vspace{0.2in}
+%\end{proof}
 \section{Simulation Results}
 We benchmark our results by using the LoadBalancing algorithm from \cite{939e1b7e-dfb5-3b2f-8859-c82b8e471a10}, which solves a similar problem called the Min-Max Multi-Depot Vehicle Routing Problem (MDVRP). We adapt the LoadBalancing algorithm to our problem, by replacing the Assignment subproblem, and the Rebalancing subproblem with the corresponding steps in the LoadBalancing Algorithm. \\
 For diversity, we also benchmark with an algorithm suited for solving capacitated vehicle routing problem (CCVRP).
