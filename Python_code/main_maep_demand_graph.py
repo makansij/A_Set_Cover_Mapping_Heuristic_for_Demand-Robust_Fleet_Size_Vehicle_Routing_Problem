@@ -304,6 +304,11 @@ def run_capacity_restriction_algorithm(G_str, redoversized=True, assignment=Fals
           feasible = solve_multi_knapsack(size_max, task_sizes)
           if feasible:
             stop_flag=True
+    elif capacitated:
+      lower_limit = get_total_weight_of_non_core_subgraphs(reduced_graph)
+      curr_sizes = [0]*len(core_tuples)
+      size_max = np.round([float(lower_limit)/graph.m]*graph.m).astype('int32')
+      reduced_graph = get_initial_clusters(non_core_tuples, core_tuples, D, size_max, reduced_graph, curr_sizes)
     else:
       size_max = np.round([num_non_core_nodes]*graph.m).astype('int32')
     i=0
@@ -328,6 +333,9 @@ def run_capacity_restriction_algorithm(G_str, redoversized=True, assignment=Fals
             x,solver = solve_assignment_problem(costs, num_workers, num_tasks, task_sizes, size_max)
             print('solving assignment took ', time.time()-assignment_start, ' seconds')
             reduced_graph = add_agent_assignments_assignment_problem(reduced_graph, solver, x, graph, agents, non_core_tuples, core_tuples)
+        elif capacitated:
+            curr_sizes = get_curr_sizes(reduced_graph)
+            #solution_capacitated = solve_clustering(
         else:
             edges, costs, capacities, supplies, n_C, n_X = minimum_cost_flow_problem_graph_jm(n_X, n_C, D_array, size_min, size_max)
             labels = solve_min_cost_flow_graph(edges, costs, capacities, supplies, n_C, n_X)
@@ -502,6 +510,7 @@ if __name__ == "__main__":
     parser.add_argument('--worst_case', default=False, action=argparse.BooleanOptionalAction)
     parser.add_argument('--assignment', default=False, action=argparse.BooleanOptionalAction)
     parser.add_argument('--redoversized', default=True, action=argparse.BooleanOptionalAction)
+    parser.add_argument('--capacitated', default=False, action=argparse.BooleanOptionalAction)
    
     args = parser.parse_args()
     warm_start = args.warm_start
@@ -520,6 +529,7 @@ if __name__ == "__main__":
     worst_case = args.worst_case
     assignment = args.assignment
     redoversized = args.redoversized
+    capacitated = args.capacitated
 
     assert(not all([warm_start, relaxed]))
       

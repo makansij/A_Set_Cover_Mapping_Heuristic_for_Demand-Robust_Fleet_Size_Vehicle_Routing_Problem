@@ -1876,7 +1876,64 @@ def reduce_oversized_demand_subpath(solutions_dict, agent_ix_max_cost, reduced_g
         end = start_end[1]
         new_reduced_graph = get_new_reduced_graph(reduced_graph, nodes_dict, G_str)
         return new_reduced_graph
+
+def get_closest_core(core_tuples, non_core_tuple, D, cores_tried):
+    min_distance = np.infty
+    for ix, core_tuple in enumerate(core_tuples):
+        core_node = core_tuple[0]
+        if core_node in cores_tried:
+            continue
+        else:
+            col = str(core_tuple[0])
+            row = non_core_tuple[0]
+            distance = D[col].loc[row]
+            if distance < min_distance:
+                min_distance = distance
+                closest_core = core_node
+                closest_core_ix = ix
+    # returns the *node* index for the closest core
+    return closest_core_ix, closest_core
+
+def has_capacity(closest_core_ix, non_core_tuple, size_max, curr_sizes):
+    subgraph_weight = non_core_tuple[1]['subgraph_weight']
+    curr_size = curr_sizes[closest_core_ix]
+    if (curr_size + subgraph_weight) > size_max[closest_core_ix]:
+        return False
+    return True
+
+def get_agent_ix_of_closest_core_with_available_capacity(size_max, non_core_tuple, D, core_tuples, curr_sizes):
+    # ix corresponds to the agent, since we maintain the same order of core_tuples throughout
+    cores_tried = []
+    converged=False
+    while not converged:
+        closest_core_ix, closest_core = get_closest_core(core_tuples, non_core_tuple, D, cores_tried)
+        if has_capacity(closest_core_ix, non_core_tuple, size_max, curr_sizes):
+            converged = True
+        else:
+            cores_tried.append(closest_core)
+    return closest_core_ix, closest_core
+
+def get_initial_clusters(non_core_tuples, core_tuples, D, size_max, reduced_graph, curr_sizes):
+    agent_assignments_dict = {}
+    for non_core_tuple in non_core_tuples:
+        closest_core_ix, closest_core = get_agent_ix_of_closest_core_with_available_capacity(size_max, non_core_tuple, D, core_tuples, curr_sizes)
+        non_core_node = non_core_tuple[0]
+        agent_assignments_dict[non_core_node] = closest_core_ix
+    for ix, core_node_tuple in enumerate(core_tuples):
+        core_node = core_node_tuple[0]
+        agent_assignments_dict[core_node] = ix
         
+    nx.set_node_attributes(reduced_graph, agent_assignments_dict, name='agent_assigned') 
+    return reduced_graph
+
+def get_curr_sizes(reduced_graph):
+    # remember that curr_sizes includes both core and non_core
+    return 
+
+def solve_clustering(non_core_tuples, core_tuples, D, size_max, reduced_graph, curr_sizes):
+    return 
+
+ 
 if __name__ == "__main__":
     # stuff only to run when not called via 'import' here
     ##'python3 QAOA_MAEP_0_demand_graph.py  --graph 3_4_1 --arc_indices 0 2 9  --warm_start --penalty 10 --p 1'
