@@ -350,7 +350,8 @@ Because of assumption \ref{asu:cost} then it might be practical that $c(v_k)$ is
 %\end{proof}
 \section{Simulation Results}
 We benchmark our results by using the LoadBalancing algorithm from \cite{939e1b7e-dfb5-3b2f-8859-c82b8e471a10}, which solves a similar problem called the Min-Max Multi-Depot Vehicle Routing Problem (MDVRP). We adapt the LoadBalancing algorithm to our problem, by replacing the Assignment subproblem, and the Rebalancing subproblem with the corresponding steps in the LoadBalancing Algorithm. \\
-For diversity, we also benchmark with an algorithm suited for solving capacitated vehicle routing problem (CCVRP).
+For diversity, we also benchmark with an algorithm suited for solving capacitated vehicle routing problem (CCVRP).\\
+It would be nice to benchmark using an algorithm that solves the TAP specifically, but no existing algorithms could be found which solve TAP as a Min-Max problem.
 The main observations this section are:
 \begin{itemize}    
         \item As expected, CR outperforms RG.
