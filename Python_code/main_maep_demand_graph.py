@@ -33,6 +33,8 @@ from queue import Queue
 import results_analysis_demand_graph
 import argparse
 import subprocess
+import random
+import functools
 import os
 try:
     import dimod
@@ -60,6 +62,27 @@ def read_weights_dict(graph):
         
 
 ### Demand Graphs 
+
+with open('G_200_2000_50_1_5_40_50.pickle', 'rb') as file:
+  G_200_2000_50_1_5_40_50=cloudpickle.load(file)
+
+with open('G_200_2000_50_1_5_10_500.pickle', 'rb') as file:
+  G_200_2000_50_1_5_10_500=cloudpickle.load(file)
+
+with open('G_200_2000_50_1_5_10_50.pickle', 'rb') as file:
+  G_200_2000_50_1_5_10_50=cloudpickle.load(file)
+
+with open('G_30_60_5_1_5_40_50.pickle', 'rb') as file:
+  G_30_60_5_1_5_40_50=cloudpickle.load(file)
+
+with open('G_30_60_5_1_5_10_500.pickle', 'rb') as file:
+  G_30_60_5_1_5_10_500=cloudpickle.load(file)
+
+with open('G_30_60_5_1_5_10_50.pickle', 'rb') as file:
+  G_30_60_5_1_5_10_50=cloudpickle.load(file)
+
+with open('G_100_2000_20_1_5_40_50.pickle', 'rb') as file:
+  G_100_2000_20_1_5_40_50=cloudpickle.load(file)
 
 with open('G_100_2000_20_1_5_10_500.pickle', 'rb') as file:
   G_100_2000_20_1_5_10_500=cloudpickle.load(file)
@@ -553,68 +576,87 @@ if __name__ == "__main__":
     capacitated = args.capacitated
 
     assert(not all([warm_start, relaxed]))
+
       
     
     if graph=='21_17_3_1_2_2_3':
       G = G_21_17_3_1_2_2_3
-    if graph=='21_17_3_1_3_3_5':
+    elif graph=='21_17_3_1_3_3_5':
       G = G_21_17_3_1_3_3_5
-    if graph=='100_2000_20':
+    elif graph=='100_2000_20':
       G = G_100_2000_20
-    if graph=='100_2000_20_1_5_10_500':
+    elif graph=='200_2000_50_1_5_10_500':
+      G = G_200_2000_50_1_5_10_500
+    elif graph=='200_2000_50_1_5_10_50':
+      G = G_200_2000_50_1_5_10_50
+    elif graph=='200_2000_50_1_5_40_50':
+      G = G_200_2000_50_1_5_40_50
+    elif graph=='30_60_5_1_5_10_500':
+      G = G_30_60_5_1_5_10_500
+    elif graph=='30_60_5_1_5_10_50':
+      G = G_30_60_5_1_5_10_50
+    elif graph=='30_60_5_1_5_40_50':
+      G = G_30_60_5_1_5_40_50
+    elif graph=='100_2000_20_1_5_10_500':
       G = G_100_2000_20_1_5_10_500
-    if graph=='100_2000_20_1_5_10_50':
+    elif graph=='100_2000_20_1_5_10_50':
       G = G_100_2000_20_1_5_10_50
-    if graph=='100_2000_20_new':
+    elif graph=='100_2000_20_1_5_40_50':
+      G = G_100_2000_20_1_5_40_50
+    elif graph=='100_2000_20_new':
       G = G_100_2000_20_new
-    if graph=='200_2000_50':
+    elif graph=='200_2000_50':
       G = G_200_2000_50
-    if graph=='30_60_5':
+    elif graph=='30_60_5':
       G = G_30_60_5
-    if graph=='30_60_5_new':
+    elif graph=='30_60_5_new':
       G = G_30_60_5_new
-    if graph=='20_60_5':
+    elif graph=='20_60_5':
       G = G_20_60_5
-    if graph=='imbalanced':
+    elif graph=='imbalanced':
       G = G_imbalanced
-    if graph=='imbalanced_2':
+    elif graph=='imbalanced_2':
       G = G_imbalanced_2
-    if graph=='imbalanced_3':
+    elif graph=='imbalanced_3':
       G = G_imbalanced_3
-    if graph=='imbalanced_4':
+    elif graph=='imbalanced_4':
       G = G_imbalanced_4
-    if graph=='realistic':
+    elif graph=='realistic':
       G = G_realistic
-    if graph=='cycle':
+    elif graph=='cycle':
       G = G_cycle
-    if graph=='32_16_1_non_homo':
+    elif graph=='32_16_1_non_homo':
       G = G_32_16_1_non_homo
-    if graph=='10_5_1_non_homo':
+    elif graph=='10_5_1_non_homo':
       G = G_10_5_1_non_homo
-    if graph=='16_8_1':
+    elif graph=='16_8_1':
       G = G_16_8_1
-    if graph=='16_8_1_non_homo':
+    elif graph=='16_8_1_non_homo':
       G = G_16_8_1_non_homo
-    if graph=='16_8_1_pairs':
+    elif graph=='16_8_1_pairs':
       G = G_16_8_1_pairs
-    if graph=='8_4_1':
+    elif graph=='8_4_1':
       G = G_8_4_1
-    if graph=='8_4_1_non_homo':
+    elif graph=='8_4_1_non_homo':
       G = G_8_4_1_non_homo
-    if graph=='8_4_2_non_homo':
+    elif graph=='8_4_2_non_homo':
       G = G_8_4_2_non_homo
-    if graph=='6_3_1':
+    elif graph=='6_3_1':
       G = G_6_3_1
-    if graph=='4_2_1':
+    elif graph=='4_2_1':
       G = G_4_2_1
-    if graph=='3_4_1':
+    elif graph=='3_4_1':
       G = G_3_4_1
-    if graph=='4_6_1':
+    elif graph=='4_6_1':
       G = G_4_6_1
-    if graph=='4_6_2':
+    elif graph=='4_6_2':
       G = G_4_6_2
-    
-    
+    else: 
+      # create graph 
+      V,E,m,a,b,a_v,b_v = [int(x) for x in graph.split('_')]
+      print('creating graph with parameters V,E,m,a,b,a_v,b_v ', V,E,m,a,b,a_v,b_v)
+      G = get_new_graph(V,E,m,a,b,a_v,b_v)
+
     # Add attributes to G
     G.warm_start = warm_start
     G.penalty = penalty
