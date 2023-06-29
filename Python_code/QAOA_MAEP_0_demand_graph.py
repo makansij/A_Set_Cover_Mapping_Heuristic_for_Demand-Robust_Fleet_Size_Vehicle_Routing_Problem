@@ -1046,7 +1046,7 @@ def get_reduced_graph(G_str):
 
 
 def get_cores(reduced_graph, m):
-    sorted_subgraphs = sorted([(ix, reduced_graph.nodes[ix]) for ix in range(len(reduced_graph.nodes))], key=lambda atuple: atuple[1]['ctgs_subgraph'].subgraph_weight)
+    sorted_subgraphs = sorted([(ix, reduced_graph.nodes[ix]) for ix in range(len(reduced_graph.nodes))], key=lambda atuple: atuple[1]['subgraph_weight'])
     core_tuples = sorted_subgraphs[-m:]
     non_core_tuples = sorted_subgraphs[:-m]
 
@@ -1926,9 +1926,13 @@ def get_initial_clusters(non_core_tuples, core_tuples, D, size_max, reduced_grap
     nx.set_node_attributes(reduced_graph, agent_assignments_dict, name='agent_assigned') 
     return reduced_graph
 
-def get_curr_sizes(reduced_graph):
-    # remember that curr_sizes includes both core and non_core
-    return 
+def get_curr_sizes(reduced_graph, core_tuples):
+    agent_total_costs = [solutions_dict[ix]['total_cost'] for ix in solutions_dict.keys()]
+    curr_sizes=[]
+    for agent_ix,core_tuple in enumerate(core_tuples):
+        curr_size = sum([reduced_graph.nodes[ix]['subgraph_weight'] for ix in reduced_graph.nodes if reduced_graph.nodes[ix]['agent_assigned']==agent_ix])
+        curr_sizes.append(curr_size)
+    return curr_sizes
 
 def solve_clustering(non_core_tuples, core_tuples, D, size_max, reduced_graph, curr_sizes):
     agent_assignments_dict={}
@@ -1944,7 +1948,7 @@ def solve_clustering(non_core_tuples, core_tuples, D, size_max, reduced_graph, c
                 distance_2 = D[col_2].loc[row]
                 if distance_2 < distance_1:
                     if has_capacity(agent_ix_2, non_core_tuple, size_max, curr_sizes):
-                        non_core_node = non_core_tuple[1]
+                        non_core_node = non_core_tuple[0]
                         agent_assignments_dict[non_core_node] = agent_ix_2
                         
     nx.set_node_attributes(reduced_graph, agent_assignments_dict, name='agent_assigned') 

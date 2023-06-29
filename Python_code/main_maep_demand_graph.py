@@ -265,7 +265,10 @@ def run_capacity_restriction_algorithm(G_str, redoversized=True, assignment=Fals
         #  c = 10
     else:
         r = 0.1 # This parameter depends on the distribution of costs of virtual arcs vs dist'b'n of costs of demand arcs. The more similar the distributions (e.g. the means), the closer to 1 this needs to be to account for the cost of subpaths, which is not considered in load balancing.
-        c = 1
+        if capacitated:
+            c = 20
+        else:
+            c = 1
     # 0) Get reduced graph of entire demand graph
     reduced_graph = QAOA_MAEP_0_demand_graph.get_reduced_graph(G_str)
 
@@ -305,6 +308,7 @@ def run_capacity_restriction_algorithm(G_str, redoversized=True, assignment=Fals
           if feasible:
             stop_flag=True
     elif capacitated:
+      print('running capacitated algorithm....')
       lower_limit = get_total_weight_of_non_core_subgraphs(reduced_graph)
       curr_sizes = [0]*len(core_tuples)
       size_max = np.round([float(lower_limit)/graph.m]*graph.m).astype('int32')
@@ -323,6 +327,11 @@ def run_capacity_restriction_algorithm(G_str, redoversized=True, assignment=Fals
         start_time_before_tsp = time.time()
         # 3) Solve assignment problem
         if assignment:
+            # re-compute reduced graph since non cores might have changed
+            reduced_graph, core_tuples, non_core_tuples = QAOA_MAEP_0_demand_graph.get_cores(reduced_graph, graph.m)
+            D = get_distances(reduced_graph, core_tuples, non_core_tuples, G_str)
+            D_array = D.to_numpy()
+
             costs = D_array.transpose()
             num_workers = np.shape(D)[1]
             num_tasks = np.shape(D)[0]
@@ -334,8 +343,13 @@ def run_capacity_restriction_algorithm(G_str, redoversized=True, assignment=Fals
             print('solving assignment took ', time.time()-assignment_start, ' seconds')
             reduced_graph = add_agent_assignments_assignment_problem(reduced_graph, solver, x, graph, agents, non_core_tuples, core_tuples)
         elif capacitated:
-            curr_sizes = get_curr_sizes(reduced_graph)
-            #solution_capacitated = solve_clustering(
+            # re-compute reduced graph since non cores might have changed in redoversized
+            reduced_graph, core_tuples, non_core_tuples = QAOA_MAEP_0_demand_graph.get_cores(reduced_graph, graph.m)
+            D = get_distances(reduced_graph, core_tuples, non_core_tuples, G_str)
+            D_array = D.to_numpy()
+
+            curr_sizes = get_curr_sizes(reduced_graph, core_tuples)
+            reduced_graph = solve_clustering(non_core_tuples, core_tuples, D, size_max, reduced_graph, curr_sizes)
         else:
             edges, costs, capacities, supplies, n_C, n_X = minimum_cost_flow_problem_graph_jm(n_X, n_C, D_array, size_min, size_max)
             labels = solve_min_cost_flow_graph(edges, costs, capacities, supplies, n_C, n_X)
@@ -384,7 +398,10 @@ def run_capacity_restriction_algorithm(G_str, redoversized=True, assignment=Fals
             converged = True
         else:
             # rebalance
-            size_min, size_max = rebalance(solutions_dict, size_min, size_max, agent_ix_max_cost, agent_ix_min_cost, reduced_graph, c, r, assignment)
+            if capacitated:
+                size_min, size_max = rebalance(solutions_dict, size_min, size_max, agent_ix_max_cost, agent_ix_min_cost, reduced_graph, c, r, True)
+            else:
+                size_min, size_max = rebalance(solutions_dict, size_min, size_max, agent_ix_max_cost, agent_ix_min_cost, reduced_graph, c, r, assignment)
         if redoversized:
             # check for over-sized demand subpath
             reduced_graph = reduce_oversized_demand_subpath(solutions_dict, agent_ix_max_cost, reduced_graph, G_str)
@@ -402,6 +419,7 @@ def run_capacity_restriction_algorithm(G_str, redoversized=True, assignment=Fals
     agent_ix_max_cost, agent_max_cost, agent_ix_min_cost, agent_min_cost = get_agent_ix_max_agent_ix_min_indices(best_solutions_dict)
     print('best solution found has objective value of ', agent_max_cost)
     print('and elapsed time was  ', total_time)
+    print('This solution is for parameters ', ' assignment =', args.assignment, ' redoversized = ', args.redoversized, '  capacitated = ', args.capacitated)
     return best_solutions_dict
 
 def create_solutions_dict(agent_route_costs):
