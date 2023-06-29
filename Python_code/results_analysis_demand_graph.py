@@ -13,8 +13,8 @@ import matplotlib.pyplot as plt
 from collections import defaultdict
 from operator import itemgetter
 import itertools
-from scipy.optimize import minimize
-from qiskit import QuantumCircuit, QuantumRegister, ClassicalRegister, execute, Aer
+#from scipy.optimize import minimize
+#from qiskit import QuantumCircuit, QuantumRegister, ClassicalRegister, execute, Aer
 import cloudpickle
 from qiskit.circuit import ParameterVector
 from qiskit.quantum_info import SparsePauliOp
