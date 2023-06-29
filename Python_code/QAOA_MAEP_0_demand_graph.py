@@ -1963,7 +1963,34 @@ def solve_clustering(non_core_tuples, core_tuples, D, size_max, reduced_graph, c
                         
     nx.set_node_attributes(reduced_graph, agent_assignments_dict, name='agent_assigned') 
     return reduced_graph
- 
+
+def get_new_graph(V,E,m,a,b,a_v,b_v):
+    ### graph G_new_graph
+    G_new_graph = nx.DiGraph()
+
+    def generate_edges(V,E):
+        edges = [(random.randint(0,V), random.randint(0,V)) for e in range(E)]
+        edges_cleaned = filter(lambda atuple: atuple[0]!=atuple[1], edges)
+        return edges_cleaned
+
+    G_new_graph.add_edges_from(generate_edges(V,E))
+    G_new_graph.edge_list = list(G_new_graph.edges)
+
+    G_new_graph.complete_graph_arcs = list(itertools.permutations(list(G_new_graph.nodes), 2)) 
+    G_new_graph.weights = [random.randint(a_v,b_v) for p in range(len(G_new_graph.complete_graph_arcs))]
+    G_new_graph.weights_dict = dict(zip(G_new_graph.complete_graph_arcs, G_new_graph.weights))
+    # overwrite the weight with random value between 1 and 5 for all demand arcs
+    for item in G_new_graph.weights_dict.items():
+        if item[0] in G_new_graph.edge_list:
+            G_new_graph.weights_dict[item[0]] = random.randint(a,b) 
+    G_new_graph.m = m    
+    G_new_graph.a = a    
+    G_new_graph.b = b   
+    G_new_graph.a_v = a_v    
+    G_new_graph.b_v = b_v    
+    return G_new_graph
+
+
 if __name__ == "__main__":
     # stuff only to run when not called via 'import' here
     ##'python3 QAOA_MAEP_0_demand_graph.py  --graph 3_4_1 --arc_indices 0 2 9  --warm_start --penalty 10 --p 1'
