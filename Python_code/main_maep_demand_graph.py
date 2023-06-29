@@ -9,33 +9,28 @@ sys.path.append('/Users/jordanmakansi/opt/anaconda3/lib/python3.9/site-packages'
 import numpy as np
 import numpy.matlib as matlib
 import networkx as nx
-print('initial stop')
 import matplotlib.pyplot as plt
 from collections import defaultdict
-print('another stop')
 from operator import itemgetter
 import itertools
-#from scipy.optimize import minimize
-#from qiskit import QuantumCircuit, QuantumRegister, ClassicalRegister, execute, Aer
-print('another stop')
+from scipy.optimize import minimize
+from qiskit import QuantumCircuit, QuantumRegister, ClassicalRegister, execute, Aer
 import cloudpickle
-print('first stop')
-#from qiskit.circuit import ParameterVector
-#from qiskit.quantum_info import SparsePauliOp
-#from qiskit.quantum_info import PauliList
-#from qiskit.circuit import QuantumCircuit
-#from qiskit.circuit.library import PauliEvolutionGate
-#from qiskit.opflow import I, Z, X
-#from QAOA_MAEP_0_demand_graph import *
-#from qiskit import QuantumCircuit, ClassicalRegister, QuantumRegister
-#from qiskit import Aer, execute
-#from qiskit.circuit import Parameter
+from qiskit.circuit import ParameterVector
+from qiskit.quantum_info import SparsePauliOp
+from qiskit.quantum_info import PauliList
+from qiskit.circuit import QuantumCircuit
+from qiskit.circuit.library import PauliEvolutionGate
+from qiskit.opflow import I, Z, X
+from QAOA_MAEP_0_demand_graph import *
+from qiskit import QuantumCircuit, ClassicalRegister, QuantumRegister
+from qiskit import Aer, execute
+from qiskit.circuit import Parameter
 import time
 import networkx as nx
-print('second stop')
 import numpy as np
 from queue import Queue
-#import results_analysis_demand_graph
+import results_analysis_demand_graph
 import argparse
 import subprocess
 import random

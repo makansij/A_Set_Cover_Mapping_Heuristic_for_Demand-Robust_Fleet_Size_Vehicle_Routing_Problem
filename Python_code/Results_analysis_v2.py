@@ -269,5 +269,3 @@ for graph in graphs:
       solutions_dict = get_results(graph_str, capacity_restriction, assignment, redoversized)
 
       print('\n')
-
-
