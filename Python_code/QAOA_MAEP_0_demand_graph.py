@@ -1894,47 +1894,57 @@ def get_closest_core(core_tuples, non_core_tuple, D, cores_tried):
     # returns the *node* index for the closest core
     return closest_core_ix, closest_core
 
-def has_capacity(closest_core_ix, non_core_tuple, size_max, curr_sizes):
+def has_capacity(closest_core_ix, non_core_tuple, size_max, curr_sizes, graph):
+    if closest_core_ix==0 and size_max[0]==0:
+        import pdb
+        pdb.set_trace()
     subgraph_weight = non_core_tuple[1]['subgraph_weight']
     curr_size = curr_sizes[closest_core_ix]
-    if (curr_size + subgraph_weight) > size_max[closest_core_ix]:
+    # estimate the cost by average virtual arc cost
+    avg_virtual_arc_cost = (graph.a + graph.b)/2.0
+    if (curr_size + subgraph_weight + avg_virtual_arc_cost) > size_max[closest_core_ix]:
         return False
     return True
 
-def get_agent_ix_of_closest_core_with_available_capacity(size_max, non_core_tuple, D, core_tuples, curr_sizes):
+def get_agent_ix_of_closest_core_with_available_capacity(size_max, non_core_tuple, D, core_tuples, curr_sizes, graph):
     # ix corresponds to the agent, since we maintain the same order of core_tuples throughout
     cores_tried = []
     converged = False
     while not converged:
         closest_core_ix, closest_core = get_closest_core(core_tuples, non_core_tuple, D, cores_tried)
-        if has_capacity(closest_core_ix, non_core_tuple, size_max, curr_sizes):
+        if has_capacity(closest_core_ix, non_core_tuple, size_max, curr_sizes, graph):
             converged = True
         else:
             cores_tried.append(closest_core)
     return closest_core_ix, closest_core
 
-def get_initial_clusters(non_core_tuples, core_tuples, D, size_max, reduced_graph, curr_sizes):
+def get_initial_clusters(non_core_tuples, core_tuples, D, size_max, reduced_graph, curr_sizes, graph):
     agent_assignments_dict = {}
     for non_core_tuple in non_core_tuples:
-        closest_core_ix, closest_core = get_agent_ix_of_closest_core_with_available_capacity(size_max, non_core_tuple, D, core_tuples, curr_sizes)
+        closest_core_ix, closest_core = get_agent_ix_of_closest_core_with_available_capacity(size_max, non_core_tuple, D, core_tuples, curr_sizes, graph)
         non_core_node = non_core_tuple[0]
         agent_assignments_dict[non_core_node] = closest_core_ix
     for ix, core_node_tuple in enumerate(core_tuples):
         core_node = core_node_tuple[0]
         agent_assignments_dict[core_node] = ix
         
-    nx.set_node_attributes(reduced_graph, agent_assignments_dict, name='agent_assigned') 
+    nx.set_node_attributes(reduced_graph, agent_assignments_dict, name='agent_assigned')
     return reduced_graph
 
-def get_curr_sizes(reduced_graph, core_tuples):
+def get_curr_total_costs(solutions_dict):
     agent_total_costs = [solutions_dict[ix]['total_cost'] for ix in solutions_dict.keys()]
+    return agent_total_costs
+
+def get_curr_sizes(reduced_graph, core_tuples):
     curr_sizes=[]
     for agent_ix,core_tuple in enumerate(core_tuples):
         curr_size = sum([reduced_graph.nodes[ix]['subgraph_weight'] for ix in reduced_graph.nodes if reduced_graph.nodes[ix]['agent_assigned']==agent_ix])
         curr_sizes.append(curr_size)
     return curr_sizes
 
-def solve_clustering(non_core_tuples, core_tuples, D, size_max, reduced_graph, curr_sizes):
+def solve_clustering(non_core_tuples, core_tuples, D, size_max, reduced_graph, curr_sizes, graph):
+    import pdb
+    pdb.set_trace()
     agent_assignments_dict={}
     for agent_ix_1, core_tuple_1 in enumerate(core_tuples):
         assigned_subpaths = [(ix,reduced_graph.nodes[ix]) for ix in reduced_graph.nodes if reduced_graph.nodes[ix]['agent_assigned']==agent_ix_1]
@@ -1947,7 +1957,7 @@ def solve_clustering(non_core_tuples, core_tuples, D, size_max, reduced_graph, c
                 col_2 = str(core_tuple_2[0])
                 distance_2 = D[col_2].loc[row]
                 if distance_2 < distance_1:
-                    if has_capacity(agent_ix_2, non_core_tuple, size_max, curr_sizes):
+                    if has_capacity(agent_ix_2, non_core_tuple, size_max, curr_sizes, graph):
                         non_core_node = non_core_tuple[0]
                         agent_assignments_dict[non_core_node] = agent_ix_2
                         

@@ -266,7 +266,7 @@ def run_capacity_restriction_algorithm(G_str, redoversized=True, assignment=Fals
     else:
         r = 0.1 # This parameter depends on the distribution of costs of virtual arcs vs dist'b'n of costs of demand arcs. The more similar the distributions (e.g. the means), the closer to 1 this needs to be to account for the cost of subpaths, which is not considered in load balancing.
         if capacitated:
-            c = 20
+            c = 10
         else:
             c = 1
     # 0) Get reduced graph of entire demand graph
@@ -311,8 +311,9 @@ def run_capacity_restriction_algorithm(G_str, redoversized=True, assignment=Fals
       print('running capacitated algorithm....')
       lower_limit = get_total_weight_of_non_core_subgraphs(reduced_graph)
       curr_sizes = [0]*len(core_tuples)
-      size_max = np.round([float(lower_limit)/graph.m]*graph.m).astype('int32')
-      reduced_graph = get_initial_clusters(non_core_tuples, core_tuples, D, size_max, reduced_graph, curr_sizes)
+      size_max = np.round([70]*graph.m).astype('int32')
+      # size_max = np.round([float(lower_limit)/graph.m]*graph.m).astype('int32')
+      reduced_graph = get_initial_clusters(non_core_tuples, core_tuples, D, size_max, reduced_graph, curr_sizes, graph)
     else:
       size_max = np.round([num_non_core_nodes]*graph.m).astype('int32')
     i=0
@@ -347,9 +348,11 @@ def run_capacity_restriction_algorithm(G_str, redoversized=True, assignment=Fals
             reduced_graph, core_tuples, non_core_tuples = QAOA_MAEP_0_demand_graph.get_cores(reduced_graph, graph.m)
             D = get_distances(reduced_graph, core_tuples, non_core_tuples, G_str)
             D_array = D.to_numpy()
-
-            curr_sizes = get_curr_sizes(reduced_graph, core_tuples)
-            reduced_graph = solve_clustering(non_core_tuples, core_tuples, D, size_max, reduced_graph, curr_sizes)
+            if i==0:
+              curr_sizes = get_curr_sizes(reduced_graph, core_tuples)
+            else:
+              curr_sizes = get_curr_total_costs(solutions_dict)
+            reduced_graph = solve_clustering(non_core_tuples, core_tuples, D, size_max, reduced_graph, curr_sizes, graph)
         else:
             edges, costs, capacities, supplies, n_C, n_X = minimum_cost_flow_problem_graph_jm(n_X, n_C, D_array, size_min, size_max)
             labels = solve_min_cost_flow_graph(edges, costs, capacities, supplies, n_C, n_X)
