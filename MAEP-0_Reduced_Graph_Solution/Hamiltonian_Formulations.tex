@@ -365,7 +365,7 @@ $$\mathbb{E} \left[ \Call{ReducedGraph}{G', c(e), ...} \right] \le \frac{c(E')}{
 \end{proof}
 Notice nothing was assumed about the cost of the demand arcs $c(e')$.\\
 \begin{remark}
-The above analysis was conservative since it assumes that $d(v)\le 2$ for all vertices.
+The above analysis was conservative and impractical since it assumes that $d(v)\le 2$ for all vertices.
 \end{remark}
 %\textbf{CR}
 %\begin{itemize}
@@ -383,7 +383,10 @@ $$\mathbb{P}\left[ c_{w.c.}(k,l) \le c_{w.c.}(k,j) + c_{w.c.}(j,l) \right] $$
 \end{lemma}
 \begin{proof}
 \begin{itemize}
-\item With the help of mathematica, we notice that this distribution approaches 1 as we increase $b_v$.
+\item The probability distribution for the maximum of two i.i.d. uniformly distributed random variables $c(k,l) \sim U[a_v,b_v], c(k,j) \sim U[a_v,b_v]$ 
+$$ f_{c_{w.c.}} (x) = \frac{2(x-a_v)}{(b_v-a_v)^2}$$ where $x \in [2 a_v,2 b_v]$.
+\item The probability distribution for the \textbf{sum} of the maximum of two i.i.d. uniformly distributed random variables $c(k,l) \sim U[a_v,b_v], c(k,j) \sim U[a_v,b_v]$ 
+$$ f_{c_{w.c.}} (x) = \frac{2(x-a_v)}{(b_v-a_v)^2}$$ where $x \in [2 a_v,2 b_v]$.
 \item This proof is incomplete, but we notice that $(a-b)^2$ appears in the denominator, so as the mean value increases, this probability will increase. 
 \end{itemize}
 \end{proof}
@@ -492,4 +495,4 @@ Solution times below:
 \end{center}
 As mentioned above, even without guaranteeing that the sizes of subpaths $c(v_k)$ are approximately equal, in all graph scenarios CR-MCF is no more than $34\%$ less optimal (averaged over 10 runs) as compared to the most optimal algorithm.  We believe this is for two reasons: Firstly, because the $\Call{ReduceOversizedSubpath}{}$ sub-routine limits the sizes of subpaths. Secondly, the capacities are adjusted based on the total cost incurred by an agent $c(P_j) = c(V_{j,\text{red}}) + c(E_{j,\text{red}})$, which includes the costs of subpaths, so in adjusting the capacities in $\Call{Rebalance}{}$, it if an agent is overburdened due to a  disproportionally large/small subpath, then the capacity $y_j$ would be adjusted accordingly in the next iteration.
 \section{Conclusion}
-
+In conclusion, using this Reduced Graph approach to solving the Min-Max TAP can be effective and solved efficiently.
