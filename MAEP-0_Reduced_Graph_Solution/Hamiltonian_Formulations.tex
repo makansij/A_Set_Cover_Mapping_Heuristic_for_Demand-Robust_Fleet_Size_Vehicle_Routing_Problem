@@ -194,17 +194,17 @@ The worst-case distance $c_{w.c.}(k,l)$ from subpath $v_{k}$ to core $v_{l}$ wit
 $$c_{w.c.}(k,l) = \max \{c(t_k, s_l), c(t_l, s_k)\}$$
 \end{definition}
 The sub-problem of assigning subpaths $v_{k}$ to cores/agents is based on our "worst-case triangle inequality".  The idea is that given any three subpaths, the the worst-case distance between each pair of them is likely to satisfy the triangle inequality (details are left to the Analysis section).  We feel that using the maximum as a distance metric is reasonable because our objective is to minimize the maximum cost since ultimately the $\Call{openTSP}{}$ sub-problem solved by each agent will determine which of the two directions between two subpaths is more optimal in $P_j$.  As a result of the "worst-case triangle inequality", assigning two subpaths $v_k, v_l$ to the same core $v_j^*$ based on the "worst-case" distance may be done by only considering their distance to $v_j^*$, without considering their distance to each other.\\
-The worst-case triangle inequality allows us to solve the assignment sub-problem by mapping it to some canonical vehicle routing problems, which typically take place in a planar graph (automatically satisfying the triangle inequality).  The sub-problem of assigning subpaths to cores/agents each with capacities, can be solved by casting the subproblem as an assignment problem. The assignment problem will be explained through the lense of the common task/worker interpretation:
+The worst-case triangle inequality allows us to solve the assignment sub-problem by heuristically mapping it to some canonical vehicle routing problems, which typically take place in a planar graph.  The sub-problem of assigning subpaths to cores/agents each with capacities, can be solved by casting the subproblem as an assignment problem. The assignment problem will be explained through the lense of the common task/worker interpretation:
 \begin{itemize}
 \item The subpaths $v_{k}$ are the tasks.
 \item The cores  $v_j^*$ are the workers.
 \item The capacities $y_j$ are the limits on total size that core $v_j^*$ can carry.
-\item The cost of assigning a subpath $v_{k}$ to core subpath $v^{*}_j$ is the "worst-case distance" between subpaths $v_{k}$ and $v^{*}_j$.
-\item Objective is to minimize the sum of costs while not exceeding capacities.
+\item The cost of assigning a subpath $v_{k}$ to core subpath $v^{*}_j$ is $c_{w.c.}(k,j)$ - the "worst-case distance" between subpaths $v_{k}$ and $v^{*}_j$.
+\item Objective is to minimize the sum of costs.
 Stated in terms of our notation:
 \begin{subequations} \label{eq:assignment_subprob}
 \begin{alignat}{2}
-&& \min_{x_{k,j}} & \sum_{k,j} c_{k,j} x_{k,j}
+&& \min_{x_{k,j}} & \sum_{k,j} c_{w.c.}(k,j) x_{k,j}
 \\
 &&& \text{s.t.} \, \, \sum_{j} x_{k,j} =1 \,\, \forall k
 \\
@@ -230,8 +230,8 @@ First we justify the necessity for this subroutine:
 We use the following procedure to detect, and dissolve oversized subpaths.
 \begin{itemize}
 \item If in an iteration of Algorithm \ref{alg:cr_algo} there is an agent $j^*$ who is assigned only a single subpath $v_N$, and that agent's cost is currently the largest, then dissolve subpath $v_N$.
-\item Dissolve $v_N$ into $m$ segments:  One segment of cost $c(v^{*}_N)=\frac{\sum c(P_j)-c(v_N)}{m-1}$ and the remaining $m-1$ segments of cost $\frac{c(v_N) - c(v^{*}_N)}{m-1}$ (justification below). Dissolving the subpaths is accomplished by calling the $\Call{FindForwardSubpath}{}$, but instead of starting at an arbitrary arc, start at $s_N$, the start vertex of the subpath.  We know a subpath of size $c(v^{*}_N)$ exists, starting at $s_N$, because subpaths were created by $\Call{FindSubpaths}{}$, which calls sub-routine $\Call{FindForwardSubpath}{}$.
-\item Assign $v^*_N$ to agent $j^*$, and assign one of each of the remaining $m-1$ segments to each of the other agents arbtrarily.
+\item Dissolve $v_N$ into $m$ segments:  One segment of cost $c(v^{*}_N)=\frac{\sum c(P_j)-c(v_N)}{m-1}$ and the remaining $m-1$ segments of cost $\frac{c(v_N) - c(v^{*}_N)}{m-1}$ (justification below). Dissolving the subpaths is accomplished by calling the $\Call{FindForwardSubpath}{}$, but instead of starting at an arbitrary arc, start at $s_N$, the start vertex of the subpath.  We know a subpath of size $c(v^{*}_N)$ exists, starting at $s_N$, because subpaths were created by $\Call{FindSubpaths}{}$, which calls sub-routine $\Call{FindForwardSubpath}{}$. Input $s_N$ and output $t_N$ are not shown in \ref{alg:red_oversized_subpath}, but may be considered optional.
+\item Assign $v^*_N$ to agent $j^*$, and assign one of each of the remaining $m-1$ segments to each of the other agents arbitrarily.
 \end{itemize}
 The justification for the cost division is in an effort to maintain approximately equal costs across agents:
 \begin{itemize}
@@ -243,16 +243,19 @@ The justification for the cost division is in an effort to maintain approximatel
 \begin{algorithmic}[1]
 \Require $(P_1,...P_j,...P_m), \{v_1,..v_k,...v_N\}$  \Comment Paths for all agents 
 \Ensure $\{V_{1,\text{red}},...,V_{j,\text{red}},...V_{m,\text{red}}\}$  \Comment New subpath assignments
-\If  {There does not exist an agent $\bar{j}$ such that: $V_{\bar{j},\text{red}} = \{v_N\}$, and $c(v_N)=\max_j c(P_j)$}
+\If  {There does not exist an agent $j^*$ such that: $V_{{j^*},\text{red}} = \{v_N\}$, and $c(v_N)=\max_j c(P_j)$}
 \State Return $\{V_{1,\text{red}},...,V_{j,\text{red}},...V_{m,\text{red}}\}$ \Comment No oversized subpath exists, so return subpaths unchanged
 \EndIf 
 \State $c(v^{*}_N) \gets \frac{\sum c(P_j)-c(v_N)}{m-1}$
-\State $\{v^*_N\} \gets$ \Call{FindForwardSubpath}{$E'_N, s_N$}  \Comment Dissolve subpath $v_N$ into new segment of cost $c(v^{*}_N)$ starting at $s_N$.
-\State $V_{\bar{j}, \text{red}} = \{v^*_N\}$ \Comment Assign newly reduced size subpath to agent $\bar{j}$ 
-\For {$j \in 1....m$}
-    \State $\{v^*_N \} \gets$ \Call{FindForwardSubpath}{$E'_{j,\text{red}}, s_N$}  \Comment Find new subpath of cost $c(v^{*}_N)$ starting at $s_N$
+\State $\{v^{*}_N, E'^{*}_N, t^{*}_N\} \gets$ \Call{FindForwardSubpath}{$E'_N, s_N$}  \Comment Dissolve subpath $v_N$ into new segment of cost $c(v^{*}_N)$ starting at $s_N$.
+\State $V_{{j^*}, \text{red}} = \{v^*_N\}$ \Comment Assign newly reduced size subpath to agent $j^*$ 
+\State $s_k \gets t^{*}_N $ \Comment Terminal vertex of previous subpath becomes starting vertex 
+\For {$j \in 1....m-1$}
+    \State $\{v_k, E'_k, t_k\} \gets$ \Call{FindForwardSubpath}{$E'_k, s_k$}  \Comment Find new subpath starting at $s_k$
+    \State $V_{j, \text{red}} = V_{j, \text{red}} \cup \{v_k\}$
+    \State $s_k \gets t_k $  
 \EndFor
-\State Return $\{v_1,..v_k,...v_N\}$
+\State Return $\{V_{1,\text{red}},...,V_{j,\text{red}},...V_{j^*,\text{red}}\}$
 \end{algorithmic}
 \end{algorithm}
 \section{Analysis}
