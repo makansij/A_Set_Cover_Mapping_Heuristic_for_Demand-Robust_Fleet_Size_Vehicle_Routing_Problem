@@ -70,6 +70,16 @@ First we describe the methodological step of forming the "Reduced Graph" by maki
     \item Notice that the end of one subpath $t_k$ may be connected to the start of a different subpath $s_j$, by a virtual arc $e$. 
     \item Given a set of subpaths $\{v_k\}$, finding the path of minimum cost to traverse all subpaths in the set $\{v_k\}$, becomes a problem of finding the minimum cost to visit all subpaths without needing to return to the starting subpath.
 \end{itemize}
+%The figure below illustrates two scenarios, one where RG outperforms CR, and another when the $\bar{c}(e)$ is increased and CR outperforms RG \ref{fig:suff_cond_example} :
+%\begin{wrapfigure}[H]{R}{0.6\textwidth}
+%\centering
+%\vspace{0.2in}
+%    \includegraphics[width =0.875\textwidth]{Figures/suff_cond_example.jpeg}
+%\label{fig:suff_cond_example}
+%\end{wrapfigure}
+%\clearpage
+%\vspace{0.2in}
+%\end{proof}
 \subsection{"Naive Reduced Graph" Approach}
 An informal description of the procedure to solve \ref{eq:maep_0} using the  "Reduced Graph" approach is given first, and then a more formal algorithm is presented.
 \begin{itemize}
@@ -194,7 +204,7 @@ The worst-case distance $c_{w.c.}(k,l)$ from subpath $v_{k}$ to core $v_{l}$ wit
 $$c_{w.c.}(k,l) = \max \{c(t_k, s_l), c(t_l, s_k)\}$$
 \end{definition}
 The sub-problem of assigning subpaths $v_{k}$ to cores/agents is based on our "worst-case triangle inequality".  The idea is that given any three subpaths, the the worst-case distance between each pair of them is likely to satisfy the triangle inequality (details are left to the Analysis section).  We feel that using the maximum as a distance metric is reasonable because our objective is to minimize the maximum cost since ultimately the $\Call{openTSP}{}$ sub-problem solved by each agent will determine which of the two directions between two subpaths is more optimal in $P_j$.  As a result of the "worst-case triangle inequality", assigning two subpaths $v_k, v_l$ to the same core $v_j^*$ based on the "worst-case" distance may be done by only considering their distance to $v_j^*$, without considering their distance to each other.\\
-The worst-case triangle inequality allows us to solve the assignment sub-problem by heuristically mapping it to some canonical vehicle routing problems, which typically take place in a planar graph.  The sub-problem of assigning subpaths to cores/agents each with capacities, can be solved by casting the subproblem as an assignment problem. The assignment problem will be explained through the lense of the common task/worker interpretation:
+The worst-case triangle inequality allows us to solve the assignment sub-problem by heuristically mapping it to some canonical vehicle routing problems, which typically take place in a planar graph.  In its most general form, the sub-problem of assigning subpaths to cores/agents each with capacities, can be solved by casting the subproblem as an assignment problem. The assignment problem will be explained through the lense of the common task/worker interpretation:
 \begin{itemize}
 \item The subpaths $v_{k}$ are the tasks.
 \item The cores  $v_j^*$ are the workers.
@@ -211,8 +221,40 @@ Stated in terms of our notation:
 &&& \text{s.t.} \, \, \sum_{k} c(v_k) x_{k,j} \le y_j \,\,  \forall j 
 \end{alignat}
 \end{subequations}
-The assignment sub-problem is parameterized by the capacities $y_j$ which are controlled by the outer loop of the $\Call{CapacityRestriction}{}$ algorithm.
 \end{itemize}
+The assignment sub-problem is parameterized by the capacities $y_j$ which are controlled by the outer loop of the $\Call{CapacityRestriction}{}$ algorithm.  In this work, we explore 3 variations of this assignment problem. The first is solving \ref{eq:assignment_subprob} at each iteration, which is an integer program (IP).  The second is a simpler version, where the costs of the subpaths are assumed to be approximately equal, and the assignment problem reduces to a min cost flow (MCF) problem which can be solved using a linear program.  The third is an iterative procedure which attempts to solve the assignment problem by a clustering algorithm that runs in $O(m^2)$.\\
+\textbf{Min Cost Flow (MCF)}.If the costs of subpaths $c(v_k)$ are assumed to be approximately equal, then the capacities $y_j$ in \ref{eq:assignment_subprob} correspond to limiting the \textit{number of subpaths}, rather than the subpath cost.  Notice this assumption does not hold true in general because the output of $\Call{FindSubpaths}{}$ is non-deterministic. 
+\begin{subequations} \label{eq:min_cost_flow}
+\begin{alignat}{2}
+&& \min_{x_{k,j}} & \sum_{k,j} c_{w.c.}(k,j) x_{k,j}
+\\
+&&& \text{s.t.} \, \, \sum_{j} x_{k,j} =1 \,\, \forall k
+\\
+&&& \text{s.t.} \, \, \sum_{k} x_{k,j} \le y_j \,\,  \forall j 
+\end{alignat}
+\end{subequations}
+\begin{remark}
+If something is known about the topology of the demand graph $G'$ so that a sub-routine can be called instead of $\Call{FindSubpaths}{}$ and can output subpaths $\{v_1,...v_k,...v_N\}$ such that $c(v_j)=c(v_k)\,\,\forall k \neq j$, then the sub-routine $\Call{ReduceOversizedSubpath}{}$ is not necessary.
+\end{remark}
+\textbf{Clustering}
+Notice that the assignment problem considers the costs of subpaths, whereas MCF does not. So, we would expect it to perform better, especially in cases where the costs of subpaths are quite different.  However, the assignment problem requires solving an IP, whereas MCF solves an LP.  We repurpose a clustering algorithm used in capacitated vehicle routing problem (CVRP) \cite{centroid_cvrp}, which considers the costs of subpaths in its optimization, but runs in $O(m^2)$. The routine for accomplishing this is shown in $\ref{alg:clustering}$.
+\begin{algorithm}
+\caption{"Clustering" Algorithm}\label{alg:clustering}
+\begin{algorithmic}[1]
+\Require $(P_1,...P_j,...P_m), \{v_1,..v_k,...v_N\}$  \Comment Paths for all agents 
+\Ensure $\{V_{1,\text{red}},...,V_{j,\text{red}},...V_{m,\text{red}}\}$  \Comment New subpath assignments
+\For {$j_1 \in 1....m$}
+    \For {$v_k \in V_{j,\text{red}}$}
+        \For {$j_2 \in 1....m$}
+            \If {$j_1 \neq j_2$, and $c_{w.c.}(k,j_2) \le c_{w.c.}(k,j_1)$, and $c(P_{j_2}) + c(v_k)  \le y_{j_2}$}   \Comment If subpath $v_k$ is closer by w.c. distance to agent $j_2$, and has sufficient available capacity, then reassign to agent $j_2$.
+              \State $V_{j_2, \text{red}} = V_{j_2, \text{red}} \cup \{v_k\}$
+            \EndIf 
+        \EndFor
+    \EndFor
+\EndFor
+\State Return $\{V_{1,\text{red}},...,V_{j,\text{red}},...V_{m,\text{red}}\}$
+\end{algorithmic}
+\end{algorithm}
 \subsubsection{Rebalancing sub-problem}
 Now we describe the rebalancing procedure:
 \begin{itemize}
@@ -323,7 +365,7 @@ $$\mathbb{E} \left[ \Call{ReducedGraph}{G', c(e), ...} \right] \le \frac{c(E')}{
 \end{proof}
 Notice nothing was assumed about the cost of the demand arcs $c(e')$.\\
 \begin{remark}
-The above analysis was conservative and obviously impractical for many demand graphs.
+The above analysis was conservative since it assumes that $d(v)\le 2$ for all vertices.
 \end{remark}
 %\textbf{CR}
 %\begin{itemize}
@@ -346,57 +388,26 @@ $$\mathbb{P}\left[ c_{w.c.}(k,l) \le c_{w.c.}(k,j) + c_{w.c.}(j,l) \right] $$
 \end{itemize}
 \end{proof}
 \begin{remark}
-The above analysis was conservative and is sufficient but not necessary.  However, if something is known about the distribution of the costs of the subpaths $c(v_k)$, then if the following holds, thenthe worst case triangle inequality also holds:
-$$\mathbb{P}\left[ c_{w.c.}(k,l) + c(v_k) \le c_{w.c.}(k,j) + c_{w.c.}(j,l) \right]$$
-Because of assumption \ref{asu:cost} then it might be practical that $c(v_k)$ is not very costly as compared to the virtual arcs connecting the subpaths.
+The above assumptions are conservative to obtain the upper bound shown.  However, if something is known about the distribution of the costs of the subpaths $c(v_k)$, then if the following holds, then the worst case triangle inequality also holds:
+$$ c_{w.c.}(k,l) + c(v_k) \le c_{w.c.}(k,j) + c_{w.c.}(j,l) $$
+Because of assumption \ref{cost} then it might be practical that $c(v_k)$ is not very costly as compared to the virtual arcs \textbf{connecting} the subpaths.
 \end{remark}
-%If the average cost of the virtual arcs is large enough, then on average \ref{rg_outperform} won't happen.
-%\end{lemma}
-%\begin{proof}
-%\begin{itemize}
-%\item Given an arbitrary demand graph with the maximum number of subpaths is $N=m+1$, with $c(v_N) > c(v_k) \,\, \forall k=1....m$, and $c(v_k)$. If they were all equal costs then because of Lemma \ref{cr_outperform}, CR would perform better.  
-%\item Without loss of generality, assume that CR finds all $N$ subpaths. If it did not, then the assignment step will group subpaths in $v_N$ together to eventually form $v_N$.  Since CR first finds cores by largest subpath cost, then $c(v_N)$ becomes a core and gets assigned to one agent.
-%\item Since RG finds subpaths by first distributing them such that equal cost of demand arcs amongst agents, then RG will divide $c(v_N)$ so that the cost is balanced amongst all $m$ agents.  This will introduce at least one virtual arc $\bar{c}(e)$.  The greater the gap between $c(v_N)$ and the largest agent's assigned subpaths, then the more virtual arcs  will be introduced, incurring more cost on average.
-%\end{itemize}
-%The figure below illustrates two scenarios, one where RG outperforms CR, and another when the $\bar{c}(e)$ is increased and CR outperforms RG \ref{fig:suff_cond_example} :
-%\begin{wrapfigure}[H]{R}{0.6\textwidth}
-%\centering
-%\vspace{0.2in}
-%    \includegraphics[width =0.875\textwidth]{Figures/suff_cond_example.jpeg}
-%\label{fig:suff_cond_example}
-%\end{wrapfigure}
-%\clearpage
-%\vspace{0.2in}
-%\end{proof}
 \section{Simulation Results}
-We benchmark our results by using the LoadBalancing algorithm from \cite{939e1b7e-dfb5-3b2f-8859-c82b8e471a10}, which solves a similar problem called the Min-Max Multi-Depot Vehicle Routing Problem (MDVRP). We adapt the LoadBalancing algorithm to our problem, by replacing the Assignment subproblem, and the Rebalancing subproblem with the corresponding steps in the LoadBalancing Algorithm. \\
-For diversity, we also benchmark with an algorithm suited for solving capacitated vehicle routing problem (CCVRP).\\
+To our knowledge, no known algorithms exist for solving TAP as a Min-Max problem. However, in searching for similar Min-Max benchmarking problems, we did notice that CR-MCF embeds the problem Min-Max Multi-Depot Vehicle Routing Problem (MDVRP) similar to \cite{939e1b7e-dfb5-3b2f-8859-c82b8e471a10}. 
 It would be nice to benchmark using an algorithm that solves the TAP specifically, but no existing algorithms could be found which solve TAP as a Min-Max problem.
 The main observations this section are:
-\begin{itemize}    
-        \item As expected, CR outperforms RG.
-        \item In most cases CR performs better than LoadBalancing at increased computational cost.
-        \item CR incurs an additional computational cost by solving an IP rather than an LP during the Assignment sub-problem.
+\begin{itemize}
+        \item As expected, CR outperforms RG, with an objective function value at least $50\%$ lower for any of $CR$ algorithm variants.  
+        \item CR-Assignment outperforms CR-MCF and CR-Clustering on moderately-sized graphs, except when the cost distribution for virtual arcs is sufficiently wide, e.g. $c(e) \sim U[10,500]$. 
+        \item For larger graphs, CR-Assignment is unable to solve the assignment problem after 6 hours.
+        \item Even without guaranteeing that the sizes of subpaths $c(v_k)$ are approximately equal, in all scenarios CR-MCF is no more than $34\%$ less optimal (averaged over 10 runs) as compared to the most optimal algorithm.
 \end{itemize} 
-For a fair comparison, we adapt LoadBalancing to our problem in 2 ways:
-\begin{itemize}    
-        \item We adjust the residuals in proportion to the total cost incurred by the agent.
-        \item We still use other relevant features in our algorithm such as "ReduceOversize", etc.
+The simulation results were run under the following conditions:
+\begin{itemize}
+        \item Implemented in python 2.7, run on USC's HPC Cluster using a single 64-bit core with 2.6GHz.
+        \item Averaged over $10$ runs, using parameter settings shown below.
 \end{itemize} 
-Simulations were run using XYZ.  \\
-Parameters were set to $c$ and $r$ for implementation.  \\
-As explained in the analyisis if there are no subpaths whose cost is larger than any other agent's subpath,  then C.R. performs no worse than R.G.  In the example 21-17-3, there is a subpaths whose cost is larger than any agent's path in the remaining nodes in the redued graph. 
 The table below shows results for each of the three approaches, for various problem sizes.  We use $V'-E'-m$ to denote size of the demand graph $G'$. 
-\begin{center}
-\begin{tabular}{||c c c c c c ||}
- \hline
- Scenario & $c(e')$ Dist'b'n & $c(e)$ Dist'b'n & RG & CR-Assignment & CR \\ [0.95ex] 
- \hline\hline
- 31-27-8 & $U[1,5]$ & $U[10,20]$ & 53 & 41 & \textbf{37}\\ 
- \hline
- \hline
-\end{tabular}
-\end{center}
 %\begin{center}
 %\begin{tabular}{||c c c c c c ||}
 % \hline
@@ -409,24 +420,37 @@ The table below shows results for each of the three approaches, for various prob
 %\end{tabular}
 %\end{center}
 \begin{center}
-\begin{tabular}{||c c c c c c ||}
+\begin{tabular}{||c c c ||}
  \hline
- Scenario & $c(e')$ Dist'b'n & $c(e)$ Dist'b'n & RG & CR-Assignment & CR \\ [0.95ex] 
+ Algorithm & c & r \\ [0.95ex] 
  \hline\hline
- 30-60-5 & $U[1,5]$ & $U[10,20]$ & 159 & \textbf{79} & 85\\
+ CR-Assignment & $10$ & $0.1$ \\
  \hline
- 30-60-5 & $U[1,5]$ & $U[40,50]$ & 367 & \textbf{153} & 172\\
+ CR-MCF & $2$ & $0.1$ \\
  \hline
- 30-60-5 & $U[1,5]$ & $U[10,50]$ & 335 & \textbf{84} & 113\\
+ CR-Clustering & $2$ & $0.1$ \\
  \hline
- 30-60-5 & $U[1,5]$ & $U[10,500]$ & 1115 & \textbf{399} & 388\\
+\end{tabular}
+\end{center}
+\begin{center}
+\begin{tabular}{||c c c c c c c ||}
+ \hline
+ Scenario & $c(e')$ Dist'b'n & $c(e)$ Dist'b'n & RG & CR-Assignment & CR-MCF & CR-Clustering\\ [0.95ex] 
+ \hline\hline
+ 30-60-5 & $U[1,5]$ & $U[10,20]$ & 159 & \textbf{79} & 85 & 80\\ 
+ \hline
+ 30-60-5 & $U[1,5]$ & $U[40,50]$ & 367 & \textbf{153} & 172 & 175\\ 
+ \hline
+ 30-60-5 & $U[1,5]$ & $U[10,50]$ & 335 & \textbf{84} & 113 & 110\\
+ \hline
+ 30-60-5 & $U[1,5]$ & $U[10,500]$ & 1115 & 399 & \textbf{388} & 390\\
  \hline
 \end{tabular}
 \end{center}
 \begin{center}
 \begin{tabular}{||c c c c c c ||}
  \hline
- Scenario & $c(e')$ Dist'b'n & $c(e)$ Dist'b'n & RG & CR-Assignment & CR \\ [0.95ex] 
+ Scenario & $c(e')$ Dist'b'n & $c(e)$ Dist'b'n & RG & CR-Assignment & CR-MCF \\ [0.95ex] 
  \hline\hline
  100-2000-20 & $U[1,5]$ & $U[10,20]$ & 1346 & \textbf{275} & 280\\
  \hline
@@ -441,30 +465,31 @@ The table below shows results for each of the three approaches, for various prob
 \begin{center}
 \begin{tabular}{||c c c c c c ||}
  \hline
- Scenario & $c(e')$ Dist'b'n & $c(e)$ Dist'b'n & RG & CR-Assignment & CR \\ [0.95ex] 
+ Scenario & $c(e')$ Dist'b'n & $c(e)$ Dist'b'n & RG & CR-Assignment & CR-MCF \\ [0.95ex] 
  \hline\hline
  200-2000-50 & $U[1,5]$ & $U[10,50]$ & 674 & -- & \textbf{331}\\
  \hline
  200-2000-50 & $U[1,5]$ & $U[40,50]$ & 1332 & 1409 & \textbf{593}\\
  \hline
- 200-2000-50 & $U[1,5]$ & $U[10,500]$ & 3031 & -- & \textbf{712}\\
+ 200-2000-50 & $U[1,5]$ & $U[10,500]$ & 3165 & -- & \textbf{965}\\
  \hline
 \end{tabular}
 \end{center}
 Solution times below:
 \begin{center}
-\begin{tabular}{||c c c c ||}
+\begin{tabular}{||c c c c c ||}
  \hline
- Scenario & RG & CR-Assignment & CR \\ [0.95ex]
- \hline\hline
- 31-27-8 & 0.12 & 1.36 & 0.12 \\ 
+ Scenario & RG & CR-Assignment & CR-MCF & CR-Clustering\\ [0.95ex]
  \hline
- 30-60-5 & 0.08 & 1.66 & 0.11\\
+ 30-60-5 & 0.08 & 1.66 & 0.11 & 0.22 \\
  \hline
- 100-2000-20 & 0.6 & 117 & 3\\
+ 100-2000-20 & 0.6 & 117 & 3 &  -- \\
  \hline
- 200-2000-50 & 4.13 & 41085 & 2.49\\
+ 200-2000-50 & 4.13 & 41085 & 2.49 & -- \\
  \hline
  \hline
 \end{tabular}
 \end{center}
+As mentioned above, even without guaranteeing that the sizes of subpaths $c(v_k)$ are approximately equal, in all graph scenarios CR-MCF is no more than $34\%$ less optimal (averaged over 10 runs) as compared to the most optimal algorithm.  We believe this is for two reasons: Firstly, because the $\Call{ReduceOversizedSubpath}{}$ sub-routine limits the sizes of subpaths. Secondly, the capacities are adjusted based on the total cost incurred by an agent $c(P_j) = c(V_{j,\text{red}}) + c(E_{j,\text{red}})$, which includes the costs of subpaths, so in adjusting the capacities in $\Call{Rebalance}{}$, it if an agent is overburdened due to a  disproportionally large/small subpath, then the capacity $y_j$ would be adjusted accordingly in the next iteration.
+\section{Conclusion}
+
