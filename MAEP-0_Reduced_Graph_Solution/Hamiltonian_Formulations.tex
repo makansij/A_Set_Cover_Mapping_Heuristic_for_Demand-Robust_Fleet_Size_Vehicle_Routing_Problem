@@ -254,17 +254,16 @@ $$c(e) \sim U[a_v,b_v] $$ \label{distbn}
 \end{enumerate}
 \end{asu}
 \subsection{Single-Agent}
+The following lemmas give intuition for the RG algorithm for solving $\ref{eq:maep-0}$ by find subpaths, and then solving an $\Call{openTSP}{}$ sub-problems for connecting each agent's subpaths.
 \begin{lemma} \label{ctgs_subpaths}
-For single agent, on average it is always without loss in optimality to traverse as few virtual arcs as possible.
-$$  $$
+For a single agent, in expectation it is lower cost to traverse as few virtual arcs as possible.  More formally, if $|P^1_{j,\text{red}}| < |P^2_{j,\text{red}}|$ then in expectation on the cost of virtual arcs, $c(e)$, 
+$$\mathbb{E} \left[ c(E'_j) + c(P^1_{j,\text{red}}) \right] \le \mathbb{E} \left[ c(E'_j) + c(P^2_{j,\text{red}}) \right] $$
 \end{lemma}
 \begin{proof}
-Consider two cases, one with as few as possible subpaths, and another where one of the  subpaths is divided into two smaller subpaths of approximately equal cost.
-Since the demand arcs all must be traversed for both cases, the objective function value for the two cases will only differ in the cost of virtual arcs.  The total cost of virtual arcs $\sum_{j=1}^{N_v} c(e_j)$, which on average will be higher if there are more virtual arcs, where $N_v$ is number of virtual arcs.
-If the subpaths were divided further, even more virtual arcs will be introduced and hence on average incur a larger cost.
+The total cost of virtual arcs $c(P^1_{j,\text{red}}) = \sum_{k=1}^{|P_{j,\text{red}}|} c(e_k)$, on average will be higher if there are more virtual arcs.
 \end{proof}
 \begin{lemma} \label{direct}
-Given 2 demand arcs, $e'_1=(u'_1, v'_1)$, $e'_2=(u'_2, v'_2)$, it is always lower cost to go directly from end of one demand arc to start of another demand arc, without any intermediate vertices.
+Given a sequence of 2 demand arcs, $\{e'_1, e'_2\}$, where $e'_1=(u'_1, v'_1)$, $e'_2=(u'_2, v'_2)$, it is always lower cost to go directly from end of one demand arc to start of another demand arc, without any intermediate vertices.
 \end{lemma}
 \begin{proof}
 If an intermediate vertex $v$ were visited in going from $v'_1$ to $u'_2$, then because of assumption \ref{asu:cost_structure}, part \ref{triangle}, the cost will always be greater.
@@ -272,9 +271,8 @@ If an intermediate vertex $v$ were visited in going from $v'_1$ to $u'_2$, then 
 \subsection{"Reduced Graph" vs "Capacity Restriction"}
 The main observations in this section are:
 \begin{enumerate}
-\item If the subpaths are the same for both CR and RG, then CR will outperform RG, under minimal assumptions. (This is not always the case since identifying subpaths is non-deterministic).\label{same_ctgs_paths} 
-\item RG will outperform CR if there exists a subpath $v_{k}$ (vertex in the reduced graph) whose cost is higher than the cost of the path of any agent in the optimal solution to \ref{eq:maep_0} with the demand arcs in $v_{k}$ removed. \label{rg_outperform}
-\item By adding an extra step which detects and "dissolves" large subpaths $v_k$, CR can avoid this potential pitfall, and outperform RG, at extra computational cost.
+\item Without the $\Call{ReduceOversizedSubpath}{}$ subroutine, RG may outperform CR if the sub-routine $\Call{FindSubpath}{E'}$ finds a subpath $v_{k}$ whose cost $c(v_k)$ is sufficiently high. \label{rg_outperform}
+\item By adding subroutine $\Call{ReduceOversizedSubpath}{}$, which detects and "dissolves" large subpaths $v_k$, CR can avoid this potential pitfall at nominal extra computational cost.
 \end{enumerate}
 \begin{lemma} \label{cr_outperform}
 Assuming:
@@ -301,20 +299,21 @@ and because a uniform distribution was assumed $\mathbb{E} \left[\Call{openTSP}{
 Finally, combined with the cost of the demand arcs:  
 $$\mathbb{E} \left[ \Call{ReducedGraph}{G', c(e), ...} \right] \le \frac{c(E')}{m} + \left[ |E'|-m \right]\frac{a_v+b_v}{2}$$
 \end{itemize}
+\end{proof}
 Notice nothing was assumed about the cost of the demand arcs $c(e')$.\\
 \begin{remark}
 The above analysis was conservative and obviously impractical for many demand graphs.
 \end{remark}
-\textbf{CR}
-\begin{itemize}
-  \item The cost for any agent is the sum of exactly one core $v_k$ and one non-core $v^*_j$ subpath and virtual arc connecting them $c(e_{k,j})$.
-$$\mathbb{E} \left[  \max_{j}\,\,\, c(v_k) + c(v_j^*) + c(e_{k,j})  \right]$$.
-  \item We borrow the analysis from \cite{KARP19871} by considering rather than $U[0,1]$, more generally $U[a_v,b_v]$.  The assignment sub-problem with the costs $c(e_{k,j})$ uniformly distributed $U[a_v,b_v]$  objective value $J^*$ has a distribution with expected value bounded by
-$$ \mathbb{E} \left[ J^* \right] \le m*(b-a) - (m-2+\frac{1}{m})$$
-  \item By assumption the capacities are set such that the solution yields equal cost for all agents, then the expected cost per agent is bounded above by $ \mathbb{E} \left[c(e_{k,j}) \right] \le (b-a) - (1-\frac{2}{m}+\frac{1}{m^2})$.
-\end{itemize}
-\end{proof}
-\clearpage
+%\textbf{CR}
+%\begin{itemize}
+%  \item The cost for any agent is the sum of exactly one core $v_k$ and one non-core $v^*_j$ subpath and virtual arc connecting them $c(e_{k,j})$.
+%$$\mathbb{E} \left[  \max_{j}\,\,\, c(v_k) + c(v_j^*) + c(e_{k,j})  \right]$$.
+%  \item We borrow the analysis from \cite{KARP19871} by considering rather than $U[0,1]$, more generally $U[a_v,b_v]$.  The assignment sub-problem with the costs $c(e_{k,j})$ uniformly distributed $U[a_v,b_v]$  objective value $J^*$ has a distribution with expected value bounded by
+%$$ \mathbb{E} \left[ J^* \right] \le m*(b-a) - (m-2+\frac{1}{m})$$
+%  \item By assumption the capacities are set such that the solution yields equal cost for all agents, then the expected cost per agent is bounded above by $ \mathbb{E} \left[c(e_{k,j}) \right] \le (b-a) - (1-\frac{2}{m}+\frac{1}{m^2})$.
+%\end{itemize}
+%\end{proof}
+%\clearpage
 \begin{lemma} \label{wc_triangle}
 For subpaths $v_k, v_l, v_j$ as $b_v$ increases the following holds asymptotically almost surely:
 $$\mathbb{P}\left[ c_{w.c.}(k,l) \le c_{w.c.}(k,j) + c_{w.c.}(j,l) \right] $$
@@ -370,7 +369,7 @@ The table below shows results for each of the three approaches, for various prob
 \begin{center}
 \begin{tabular}{||c c c c c c ||}
  \hline
- Scenario & $c(e')$ Dist'b'n & $c(e)$ Dist'b'n & RG & CR & Load Balancing \\ [0.95ex] 
+ Scenario & $c(e')$ Dist'b'n & $c(e)$ Dist'b'n & RG & CR-Assignment & CR \\ [0.95ex] 
  \hline\hline
  31-27-8 & $U[1,5]$ & $U[10,20]$ & 53 & 41 & \textbf{37}\\ 
  \hline
@@ -391,20 +390,43 @@ The table below shows results for each of the three approaches, for various prob
 \begin{center}
 \begin{tabular}{||c c c c c c ||}
  \hline
- Scenario & $c(e')$ Dist'b'n & $c(e)$ Dist'b'n & RG & CR & Load Balancing \\ [0.95ex] 
+ Scenario & $c(e')$ Dist'b'n & $c(e)$ Dist'b'n & RG & CR-Assignment & CR \\ [0.95ex] 
  \hline\hline
  30-60-5 & $U[1,5]$ & $U[10,20]$ & 159 & \textbf{79} & 85\\
  \hline
- 30-60-5 & $U[1,5]$ & $U[40,50]$ & 433 & \textbf{159} & 202\\
+ 30-60-5 & $U[1,5]$ & $U[40,50]$ & 367 & \textbf{153} & 172\\
+ \hline
+ 30-60-5 & $U[1,5]$ & $U[10,50]$ & 335 & \textbf{84} & 113\\
+ \hline
+ 30-60-5 & $U[1,5]$ & $U[10,500]$ & 1115 & \textbf{399} & 388\\
  \hline
 \end{tabular}
 \end{center}
 \begin{center}
 \begin{tabular}{||c c c c c c ||}
  \hline
- Scenario & $c(e')$ Dist'b'n & $c(e)$ Dist'b'n & RG & CR-RO & LP-Load Balancing \\ [0.95ex] 
+ Scenario & $c(e')$ Dist'b'n & $c(e)$ Dist'b'n & RG & CR-Assignment & CR \\ [0.95ex] 
  \hline\hline
  100-2000-20 & $U[1,5]$ & $U[10,20]$ & 1346 & \textbf{275} & 280\\
+ \hline
+ 100-2000-20 & $U[1,5]$ & $U[10,50]$ & 913 & -- & \textbf{415}\\
+ \hline
+ 100-2000-20 & $U[1,5]$ & $U[40,50]$ & 1819 & -- & \textbf{497}\\
+ \hline
+ 100-2000-20 & $U[1,5]$ & $U[10,500]$ & 3031 & -- & \textbf{712}\\
+ \hline
+\end{tabular}
+\end{center}
+\begin{center}
+\begin{tabular}{||c c c c c c ||}
+ \hline
+ Scenario & $c(e')$ Dist'b'n & $c(e)$ Dist'b'n & RG & CR-Assignment & CR \\ [0.95ex] 
+ \hline\hline
+ 200-2000-50 & $U[1,5]$ & $U[10,50]$ & 674 & -- & \textbf{331}\\
+ \hline
+ 200-2000-50 & $U[1,5]$ & $U[40,50]$ & 1332 & 1409 & \textbf{593}\\
+ \hline
+ 200-2000-50 & $U[1,5]$ & $U[10,500]$ & 3031 & -- & \textbf{712}\\
  \hline
 \end{tabular}
 \end{center}
@@ -412,13 +434,15 @@ Solution times below:
 \begin{center}
 \begin{tabular}{||c c c c ||}
  \hline
- Scenario & RG & CR & LP-LoadBalancing \\ [0.95ex]
+ Scenario & RG & CR-Assignment & CR \\ [0.95ex]
  \hline\hline
  31-27-8 & 0.12 & 1.36 & 0.12 \\ 
  \hline
  30-60-5 & 0.08 & 1.66 & 0.11\\
  \hline
  100-2000-20 & 0.6 & 117 & 3\\
+ \hline
+ 200-2000-50 & 4.13 & 41085 & 2.49\\
  \hline
  \hline
 \end{tabular}

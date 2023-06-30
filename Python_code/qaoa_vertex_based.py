@@ -9,19 +9,19 @@ from qiskit import QuantumCircuit, QuantumRegister, ClassicalRegister, execute, 
 import cloudpickle
 from results_analysis_demand_graph import *
 
-from qiskit_optimization.algorithms import MinimumEigenOptimizer
+#from qiskit_optimization.algorithms import MinimumEigenOptimizer
 #from qiskit.algorithms.minimum_eigensolvers import QAOA
 
 # from qiskit_aer import Aer
-from qiskit.algorithms.minimum_eigensolvers import QAOA
-from qiskit.algorithms.optimizers import COBYLA, NELDER_MEAD
-from qiskit.primitives import Sampler
-
-from qiskit import QuantumCircuit, ClassicalRegister, QuantumRegister
-from qiskit import Aer, execute
-from qiskit.circuit import Parameter
-from qiskit.circuit.library.standard_gates import RXGate, SwapGate, XXPlusYYGate
-from qiskit_optimization import QuadraticProgram
+#from qiskit.algorithms.minimum_eigensolvers import QAOA
+#from qiskit.algorithms.optimizers import COBYLA, NELDER_MEAD
+#from qiskit.primitives import Sampler
+#
+#from qiskit import QuantumCircuit, ClassicalRegister, QuantumRegister
+#from qiskit import Aer, execute
+#from qiskit.circuit import Parameter
+#from qiskit.circuit.library.standard_gates import RXGate, SwapGate, XXPlusYYGate
+#from qiskit_optimization import QuadraticProgram
 import main_maep_demand_graph 
 
 

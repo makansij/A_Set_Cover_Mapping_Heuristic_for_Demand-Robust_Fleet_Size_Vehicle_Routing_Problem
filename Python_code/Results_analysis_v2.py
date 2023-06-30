@@ -247,25 +247,29 @@ for graph in graphs:
   for a_b in a_bs:
     for a_v_b_v in a_v_b_vs:
       graph_str = graph+'_'+a_b+'_'+a_v_b_v
-      ## Reduced Graph
-      #capacity_restriction=False
-      #assignment=False
-      #redoversized=False
-      #print('reduced graph ')
-      #solutions_dict = get_results(graph_str, capacity_restriction=False, assignment=False, redoversized=True)
       print('graph is '+ graph_str)
+      # Reduced Graph
+      capacity_restriction=False
+      assignment=False
+      redoversized=False
+      print('Reduced Graph: ')
+      solutions_dict = get_results(graph_str, capacity_restriction=False, assignment=False, redoversized=True)
       # Capacity Restriction
       capacity_restriction=True
       assignment=False
       redoversized=True
-      print('capacity_restriction - MCF ')
+      print('Capacity_Restriction - MCF:')
       solutions_dict = get_results(graph_str, capacity_restriction, assignment, redoversized)
 
       # Capacity Restriction Assignment
       capacity_restriction=True
       assignment=True
       redoversized=True
-      print('capacity_restriction - Assignment ')
-      solutions_dict = get_results(graph_str, capacity_restriction, assignment, redoversized)
+      print('Capacity_Restriction - Assignment:')
+      try:
+        solutions_dict = get_results(graph_str, capacity_restriction, assignment, redoversized)
+      except:
+        print('no solutions_dict available ')
 
       print('\n')
+

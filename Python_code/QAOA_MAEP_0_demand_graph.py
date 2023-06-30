@@ -22,12 +22,12 @@ from qiskit.circuit import QuantumCircuit
 from qiskit.circuit.library import PauliEvolutionGate
 from qiskit.opflow import I, Z, X
 import argparse
-from qiskit_optimization.algorithms import WarmStartQAOAOptimizer
-from qiskit_optimization.algorithms import MinimumEigenOptimizer, CplexOptimizer
+#from qiskit_optimization.algorithms import WarmStartQAOAOptimizer
+#from qiskit_optimization.algorithms import MinimumEigenOptimizer, CplexOptimizer
 from qiskit import QuantumCircuit, ClassicalRegister, QuantumRegister
 from qiskit import Aer, execute
 from qiskit.circuit import Parameter
-from main_maep_demand_graph import *
+#from main_maep_demand_graph import *
 from qaoa_vertex_based import * 
 from numberpartitioning import karmarkar_karp
 import copy 
