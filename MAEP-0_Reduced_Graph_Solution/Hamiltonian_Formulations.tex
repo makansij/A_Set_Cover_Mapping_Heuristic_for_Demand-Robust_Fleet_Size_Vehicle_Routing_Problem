@@ -19,7 +19,7 @@ Notation and Terminology:
     \item $G'=(V',E')$ = "demand graph", a directed multi-graph, i.e., it allows multiple edges between the same pair of nodes. This multiplicity represents the demand frequency on the corresponding segment.    
     \item $G'_j$ = subgraph of "demand graph" traversed by agent $j$
     \item $c(E'_j)$ = cost of arcs $E'_j$ of demand graph, that must be covered by agent $j$.  (Does not include cost of virtual arcs).
-    \item $c(P_j)$ = cost of path of agent $j$ in the complete graph, including the cost of virtual arcs).
+    \item $c(P_j)$ = cost of path of agent $j$ in the complete graph, including the cost of virtual arcs, and demand arcs.
     \item $G_{j,\text{red}} = (V_{j, \text{red}}, E_{j, \text{red}}) $ = "Reduced Graph" of Agent $j$.
     \item $P_j$ = "route of agent $j$" - the path in $G$ traversed by agent $j$, which covers all of its assigned arcs in $G'_j$, and may also include arcs in $G\setminus G'$.
     \item $P_{j, \text{red}}$ = path of agent $j$ in the reduced graph $G_{j,\text{red}}$
@@ -230,7 +230,7 @@ First we justify the necessity for this subroutine:
 We use the following procedure to detect, and dissolve oversized subpaths.
 \begin{itemize}
 \item If in an iteration of Algorithm \ref{alg:cr_algo} there is an agent $j^*$ who is assigned only a single subpath $v_N$, and that agent's cost is currently the largest, then dissolve subpath $v_N$.
-\item Dissolve $v_N$ into $m$ segments:  One segment of cost $c(v^{*}_N)=\frac{\sum c(P_j)-c(v_N)}{m-1}$ and the remaining $m-1$ segments of cost $\frac{c(v_N) - c(v^{*}_N)}{m-1}$ (justification below). Dissolving the subpaths is accomplished by calling the $\Call{FindForwardSubpath}{}$, but instead of starting at an arbitrary arc, start at $s_N$, the start vertex of the subpath.
+\item Dissolve $v_N$ into $m$ segments:  One segment of cost $c(v^{*}_N)=\frac{\sum c(P_j)-c(v_N)}{m-1}$ and the remaining $m-1$ segments of cost $\frac{c(v_N) - c(v^{*}_N)}{m-1}$ (justification below). Dissolving the subpaths is accomplished by calling the $\Call{FindForwardSubpath}{}$, but instead of starting at an arbitrary arc, start at $s_N$, the start vertex of the subpath.  We know a subpath of size $c(v^{*}_N)$ exists, starting at $s_N$, because subpaths were created by $\Call{FindSubpaths}{}$, which calls sub-routine $\Call{FindForwardSubpath}{}$.
 \item Assign $v^*_N$ to agent $j^*$, and assign one of each of the remaining $m-1$ segments to each of the other agents arbtrarily.
 \end{itemize}
 The justification for the cost division is in an effort to maintain approximately equal costs across agents:
@@ -242,19 +242,17 @@ The justification for the cost division is in an effort to maintain approximatel
 \caption{"Reduce Oversized Subpath" Algorithm}\label{alg:red_oversized_subpath}
 \begin{algorithmic}[1]
 \Require $(P_1,...P_j,...P_m), \{v_1,..v_k,...v_N\}$  \Comment Paths for all agents 
-\Ensure $\{v_1,..v_k,...v_N\}$  \Comment New subpath assignments
-\State $\{v_1,..v_k,...v_N \} \gets$ \Call{FindSubpaths}{$E'$} \Comment Different input from Reduced Graph approach.
-\State $\{v_1,...v_m\} \gets$ \Call{IdentifyCores}{$V_{\text{red}}$} \Comment Identify core subpaths
-\State $y_j^t \gets \, (N-m)$ \Comment $\sum y_j^t \ge N-m$ req'd for feasibility of assignment problem
-\State Construct reduced graph $G_{\text{red}}$, using subpaths $v_k$ found.
-\While {$t < T$ and $\frac{c(P)_{min} - c(P)_{max}}{c(P)_{max}} \ge r$}
-    \State $(V_{1,\text{red}},...,V_{j,\text{red}},...V_{m,\text{red}}) \gets$  \Call{SolveAssignment}{$v_1,...v_k,...v_N$} 
-    \For {$j \in 1....m$}
-        \State $P_j \gets$ \Call{openTSP}{$V_{j,\text{red}}, G$}
-    \EndFor
-    \State $y_j^t \gets$ \Call{Rebalance}{$(P_1,...P_j,...P_m), c$}
-    \State $ (P_1,...P_j,...P_m) \gets$ \Call{RedOversizedSubpath}{$(P_1,...P_j,...P_m), c$}
-\EndWhile
+\Ensure $\{V_{1,\text{red}},...,V_{j,\text{red}},...V_{m,\text{red}}\}$  \Comment New subpath assignments
+\If  {There does not exist an agent $\bar{j}$ such that: $V_{\bar{j},\text{red}} = \{v_N\}$, and $c(v_N)=\max_j c(P_j)$}
+\State Return $\{V_{1,\text{red}},...,V_{j,\text{red}},...V_{m,\text{red}}\}$ \Comment No oversized subpath exists, so return subpaths unchanged
+\EndIf 
+\State $c(v^{*}_N) \gets \frac{\sum c(P_j)-c(v_N)}{m-1}$
+\State $\{v^*_N\} \gets$ \Call{FindForwardSubpath}{$E'_N, s_N$}  \Comment Dissolve subpath $v_N$ into new segment of cost $c(v^{*}_N)$ starting at $s_N$.
+\State $V_{\bar{j}, \text{red}} = \{v^*_N\}$ \Comment Assign newly reduced size subpath to agent $\bar{j}$ 
+\For {$j \in 1....m$}
+    \State $\{v^*_N \} \gets$ \Call{FindForwardSubpath}{$E'_{j,\text{red}}, s_N$}  \Comment Find new subpath of cost $c(v^{*}_N)$ starting at $s_N$
+\EndFor
+\State Return $\{v_1,..v_k,...v_N\}$
 \end{algorithmic}
 \end{algorithm}
 \section{Analysis}
