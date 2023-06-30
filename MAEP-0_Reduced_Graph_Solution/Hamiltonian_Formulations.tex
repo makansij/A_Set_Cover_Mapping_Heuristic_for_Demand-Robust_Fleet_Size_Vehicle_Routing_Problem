@@ -176,6 +176,7 @@ The routing of agents in the inner loop may still be run in parallel, similar to
         \State $P_j \gets$ \Call{openTSP}{$V_{j,\text{red}}, G$}
     \EndFor
     \State $y_j^t \gets$ \Call{Rebalance}{$(P_1,...P_j,...P_m), c$}
+    \State $ (P_1,...P_j,...P_m) \gets$ \Call{RedOversizedSubpath}{$(P_1,...P_j,...P_m), c$}
 \EndWhile
 \end{algorithmic}
 \end{algorithm}
@@ -237,6 +238,25 @@ The justification for the cost division is in an effort to maintain approximatel
 \item $\sum c(P_j)-c(v_N)$ is the burden at the current iteration incurred by all agents except $j^*$.  If we assume that the rebalancing procedure has approximately leveled the cost across all agents except agent $j^*$, then we can assign approximately the same buren to agent $j^*$ by assigning this largest segment to agent $j^*$.
 \item The remaining demand arcs in subpath $v_N$ are divided into segments of approximately equal cost and assigned to the agents.
 \end{itemize}  
+\begin{algorithm}
+\caption{"Reduce Oversized Subpath" Algorithm}\label{alg:red_oversized_subpath}
+\begin{algorithmic}[1]
+\Require $(P_1,...P_j,...P_m), \{v_1,..v_k,...v_N\}$  \Comment Paths for all agents 
+\Ensure $\{v_1,..v_k,...v_N\}$  \Comment New subpath assignments
+\State $\{v_1,..v_k,...v_N \} \gets$ \Call{FindSubpaths}{$E'$} \Comment Different input from Reduced Graph approach.
+\State $\{v_1,...v_m\} \gets$ \Call{IdentifyCores}{$V_{\text{red}}$} \Comment Identify core subpaths
+\State $y_j^t \gets \, (N-m)$ \Comment $\sum y_j^t \ge N-m$ req'd for feasibility of assignment problem
+\State Construct reduced graph $G_{\text{red}}$, using subpaths $v_k$ found.
+\While {$t < T$ and $\frac{c(P)_{min} - c(P)_{max}}{c(P)_{max}} \ge r$}
+    \State $(V_{1,\text{red}},...,V_{j,\text{red}},...V_{m,\text{red}}) \gets$  \Call{SolveAssignment}{$v_1,...v_k,...v_N$} 
+    \For {$j \in 1....m$}
+        \State $P_j \gets$ \Call{openTSP}{$V_{j,\text{red}}, G$}
+    \EndFor
+    \State $y_j^t \gets$ \Call{Rebalance}{$(P_1,...P_j,...P_m), c$}
+    \State $ (P_1,...P_j,...P_m) \gets$ \Call{RedOversizedSubpath}{$(P_1,...P_j,...P_m), c$}
+\EndWhile
+\end{algorithmic}
+\end{algorithm}
 \section{Analysis}
 For our analysis we have the following practical assumptions. 
 \begin{asu} \label{asu:cost_structure}
