@@ -1,9 +1,9 @@
 \vspace{-0.2in}
 \section{Introduction}
 The tail assignment problem (TAP) remains one of the most challenging problems in the aviation industry \cite{Grnkvist2005TheTA}. The problem is assigning a set of flights to aircraft, under practical constraints such as aircraft-route pairing, crew downtime, etc., while minimizing the cost.  
-Existing approaches to solving TAP have primarily focused on framing the problem as a feasibility problem, and solve the problem using constraint programming \cite{cdi_springer_journals_10_1007_s10479_008_0379_1}. The approach presented here poses the problem as a Min-Max problem, by minimizing the maximum cost incurred by any single aircraft and crew, which we believe to be more practical.  To our knowledge, no algorithm for solving the TAP when framed as a Min-Max problem, has ever been presented.\\
-Another methodological contribution of this work is that we map the TAP onto other canonical sub-problems in the literature. By forming what we call the "Reduced Graph", we are able to map TAP to other canonical problems such as traveling salesman problem (TSP), Multi-Depot Vehicle Routing (MDVRP), and Capacitated Vehicle Routing (CVRP) and the assignment problem (AP).    This allows us to take advantage of specialized solvers for these canonical problems, rather than solving using generic MIP or IP approaches.  Based on our survey of the literature, the only canonical problem that has been mapped under TAP is the exact cover problem \cite{Vikstal.Gronkvist.ea:20}. \\
-We offer two algorithms to solve the Min-Max TAP: An initial heuristic that runs in worst-case $O(|E'|\log(|E'|)+m(|E'|+ 2^{|E'|})$, and another approach that runs in $O()$ but outperforms other state-of-the-art algorithms for similar Min-Max problems:   First we provide a Problem Formulation, and then for each algorihm, we offer some intuition and some analysis, before comparing them, and finally show computational results, and conclude.
+Existing approaches to solving TAP have primarily focused on framing the problem as a feasibility problem, and solve the problem using constraint programming \cite{cdi_springer_journals_10_1007_s10479_008_0379_1}. The approach presented here makes 2 contributions: First, it poses the problem as a Min-Max problem, by minimizing the maximum cost incurred by any single aircraft and crew combination (which we refer to as an "agent"), which we believe to be more practical.  To our knowledge, no algorithm for solving the TAP when framed as a Min-Max problem, has ever been presented.\\
+Another methodological contribution of this work is that we map the TAP onto other canonical vehicle routing sub-problems in the literature that typically take place in a planar graph. By forming what we call the "Reduced Graph", we are able to map TAP to other canonical problems such as traveling salesman problem (TSP), Multi-Depot Vehicle Routing (MDVRP), and Capacitated Vehicle Routing (CVRP).    This allows us to take advantage of specialized solvers for these canonical problems, rather than solving using generic MIP or IP approaches.  Based on our survey of the literature, the only canonical problem that has been mapped under TAP is the exact cover problem \cite{Vikstal.Gronkvist.ea:20}. \\
+We offer 2 heuristics to solve the Min-Max TAP: An initial heuristic that runs in worst-case $O(|E'|\log(|E'|)+m(|E'|+ 2^{|E'|})$, and another that involves an outer loop that balances the burden on each aircraft, and an inner loop that solves one of the aforementioned canonical vehicle routing problems.  We then present 3 different ways of embedding these canonical vehicle routing problems inside TAP, parameterized by "capacities" which are tuned by the outer loop.  First we provide a Problem Formulation, and then for each algorihm, we offer some intuition and some analysis, before comparing them, and finally show computational results, and conclude.
 %\begin{itemize}
 %    \item Framing TAP as other canonical problems, such as exact cover \cite{Vikstal.Gronkvist.ea:20}, but pose the problem as a feasibility problem, rather than an optimization problem. 
 %    \item This one also frames as Exact Cover, and pre-generates routes classically, which is computationally intensive: \cite{willsch2022benchmarking}. 
@@ -70,16 +70,23 @@ First we describe the methodological step of forming the "Reduced Graph" by maki
     \item Notice that the end of one subpath $t_k$ may be connected to the start of a different subpath $s_j$, by a virtual arc $e$. 
     \item Given a set of subpaths $\{v_k\}$, finding the path of minimum cost to traverse all subpaths in the set $\{v_k\}$, becomes a problem of finding the minimum cost to visit all subpaths without needing to return to the starting subpath.
 \end{itemize}
-%The figure below illustrates two scenarios, one where RG outperforms CR, and another when the $\bar{c}(e)$ is increased and CR outperforms RG \ref{fig:suff_cond_example} :
-%\begin{wrapfigure}[H]{R}{0.6\textwidth}
-%\centering
-%\vspace{0.2in}
-%    \includegraphics[width =0.875\textwidth]{Figures/suff_cond_example.jpeg}
-%\label{fig:suff_cond_example}
-%\end{wrapfigure}
-%\clearpage
-%\vspace{0.2in}
-%\end{proof}
+The figure below illustrates forming the reduced graph: The original demand graph with vertices in blue and subpaths $\{v_k, v_j, v_l\}$ is shown in Figure \ref{fig:red_graph}, and the resulting reduced graph shown in Figure \ref{fig:red_graph_vertices}. 
+\begin{wrapfigure}[H]{R}{0.6\textwidth}
+\centering
+\vspace{0.2in}
+    \includegraphics[width =0.875\textwidth]{Figures/red_graph.png}
+    \caption{Demand graph with subpaths $v_k,v_l,v_j$}
+\label{fig:red_graph}
+\end{wrapfigure}
+\begin{wrapfigure}[H]{R}{0.6\textwidth}
+\centering
+\vspace{0.2in}
+    \includegraphics[width =0.875\textwidth]{Figures/red_graph_vertices.png}
+    \caption{Reduced graph with vertices $V_{j,\text{red}}=\{v_k,v_l,v_j\}$, formed from demand graph $G'$}
+\label{fig:red_graph_vertices}
+\end{wrapfigure}
+\clearpage
+\vspace{0.2in}
 \subsection{"Naive Reduced Graph" Approach}
 An informal description of the procedure to solve \ref{eq:maep_0} using the  "Reduced Graph" approach is given first, and then a more formal algorithm is presented.
 \begin{itemize}
@@ -203,7 +210,7 @@ First we define the "worst-case distance".
 The worst-case distance $c_{w.c.}(k,l)$ from subpath $v_{k}$ to core $v_{l}$ with start and end vertices $(s_k, t_k), (s_l, t_l)$ in the demand graph, respectively, is 
 $$c_{w.c.}(k,l) = \max \{c(t_k, s_l), c(t_l, s_k)\}$$
 \end{definition}
-The sub-problem of assigning subpaths $v_{k}$ to cores/agents is based on our "worst-case triangle inequality".  The idea is that given any three subpaths, the the worst-case distance between each pair of them is likely to satisfy the triangle inequality (details are left to the Analysis section).  We feel that using the maximum as a distance metric is reasonable because our objective is to minimize the maximum cost since ultimately the $\Call{openTSP}{}$ sub-problem solved by each agent will determine which of the two directions between two subpaths is more optimal in $P_j$.  As a result of the "worst-case triangle inequality", assigning two subpaths $v_k, v_l$ to the same core $v_j^*$ based on the "worst-case" distance may be done by only considering their distance to $v_j^*$, without considering their distance to each other.\\
+The sub-problem of assigning subpaths $v_{k}$ to cores/agents is based on our "worst-case triangle inequality".  The idea is that given any three subpaths, the the worst-case distance between each pair of them is likely to satisfy the triangle inequality (details are left to the Analysis section).  We feel that using the maximum as a distance metric is reasonable because our objective is to minimize the maximum cost since ultimately the $\Call{openTSP}{}$ sub-problem solved by each agent will determine which of the two directions between two subpaths is more optimal in $P_j$.  If the "worst-case triangle inequality" holds, then under a Min-Max problem, a reasonable heuristic is assigning two subpaths $v_k, v_l$ to the same core $v_j^*$.  This allows considering their distance to $v_j^*$, without directly considering their distance to each other.\\
 The worst-case triangle inequality allows us to solve the assignment sub-problem by heuristically mapping it to some canonical vehicle routing problems, which typically take place in a planar graph.  In its most general form, the sub-problem of assigning subpaths to cores/agents each with capacities, can be solved by casting the subproblem as an assignment problem. The assignment problem will be explained through the lense of the common task/worker interpretation:
 \begin{itemize}
 \item The subpaths $v_{k}$ are the tasks.
@@ -377,32 +384,32 @@ The above analysis was conservative and impractical since it assumes that $d(v)\
 %\end{itemize}
 %\end{proof}
 %\clearpage
-\begin{lemma} \label{wc_triangle}
-For subpaths $v_k, v_l, v_j$ as $b_v$ increases the following holds asymptotically almost surely:
+Notice that the following cannot be guaranteed to hold in general: 
+$$c_{w.c.}(k,l) \le c_{w.c.}(k,j) + c_{w.c.}(j,l)$$
+However, based on the distributions of the costs of virtual arcs, we can compute the probability with which it holds:
+\begin{remark} \label{wc_triangle}
+For subpaths $v_k, v_l, v_j$ as $b_v$ increases the following approaches 1:
 $$\mathbb{P}\left[ c_{w.c.}(k,l) \le c_{w.c.}(k,j) + c_{w.c.}(j,l) \right] $$
-\end{lemma}
-\begin{proof}
+\end{remark}
+This has been mentioned as a remark since the below analysis is incomplete.  However, simulation results show that for any fixed $a_v$, this inequality holds as $b_v \rightarrow \infty$.
 \begin{itemize}
-\item The probability distribution for the maximum of two i.i.d. uniformly distributed random variables $c(k,l) \sim U[a_v,b_v], c(k,j) \sim U[a_v,b_v]$ 
+\item The probability distribution for the maximum of two i.i.d. uniformly-distributed random variables $c(k,l) \sim U[a_v,b_v], c(k,j) \sim U[a_v,b_v]$ 
 $$ f_{c_{w.c.}} (x) = \frac{2(x-a_v)}{(b_v-a_v)^2}$$ where $x \in [2 a_v,2 b_v]$.
-\item The probability distribution for the \textbf{sum} of the maximum of two i.i.d. uniformly distributed random variables $c(k,l) \sim U[a_v,b_v], c(k,j) \sim U[a_v,b_v]$ 
-$$ f_{c_{w.c.}} (x) = \frac{2(x-a_v)}{(b_v-a_v)^2}$$ where $x \in [2 a_v,2 b_v]$.
-\item This proof is incomplete, but we notice that $(a-b)^2$ appears in the denominator, so as the mean value increases, this probability will increase. 
+\item (to be completed).
 \end{itemize}
-\end{proof}
 \begin{remark}
-The above assumptions are conservative to obtain the upper bound shown.  However, if something is known about the distribution of the costs of the subpaths $c(v_k)$, then if the following holds, then the worst case triangle inequality also holds:
+The above assumptions are conservative.  However, if something is known about the distribution of the costs of the subpaths $c(v_k)$, then if the following holds, then the worst case triangle inequality also holds:
 $$ c_{w.c.}(k,l) + c(v_k) \le c_{w.c.}(k,j) + c_{w.c.}(j,l) $$
 Because of assumption \ref{cost} then it might be practical that $c(v_k)$ is not very costly as compared to the virtual arcs \textbf{connecting} the subpaths.
 \end{remark}
 \section{Simulation Results}
-To our knowledge, no known algorithms exist for solving TAP as a Min-Max problem. However, in searching for similar Min-Max benchmarking problems, we did notice that CR-MCF embeds the problem Min-Max Multi-Depot Vehicle Routing Problem (MDVRP) similar to \cite{939e1b7e-dfb5-3b2f-8859-c82b8e471a10}. 
-It would be nice to benchmark using an algorithm that solves the TAP specifically, but no existing algorithms could be found which solve TAP as a Min-Max problem.
+To our knowledge, no known algorithms exist for solving TAP as a Min-Max problem. However, in searching for similar Min-Max benchmarking problems, we did notice that CR-MCF embeds the problem Min-Max Multi-Depot Vehicle Routing Problem (MDVRP).  So, we give due credit to the authors of \cite{939e1b7e-dfb5-3b2f-8859-c82b8e471a10}.  Our approach is slightly different, since we adjust capacities based on total cost rather than just distance, but the rebalancing procedure is very much the same. 
+It would be nice to benchmark using an algorithm that solves the TAP specifically, but no existing algorithms could be found which solve TAP as a Min-Max problem.  In future versions of this work, we will benchmark using an algorithm that solves the TAP as a minimization problem, except we will reformulate it to minimize an upper bound on the cost incurred by one aircraft.
 The main observations this section are:
 \begin{itemize}
         \item As expected, CR outperforms RG, with an objective function value at least $50\%$ lower for any of $CR$ algorithm variants.  
         \item CR-Assignment outperforms CR-MCF and CR-Clustering on moderately-sized graphs, except when the cost distribution for virtual arcs is sufficiently wide, e.g. $c(e) \sim U[10,500]$. 
-        \item For larger graphs, CR-Assignment is unable to solve the assignment problem after 6 hours.
+        \item For larger graphs, CR-Assignment is frequently unable to solve the assignment problem after 6 hours, indicated by "--".
         \item Even without guaranteeing that the sizes of subpaths $c(v_k)$ are approximately equal, in all scenarios CR-MCF is no more than $34\%$ less optimal (averaged over 10 runs) as compared to the most optimal algorithm.
 \end{itemize} 
 The simulation results were run under the following conditions:
@@ -410,7 +417,7 @@ The simulation results were run under the following conditions:
         \item Implemented in python 2.7, run on USC's HPC Cluster using a single 64-bit core with 2.6GHz.
         \item Averaged over $10$ runs, using parameter settings shown below.
 \end{itemize} 
-The table below shows results for each of the three approaches, for various problem sizes.  We use $V'-E'-m$ to denote size of the demand graph $G'$. 
+The table below shows results for each of the three approaches, for various problem sizes and distributions on $c(e)$, with the lowest objective function value in \textbf{bold}.  We use $V'-E'-m$ to denote size of the demand graph $G'$. 
 %\begin{center}
 %\begin{tabular}{||c c c c c c ||}
 % \hline
