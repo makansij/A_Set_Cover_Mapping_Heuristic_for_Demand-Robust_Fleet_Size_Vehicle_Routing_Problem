@@ -35,6 +35,7 @@ from ortools.linear_solver import pywraplp
 import pandas as pd
 from ortools.graph.python.min_cost_flow import SimpleMinCostFlow
 from ortools.sat.python import cp_model
+import random
 
 #### Set up circuit for agent subgraph
 def qc_full_graph(G_full):
@@ -814,14 +815,14 @@ def get_connected_subgraph(ctgs_subgraphs):
         G.add_edges_from(new_connecting_arcs)
     return G
 
-def get_ctgs_subgraphs_dict(agent_arcs, G_str):
+def get_ctgs_subgraphs_dict(agent_arcs, graph):
     # eventually we will need G_subgraph as input so that we can find ctgs subgraphs using it
     # e.g. we could use Hierholtzer or something
     # for now, each ctgs_subgraph is just a single edge from the assigned arcs
     ctgs_subgraphs_dict = {}
     start_end_dict = {}
     subgraph_weight_dict = {}
-    ctgs_subgraphs = get_ctgs_subgraphs(agent_arcs, G_str)
+    ctgs_subgraphs = get_ctgs_subgraphs(agent_arcs, graph)
     for ix, ctgs_subgraph in enumerate(ctgs_subgraphs):
         ctgs_subgraphs_dict[ix] = ctgs_subgraph
         start_end_dict[ix] = ctgs_subgraph.start_end
@@ -829,7 +830,7 @@ def get_ctgs_subgraphs_dict(agent_arcs, G_str):
     return ctgs_subgraphs_dict, start_end_dict, subgraph_weight_dict
 
 
-def get_ctgs_subgraphs(assigned_arcs, G_str):
+def get_ctgs_subgraphs(assigned_arcs, graph):
     # first, check if eulerian path exists
     eulerian_bool, start_end, G_assigned_arcs = is_eulerian_path(assigned_arcs)
     if eulerian_bool:
@@ -837,7 +838,7 @@ def get_ctgs_subgraphs(assigned_arcs, G_str):
         new_graph.start_end = start_end
 
         # add weights
-        weights_dict = get_weight_dict(G_str)
+        weights_dict = graph.weights_dict
         new_graph.subgraph_weight = sum([weights_dict[arc] for arc in assigned_arcs])
         return [new_graph]
     else:
@@ -845,13 +846,13 @@ def get_ctgs_subgraphs(assigned_arcs, G_str):
         #edge_list = sorted(list(copy.deepcopy(assigned_arcs)))
         edge_list = list(assigned_arcs)
         while edge_list!=[]:
-            new_graph, edge_list, subgraph_weight = find_new_subgraph(edge_list, G_str)
+            new_graph, edge_list, subgraph_weight = find_new_subgraph(edge_list, graph)
             new_graph.subgraph_weight = subgraph_weight
             ctgs_subgraphs = ctgs_subgraphs + [new_graph]
 #             ctgs_subgraphs = merge_subgraphs(ctgs_subgraphs)
         return ctgs_subgraphs
 
-def find_new_subgraph(edge_list, G_str):
+def find_new_subgraph(edge_list, graph):
     start_arc = edge_list[0]
     start = start_arc[0]
     # traverse_arcs_forward
@@ -882,7 +883,7 @@ def find_new_subgraph(edge_list, G_str):
 
     # compute total weight of graph
     # add weights
-    weights_dict = get_weight_dict(G_str)
+    weights_dict = graph.weights_dict
     subgraph_weight = sum([weights_dict[arc] for arc in list(set(path))])
 
     return new_graph, edge_list, subgraph_weight
@@ -912,7 +913,7 @@ def forward_traverse_all_subpaths(reduced_graph):
     return node_indices
         
         
-def traverse_arcs_forward(start_edge, edges_left, max_cost=np.inf, G_str=None):
+def traverse_arcs_forward(start_edge, edges_left, max_cost=np.inf, graph=None):
     # traverse forward as far as possible
     path=[]
     path.append(start_edge)
@@ -925,8 +926,8 @@ def traverse_arcs_forward(start_edge, edges_left, max_cost=np.inf, G_str=None):
     edges_left.remove(prev_edge)
     stop_flag = False
     running_cost = 0
-    if G_str:
-        weights_dict = get_weight_dict(G_str)
+    if graph:
+        weights_dict = graph.weights_dict
     while all([not stop_flag, edges_left!=None, running_cost < max_cost]):
         # check if there exists an outgoing arc that is in "edges_left"
         outgoing_arcs=[edge for edge in edges_left if edge[0]==prev_edge[1]]
@@ -934,7 +935,7 @@ def traverse_arcs_forward(start_edge, edges_left, max_cost=np.inf, G_str=None):
             stop_flag = True
         else:
             next_arc = outgoing_arcs[0]
-            if G_str:
+            if graph:
                 running_cost += weights_dict[next_arc]
                 #if (running_cost + weights_dict[next_arc]) >  max_cost:
                 #    print('got stopped by max cost')
@@ -1022,7 +1023,7 @@ def get_subgraph_agent_j(graph, agent_arcs, warm_start, penalty):
     # 'start_end' are the start and end nodes in the demand graph
     nx.set_node_attributes(subgraph_agent_j, start_end_dict, name='start_end')
     # add the weights to the arcs:
-    weights_dict = get_weight_dict(graph)
+    weights_dict = graph.weights_dict
     subgraph_agent_j = add_weights(subgraph_agent_j, weights_dict)
 
     # set subgraph_weights
@@ -1035,13 +1036,12 @@ def get_subgraph_agent_j(graph, agent_arcs, warm_start, penalty):
     return subgraph_agent_j
 
 
-def get_reduced_graph(G_str):
+def get_reduced_graph(graph):
     warm_start = False
     penalty = 10
-    assigned_arcs = list(main_maep_demand_graph.G_realistic.edges)
-    graph = eval('main_maep_demand_graph.G_'+G_str)
+    assigned_arcs = list(graph.edges)
     demand_arcs = list(graph.edges)
-    reduced_graph = QAOA_MAEP_0_demand_graph.get_subgraph_agent_j(G_str, demand_arcs, warm_start, penalty)
+    reduced_graph = QAOA_MAEP_0_demand_graph.get_subgraph_agent_j(graph, demand_arcs, warm_start, penalty)
     return reduced_graph
 
 
@@ -1114,13 +1114,13 @@ def get_worst_case_graph(reduced_graph, G_str):
 
     return worst_case_graph
 
-def get_distances(reduced_graph, core_tuples, non_core_tuples, G_str):
+def get_distances(reduced_graph, core_tuples, non_core_tuples, graph):
     cores = [str(atuple[0]) for atuple in core_tuples]
     D_dict = {key: [] for key in cores}
     cores_integers = [atuple[0] for atuple in core_tuples]
     D = pd.DataFrame.from_dict(D_dict)
     # for each non_core_tuple, get distances to all of the core_tuples
-    weights_dict = get_weight_dict(G_str)
+    weights_dict = graph.weights_dict
     for ix_non_core in non_core_tuples:
         index = ix_non_core[0]
         all_distances = get_all_distances(ix_non_core, core_tuples, weights_dict)
@@ -1773,7 +1773,7 @@ def get_attribute_dicts(nodes_dict):
     
     return ctgs_subgraphs_dict, start_end_dict, subgraph_weight_dict, cores_dict, agent_assigned_dict
 
-def get_new_reduced_graph(reduced_graph, nodes_dict, G_str):
+def get_new_reduced_graph(reduced_graph, nodes_dict, graph):
     subgraph_nodes = nodes_dict.keys()
     reduced_graph.add_nodes_from(subgraph_nodes)
     reduced_graph.add_edges_from(itertools.permutations(reduced_graph.nodes, 2))
@@ -1785,12 +1785,12 @@ def get_new_reduced_graph(reduced_graph, nodes_dict, G_str):
     nx.set_node_attributes(reduced_graph, cores_dict, name='core')
     nx.set_node_attributes(reduced_graph, agent_assigned_dict, name='agent_assigned')
 
-    weights_dict = get_weight_dict(G_str)
+    weights_dict = graph.weights_dict
     subgraph_agent_j = add_weights(reduced_graph, weights_dict)
 
     return reduced_graph
 
-def reduce_oversized_demand_subpath_num_agents(reduced_graph, G_str):
+def reduce_oversized_demand_subpath_num_agents(reduced_graph, graph):
     # get largest subgraph
     # mostly same as agent_ix_max_cost, except:
     # In this case the goal is to make at least "m" subpaths, by maximizing the minimum size of subpaths
@@ -1798,7 +1798,7 @@ def reduce_oversized_demand_subpath_num_agents(reduced_graph, G_str):
     return reduced_graph
 
 
-def reduce_oversized_demand_subpath(solutions_dict, agent_ix_max_cost, reduced_graph, G_str):
+def reduce_oversized_demand_subpath(solutions_dict, agent_ix_max_cost, reduced_graph, graph):
     if not check_oversized_subgraph_node(solutions_dict, agent_ix_max_cost, reduced_graph):
         return reduced_graph
     else:
@@ -1824,13 +1824,13 @@ def reduce_oversized_demand_subpath(solutions_dict, agent_ix_max_cost, reduced_g
 
         new_nodes_dict = {}
         # create new subgraph
-        path, edges_left = traverse_arcs_forward(start_edge, edges_left, max_cost, G_str)
+        path, edges_left = traverse_arcs_forward(start_edge, edges_left, max_cost, graph)
         end = path[-1][1]
 
         # create new graph, and add other things to new_nodes_dict
         new_graph = nx.DiGraph()
         new_graph.add_edges_from(list(path))
-        weights_dict = get_weight_dict(G_str)
+        weights_dict = graph.weights_dict
         subgraph_weight = sum([weights_dict[arc] for arc in list(set(path))])
 
         new_nodes_dict['ctgs_subgraph'] = new_graph
@@ -1853,14 +1853,14 @@ def reduce_oversized_demand_subpath(solutions_dict, agent_ix_max_cost, reduced_g
             start_edge = outgoing_arcs[0]
 
             new_nodes_dict = {}
-            path, edges_left = traverse_arcs_forward(start_edge, edges_left, max_cost, G_str)
+            path, edges_left = traverse_arcs_forward(start_edge, edges_left, max_cost, graph)
             end = path[-1][1]
             # For next iteration, we need start=end
             start = end
 
             new_graph = nx.DiGraph()
             new_graph.add_edges_from(list(path))
-            weights_dict = get_weight_dict(G_str)
+            weights_dict = graph.weights_dict
             subgraph_weight = sum([weights_dict[arc] for arc in list(set(path))])
             
             new_nodes_dict['ctgs_subgraph'] = new_graph
@@ -1874,7 +1874,7 @@ def reduce_oversized_demand_subpath(solutions_dict, agent_ix_max_cost, reduced_g
 
         # sanity check:  make sure end of last ctgs_subgraph = end of original
         end = start_end[1]
-        new_reduced_graph = get_new_reduced_graph(reduced_graph, nodes_dict, G_str)
+        new_reduced_graph = get_new_reduced_graph(reduced_graph, nodes_dict, graph)
         return new_reduced_graph
 
 def get_closest_core(core_tuples, non_core_tuple, D, cores_tried):

@@ -63,184 +63,184 @@ def read_weights_dict(graph):
 
 ### Demand Graphs 
 
-with open('G_200_2000_50_1_5_40_50.pickle', 'rb') as file:
-  G_200_2000_50_1_5_40_50=cloudpickle.load(file)
-
-with open('G_200_2000_50_1_5_10_500.pickle', 'rb') as file:
-  G_200_2000_50_1_5_10_500=cloudpickle.load(file)
-
-with open('G_200_2000_50_1_5_10_50.pickle', 'rb') as file:
-  G_200_2000_50_1_5_10_50=cloudpickle.load(file)
-
-with open('G_30_60_5_1_5_40_50.pickle', 'rb') as file:
-  G_30_60_5_1_5_40_50=cloudpickle.load(file)
-
-with open('G_30_60_5_1_5_10_500.pickle', 'rb') as file:
-  G_30_60_5_1_5_10_500=cloudpickle.load(file)
-
-with open('G_30_60_5_1_5_10_50.pickle', 'rb') as file:
-  G_30_60_5_1_5_10_50=cloudpickle.load(file)
-
-with open('G_100_2000_20_1_5_40_50.pickle', 'rb') as file:
-  G_100_2000_20_1_5_40_50=cloudpickle.load(file)
-
-with open('G_100_2000_20_1_5_10_500.pickle', 'rb') as file:
-  G_100_2000_20_1_5_10_500=cloudpickle.load(file)
-
-with open('G_100_2000_20_1_5_10_50.pickle', 'rb') as file:
-  G_100_2000_20_1_5_10_50=cloudpickle.load(file)
-
-with open('G_21_17_3_1_3_3_5.pickle', 'rb') as file:
-  G_21_17_3_1_3_3_5=cloudpickle.load(file)
-
-with open('G_21_17_3_1_2_2_3.pickle', 'rb') as file:
-  G_21_17_3_1_2_2_3=cloudpickle.load(file)
-
-with open('G_100_2000_20.pickle', 'rb') as file:
-  G_100_2000_20=cloudpickle.load(file)
-
-with open('G_100_2000_20_new.pickle', 'rb') as file:
-  G_100_2000_20_new=cloudpickle.load(file)
-
-with open('G_200_2000_50.pickle', 'rb') as file:
-  G_200_2000_50=cloudpickle.load(file)
-
-with open('G_30_60_5.pickle', 'rb') as file:
-  G_30_60_5=cloudpickle.load(file)
-
-with open('G_30_60_5_new.pickle', 'rb') as file:
-  G_30_60_5_new=cloudpickle.load(file)
-
-with open('G_20_60_5.pickle', 'rb') as file:
-  G_20_60_5=cloudpickle.load(file)
-
-with open('G_imbalanced.pickle', 'rb') as file:
-  G_imbalanced=cloudpickle.load(file)
-with open('G_imbalanced_2.pickle', 'rb') as file:
-  G_imbalanced_2=cloudpickle.load(file)
-with open('G_imbalanced_3.pickle', 'rb') as file:
-  G_imbalanced_3=cloudpickle.load(file)
-
-with open('G_imbalanced_4.pickle', 'rb') as file:
-  G_imbalanced_4=cloudpickle.load(file)
-
-### graph test
-G_test = nx.DiGraph()
-G_test.add_edges_from([(0,1),(1,2),(2,0), (0,2), (2,3), (3,0), (4,3)])
-G_test.edge_list = list(G_test.edges)
-G_test.complete_graph_arcs = list(itertools.permutations(list(G_test.nodes), 2)) 
-G_test.weights_dict = {(0,1):3, (1,2):1, (2,0):2,(0,2):1, (2,3):1, (3,0):1, (4,3):4}
-G_test.m = 2
-
-### graph cycle
-G_cycle = nx.DiGraph()
-G_cycle.add_edges_from([(0,1),(1,2),(2,0)])
-G_cycle.edge_list = list(G_cycle.edges)
-G_cycle.complete_graph_arcs = list(itertools.permutations(list(G_cycle.nodes), 2)) 
-G_cycle.weights_dict = {(0,1):3, (1,2):1, (2,0):2}
-G_cycle.m = 1 
-
-
-### graph realistic
-G_realistic = nx.DiGraph()
-G_realistic.add_edges_from([(24, 26), (24, 20), (2, 16), (16, 9), (16, 3), (32, 31), (31, 21), (31, 6), (25, 19), (25, 0), (19, 6), (19, 18), (30, 22), (30, 6), (30, 28), (22, 27), (13, 32), (13, 18), (8, 18), (8, 6), (9, 28), (4, 21), (4, 12), (20, 13), (20, 32), (28, 5), (0, 5), (15, 20), (15, 18), (14, 15), (7, 21)])
-G_realistic.edge_list = list(G_realistic.edges)
-G_realistic.complete_graph_arcs = list(itertools.permutations(list(G_realistic.nodes), 2)) 
-G_realistic.weights_dict = read_weights_dict('realistic')
-# overwrite the weight with "1" for all demand arcs
-G_realistic.m = 8 
-
-### graph 32_16_1_non_homo
-G_32_16_1_non_homo = nx.DiGraph()
-G_32_16_1_non_homo.add_edges_from([(0,1), (2,3), (4,5), (6,7), (8,9),(10,11),(12,13),(14,15), (16,17), (18,19), (20,21), (22, 23), (24,25), (26, 27), (28, 29), (30, 31)])
-G_32_16_1_non_homo.edge_list = list(G_32_16_1_non_homo.edges)
-G_32_16_1_non_homo.complete_graph_arcs = list(itertools.permutations(list(G_32_16_1_non_homo.nodes), 2)) 
-G_32_16_1_non_homo.weights_dict = read_weights_dict('32_16_1_non_homo')
-# overwrite the weight with "1" for all demand arcs
-G_32_16_1_non_homo.m = 1 
-
-### graph 16_8_1_pairs
-G_16_8_1_pairs = nx.DiGraph()
-G_16_8_1_pairs.add_edges_from([(0,1), (1,2), (3,4),(4,5), (6,7), (7,8), (9,10),(10,11)])
-G_16_8_1_pairs.edge_list = list(G_16_8_1_pairs.edges)
-G_16_8_1_pairs.complete_graph_arcs = list(itertools.permutations(list(G_16_8_1_pairs.nodes), 2)) 
-G_16_8_1_pairs.weights_dict = read_weights_dict('16_8_1_pairs')
-# overwrite the weight with "1" for all demand arcs
-G_16_8_1_pairs.m = 1 
-
-### graph 16_8_1_non_homo
-G_16_8_1_non_homo = nx.DiGraph()
-G_16_8_1_non_homo.add_edges_from([(0,1), (2,3), (4,5), (6,7), (8,9),(10,11),(12,13),(14,15)])
-G_16_8_1_non_homo.edge_list = list(G_16_8_1_non_homo.edges)
-G_16_8_1_non_homo.complete_graph_arcs = list(itertools.permutations(list(G_16_8_1_non_homo.nodes), 2))
-G_16_8_1_non_homo.weights_dict = read_weights_dict('16_8_1_non_homo')
-# overwrite the weight with "1" for all demand arcs
-G_16_8_1_non_homo.m = 1
-
-
-### graph 4_2_1
-G_4_2_1 = nx.DiGraph()
-G_4_2_1.add_edges_from([(0,1), (2,3)])
-G_4_2_1.edge_list = list(G_4_2_1.edges)
-G_4_2_1.complete_graph_arcs=[(1,2),(1,3), (0,3),(0,2),(3,1),(2,1),(3,0)]
-G_4_2_1.weights_dict = dict(zip(G_4_2_1.complete_graph_arcs, [3,4,3,4, 5,2,23,6,90,4]))
-G_4_2_1.m = 1 
-
-### graph 6_3_1
-G_6_3_1 = nx.DiGraph()
-G_6_3_1.add_edges_from([(0,1), (2,3), (4,5)])                                                 
-G_6_3_1.edge_list = list(G_6_3_1.edges)
-G_6_3_1.complete_graph_arcs=[(1,2),(1,4),(3,0),(3,4),(5,2),(5,0)]              
-G_6_3_1.weights = [1,2,3,4,5,6]
-G_6_3_1.weights_dict = dict(zip(G_6_3_1.complete_graph_arcs, G_6_3_1.weights))                
-G_6_3_1.m = 1 
-
-### graph 8_4_1
-G_8_4_1 = nx.DiGraph()
-G_8_4_1.add_edges_from([(0,1), (2,3), (4,5), (6,7)])
-G_8_4_1.edge_list = list(G_8_4_1.edges)
-G_8_4_1.complete_graph_arcs = list(itertools.permutations(list(G_8_4_1.nodes), 2))
-G_8_4_1.weights = [2 for p in range(0, len(G_8_4_1.complete_graph_arcs))]
-G_8_4_1.weights_dict = dict(zip(G_8_4_1.complete_graph_arcs, G_8_4_1.weights))
-G_8_4_1.m = 1
-
-### graph 8_4_1_non_homo
-G_8_4_1_non_homo = nx.DiGraph()
-G_8_4_1_non_homo.add_edges_from([(0,1), (2,3), (4,5), (6,7)])
-G_8_4_1_non_homo.edge_list = list(G_8_4_1_non_homo.edges)
-G_8_4_1_non_homo.complete_graph_arcs = list(itertools.permutations(list(G_8_4_1_non_homo.nodes), 2))
-G_8_4_1_non_homo.weights_dict = read_weights_dict('8_4_1_non_homo')
-G_8_4_1_non_homo.m = 1
-
-### graph 8_4_2_non_homo
-G_8_4_2_non_homo = nx.DiGraph()
-G_8_4_2_non_homo.add_edges_from([(0,1), (2,3), (4,5), (6,7)])
-G_8_4_2_non_homo.edge_list = list(G_8_4_2_non_homo.edges)
-G_8_4_2_non_homo.complete_graph_arcs = list(itertools.permutations(list(G_8_4_2_non_homo.nodes), 2))
-G_8_4_2_non_homo.weights_dict = read_weights_dict('8_4_2_non_homo')
-G_8_4_2_non_homo.m = 2
-
-### graph 3_4_1
-G_3_4_1 = nx.DiGraph()
-G_3_4_1.add_nodes_from([0,1,2])
-G_3_4_1.add_edges_from([(0,1),(1,2),(0,2),(2,0)])
-G_3_4_1.origin_destination_tuples=[(0,2)]
-G_3_4_1.m=1
-
-### graph 4_6_1
-# ### Set up graph
-G_4_6_1 = nx.DiGraph()                                                 
-G_4_6_1.add_nodes_from([0,1,2,3])                                    
-G_4_6_1.add_edges_from([(0,1),(1,2),(2,3),(3,0),(0,2),(2,0)])
-G_4_6_1.origin_destination_tuples=[(0,0)]
-G_4_6_1.m=1
-
-### graph 4_6_2
-G_4_6_2 = nx.DiGraph()                                                 
-G_4_6_2.add_nodes_from([0,1,2,3])                                    
-G_4_6_2.add_edges_from([(0,1),(1,2),(2,3),(3,0),(0,2),(2,0)])        
-G_4_6_2.origin_destination_tuples=[(0,0),(0,0)]
-G_4_6_2.m = 2
+#with open('G_200_2000_50_1_5_40_50.pickle', 'rb') as file:
+#  G_200_2000_50_1_5_40_50=cloudpickle.load(file)
+#
+#with open('G_200_2000_50_1_5_10_500.pickle', 'rb') as file:
+#  G_200_2000_50_1_5_10_500=cloudpickle.load(file)
+#
+#with open('G_200_2000_50_1_5_10_50.pickle', 'rb') as file:
+#  G_200_2000_50_1_5_10_50=cloudpickle.load(file)
+#
+#with open('G_30_60_5_1_5_40_50.pickle', 'rb') as file:
+#  G_30_60_5_1_5_40_50=cloudpickle.load(file)
+#
+#with open('G_30_60_5_1_5_10_500.pickle', 'rb') as file:
+#  G_30_60_5_1_5_10_500=cloudpickle.load(file)
+#
+#with open('G_30_60_5_1_5_10_50.pickle', 'rb') as file:
+#  G_30_60_5_1_5_10_50=cloudpickle.load(file)
+#
+#with open('G_100_2000_20_1_5_40_50.pickle', 'rb') as file:
+#  G_100_2000_20_1_5_40_50=cloudpickle.load(file)
+#
+#with open('G_100_2000_20_1_5_10_500.pickle', 'rb') as file:
+#  G_100_2000_20_1_5_10_500=cloudpickle.load(file)
+#
+#with open('G_100_2000_20_1_5_10_50.pickle', 'rb') as file:
+#  G_100_2000_20_1_5_10_50=cloudpickle.load(file)
+#
+#with open('G_21_17_3_1_3_3_5.pickle', 'rb') as file:
+#  G_21_17_3_1_3_3_5=cloudpickle.load(file)
+#
+#with open('G_21_17_3_1_2_2_3.pickle', 'rb') as file:
+#  G_21_17_3_1_2_2_3=cloudpickle.load(file)
+#
+#with open('G_100_2000_20.pickle', 'rb') as file:
+#  G_100_2000_20=cloudpickle.load(file)
+#
+#with open('G_100_2000_20_new.pickle', 'rb') as file:
+#  G_100_2000_20_new=cloudpickle.load(file)
+#
+#with open('G_200_2000_50.pickle', 'rb') as file:
+#  G_200_2000_50=cloudpickle.load(file)
+#
+#with open('G_30_60_5.pickle', 'rb') as file:
+#  G_30_60_5=cloudpickle.load(file)
+#
+#with open('G_30_60_5_new.pickle', 'rb') as file:
+#  G_30_60_5_new=cloudpickle.load(file)
+#
+#with open('G_20_60_5.pickle', 'rb') as file:
+#  G_20_60_5=cloudpickle.load(file)
+#
+#with open('G_imbalanced.pickle', 'rb') as file:
+#  G_imbalanced=cloudpickle.load(file)
+#with open('G_imbalanced_2.pickle', 'rb') as file:
+#  G_imbalanced_2=cloudpickle.load(file)
+#with open('G_imbalanced_3.pickle', 'rb') as file:
+#  G_imbalanced_3=cloudpickle.load(file)
+#
+#with open('G_imbalanced_4.pickle', 'rb') as file:
+#  G_imbalanced_4=cloudpickle.load(file)
+#
+#### graph test
+#G_test = nx.DiGraph()
+#G_test.add_edges_from([(0,1),(1,2),(2,0), (0,2), (2,3), (3,0), (4,3)])
+#G_test.edge_list = list(G_test.edges)
+#G_test.complete_graph_arcs = list(itertools.permutations(list(G_test.nodes), 2)) 
+#G_test.weights_dict = {(0,1):3, (1,2):1, (2,0):2,(0,2):1, (2,3):1, (3,0):1, (4,3):4}
+#G_test.m = 2
+#
+#### graph cycle
+#G_cycle = nx.DiGraph()
+#G_cycle.add_edges_from([(0,1),(1,2),(2,0)])
+#G_cycle.edge_list = list(G_cycle.edges)
+#G_cycle.complete_graph_arcs = list(itertools.permutations(list(G_cycle.nodes), 2)) 
+#G_cycle.weights_dict = {(0,1):3, (1,2):1, (2,0):2}
+#G_cycle.m = 1 
+#
+#
+#### graph realistic
+#G_realistic = nx.DiGraph()
+#G_realistic.add_edges_from([(24, 26), (24, 20), (2, 16), (16, 9), (16, 3), (32, 31), (31, 21), (31, 6), (25, 19), (25, 0), (19, 6), (19, 18), (30, 22), (30, 6), (30, 28), (22, 27), (13, 32), (13, 18), (8, 18), (8, 6), (9, 28), (4, 21), (4, 12), (20, 13), (20, 32), (28, 5), (0, 5), (15, 20), (15, 18), (14, 15), (7, 21)])
+#G_realistic.edge_list = list(G_realistic.edges)
+#G_realistic.complete_graph_arcs = list(itertools.permutations(list(G_realistic.nodes), 2)) 
+#G_realistic.weights_dict = read_weights_dict('realistic')
+## overwrite the weight with "1" for all demand arcs
+#G_realistic.m = 8 
+#
+#### graph 32_16_1_non_homo
+#G_32_16_1_non_homo = nx.DiGraph()
+#G_32_16_1_non_homo.add_edges_from([(0,1), (2,3), (4,5), (6,7), (8,9),(10,11),(12,13),(14,15), (16,17), (18,19), (20,21), (22, 23), (24,25), (26, 27), (28, 29), (30, 31)])
+#G_32_16_1_non_homo.edge_list = list(G_32_16_1_non_homo.edges)
+#G_32_16_1_non_homo.complete_graph_arcs = list(itertools.permutations(list(G_32_16_1_non_homo.nodes), 2)) 
+#G_32_16_1_non_homo.weights_dict = read_weights_dict('32_16_1_non_homo')
+## overwrite the weight with "1" for all demand arcs
+#G_32_16_1_non_homo.m = 1 
+#
+#### graph 16_8_1_pairs
+#G_16_8_1_pairs = nx.DiGraph()
+#G_16_8_1_pairs.add_edges_from([(0,1), (1,2), (3,4),(4,5), (6,7), (7,8), (9,10),(10,11)])
+#G_16_8_1_pairs.edge_list = list(G_16_8_1_pairs.edges)
+#G_16_8_1_pairs.complete_graph_arcs = list(itertools.permutations(list(G_16_8_1_pairs.nodes), 2)) 
+#G_16_8_1_pairs.weights_dict = read_weights_dict('16_8_1_pairs')
+## overwrite the weight with "1" for all demand arcs
+#G_16_8_1_pairs.m = 1 
+#
+#### graph 16_8_1_non_homo
+#G_16_8_1_non_homo = nx.DiGraph()
+#G_16_8_1_non_homo.add_edges_from([(0,1), (2,3), (4,5), (6,7), (8,9),(10,11),(12,13),(14,15)])
+#G_16_8_1_non_homo.edge_list = list(G_16_8_1_non_homo.edges)
+#G_16_8_1_non_homo.complete_graph_arcs = list(itertools.permutations(list(G_16_8_1_non_homo.nodes), 2))
+#G_16_8_1_non_homo.weights_dict = read_weights_dict('16_8_1_non_homo')
+## overwrite the weight with "1" for all demand arcs
+#G_16_8_1_non_homo.m = 1
+#
+#
+#### graph 4_2_1
+#G_4_2_1 = nx.DiGraph()
+#G_4_2_1.add_edges_from([(0,1), (2,3)])
+#G_4_2_1.edge_list = list(G_4_2_1.edges)
+#G_4_2_1.complete_graph_arcs=[(1,2),(1,3), (0,3),(0,2),(3,1),(2,1),(3,0)]
+#G_4_2_1.weights_dict = dict(zip(G_4_2_1.complete_graph_arcs, [3,4,3,4, 5,2,23,6,90,4]))
+#G_4_2_1.m = 1 
+#
+#### graph 6_3_1
+#G_6_3_1 = nx.DiGraph()
+#G_6_3_1.add_edges_from([(0,1), (2,3), (4,5)])                                                 
+#G_6_3_1.edge_list = list(G_6_3_1.edges)
+#G_6_3_1.complete_graph_arcs=[(1,2),(1,4),(3,0),(3,4),(5,2),(5,0)]              
+#G_6_3_1.weights = [1,2,3,4,5,6]
+#G_6_3_1.weights_dict = dict(zip(G_6_3_1.complete_graph_arcs, G_6_3_1.weights))                
+#G_6_3_1.m = 1 
+#
+#### graph 8_4_1
+#G_8_4_1 = nx.DiGraph()
+#G_8_4_1.add_edges_from([(0,1), (2,3), (4,5), (6,7)])
+#G_8_4_1.edge_list = list(G_8_4_1.edges)
+#G_8_4_1.complete_graph_arcs = list(itertools.permutations(list(G_8_4_1.nodes), 2))
+#G_8_4_1.weights = [2 for p in range(0, len(G_8_4_1.complete_graph_arcs))]
+#G_8_4_1.weights_dict = dict(zip(G_8_4_1.complete_graph_arcs, G_8_4_1.weights))
+#G_8_4_1.m = 1
+#
+#### graph 8_4_1_non_homo
+#G_8_4_1_non_homo = nx.DiGraph()
+#G_8_4_1_non_homo.add_edges_from([(0,1), (2,3), (4,5), (6,7)])
+#G_8_4_1_non_homo.edge_list = list(G_8_4_1_non_homo.edges)
+#G_8_4_1_non_homo.complete_graph_arcs = list(itertools.permutations(list(G_8_4_1_non_homo.nodes), 2))
+#G_8_4_1_non_homo.weights_dict = read_weights_dict('8_4_1_non_homo')
+#G_8_4_1_non_homo.m = 1
+#
+#### graph 8_4_2_non_homo
+#G_8_4_2_non_homo = nx.DiGraph()
+#G_8_4_2_non_homo.add_edges_from([(0,1), (2,3), (4,5), (6,7)])
+#G_8_4_2_non_homo.edge_list = list(G_8_4_2_non_homo.edges)
+#G_8_4_2_non_homo.complete_graph_arcs = list(itertools.permutations(list(G_8_4_2_non_homo.nodes), 2))
+#G_8_4_2_non_homo.weights_dict = read_weights_dict('8_4_2_non_homo')
+#G_8_4_2_non_homo.m = 2
+#
+#### graph 3_4_1
+#G_3_4_1 = nx.DiGraph()
+#G_3_4_1.add_nodes_from([0,1,2])
+#G_3_4_1.add_edges_from([(0,1),(1,2),(0,2),(2,0)])
+#G_3_4_1.origin_destination_tuples=[(0,2)]
+#G_3_4_1.m=1
+#
+#### graph 4_6_1
+## ### Set up graph
+#G_4_6_1 = nx.DiGraph()                                                 
+#G_4_6_1.add_nodes_from([0,1,2,3])                                    
+#G_4_6_1.add_edges_from([(0,1),(1,2),(2,3),(3,0),(0,2),(2,0)])
+#G_4_6_1.origin_destination_tuples=[(0,0)]
+#G_4_6_1.m=1
+#
+#### graph 4_6_2
+#G_4_6_2 = nx.DiGraph()                                                 
+#G_4_6_2.add_nodes_from([0,1,2,3])                                    
+#G_4_6_2.add_edges_from([(0,1),(1,2),(2,3),(3,0),(0,2),(2,0)])        
+#G_4_6_2.origin_destination_tuples=[(0,0),(0,0)]
+#G_4_6_2.m = 2
 
 def run_tsp(subgraph_agent_j, classical=False):
     if len(subgraph_agent_j.nodes) <= 2:
@@ -272,12 +272,11 @@ def run_tsp(subgraph_agent_j, classical=False):
     return route, route_cost, subgraph_nodes_cost
 
 
-def run_capacity_restriction_algorithm(G_str, redoversized=True, assignment=False):
+def run_capacity_restriction_algorithm(G, redoversized=True, assignment=False):
     start_preproc_time = time.time()
-    graph = eval('G_'+G_str)
     converged = False
     solutions_dict = {}
-    agents = list(range(graph.m))
+    agents = list(range(G.m))
     #threshold = 30
     maxiter = 30
     if assignment:
@@ -293,29 +292,29 @@ def run_capacity_restriction_algorithm(G_str, redoversized=True, assignment=Fals
         else:
             c = 1
     # 0) Get reduced graph of entire demand graph
-    reduced_graph = QAOA_MAEP_0_demand_graph.get_reduced_graph(G_str)
+    reduced_graph = QAOA_MAEP_0_demand_graph.get_reduced_graph(G)
 
     # 0.5) Check for len(reduced_graph.nodes) < m:
-    if len(reduced_graph.nodes) < graph.m:
-      reduced_graph = reduce_oversized_demand_subpath_num_agents(reduced_graph, G_str)
+    if len(reduced_graph.nodes) < G.m:
+      reduced_graph = reduce_oversized_demand_subpath_num_agents(reduced_graph, G)
 
     # 1) Identify "m" cores
-    reduced_graph, core_tuples, non_core_tuples = QAOA_MAEP_0_demand_graph.get_cores(reduced_graph, graph.m)
+    reduced_graph, core_tuples, non_core_tuples = QAOA_MAEP_0_demand_graph.get_cores(reduced_graph, G.m)
     n_X = len(non_core_tuples)
     n_C = len(core_tuples)
 
     # 2) Get worst case distances to each core
-    D = get_distances(reduced_graph, core_tuples, non_core_tuples, G_str)
+    D = get_distances(reduced_graph, core_tuples, non_core_tuples, G)
     D_array = D.to_numpy()
 
     # initially start the size_min and size_max somewhere near the (number of nodes)/(num agents)
     num_non_core_nodes = len(list(non_core_tuples))
-    avg_num_nodes = num_non_core_nodes/graph.m
-    size_min = np.round([0]*graph.m)
+    avg_num_nodes = num_non_core_nodes/G.m
+    size_min = np.round([0]*G.m)
     if assignment:
       lower_limit = get_total_weight_of_non_core_subgraphs(reduced_graph)
       #size_max = np.round([float(lower_limit)/20]*graph.m).astype('int32')
-      size_max = np.round([float(lower_limit)/graph.m]*graph.m).astype('int32')
+      size_max = np.round([float(lower_limit)/G.m]*G.m).astype('int32')
       #size_max = np.round([float(lower_limit)/2]*graph.m).astype('int32')
       sorted_subgraphs = sorted([(ix, reduced_graph.nodes[ix]) for ix in range(len(reduced_graph.nodes))], key=lambda atuple: atuple[1]['subgraph_weight'])
       task_sizes = [atuple[1]['subgraph_weight'] for atuple in sorted_subgraphs if not atuple[1]['core']]  
@@ -338,7 +337,7 @@ def run_capacity_restriction_algorithm(G_str, redoversized=True, assignment=Fals
       # size_max = np.round([float(lower_limit)/graph.m]*graph.m).astype('int32')
       reduced_graph = get_initial_clusters(non_core_tuples, core_tuples, D, size_max, reduced_graph, curr_sizes, graph)
     else:
-      size_max = np.round([num_non_core_nodes]*graph.m).astype('int32')
+      size_max = np.round([num_non_core_nodes]*G.m).astype('int32')
     i=0
     best_solutions_dict = {}
     min_max_agent_cost = np.inf
@@ -430,7 +429,7 @@ def run_capacity_restriction_algorithm(G_str, redoversized=True, assignment=Fals
                 size_min, size_max = rebalance(solutions_dict, size_min, size_max, agent_ix_max_cost, agent_ix_min_cost, reduced_graph, c, r, assignment)
         if redoversized:
             # check for over-sized demand subpath
-            reduced_graph = reduce_oversized_demand_subpath(solutions_dict, agent_ix_max_cost, reduced_graph, G_str)
+            reduced_graph = reduce_oversized_demand_subpath(solutions_dict, agent_ix_max_cost, reduced_graph, G)
         i += 1
         elapsed_time_after_tsp = time.time() - start_time_after_tsp
         running_time = running_time + elapsed_time_before_tsp + max_agent_tsp_time + elapsed_time_after_tsp
@@ -577,85 +576,84 @@ if __name__ == "__main__":
 
     assert(not all([warm_start, relaxed]))
 
-      
     
-    if graph=='21_17_3_1_2_2_3':
-      G = G_21_17_3_1_2_2_3
-    elif graph=='21_17_3_1_3_3_5':
-      G = G_21_17_3_1_3_3_5
-    elif graph=='100_2000_20':
-      G = G_100_2000_20
-    elif graph=='200_2000_50_1_5_10_500':
-      G = G_200_2000_50_1_5_10_500
-    elif graph=='200_2000_50_1_5_10_50':
-      G = G_200_2000_50_1_5_10_50
-    elif graph=='200_2000_50_1_5_40_50':
-      G = G_200_2000_50_1_5_40_50
-    elif graph=='30_60_5_1_5_10_500':
-      G = G_30_60_5_1_5_10_500
-    elif graph=='30_60_5_1_5_10_50':
-      G = G_30_60_5_1_5_10_50
-    elif graph=='30_60_5_1_5_40_50':
-      G = G_30_60_5_1_5_40_50
-    elif graph=='100_2000_20_1_5_10_500':
-      G = G_100_2000_20_1_5_10_500
-    elif graph=='100_2000_20_1_5_10_50':
-      G = G_100_2000_20_1_5_10_50
-    elif graph=='100_2000_20_1_5_40_50':
-      G = G_100_2000_20_1_5_40_50
-    elif graph=='100_2000_20_new':
-      G = G_100_2000_20_new
-    elif graph=='200_2000_50':
-      G = G_200_2000_50
-    elif graph=='30_60_5':
-      G = G_30_60_5
-    elif graph=='30_60_5_new':
-      G = G_30_60_5_new
-    elif graph=='20_60_5':
-      G = G_20_60_5
-    elif graph=='imbalanced':
-      G = G_imbalanced
-    elif graph=='imbalanced_2':
-      G = G_imbalanced_2
-    elif graph=='imbalanced_3':
-      G = G_imbalanced_3
-    elif graph=='imbalanced_4':
-      G = G_imbalanced_4
-    elif graph=='realistic':
-      G = G_realistic
-    elif graph=='cycle':
-      G = G_cycle
-    elif graph=='32_16_1_non_homo':
-      G = G_32_16_1_non_homo
-    elif graph=='10_5_1_non_homo':
-      G = G_10_5_1_non_homo
-    elif graph=='16_8_1':
-      G = G_16_8_1
-    elif graph=='16_8_1_non_homo':
-      G = G_16_8_1_non_homo
-    elif graph=='16_8_1_pairs':
-      G = G_16_8_1_pairs
-    elif graph=='8_4_1':
-      G = G_8_4_1
-    elif graph=='8_4_1_non_homo':
-      G = G_8_4_1_non_homo
-    elif graph=='8_4_2_non_homo':
-      G = G_8_4_2_non_homo
-    elif graph=='6_3_1':
-      G = G_6_3_1
-    elif graph=='4_2_1':
-      G = G_4_2_1
-    elif graph=='3_4_1':
-      G = G_3_4_1
-    elif graph=='4_6_1':
-      G = G_4_6_1
-    elif graph=='4_6_2':
-      G = G_4_6_2
-    else: 
-      # create graph 
-      V,E,m,a,b,a_v,b_v = [int(x) for x in graph.split('_')]
-      print('creating graph with parameters V,E,m,a,b,a_v,b_v ', V,E,m,a,b,a_v,b_v)
-      G = get_new_graph(V,E,m,a,b,a_v,b_v)
+    #if graph=='21_17_3_1_2_2_3':
+    #  G = G_21_17_3_1_2_2_3
+    #elif graph=='21_17_3_1_3_3_5':
+    #  G = G_21_17_3_1_3_3_5
+    #elif graph=='100_2000_20':
+    #  G = G_100_2000_20
+    #elif graph=='200_2000_50_1_5_10_500':
+    #  G = G_200_2000_50_1_5_10_500
+    #elif graph=='200_2000_50_1_5_10_50':
+    #  G = G_200_2000_50_1_5_10_50
+    #elif graph=='200_2000_50_1_5_40_50':
+    #  G = G_200_2000_50_1_5_40_50
+    #elif graph=='30_60_5_1_5_10_500':
+    #  G = G_30_60_5_1_5_10_500
+    #elif graph=='30_60_5_1_5_10_50':
+    #  G = G_30_60_5_1_5_10_50
+    #elif graph=='30_60_5_1_5_40_50':
+    #  G = G_30_60_5_1_5_40_50
+    #elif graph=='100_2000_20_1_5_10_500':
+    #  G = G_100_2000_20_1_5_10_500
+    #elif graph=='100_2000_20_1_5_10_50':
+    #  G = G_100_2000_20_1_5_10_50
+    #elif graph=='100_2000_20_1_5_40_50':
+    #  G = G_100_2000_20_1_5_40_50
+    #elif graph=='100_2000_20_new':
+    #  G = G_100_2000_20_new
+    #elif graph=='200_2000_50':
+    #  G = G_200_2000_50
+    #elif graph=='30_60_5':
+    #  G = G_30_60_5
+    #elif graph=='30_60_5_new':
+    #  G = G_30_60_5_new
+    #elif graph=='20_60_5':
+    #  G = G_20_60_5
+    #elif graph=='imbalanced':
+    #  G = G_imbalanced
+    #elif graph=='imbalanced_2':
+    #  G = G_imbalanced_2
+    #elif graph=='imbalanced_3':
+    #  G = G_imbalanced_3
+    #elif graph=='imbalanced_4':
+    #  G = G_imbalanced_4
+    #elif graph=='realistic':
+    #  G = G_realistic
+    #elif graph=='cycle':
+    #  G = G_cycle
+    #elif graph=='32_16_1_non_homo':
+    #  G = G_32_16_1_non_homo
+    #elif graph=='10_5_1_non_homo':
+    #  G = G_10_5_1_non_homo
+    #elif graph=='16_8_1':
+    #  G = G_16_8_1
+    #elif graph=='16_8_1_non_homo':
+    #  G = G_16_8_1_non_homo
+    #elif graph=='16_8_1_pairs':
+    #  G = G_16_8_1_pairs
+    #elif graph=='8_4_1':
+    #  G = G_8_4_1
+    #elif graph=='8_4_1_non_homo':
+    #  G = G_8_4_1_non_homo
+    #elif graph=='8_4_2_non_homo':
+    #  G = G_8_4_2_non_homo
+    #elif graph=='6_3_1':
+    #  G = G_6_3_1
+    #elif graph=='4_2_1':
+    #  G = G_4_2_1
+    #elif graph=='3_4_1':
+    #  G = G_3_4_1
+    #elif graph=='4_6_1':
+    #  G = G_4_6_1
+    #elif graph=='4_6_2':
+    #  G = G_4_6_2
+    #else: 
+    # create graph 
+    V,E,m,a,b,a_v,b_v = [int(x) for x in graph.split('_')]
+    print('creating graph with parameters V,E,m,a,b,a_v,b_v ', V,E,m,a,b,a_v,b_v)
+    G = get_new_graph(V,E,m,a,b,a_v,b_v)
 
     # Add attributes to G
     G.warm_start = warm_start
@@ -683,9 +681,9 @@ if __name__ == "__main__":
             pass
         if capacity_restriction==True:
           print('running capacity_restriction with assignment=', assignment) 
-          solutions_dict = run_capacity_restriction_algorithm(graph, assignment=assignment, redoversized=redoversized)
+          solutions_dict = run_capacity_restriction_algorithm(G, assignment=assignment, redoversized=redoversized)
         elif multi_max_cut==True:
-          print('running multi_max_cut with worst_case=', str(worst_case)) 
+          print('running multi_max_cut with worst_case=', str(worst_case))
           solutions_dict = multi_max_cut_algorithm(graph, worst_case)
         elif all([not capacity_restriction, not multi_max_cut, worst_case]):
           raise ValueError('cannot have worst_case=True, with capacity_restriction and multi_max_cut False')
