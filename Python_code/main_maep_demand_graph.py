@@ -330,6 +330,8 @@ def run_capacity_restriction_algorithm(G, redoversized=True, assignment=False, c
             print('solving assignment took ', time.time()-assignment_start, ' seconds')
             reduced_graph = add_agent_assignments_assignment_problem(reduced_graph, solver, x, graph, agents, non_core_tuples, core_tuples)
         elif capacitated:
+            import pdb
+            pdb.set_trace()
             # re-compute reduced graph since non cores might have changed in redoversized
             reduced_graph, core_tuples, non_core_tuples = QAOA_MAEP_0_demand_graph.get_cores(reduced_graph, graph.m)
             D = get_distances(reduced_graph, core_tuples, non_core_tuples, G_str)
@@ -644,8 +646,7 @@ if __name__ == "__main__":
         except:
             pass
         if capacity_restriction==True:
-          print('running capacity_restriction with assignment=', assignment) 
-          solutions_dict = run_capacity_restriction_algorithm(G, assignment=assignment, redoversized=redoversized)
+          solutions_dict = run_capacity_restriction_algorithm(G, redoversized=redoversized, assignment=assignment, capacitated=capacitated)
         elif multi_max_cut==True:
           print('running multi_max_cut with worst_case=', str(worst_case))
           solutions_dict = multi_max_cut_algorithm(graph, worst_case)

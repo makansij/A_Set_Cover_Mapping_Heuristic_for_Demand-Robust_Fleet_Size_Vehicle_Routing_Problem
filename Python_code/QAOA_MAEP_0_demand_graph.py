@@ -2038,7 +2038,7 @@ def get_initial_values_min_cost_flow(G, assignment, capacitated, non_core_tuples
 def get_parameters(G, redoversized, assignment, capacitated):
     if assignment:
         c = 10
-        r = 0.1 
+        r = 0.1
     elif capacitated:
         c = 10
         r = 0.1
