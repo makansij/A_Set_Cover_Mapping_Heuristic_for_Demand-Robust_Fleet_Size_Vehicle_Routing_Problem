@@ -2016,7 +2016,7 @@ def get_initial_values_assignment(G, assignment, capacitated, reduced_graph):
         # make sure multiple knapsack has a solution
         feasible = solve_multi_knapsack(size_max, task_sizes)
         if feasible:
-          stop_flag=True 
+          stop_flag = True 
 
     curr_sizes = None
     return size_max, task_sizes, curr_sizes
