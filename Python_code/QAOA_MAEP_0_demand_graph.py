@@ -1862,7 +1862,7 @@ def reduce_oversized_demand_subpath(solutions_dict, agent_ix_max_cost, reduced_g
             new_graph.add_edges_from(list(path))
             weights_dict = graph.weights_dict
             subgraph_weight = sum([weights_dict[arc] for arc in list(set(path))])
-            
+
             new_nodes_dict['ctgs_subgraph'] = new_graph
             new_nodes_dict['start_end'] = (start, end)
             new_nodes_dict['subgraph_weight'] = subgraph_weight
@@ -1979,7 +1979,7 @@ def get_new_graph(V,E,m,a,b,a_v,b_v):
     G_new_graph.complete_graph_arcs = list(itertools.permutations(list(G_new_graph.nodes), 2)) 
     G_new_graph.weights = [random.randint(a_v,b_v) for p in range(len(G_new_graph.complete_graph_arcs))]
     G_new_graph.weights_dict = dict(zip(G_new_graph.complete_graph_arcs, G_new_graph.weights))
-    # overwrite the weight with random value between 1 and 5 for all demand arcs
+    # overwrite the weight with random value between a and b for all demand arcs
     for item in G_new_graph.weights_dict.items():
         if item[0] in G_new_graph.edge_list:
             G_new_graph.weights_dict[item[0]] = random.randint(a,b) 
@@ -1990,6 +1990,61 @@ def get_new_graph(V,E,m,a,b,a_v,b_v):
     G_new_graph.b_v = b_v    
     return G_new_graph
 
+def get_initial_values(G, assignment, capacitated, non_core_tuples, core_tuples, D):
+    # This is for finding a feasible solution
+    if assignment:
+        size_max, task_sizes, curr_sizes = get_initial_values_assignment(G, assignment, capacitated, reduced_graph)
+    elif capacitated:
+        size_max, task_sizes, curr_sizes = get_initial_values_capacitated(G, assignment, capacitated, non_core_tuples, core_tuples, D)
+    else:
+        size_max, task_sizes, curr_sizes = get_initial_values_min_cost_flow(G, assignment, capacitated, non_core_tuples)
+    return size_max, task_sizes, curr_sizes
+
+def get_initial_values_assignment(G, assignment, capacitated, reduced_graph):
+    lower_limit = get_total_weight_of_non_core_subgraphs(reduced_graph)
+    size_max = np.round([float(lower_limit)/G.m]*G.m).astype('int32')
+    sorted_subgraphs = sorted([(ix, reduced_graph.nodes[ix]) for ix in range(len(reduced_graph.nodes))], key=lambda atuple: atuple[1]['subgraph_weight'])
+    task_sizes = [atuple[1]['subgraph_weight'] for atuple in sorted_subgraphs if not atuple[1]['core']]
+    stop_flag = False
+    print('solving multi-knapsack to get feasible size_max')
+    feasible = solve_multi_knapsack(size_max, task_sizes)
+    if not feasible:
+      while not stop_flag:
+        size_max = [size_max[ix]*1.5 for ix  in range(len(size_max))]
+        size_max = np.array(size_max).astype('int32')
+        # make sure multiple knapsack has a solution
+        feasible = solve_multi_knapsack(size_max, task_sizes)
+        if feasible:
+          stop_flag=True 
+
+    curr_sizes = None
+    return size_max, task_sizes, curr_sizes, reduced_graph
+
+def get_initial_values_capacitated(G, assignment, capacitated, non_core_tuples, core_tuples, D):
+    print('running capacitated algorithm....')
+    lower_limit = get_total_weight_of_non_core_subgraphs(reduced_graph)
+    curr_sizes = [0]*len(core_tuples)
+    size_max = np.round([70]*graph.m).astype('int32')
+    return size_max, task_sizes, curr_sizes, reduced_graph
+
+def get_initial_values_min_cost_flow(G, assignment, capacitated, non_core_tuples):
+    num_non_core_nodes = len(list(non_core_tuples))
+    size_max = np.round([num_non_core_nodes]*G.m).astype('int32')
+    task_sizes = None 
+    curr_sizes = None
+    return size_max, task_sizes, curr_sizes
+
+def get_parameters(G, redoversized, assignment, capacitated):
+    if assignment:
+        c = 10
+        r = 0.1 
+    elif capacitated:
+        c = 10
+        r = 0.1
+    else:
+        c = 1
+        r = 0.1
+    return c, r
 
 if __name__ == "__main__":
     # stuff only to run when not called via 'import' here
