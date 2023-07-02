@@ -474,8 +474,9 @@ def run_capacity_restriction_algorithm(G, redoversized=True, assignment=False, c
     num_non_core_nodes = len(list(non_core_tuples))
     avg_num_nodes = num_non_core_nodes/G.m
     size_min = np.round([0]*G.m)
-    size_max, task_sizes, curr_sizes, reduced_graph = get_initial_values(G, assignment, capacitated, non_core_tuples, core_tuples, D)
-    reduced_graph = get_initial_clusters(non_core_tuples, core_tuples, D, size_max, reduced_graph, curr_sizes, graph)
+    size_max, task_sizes, curr_sizes = get_initial_values(G, assignment, capacitated, non_core_tuples, core_tuples, D, reduced_graph)
+    if capacitated:
+      reduced_graph = get_initial_clusters(non_core_tuples, core_tuples, D, size_max, reduced_graph, curr_sizes, graph)
     i = 0
     best_solutions_dict = {}
     min_max_agent_cost = np.inf
@@ -489,8 +490,8 @@ def run_capacity_restriction_algorithm(G, redoversized=True, assignment=False, c
         # 3) Solve assignment problem
         if assignment:
             # re-compute reduced graph since non cores might have changed
-            reduced_graph, core_tuples, non_core_tuples = QAOA_MAEP_0_demand_graph.get_cores(reduced_graph, graph.m)
-            D = get_distances(reduced_graph, core_tuples, non_core_tuples, G_str)
+            reduced_graph, core_tuples, non_core_tuples = QAOA_MAEP_0_demand_graph.get_cores(reduced_graph, G.m)
+            D = get_distances(reduced_graph, core_tuples, non_core_tuples, G)
             D_array = D.to_numpy()
 
             costs = D_array.transpose()

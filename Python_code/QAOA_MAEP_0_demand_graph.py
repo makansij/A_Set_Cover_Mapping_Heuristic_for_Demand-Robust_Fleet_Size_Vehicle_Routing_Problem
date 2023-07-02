@@ -1990,7 +1990,7 @@ def get_new_graph(V,E,m,a,b,a_v,b_v):
     G_new_graph.b_v = b_v    
     return G_new_graph
 
-def get_initial_values(G, assignment, capacitated, non_core_tuples, core_tuples, D):
+def get_initial_values(G, assignment, capacitated, non_core_tuples, core_tuples, D, reduced_graph):
     # This is for finding a feasible solution
     if assignment:
         size_max, task_sizes, curr_sizes = get_initial_values_assignment(G, assignment, capacitated, reduced_graph)
@@ -2003,6 +2003,7 @@ def get_initial_values(G, assignment, capacitated, non_core_tuples, core_tuples,
 def get_initial_values_assignment(G, assignment, capacitated, reduced_graph):
     lower_limit = get_total_weight_of_non_core_subgraphs(reduced_graph)
     size_max = np.round([float(lower_limit)/G.m]*G.m).astype('int32')
+    # make sure task_sizes are same order as non_core_nodes
     sorted_subgraphs = sorted([(ix, reduced_graph.nodes[ix]) for ix in range(len(reduced_graph.nodes))], key=lambda atuple: atuple[1]['subgraph_weight'])
     task_sizes = [atuple[1]['subgraph_weight'] for atuple in sorted_subgraphs if not atuple[1]['core']]
     stop_flag = False
@@ -2018,14 +2019,14 @@ def get_initial_values_assignment(G, assignment, capacitated, reduced_graph):
           stop_flag=True 
 
     curr_sizes = None
-    return size_max, task_sizes, curr_sizes, reduced_graph
+    return size_max, task_sizes, curr_sizes
 
 def get_initial_values_capacitated(G, assignment, capacitated, non_core_tuples, core_tuples, D):
     print('running capacitated algorithm....')
     lower_limit = get_total_weight_of_non_core_subgraphs(reduced_graph)
     curr_sizes = [0]*len(core_tuples)
     size_max = np.round([70]*graph.m).astype('int32')
-    return size_max, task_sizes, curr_sizes, reduced_graph
+    return size_max, task_sizes, curr_sizes
 
 def get_initial_values_min_cost_flow(G, assignment, capacitated, non_core_tuples):
     num_non_core_nodes = len(list(non_core_tuples))
