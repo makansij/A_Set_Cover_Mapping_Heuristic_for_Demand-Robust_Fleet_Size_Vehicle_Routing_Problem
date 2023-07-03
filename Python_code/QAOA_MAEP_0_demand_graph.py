@@ -2108,32 +2108,36 @@ def get_parameters(G, redoversized, assignment, capacitated):
 
 def get_new_subpath(G, end_vertices, weights_dict, subpath_size):
     end_vertices = []
-    weights_dict = {}
     new_subpath = []
     i = 0
-    converged = False
     V = G.V
-    while not converged:
-        start_vertex = random.randint(0, V-1)
-        if start_vertex not in end_vertices:
-            converged = True
+    #while not converged:
+    start_vertex = random.randint(0, V-1)
+    #    if start_vertex not in end_vertices:
+    #        converged = True
     curr_size = 0
     while curr_size < subpath_size:
-        end_vertex = random.randint(0, V-1)
+        # prevent self-loops
+        converged = False
+        while not converged:
+            end_vertex = random.randint(0, V-1)
+            if start_vertex != end_vertex:
+                converged = True
+
         if (start_vertex, end_vertex) in weights_dict.keys():
             new_weight = weights_dict[(start_vertex, end_vertex)]
         else:
             new_weight = random.randint(G.a, G.b)
             weights_dict[(start_vertex, end_vertex)] = new_weight
-            
-        curr_size+=new_weight
+        curr_size += new_weight
         new_subpath.append((start_vertex, end_vertex))
         start_vertex = copy.deepcopy(end_vertex)
-    
     return new_subpath, weights_dict, end_vertices
 
 
-def get_demand_graph_uniform_subpaths(G, end_vertices, weights_dict, subpath_size, num_subpaths):
+def get_demand_graph_uniform_subpaths(G, subpath_size, num_subpaths):
+    end_vertices = []
+    weights_dict = {}
     subpaths = []
     for k in range(num_subpaths):
         new_subpath, weights_dict, end_vertices = get_new_subpath(G, end_vertices, weights_dict, subpath_size)
@@ -2142,16 +2146,14 @@ def get_demand_graph_uniform_subpaths(G, end_vertices, weights_dict, subpath_siz
     for subpath in subpaths:
         for edge in subpath:
             G.add_edges_from([edge])
-            G.add_nodes_from([edge[0]])
             G.add_nodes_from([edge[0],edge[1]])
     G.weights_dict = weights_dict
     G.complete_graph_arcs = list(itertools.permutations(list(G.nodes), 2))
-
     for arc in G.complete_graph_arcs:
         if arc in G.weights_dict.keys():
             continue
         else:
-            G.weights_dict[arc] = random.randint(a_v, b_v)
+            G.weights_dict[arc] = random.randint(G.a_v, G.b_v)
     return G, subpaths
 
 
@@ -2171,13 +2173,14 @@ def get_ctgs_subgraphs_dict_uniform_paths(G, subpaths):
     return ctgs_subgraphs_dict
 
 
-def get_reduced_graph_uniform_paths(V, E, m, a, b, a_v, b_v, subpath_size, num_subpaths):
+def get_reduced_graph_uniform_paths(G,subpath_size, num_subpaths):
+
     demand_graph, subpaths = get_demand_graph_uniform_subpaths(G, subpath_size, num_subpaths)
     ctgs_subgraphs_dict = get_ctgs_subgraphs_dict_uniform_paths(demand_graph, subpaths)
-    reduced_graph = get_reduced_graph_uniform_paths(ctgs_subgraphs_dict) 
+    reduced_graph = set_node_attributes(ctgs_subgraphs_dict) 
     return reduced_graph
 
-def get_node_attributes(ctgs_subgraphs_dict):
+def set_node_attributes(ctgs_subgraphs_dict):
     # get new directed subgraph for agent j
     reduced_graph = nx.DiGraph()
     subgraph_nodes = list(sorted(ctgs_subgraphs_dict.keys()))
@@ -2186,8 +2189,6 @@ def get_node_attributes(ctgs_subgraphs_dict):
     nx.set_node_attributes(reduced_graph, ctgs_subgraphs_dict, name='ctgs_subgraph')
   
     return reduced_graph
-
-
 
 
 if __name__ == "__main__":
