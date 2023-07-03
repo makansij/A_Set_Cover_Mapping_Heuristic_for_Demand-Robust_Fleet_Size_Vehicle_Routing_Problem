@@ -1908,15 +1908,14 @@ def get_closest_core(core_tuples, non_core_tuple, D):
 #    # returns the *node* index for the closest core
 #    return closest_core_ix, closest_core
 
-def has_capacity(closest_core_ix, non_core_tuple, size_max, curr_sizes, graph):
+def has_capacity(closest_core_ix, non_core_tuple, size_max, curr_sizes):
     if closest_core_ix==0 and size_max[0]==0:
         import pdb
         pdb.set_trace()
     subgraph_weight = non_core_tuple[1]['subgraph_weight']
     curr_size = curr_sizes[closest_core_ix]
     # estimate the cost by average virtual arc cost
-    avg_virtual_arc_cost = (graph.a + graph.b)/2.0
-    if (curr_size + subgraph_weight + avg_virtual_arc_cost) > size_max[closest_core_ix]:
+    if (curr_size + subgraph_weight) > size_max[closest_core_ix]:
         return False
     return True
 
@@ -1974,7 +1973,7 @@ def get_curr_sizes(reduced_graph, core_tuples):
         curr_sizes.append(curr_size)
     return curr_sizes
 
-def solve_clustering(non_core_tuples, core_tuples, D, size_max, reduced_graph, curr_sizes, graph, solutions_dict, c):
+def solve_clustering(non_core_tuples, core_tuples, D, size_max, reduced_graph, curr_sizes, solutions_dict, c):
     agent_assignments_dict={}
     agent_total_costs = [solutions_dict[ix]['total_cost'] for ix in solutions_dict.keys()]
     agent_indices = [ix for ix in solutions_dict.keys()]
@@ -1984,8 +1983,6 @@ def solve_clustering(non_core_tuples, core_tuples, D, size_max, reduced_graph, c
     agents_above = {key:value for (key, value) in agent_total_costs_dict.items() if value >= agents_cost_avg}
     agents_below_sorted = {k: v for k, v in sorted(agents_below.items(), key=lambda item: item[1], reverse=False)}
     relative_drifts = get_relative_drifts(agent_total_costs_dict, agents_cost_avg)
-    import pdb
-    pdb.set_trace()
 
     for agent_above_tuple in agents_above.items():
         agent_ix = agent_above_tuple[0]
@@ -1993,19 +1990,26 @@ def solve_clustering(non_core_tuples, core_tuples, D, size_max, reduced_graph, c
         num_residual_subpaths = c*relative_drift
 
         assigned_subpaths = [(ix,reduced_graph.nodes[ix]) for ix in reduced_graph.nodes if reduced_graph.nodes[ix]['agent_assigned']==agent_ix]
+        assigned_cores = [atuple for atuple in assigned_subpaths if atuple[1]['core']==1]
         assigned_non_cores = [atuple for atuple in assigned_subpaths if atuple[1]['core']==0]
+        core_tuple_1 = assigned_cores[0]
         k = 0
         while k < num_residual_subpaths: 
             non_core_tuple = assigned_non_cores[k]
             for agent_below_tuple in enumerate(agents_below_sorted):
                 agent_ix_2 = agent_below_tuple[0]
+
+                assigned_subpaths = [(ix,reduced_graph.nodes[ix]) for ix in reduced_graph.nodes if reduced_graph.nodes[ix]['agent_assigned']==agent_ix_2]
+                assigned_cores = [atuple for atuple in assigned_subpaths if atuple[1]['core']==1]
+                assigned_non_cores = [atuple for atuple in assigned_subpaths if atuple[1]['core']==0]
+                core_tuple_2 = assigned_cores[0]
                 row = non_core_tuple[0]
                 col_1 = str(core_tuple_1[0])
                 distance_1 = D[col_1].loc[row]
                 col_2 = str(core_tuple_2[0])
                 distance_2 = D[col_2].loc[row]
                 if distance_2 < distance_1:
-                    if has_capacity(agent_ix_2, non_core_tuple, size_max, curr_sizes, graph):
+                    if has_capacity(agent_ix_2, non_core_tuple, size_max, curr_sizes):
                         non_core_node = non_core_tuple[0]
                         agent_assignments_dict[non_core_node] = agent_ix_2
             k += 1            

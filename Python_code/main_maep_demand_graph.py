@@ -348,7 +348,7 @@ def run_capacity_restriction_algorithm(G, redoversized=True, assignment=False, c
             if i==0:
                 pass # clustering already solved by "get_initial_clusters"
             else:
-                reduced_graph = solve_clustering(non_core_tuples, core_tuples, D, size_max, reduced_graph, curr_sizes, graph, solutions_dict, c)
+                reduced_graph = solve_clustering(non_core_tuples, core_tuples, D, size_max, reduced_graph, curr_sizes, solutions_dict, c)
         else:
             edges, costs, capacities, supplies, n_C, n_X = minimum_cost_flow_problem_graph_jm(n_X, n_C, D_array, size_min, size_max)
             labels = solve_min_cost_flow_graph(edges, costs, capacities, supplies, n_C, n_X)
