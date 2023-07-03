@@ -1994,7 +1994,8 @@ def solve_clustering(non_core_tuples, core_tuples, D, size_max, reduced_graph, c
         assigned_non_cores = [atuple for atuple in assigned_subpaths if atuple[1]['core']==0]
         core_tuple_1 = assigned_cores[0]
         k = 0
-        while k < num_residual_subpaths: 
+        converged = False
+        while not converged: 
             non_core_tuple = assigned_non_cores[k]
             for agent_below_tuple in enumerate(agents_below_sorted):
                 agent_ix_2 = agent_below_tuple[0]
@@ -2013,6 +2014,10 @@ def solve_clustering(non_core_tuples, core_tuples, D, size_max, reduced_graph, c
                         non_core_node = non_core_tuple[0]
                         agent_assignments_dict[non_core_node] = agent_ix_2
             k += 1            
+            if k >= num_residual_subpaths:
+                converged = True
+            if k+1 > len(assigned_non_cores):
+                converged = True
     nx.set_node_attributes(reduced_graph, agent_assignments_dict, name='agent_assigned') 
     return reduced_graph
 
@@ -2082,15 +2087,14 @@ def get_initial_values_min_cost_flow(G, assignment, capacitated, non_core_tuples
     num_non_core_nodes = len(list(non_core_tuples))
     size_max = np.round([num_non_core_nodes]*G.m).astype('int32')
     task_sizes = None 
-    curr_sizes = None
-    return size_max, task_sizes, curr_sizes
+    return size_max, task_sizes
 
 def get_parameters(G, redoversized, assignment, capacitated):
     if assignment:
         c = 10
         r = 0.1
     elif capacitated:
-        c = 10
+        c = 5
         r = 0.1
     else:
         c = 1

@@ -417,7 +417,7 @@ def run_capacity_restriction_algorithm(G, redoversized=True, assignment=False, c
     agent_ix_max_cost, agent_max_cost, agent_ix_min_cost, agent_min_cost = get_agent_ix_max_agent_ix_min_indices(best_solutions_dict)
     print('best solution found has objective value of ', agent_max_cost)
     print('and elapsed time was  ', total_time)
-    print('This solution is for parameters ', ' assignment =', args.assignment, ' redoversized = ', args.redoversized, '  capacitated = ', args.capacitated)
+    print('This solution is for parameters ', ' assignment =', assignment, ' redoversized = ', redoversized, '  capacitated = ', capacitated)
     return best_solutions_dict
 
 def create_solutions_dict(agent_route_costs):
@@ -527,6 +527,7 @@ if __name__ == "__main__":
     parser.add_argument('--assignment', default=False, action=argparse.BooleanOptionalAction)
     parser.add_argument('--redoversized', default=True, action=argparse.BooleanOptionalAction)
     parser.add_argument('--capacitated', default=False, action=argparse.BooleanOptionalAction)
+    parser.add_argument('--pickled', default=False, action=argparse.BooleanOptionalAction)
    
     args = parser.parse_args()
     warm_start = args.warm_start
@@ -546,6 +547,7 @@ if __name__ == "__main__":
     assignment = args.assignment
     redoversized = args.redoversized
     capacitated = args.capacitated
+    pickled = args.pickled
 
     assert(not all([warm_start, relaxed]))
 
@@ -624,9 +626,13 @@ if __name__ == "__main__":
     #  G = G_4_6_2
     #else: 
     # create graph 
-    V,E,m,a,b,a_v,b_v = [int(x) for x in graph.split('_')]
-    print('creating graph with parameters V,E,m,a,b,a_v,b_v ', V,E,m,a,b,a_v,b_v)
-    G = get_new_graph(V,E,m,a,b,a_v,b_v)
+    if pickled:
+      with open('G_'+graph+'.pickle', 'rb') as file:
+        G = cloudpickle.load(file)
+    else:
+      V,E,m,a,b,a_v,b_v = [int(x) for x in graph.split('_')]
+      print('creating graph with parameters V,E,m,a,b,a_v,b_v ', V,E,m,a,b,a_v,b_v)
+      G = get_new_graph(V,E,m,a,b,a_v,b_v)
 
     # Add attributes to G
     G.warm_start = warm_start
