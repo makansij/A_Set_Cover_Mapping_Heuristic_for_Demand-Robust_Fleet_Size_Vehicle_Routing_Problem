@@ -2105,6 +2105,81 @@ def get_parameters(G, redoversized, assignment, capacitated):
         r = 0.1
     return c, r
 
+
+def get_new_subpath(G, end_vertices, weights_dict, subpath_size):
+    new_subpath = []
+    i = 0
+    converged = False
+    while not converged:
+        start_vertex = random.randint(0, V-1)
+        if start_vertex not in end_vertices:
+            converged = True
+    curr_size = 0
+    while curr_size < subpath_size:
+        end_vertex = random.randint(0, V-1)
+        if (start_vertex, end_vertex) in weights_dict.keys():
+            new_weight = weights_dict[(start_vertex, end_vertex)]
+        else:
+            new_weight = random.randint(G.a, G.b)
+            weights_dict[(start_vertex, end_vertex)] = new_weight
+            
+        curr_size+=new_weight
+        new_subpath.append((start_vertex, end_vertex))
+        start_vertex = copy.deepcopy(end_vertex)
+    
+    return new_subpath, weights_dict, end_vertices
+
+
+def get_demand_graph_uniform_subpaths(G, end_vertices, weights_dict, subpath_size, num_subpaths):
+    subpaths = []
+    for k in range(num_subpaths):
+        new_subpath, weights_dict, end_vertices = get_new_subpath(G, end_vertices, weights_dict, subpath_size)
+        subpaths.append(new_subpath)
+
+    for subpath in subpaths:
+        for edge in subpath:
+            G.add_edges_from([edge])
+            G.add_nodes_from([edge[0]])
+            G.add_nodes_from([edge[0],edge[1]])
+    G.weights_dict = weights_dict
+    G.complete_graph_arcs = list(itertools.permutations(list(G.nodes), 2))
+
+    for arc in G.complete_graph_arcs:
+        if arc in G.weights_dict.keys():
+            continue
+        else:
+            G.weights_dict[arc] = random.randint(a_v, b_v)
+    return G, subpaths
+
+
+def get_ctgs_subgraphs_dict_uniform_paths(G, subpaths):
+    ctgs_subgraphs_dict = {}
+    for ix, subpath in enumerate(subpaths):
+        subpath_dict = {}
+        subpath_dict['start_end'] = (subpath[0][0], subpath[len(subpath)-1][1])
+        
+        subpath_network = nx.DiGraph()
+        subpath_network.add_edges_from(subpath)
+        
+        subpath_dict['ctgs_subpath'] = subpath_network
+        subpath_dict['subgraph_weight'] = sum([G.weights_dict[arc] for arc in subpath])
+        ctgs_subgraphs_dict[ix] = subpath_dict
+        
+    return ctgs_subgraphs_dict
+
+
+def get_reduced_graph_uniform_paths(ctgs_subgraphs_dict):
+    # get new directed subgraph for agent j
+    reduced_graph = nx.DiGraph()
+    subgraph_nodes = list(sorted(ctgs_subgraphs_dict.keys()))
+    reduced_graph.add_nodes_from(subgraph_nodes)
+    reduced_graph.add_edges_from(itertools.permutations(subgraph_nodes, 2))   
+    nx.set_node_attributes(reduced_graph, ctgs_subgraphs_dict, name='ctgs_subgraph')
+  
+    return reduced_graph
+
+
+
 if __name__ == "__main__":
     # stuff only to run when not called via 'import' here
     ##'python3 QAOA_MAEP_0_demand_graph.py  --graph 3_4_1 --arc_indices 0 2 9  --warm_start --penalty 10 --p 1'
