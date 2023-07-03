@@ -279,7 +279,7 @@ def run_capacity_restriction_algorithm(G, redoversized=True, assignment=False, c
     converged = False
     solutions_dict = {}
     agents = list(range(G.m))
-    #threshold = 30
+    # threshold = 30
     maxiter = 30
     c, r = get_parameters(G, redoversized, assignment, capacitated)
     reduced_graph = get_reduced_graph(G)

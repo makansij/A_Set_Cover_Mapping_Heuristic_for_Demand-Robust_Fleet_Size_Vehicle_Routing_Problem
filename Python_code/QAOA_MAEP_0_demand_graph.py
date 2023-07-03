@@ -2107,9 +2107,12 @@ def get_parameters(G, redoversized, assignment, capacitated):
 
 
 def get_new_subpath(G, end_vertices, weights_dict, subpath_size):
+    end_vertices = []
+    weights_dict = {}
     new_subpath = []
     i = 0
     converged = False
+    V = G.V
     while not converged:
         start_vertex = random.randint(0, V-1)
         if start_vertex not in end_vertices:
@@ -2168,7 +2171,13 @@ def get_ctgs_subgraphs_dict_uniform_paths(G, subpaths):
     return ctgs_subgraphs_dict
 
 
-def get_reduced_graph_uniform_paths(ctgs_subgraphs_dict):
+def get_reduced_graph_uniform_paths(V, E, m, a, b, a_v, b_v, subpath_size, num_subpaths):
+    demand_graph, subpaths = get_demand_graph_uniform_subpaths(G, subpath_size, num_subpaths)
+    ctgs_subgraphs_dict = get_ctgs_subgraphs_dict_uniform_paths(demand_graph, subpaths)
+    reduced_graph = get_reduced_graph_uniform_paths(ctgs_subgraphs_dict) 
+    return reduced_graph
+
+def get_node_attributes(ctgs_subgraphs_dict):
     # get new directed subgraph for agent j
     reduced_graph = nx.DiGraph()
     subgraph_nodes = list(sorted(ctgs_subgraphs_dict.keys()))
@@ -2177,6 +2186,7 @@ def get_reduced_graph_uniform_paths(ctgs_subgraphs_dict):
     nx.set_node_attributes(reduced_graph, ctgs_subgraphs_dict, name='ctgs_subgraph')
   
     return reduced_graph
+
 
 
 
