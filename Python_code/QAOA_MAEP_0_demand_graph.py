@@ -1993,6 +1993,10 @@ def solve_clustering(non_core_tuples, core_tuples, D, size_max, reduced_graph, c
         assigned_cores = [atuple for atuple in assigned_subpaths if atuple[1]['core']==1]
         assigned_non_cores = [atuple for atuple in assigned_subpaths if atuple[1]['core']==0]
         core_tuple_1 = assigned_cores[0]
+        if assigned_non_cores==[]:
+            converged = True
+        else:
+            converged = False
         k = 0
         converged = False
         while not converged: 
@@ -2016,7 +2020,7 @@ def solve_clustering(non_core_tuples, core_tuples, D, size_max, reduced_graph, c
             k += 1            
             if k >= num_residual_subpaths:
                 converged = True
-            if k+1 > len(assigned_non_cores):
+            if k >= len(assigned_non_cores):
                 converged = True
     nx.set_node_attributes(reduced_graph, agent_assignments_dict, name='agent_assigned') 
     return reduced_graph

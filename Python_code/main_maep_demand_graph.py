@@ -340,10 +340,7 @@ def run_capacity_restriction_algorithm(G, redoversized=True, assignment=False, c
             D = get_distances(reduced_graph, core_tuples, non_core_tuples, G)
             D_array = D.to_numpy()
             # get curr_sizes
-            if i==0:
-                curr_sizes = get_curr_sizes(reduced_graph, core_tuples)
-            else:
-                curr_sizes = get_curr_total_costs(solutions_dict)
+            curr_sizes = get_curr_sizes(reduced_graph, core_tuples)
             # solve_clustering
             if i==0:
                 pass # clustering already solved by "get_initial_clusters"
