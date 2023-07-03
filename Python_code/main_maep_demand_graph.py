@@ -272,7 +272,7 @@ def run_tsp(subgraph_agent_j, classical=False):
     return route, route_cost, subgraph_nodes_cost
 
 
-def run_capacity_restriction_algorithm(G, redoversized=True, assignment=False, capacitated=False):
+def run_capacity_restriction_algorithm(G, redoversized=True, assignment=False, capacitated=False, uniform_subpaths=False):
     if assignment and capacitated:
       print('cannot have  assignment = ', assignment, ' and capacitated = ', capacitated)
     start_preproc_time = time.time()
@@ -282,7 +282,10 @@ def run_capacity_restriction_algorithm(G, redoversized=True, assignment=False, c
     # threshold = 30
     maxiter = 30
     c, r = get_parameters(G, redoversized, assignment, capacitated)
-    reduced_graph = get_reduced_graph(G)
+    if uniform_subpaths:
+      reduced_graph = G
+    else:
+      reduced_graph = get_reduced_graph(G)
 
     # 0.5) Check for len(reduced_graph.nodes) < m:
     if len(reduced_graph.nodes) <= G.m:
@@ -623,6 +626,8 @@ if __name__ == "__main__":
     #  G = G_4_6_2
     #else: 
     # create graph 
+    if uniform_subpaths and not pickled:
+      raise('error, cannot have uniform_subpaths and not pickled')
     if pickled:
       with open('G_'+graph+'.pickle', 'rb') as file:
         G = cloudpickle.load(file)
@@ -656,7 +661,7 @@ if __name__ == "__main__":
         except:
             pass
         if capacity_restriction==True:
-          solutions_dict = run_capacity_restriction_algorithm(G, redoversized=redoversized, assignment=assignment, capacitated=capacitated)
+          solutions_dict = run_capacity_restriction_algorithm(G, redoversized=redoversized, assignment=assignment, capacitated=capacitated, uniform_subpaths=uniform_subpaths)
         elif multi_max_cut==True:
           print('running multi_max_cut with worst_case=', str(worst_case))
           solutions_dict = multi_max_cut_algorithm(graph, worst_case)
