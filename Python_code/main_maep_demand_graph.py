@@ -273,6 +273,8 @@ def run_tsp(subgraph_agent_j, classical=False):
 
 
 def run_capacity_restriction_algorithm(G, redoversized=True, assignment=False, capacitated=False):
+    if assignment and capacitated:
+      print('cannot have  assignment = ', assignment, ' and capacitated = ', capacitated)
     start_preproc_time = time.time()
     converged = False
     solutions_dict = {}
@@ -283,7 +285,8 @@ def run_capacity_restriction_algorithm(G, redoversized=True, assignment=False, c
     reduced_graph = get_reduced_graph(G)
 
     # 0.5) Check for len(reduced_graph.nodes) < m:
-    if len(reduced_graph.nodes) < G.m:
+    if len(reduced_graph.nodes) <= G.m:
+      print(' fewer nodes in reduced graph than agents !!! ' )
       reduced_graph = reduce_oversized_demand_subpath_num_agents(reduced_graph, G)
 
     # 1) Identify "m" cores
@@ -301,7 +304,7 @@ def run_capacity_restriction_algorithm(G, redoversized=True, assignment=False, c
     size_min = np.round([0]*G.m)
     size_max, task_sizes = get_initial_values(G, assignment, capacitated, non_core_tuples, core_tuples, D, reduced_graph)
     if capacitated:
-        reduced_graph = get_initial_clusters(non_core_tuples, core_tuples, D, reduced_graph, graph)
+        reduced_graph = get_initial_clusters(non_core_tuples, core_tuples, D, reduced_graph)
         curr_sizes = get_curr_sizes(reduced_graph, core_tuples)
     i = 0
     best_solutions_dict = {}
@@ -329,11 +332,12 @@ def run_capacity_restriction_algorithm(G, redoversized=True, assignment=False, c
             print('starting to solve assignment problem...')
             x,solver = solve_assignment_problem(costs, num_workers, num_tasks, task_sizes, size_max)
             print('solving assignment took ', time.time()-assignment_start, ' seconds')
-            reduced_graph = add_agent_assignments_assignment_problem(reduced_graph, solver, x, graph, agents, non_core_tuples, core_tuples)
+            reduced_graph = add_agent_assignments_assignment_problem(reduced_graph, solver, x, G, agents, non_core_tuples, core_tuples)
         elif capacitated:
+            print('solving capacitated...')
             # re-compute reduced graph since non cores might have changed in redoversized
-            reduced_graph, core_tuples, non_core_tuples = QAOA_MAEP_0_demand_graph.get_cores(reduced_graph, graph.m)
-            D = get_distances(reduced_graph, core_tuples, non_core_tuples, G_str)
+            reduced_graph, core_tuples, non_core_tuples = QAOA_MAEP_0_demand_graph.get_cores(reduced_graph, G.m)
+            D = get_distances(reduced_graph, core_tuples, non_core_tuples, G)
             D_array = D.to_numpy()
             # get curr_sizes
             if i==0:

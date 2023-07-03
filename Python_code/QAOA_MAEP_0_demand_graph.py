@@ -1932,15 +1932,15 @@ def get_agent_ix_of_closest_core_with_available_capacity(size_max, non_core_tupl
             cores_tried.append(closest_core)
     return closest_core_ix, closest_core
 
-def get_agent_ix_of_closest_core(non_core_tuple, D, core_tuples, graph):
+def get_agent_ix_of_closest_core(non_core_tuple, D, core_tuples):
     # ix corresponds to the agent, since we maintain the same order of core_tuples throughout
     closest_core_ix, closest_core = get_closest_core(core_tuples, non_core_tuple, D)
     return closest_core_ix, closest_core
 
-def get_initial_clusters(non_core_tuples, core_tuples, D, reduced_graph, graph):
+def get_initial_clusters(non_core_tuples, core_tuples, D, reduced_graph):
     agent_assignments_dict = {}
     for non_core_tuple in non_core_tuples:
-        closest_core_ix, closest_core = get_agent_ix_of_closest_core(non_core_tuple, D, core_tuples, graph)
+        closest_core_ix, closest_core = get_agent_ix_of_closest_core(non_core_tuple, D, core_tuples)
         non_core_node = non_core_tuple[0]
         agent_assignments_dict[non_core_node] = closest_core_ix
     for ix, core_node_tuple in enumerate(core_tuples):
@@ -2043,7 +2043,7 @@ def get_initial_values(G, assignment, capacitated, non_core_tuples, core_tuples,
     if assignment:
         size_max, task_sizes = get_initial_values_assignment(G, assignment, capacitated, reduced_graph)
     elif capacitated:
-        size_max, task_sizes = get_initial_values_capacitated(G, assignment, capacitated, non_core_tuples, core_tuples, D)
+        size_max, task_sizes = get_initial_values_capacitated(G, assignment, capacitated, reduced_graph)
     else:
         size_max, task_sizes  = get_initial_values_min_cost_flow(G, assignment, capacitated, non_core_tuples)
     return size_max, task_sizes
@@ -2056,7 +2056,9 @@ def get_initial_values_assignment(G, assignment, capacitated, reduced_graph):
     task_sizes = [atuple[1]['subgraph_weight'] for atuple in sorted_subgraphs if not atuple[1]['core']]
     stop_flag = False
     print('solving multi-knapsack to get feasible size_max')
-    feasible = solve_multi_knapsack(np.array(size_max).astype('int32'), np.array(task_sizes).astype('int32'))
+    size_max = np.array(size_max).astype('int32')
+    task_sizes = np.array(task_sizes).astype('int32')
+    feasible = solve_multi_knapsack(size_max, task_sizes)
     if not feasible:
       while not stop_flag:
         size_max = [size_max[ix]*1.5 for ix  in range(len(size_max))]
@@ -2068,7 +2070,7 @@ def get_initial_values_assignment(G, assignment, capacitated, reduced_graph):
 
     return size_max, task_sizes
 
-def get_initial_values_capacitated(G, assignment, capacitated, non_core_tuples, core_tuples, D):
+def get_initial_values_capacitated(G, assignment, capacitated, reduced_graph):
     size_max, task_sizes = get_initial_values_assignment(G, assignment, capacitated, reduced_graph)
     return size_max, task_sizes
 
