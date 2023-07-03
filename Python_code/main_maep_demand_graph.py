@@ -299,9 +299,10 @@ def run_capacity_restriction_algorithm(G, redoversized=True, assignment=False, c
     num_non_core_nodes = len(list(non_core_tuples))
     avg_num_nodes = num_non_core_nodes/G.m
     size_min = np.round([0]*G.m)
-    size_max, task_sizes, curr_sizes = get_initial_values(G, assignment, capacitated, non_core_tuples, core_tuples, D, reduced_graph)
+    size_max, task_sizes = get_initial_values(G, assignment, capacitated, non_core_tuples, core_tuples, D, reduced_graph)
     if capacitated:
-      reduced_graph = get_initial_clusters(non_core_tuples, core_tuples, D, size_max, reduced_graph, curr_sizes, graph)
+        reduced_graph = get_initial_clusters(non_core_tuples, core_tuples, D, reduced_graph, graph)
+        curr_sizes = get_curr_sizes(reduced_graph, core_tuples)
     i = 0
     best_solutions_dict = {}
     min_max_agent_cost = np.inf
@@ -330,21 +331,23 @@ def run_capacity_restriction_algorithm(G, redoversized=True, assignment=False, c
             print('solving assignment took ', time.time()-assignment_start, ' seconds')
             reduced_graph = add_agent_assignments_assignment_problem(reduced_graph, solver, x, graph, agents, non_core_tuples, core_tuples)
         elif capacitated:
-            import pdb
-            pdb.set_trace()
             # re-compute reduced graph since non cores might have changed in redoversized
             reduced_graph, core_tuples, non_core_tuples = QAOA_MAEP_0_demand_graph.get_cores(reduced_graph, graph.m)
             D = get_distances(reduced_graph, core_tuples, non_core_tuples, G_str)
             D_array = D.to_numpy()
+            # get curr_sizes
             if i==0:
-              curr_sizes = get_curr_sizes(reduced_graph, core_tuples)
+                curr_sizes = get_curr_sizes(reduced_graph, core_tuples)
             else:
-              curr_sizes = get_curr_total_costs(solutions_dict)
-            reduced_graph = solve_clustering(non_core_tuples, core_tuples, D, size_max, reduced_graph, curr_sizes, graph)
+                curr_sizes = get_curr_total_costs(solutions_dict)
+            # solve_clustering
+            if i==0:
+                pass # clustering already solved by "get_initial_clusters"
+            else:
+                reduced_graph = solve_clustering(non_core_tuples, core_tuples, D, size_max, reduced_graph, curr_sizes, graph, solutions_dict, c)
         else:
             edges, costs, capacities, supplies, n_C, n_X = minimum_cost_flow_problem_graph_jm(n_X, n_C, D_array, size_min, size_max)
             labels = solve_min_cost_flow_graph(edges, costs, capacities, supplies, n_C, n_X)
-                
             reduced_graph = add_agent_assignments(reduced_graph, labels, graph, agents, non_core_tuples, core_tuples)
 
         # 4) Solve TSP for each agent

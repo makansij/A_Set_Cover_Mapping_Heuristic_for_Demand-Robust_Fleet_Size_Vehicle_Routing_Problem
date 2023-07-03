@@ -1877,22 +1877,36 @@ def reduce_oversized_demand_subpath(solutions_dict, agent_ix_max_cost, reduced_g
         new_reduced_graph = get_new_reduced_graph(reduced_graph, nodes_dict, graph)
         return new_reduced_graph
 
-def get_closest_core(core_tuples, non_core_tuple, D, cores_tried):
+def get_closest_core(core_tuples, non_core_tuple, D):
     min_distance = np.infty
     for ix, core_tuple in enumerate(core_tuples):
         core_node = core_tuple[0]
-        if core_node in cores_tried:
-            continue
-        else:
-            col = str(core_tuple[0])
-            row = non_core_tuple[0]
-            distance = D[col].loc[row]
-            if distance < min_distance:
-                min_distance = distance
-                closest_core = core_node
-                closest_core_ix = ix
+        col = str(core_tuple[0])
+        row = non_core_tuple[0]
+        distance = D[col].loc[row]
+        if distance < min_distance:
+            min_distance = distance
+            closest_core = core_node
+            closest_core_ix = ix
     # returns the *node* index for the closest core
     return closest_core_ix, closest_core
+
+#def get_closest_core(core_tuples, non_core_tuple, D, cores_tried):
+#    min_distance = np.infty
+#    for ix, core_tuple in enumerate(core_tuples):
+#        core_node = core_tuple[0]
+#        if core_node in cores_tried:
+#            continue
+#        else:
+#            col = str(core_tuple[0])
+#            row = non_core_tuple[0]
+#            distance = D[col].loc[row]
+#            if distance < min_distance:
+#                min_distance = distance
+#                closest_core = core_node
+#                closest_core_ix = ix
+#    # returns the *node* index for the closest core
+#    return closest_core_ix, closest_core
 
 def has_capacity(closest_core_ix, non_core_tuple, size_max, curr_sizes, graph):
     if closest_core_ix==0 and size_max[0]==0:
@@ -1918,10 +1932,15 @@ def get_agent_ix_of_closest_core_with_available_capacity(size_max, non_core_tupl
             cores_tried.append(closest_core)
     return closest_core_ix, closest_core
 
-def get_initial_clusters(non_core_tuples, core_tuples, D, size_max, reduced_graph, curr_sizes, graph):
+def get_agent_ix_of_closest_core(non_core_tuple, D, core_tuples, graph):
+    # ix corresponds to the agent, since we maintain the same order of core_tuples throughout
+    closest_core_ix, closest_core = get_closest_core(core_tuples, non_core_tuple, D)
+    return closest_core_ix, closest_core
+
+def get_initial_clusters(non_core_tuples, core_tuples, D, reduced_graph, graph):
     agent_assignments_dict = {}
     for non_core_tuple in non_core_tuples:
-        closest_core_ix, closest_core = get_agent_ix_of_closest_core_with_available_capacity(size_max, non_core_tuple, D, core_tuples, curr_sizes, graph)
+        closest_core_ix, closest_core = get_agent_ix_of_closest_core(non_core_tuple, D, core_tuples, graph)
         non_core_node = non_core_tuple[0]
         agent_assignments_dict[non_core_node] = closest_core_ix
     for ix, core_node_tuple in enumerate(core_tuples):
@@ -1930,6 +1949,19 @@ def get_initial_clusters(non_core_tuples, core_tuples, D, size_max, reduced_grap
         
     nx.set_node_attributes(reduced_graph, agent_assignments_dict, name='agent_assigned')
     return reduced_graph
+
+#def get_initial_clusters(non_core_tuples, core_tuples, D, size_max, reduced_graph, curr_sizes, graph):
+#    agent_assignments_dict = {}
+#    for non_core_tuple in non_core_tuples:
+#        closest_core_ix, closest_core = get_agent_ix_of_closest_core_with_available_capacity(size_max, non_core_tuple, D, core_tuples, curr_sizes, graph)
+#        non_core_node = non_core_tuple[0]
+#        agent_assignments_dict[non_core_node] = closest_core_ix
+#    for ix, core_node_tuple in enumerate(core_tuples):
+#        core_node = core_node_tuple[0]
+#        agent_assignments_dict[core_node] = ix
+#        
+#    nx.set_node_attributes(reduced_graph, agent_assignments_dict, name='agent_assigned')
+#    return reduced_graph
 
 def get_curr_total_costs(solutions_dict):
     agent_total_costs = [solutions_dict[ix]['total_cost'] for ix in solutions_dict.keys()]
@@ -1942,15 +1974,31 @@ def get_curr_sizes(reduced_graph, core_tuples):
         curr_sizes.append(curr_size)
     return curr_sizes
 
-def solve_clustering(non_core_tuples, core_tuples, D, size_max, reduced_graph, curr_sizes, graph):
+def solve_clustering(non_core_tuples, core_tuples, D, size_max, reduced_graph, curr_sizes, graph, solutions_dict, c):
+    agent_assignments_dict={}
+    agent_total_costs = [solutions_dict[ix]['total_cost'] for ix in solutions_dict.keys()]
+    agent_indices = [ix for ix in solutions_dict.keys()]
+    agent_total_costs_dict = dict(zip(agent_indices, agent_total_costs))
+    agents_cost_avg = np.mean(agent_total_costs)
+    agents_below = {key:value for (key, value) in agent_total_costs_dict.items() if value <= agents_cost_avg}
+    agents_above = {key:value for (key, value) in agent_total_costs_dict.items() if value >= agents_cost_avg}
+    agents_below_sorted = {k: v for k, v in sorted(agents_below.items(), key=lambda item: item[1], reverse=False)}
+    relative_drifts = get_relative_drifts(agent_total_costs_dict, agents_cost_avg)
     import pdb
     pdb.set_trace()
-    agent_assignments_dict={}
-    for agent_ix_1, core_tuple_1 in enumerate(core_tuples):
-        assigned_subpaths = [(ix,reduced_graph.nodes[ix]) for ix in reduced_graph.nodes if reduced_graph.nodes[ix]['agent_assigned']==agent_ix_1]
+
+    for agent_above_tuple in agents_above.items():
+        agent_ix = agent_above_tuple[0]
+        relative_drift = relative_drifts[agent_ix]
+        num_residual_subpaths = c*relative_drift
+
+        assigned_subpaths = [(ix,reduced_graph.nodes[ix]) for ix in reduced_graph.nodes if reduced_graph.nodes[ix]['agent_assigned']==agent_ix]
         assigned_non_cores = [atuple for atuple in assigned_subpaths if atuple[1]['core']==0]
-        for non_core_tuple in assigned_non_cores:
-            for agent_ix_2, core_tuple_2 in enumerate(core_tuples):
+        k = 0
+        while k < num_residual_subpaths: 
+            non_core_tuple = assigned_non_cores[k]
+            for agent_below_tuple in enumerate(agents_below_sorted):
+                agent_ix_2 = agent_below_tuple[0]
                 row = non_core_tuple[0]
                 col_1 = str(core_tuple_1[0])
                 distance_1 = D[col_1].loc[row]
@@ -1960,7 +2008,7 @@ def solve_clustering(non_core_tuples, core_tuples, D, size_max, reduced_graph, c
                     if has_capacity(agent_ix_2, non_core_tuple, size_max, curr_sizes, graph):
                         non_core_node = non_core_tuple[0]
                         agent_assignments_dict[non_core_node] = agent_ix_2
-                        
+            k += 1            
     nx.set_node_attributes(reduced_graph, agent_assignments_dict, name='agent_assigned') 
     return reduced_graph
 
@@ -1993,12 +2041,12 @@ def get_new_graph(V,E,m,a,b,a_v,b_v):
 def get_initial_values(G, assignment, capacitated, non_core_tuples, core_tuples, D, reduced_graph):
     # This is for finding a feasible solution
     if assignment:
-        size_max, task_sizes, curr_sizes = get_initial_values_assignment(G, assignment, capacitated, reduced_graph)
+        size_max, task_sizes = get_initial_values_assignment(G, assignment, capacitated, reduced_graph)
     elif capacitated:
-        size_max, task_sizes, curr_sizes = get_initial_values_capacitated(G, assignment, capacitated, non_core_tuples, core_tuples, D)
+        size_max, task_sizes = get_initial_values_capacitated(G, assignment, capacitated, non_core_tuples, core_tuples, D)
     else:
-        size_max, task_sizes, curr_sizes = get_initial_values_min_cost_flow(G, assignment, capacitated, non_core_tuples)
-    return size_max, task_sizes, curr_sizes
+        size_max, task_sizes  = get_initial_values_min_cost_flow(G, assignment, capacitated, non_core_tuples)
+    return size_max, task_sizes
 
 def get_initial_values_assignment(G, assignment, capacitated, reduced_graph):
     lower_limit = get_total_weight_of_non_core_subgraphs(reduced_graph)
@@ -2008,7 +2056,7 @@ def get_initial_values_assignment(G, assignment, capacitated, reduced_graph):
     task_sizes = [atuple[1]['subgraph_weight'] for atuple in sorted_subgraphs if not atuple[1]['core']]
     stop_flag = False
     print('solving multi-knapsack to get feasible size_max')
-    feasible = solve_multi_knapsack(size_max, task_sizes)
+    feasible = solve_multi_knapsack(np.array(size_max).astype('int32'), np.array(task_sizes).astype('int32'))
     if not feasible:
       while not stop_flag:
         size_max = [size_max[ix]*1.5 for ix  in range(len(size_max))]
@@ -2018,15 +2066,11 @@ def get_initial_values_assignment(G, assignment, capacitated, reduced_graph):
         if feasible:
           stop_flag = True 
 
-    curr_sizes = None
-    return size_max, task_sizes, curr_sizes
+    return size_max, task_sizes
 
 def get_initial_values_capacitated(G, assignment, capacitated, non_core_tuples, core_tuples, D):
-    print('running capacitated algorithm....')
-    lower_limit = get_total_weight_of_non_core_subgraphs(reduced_graph)
-    curr_sizes = [0]*len(core_tuples)
-    size_max = np.round([70]*graph.m).astype('int32')
-    return size_max, task_sizes, curr_sizes
+    size_max, task_sizes = get_initial_values_assignment(G, assignment, capacitated, reduced_graph)
+    return size_max, task_sizes
 
 def get_initial_values_min_cost_flow(G, assignment, capacitated, non_core_tuples):
     num_non_core_nodes = len(list(non_core_tuples))
