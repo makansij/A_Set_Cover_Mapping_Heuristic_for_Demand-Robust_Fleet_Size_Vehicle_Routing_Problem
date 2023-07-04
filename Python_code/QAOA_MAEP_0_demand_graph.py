@@ -2159,26 +2159,28 @@ def get_demand_graph_uniform_subpaths(G, subpath_size, num_subpaths):
 
 def get_ctgs_subgraphs_dict_uniform_paths(G, subpaths):
     ctgs_subgraphs_dict = {}
+    subgraph_weight_dict = {}
+    start_end_dict = {}
     for ix, subpath in enumerate(subpaths):
-        subpath_dict = {}
-        subpath_dict['start_end'] = (subpath[0][0], subpath[len(subpath)-1][1])
 
         subpath_network = nx.DiGraph()
         subpath_network.add_edges_from(subpath)
         
-        subpath_dict['ctgs_subgraph'] = subpath_network
-        subpath_dict['subgraph_weight'] = sum([G.weights_dict[arc] for arc in subpath])
-        ctgs_subgraphs_dict[ix] = subpath_dict
+        subgraph_weight_dict[ix] = sum([G.weights_dict[arc] for arc in subpath])
+        ctgs_subgraphs_dict[ix] = subpath_network
+        start_end_dict[ix] = (subpath[0][0], subpath[len(subpath)-1][1])
         
-    return ctgs_subgraphs_dict, G.weights_dict
+    return ctgs_subgraphs_dict, G.weights_dict, start_end_dict, subgraph_weight_dict
 
-def set_node_attributes(ctgs_subgraphs_dict, weights_dict):
+def get_reduced_graph_with_attributes(ctgs_subgraphs_dict, weights_dict, start_end_dict, subgraph_weight_dict):
     # get new directed subgraph for agent j
     reduced_graph = nx.DiGraph()
     subgraph_nodes = list(sorted(ctgs_subgraphs_dict.keys()))
     reduced_graph.add_nodes_from(subgraph_nodes)
     reduced_graph.add_edges_from(itertools.permutations(subgraph_nodes, 2))   
     nx.set_node_attributes(reduced_graph, ctgs_subgraphs_dict, name='ctgs_subgraph')
+    nx.set_node_attributes(reduced_graph, start_end_dict, name='start_end')
+    nx.set_node_attributes(reduced_graph, subgraph_weight_dict, name='subgraph_weight')
     reduced_graph.weights_dict = weights_dict 
     return reduced_graph
 
@@ -2186,8 +2188,8 @@ def set_node_attributes(ctgs_subgraphs_dict, weights_dict):
 def get_reduced_graph_uniform_paths(G,subpath_size, num_subpaths):
 
     demand_graph, subpaths = get_demand_graph_uniform_subpaths(G, subpath_size, num_subpaths)
-    ctgs_subgraphs_dict, weights_dict = get_ctgs_subgraphs_dict_uniform_paths(demand_graph, subpaths)
-    reduced_graph = set_node_attributes(ctgs_subgraphs_dict, weights_dict)
+    ctgs_subgraphs_dict, G.weights_dict, start_end_dict, subgraph_weight_dict = get_ctgs_subgraphs_dict_uniform_paths(demand_graph, subpaths)
+    reduced_graph = get_reduced_graph_with_attributes(ctgs_subgraphs_dict, G.weights_dict, start_end_dict, subgraph_weight_dict)
 
     reduced_graph.m = G.m 
     reduced_graph.a = G.a 
