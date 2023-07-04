@@ -285,8 +285,6 @@ def run_capacity_restriction_algorithm(G, redoversized=True, assignment=False, c
     if uniform_subpaths:
       reduced_graph = G
     else:
-      import pdb
-      pdb.set_trace()
       reduced_graph = get_reduced_graph(G)
 
     # 0.5) Check for len(reduced_graph.nodes) < m:
@@ -668,8 +666,6 @@ if __name__ == "__main__":
         except:
             pass
         if capacity_restriction==True:
-          import pdb
-          pdb.set_trace()
           solutions_dict = run_capacity_restriction_algorithm(G, redoversized=redoversized, assignment=assignment, capacitated=capacitated, uniform_subpaths=uniform_subpaths)
         elif multi_max_cut==True:
           print('running multi_max_cut with worst_case=', str(worst_case))
