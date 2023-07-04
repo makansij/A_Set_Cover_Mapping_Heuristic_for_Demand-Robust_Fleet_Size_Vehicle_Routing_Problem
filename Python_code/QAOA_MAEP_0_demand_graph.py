@@ -1502,7 +1502,9 @@ def rebalance(solutions_dict, size_min, size_max, agent_ix_max_cost, agent_ix_mi
         lower_limit = get_total_weight_of_non_core_subgraphs(reduced_graph)
     else:
         lower_limit= len(list(reduced_graph.nodes))-len(size_min)
-    
+
+    import pdb
+    pdb.set_trace()
     if assignment:
       feasible = solve_multi_knapsack(size_max, task_sizes)
       if any([sum(size_max) < lower_limit, not feasible]):
@@ -2185,7 +2187,7 @@ def get_reduced_graph_with_attributes(ctgs_subgraphs_dict, weights_dict, start_e
     return reduced_graph
 
 
-def get_reduced_graph_uniform_paths(G,subpath_size, num_subpaths):
+def get_reduced_graph_uniform_paths(G, subpath_size, num_subpaths):
 
     demand_graph, subpaths = get_demand_graph_uniform_subpaths(G, subpath_size, num_subpaths)
     ctgs_subgraphs_dict, G.weights_dict, start_end_dict, subgraph_weight_dict = get_ctgs_subgraphs_dict_uniform_paths(demand_graph, subpaths)
@@ -2196,6 +2198,8 @@ def get_reduced_graph_uniform_paths(G,subpath_size, num_subpaths):
     reduced_graph.b = G.b 
     reduced_graph.a_v = G.a_v 
     reduced_graph.b_v = G.b_v 
+
+    reduced_graph = add_weights(reduced_graph, G.weights_dict)
     return reduced_graph
 
 if __name__ == "__main__":

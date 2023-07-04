@@ -410,7 +410,6 @@ def run_capacity_restriction_algorithm(G, redoversized=True, assignment=False, c
         if (curr_time - timeout) > max_time:
             print(' max_time was exceeded:  ', curr_time)
             converged = True
-
     total_time = elapsed_preproc_time + running_time
     best_solutions_dict['elapsed_time'] = total_time
     best_solutions_dict['elapsed_preproc_time'] = elapsed_preproc_time
