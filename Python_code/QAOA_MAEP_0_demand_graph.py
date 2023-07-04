@@ -1018,7 +1018,7 @@ def get_subgraph_agent_j(graph, agent_arcs, warm_start, penalty):
     subgraph_agent_j.add_nodes_from(subgraph_nodes)
     subgraph_agent_j.add_edges_from(itertools.permutations(subgraph_nodes, 2))
     nx.set_node_attributes(subgraph_agent_j, ctgs_subgraphs_dict, name='ctgs_subgraph')
-   
+
     # also set attribute 'start_end' for each node/ctgs subgraph
     # 'start_end' are the start and end nodes in the demand graph
     nx.set_node_attributes(subgraph_agent_j, start_end_dict, name='start_end')
@@ -1503,8 +1503,6 @@ def rebalance(solutions_dict, size_min, size_max, agent_ix_max_cost, agent_ix_mi
     else:
         lower_limit= len(list(reduced_graph.nodes))-len(size_min)
 
-    import pdb
-    pdb.set_trace()
     if assignment:
       feasible = solve_multi_knapsack(size_max, task_sizes)
       if any([sum(size_max) < lower_limit, not feasible]):
@@ -2198,7 +2196,6 @@ def get_reduced_graph_uniform_paths(G, subpath_size, num_subpaths):
     reduced_graph.b = G.b 
     reduced_graph.a_v = G.a_v 
     reduced_graph.b_v = G.b_v 
-
     reduced_graph = add_weights(reduced_graph, G.weights_dict)
     return reduced_graph
 

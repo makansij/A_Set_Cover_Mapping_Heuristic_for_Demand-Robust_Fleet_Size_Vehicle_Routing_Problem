@@ -419,6 +419,154 @@ def run_capacity_restriction_algorithm(G, redoversized=True, assignment=False, c
     print('This solution is for parameters ', ' assignment =', assignment, ' redoversized = ', redoversized, '  capacitated = ', capacitated)
     return best_solutions_dict
 
+def run_capacity_restriction_algorithm_dwave(G, redoversized=True, assignment=False, capacitated=False, uniform_subpaths=False):
+    print('solving using Dwave')
+    if assignment and capacitated:
+      print('cannot have  assignment = ', assignment, ' and capacitated = ', capacitated)
+    start_preproc_time = time.time()
+    converged = False
+    solutions_dict = {}
+    agents = list(range(G.m))
+    # threshold = 30
+    maxiter = 30
+    c, r = get_parameters(G, redoversized, assignment, capacitated)
+    if uniform_subpaths:
+      reduced_graph = G
+    else:
+      reduced_graph = get_reduced_graph(G)
+
+    # 0.5) Check for len(reduced_graph.nodes) < m:
+    if len(reduced_graph.nodes) <= G.m:
+      print(' fewer nodes in reduced graph than agents !!! ' )
+      reduced_graph = reduce_oversized_demand_subpath_num_agents(reduced_graph, G)
+
+    # 1) Identify "m" cores
+    reduced_graph, core_tuples, non_core_tuples = get_cores(reduced_graph, G.m)
+    n_X = len(non_core_tuples)
+    n_C = len(core_tuples)
+
+    # 2) Get worst case distances to each core
+    D = get_distances(reduced_graph, core_tuples, non_core_tuples, G)
+    D_array = D.to_numpy()
+
+    # initially start the size_min and size_max somewhere near the (number of nodes)/(num agents)
+    num_non_core_nodes = len(list(non_core_tuples))
+    avg_num_nodes = num_non_core_nodes/G.m
+    size_min = np.round([0]*G.m)
+    size_max, task_sizes = get_initial_values(G, assignment, capacitated, non_core_tuples, core_tuples, D, reduced_graph)
+    if capacitated:
+        reduced_graph = get_initial_clusters(non_core_tuples, core_tuples, D, reduced_graph)
+        curr_sizes = get_curr_sizes(reduced_graph, core_tuples)
+    i = 0
+    best_solutions_dict = {}
+    min_max_agent_cost = np.inf
+    end_preproc_time = time.time()
+    elapsed_preproc_time = end_preproc_time - start_preproc_time
+    running_time = 0 
+    timeout = time.time()
+    max_time = 21600 # 21600 seconds is 6 hours 
+    while not converged:
+        start_time_before_tsp = time.time()
+        # 3) Solve assignment problem
+        if assignment:
+            # re-compute reduced graph since non cores might have changed
+            reduced_graph, core_tuples, non_core_tuples = QAOA_MAEP_0_demand_graph.get_cores(reduced_graph, G.m)
+            D = get_distances(reduced_graph, core_tuples, non_core_tuples, G)
+            D_array = D.to_numpy()
+
+            costs = D_array.transpose()
+            num_workers = np.shape(D)[1]
+            num_tasks = np.shape(D)[0]
+            # task sizes are "weight" of the item/task
+            task_sizes = [atuple[1]['subgraph_weight'] for atuple in non_core_tuples]
+            assignment_start = time.time()
+            print('starting to solve assignment problem on dwave...')
+            x,solver = solve_assignment_problem(costs, num_workers, num_tasks, task_sizes, size_max)
+            print('solving assignment took ', time.time()-assignment_start, ' seconds')
+            reduced_graph = add_agent_assignments_assignment_problem(reduced_graph, solver, x, G, agents, non_core_tuples, core_tuples)
+        elif capacitated:
+            print('solving capacitated...')
+            # re-compute reduced graph since non cores might have changed in redoversized
+            reduced_graph, core_tuples, non_core_tuples = QAOA_MAEP_0_demand_graph.get_cores(reduced_graph, G.m)
+            D = get_distances(reduced_graph, core_tuples, non_core_tuples, G)
+            D_array = D.to_numpy()
+            # get curr_sizes
+            curr_sizes = get_curr_sizes(reduced_graph, core_tuples)
+            # solve_clustering
+            if i==0:
+                pass # clustering already solved by "get_initial_clusters"
+            else:
+                reduced_graph = solve_clustering(non_core_tuples, core_tuples, D, size_max, reduced_graph, curr_sizes, solutions_dict, c)
+        else:
+            edges, costs, capacities, supplies, n_C, n_X = minimum_cost_flow_problem_graph_jm(n_X, n_C, D_array, size_min, size_max)
+            labels = solve_min_cost_flow_graph(edges, costs, capacities, supplies, n_C, n_X)
+            reduced_graph = add_agent_assignments(reduced_graph, labels, graph, agents, non_core_tuples, core_tuples)
+
+        # 4) Solve TSP for each agent
+        solutions_dict={}
+        elapsed_time_before_tsp = time.time() - start_time_before_tsp
+        max_agent_tsp_time = 0
+        print('starting tsp for all agents...')
+        for agent_ix in agents:
+            print('    running tsp for agent ', agent_ix)
+            start_agent_tsp_time = time.time()
+            subgraph_nodes = [ix for ix in list(reduced_graph.nodes) if reduced_graph.nodes[ix]['agent_assigned']==agent_ix]
+            subgraph_agent_j = nx.induced_subgraph(reduced_graph, subgraph_nodes)
+            classical = True
+            route, route_cost, subgraph_nodes_cost = run_tsp(subgraph_agent_j, classical)
+            solutions_dict[agent_ix] = {}
+            solutions_dict[agent_ix]['route'] = route 
+            solutions_dict[agent_ix]['route_cost'] = route_cost 
+            solutions_dict[agent_ix]['agent_arcs_cost'] = subgraph_nodes_cost 
+            solutions_dict[agent_ix]['total_cost'] = route_cost + subgraph_nodes_cost
+
+            elapsed_agent_tsp_time= time.time() - start_agent_tsp_time
+            if elapsed_agent_tsp_time> max_agent_tsp_time:
+              max_agent_tsp_time = elapsed_agent_tsp_time
+
+        start_time_after_tsp = time.time()
+
+        agent_ix_max_cost, agent_max_cost, agent_ix_min_cost, agent_min_cost = get_agent_ix_max_agent_ix_min_indices(solutions_dict)
+
+        print('iter='+str(i)+', max_difference = ', agent_max_cost - agent_min_cost)
+        print('and relative difference is : \n (agent_max_cost - agent_min_cost)/agent_max_cost = ', float(agent_max_cost - agent_min_cost)/float(agent_max_cost))
+        print('and max agent cost is : \n agent_max_cost', float(agent_max_cost))
+        print('solutions dict is ', solutions_dict)
+
+        if agent_max_cost < min_max_agent_cost:
+            best_solutions_dict = solutions_dict
+            min_max_agent_cost = agent_max_cost
+
+        if float(agent_max_cost - agent_min_cost)/float(agent_max_cost) <= r:
+            print('Threshold reached: \n (agent_max_cost - agent_min_cost)/agent_max_cost = ', float(agent_max_cost - agent_min_cost)/float(agent_max_cost))
+            converged = True
+        elif i > maxiter:
+            converged = True
+        else:
+            # rebalance
+            if capacitated:
+                size_min, size_max = rebalance(solutions_dict, size_min, size_max, agent_ix_max_cost, agent_ix_min_cost, reduced_graph, c, r, True)
+            else:
+                size_min, size_max = rebalance(solutions_dict, size_min, size_max, agent_ix_max_cost, agent_ix_min_cost, reduced_graph, c, r, assignment)
+        if redoversized:
+            # check for over-sized demand subpath
+            reduced_graph = reduce_oversized_demand_subpath(solutions_dict, agent_ix_max_cost, reduced_graph, G)
+        i += 1
+        elapsed_time_after_tsp = time.time() - start_time_after_tsp
+        running_time = running_time + elapsed_time_before_tsp + max_agent_tsp_time + elapsed_time_after_tsp
+        curr_time = time.time()
+        if (curr_time - timeout) > max_time:
+            print(' max_time was exceeded:  ', curr_time)
+            converged = True
+    total_time = elapsed_preproc_time + running_time
+    best_solutions_dict['elapsed_time'] = total_time
+    best_solutions_dict['elapsed_preproc_time'] = elapsed_preproc_time
+    agent_ix_max_cost, agent_max_cost, agent_ix_min_cost, agent_min_cost = get_agent_ix_max_agent_ix_min_indices(best_solutions_dict)
+    print('best solution found has objective value of ', agent_max_cost)
+    print('and elapsed time was  ', total_time)
+    print('This solution is for parameters ', ' assignment =', assignment, ' redoversized = ', redoversized, '  capacitated = ', capacitated)
+    return best_solutions_dict
+
 def create_solutions_dict(agent_route_costs):
     return agent_route_costs
 
@@ -553,79 +701,6 @@ if __name__ == "__main__":
     assert(not all([warm_start, relaxed]))
 
     
-    #if graph=='21_17_3_1_2_2_3':
-    #  G = G_21_17_3_1_2_2_3
-    #elif graph=='21_17_3_1_3_3_5':
-    #  G = G_21_17_3_1_3_3_5
-    #elif graph=='100_2000_20':
-    #  G = G_100_2000_20
-    #elif graph=='200_2000_50_1_5_10_500':
-    #  G = G_200_2000_50_1_5_10_500
-    #elif graph=='200_2000_50_1_5_10_50':
-    #  G = G_200_2000_50_1_5_10_50
-    #elif graph=='200_2000_50_1_5_40_50':
-    #  G = G_200_2000_50_1_5_40_50
-    #elif graph=='30_60_5_1_5_10_500':
-    #  G = G_30_60_5_1_5_10_500
-    #elif graph=='30_60_5_1_5_10_50':
-    #  G = G_30_60_5_1_5_10_50
-    #elif graph=='30_60_5_1_5_40_50':
-    #  G = G_30_60_5_1_5_40_50
-    #elif graph=='100_2000_20_1_5_10_500':
-    #  G = G_100_2000_20_1_5_10_500
-    #elif graph=='100_2000_20_1_5_10_50':
-    #  G = G_100_2000_20_1_5_10_50
-    #elif graph=='100_2000_20_1_5_40_50':
-    #  G = G_100_2000_20_1_5_40_50
-    #elif graph=='100_2000_20_new':
-    #  G = G_100_2000_20_new
-    #elif graph=='200_2000_50':
-    #  G = G_200_2000_50
-    #elif graph=='30_60_5':
-    #  G = G_30_60_5
-    #elif graph=='30_60_5_new':
-    #  G = G_30_60_5_new
-    #elif graph=='20_60_5':
-    #  G = G_20_60_5
-    #elif graph=='imbalanced':
-    #  G = G_imbalanced
-    #elif graph=='imbalanced_2':
-    #  G = G_imbalanced_2
-    #elif graph=='imbalanced_3':
-    #  G = G_imbalanced_3
-    #elif graph=='imbalanced_4':
-    #  G = G_imbalanced_4
-    #elif graph=='realistic':
-    #  G = G_realistic
-    #elif graph=='cycle':
-    #  G = G_cycle
-    #elif graph=='32_16_1_non_homo':
-    #  G = G_32_16_1_non_homo
-    #elif graph=='10_5_1_non_homo':
-    #  G = G_10_5_1_non_homo
-    #elif graph=='16_8_1':
-    #  G = G_16_8_1
-    #elif graph=='16_8_1_non_homo':
-    #  G = G_16_8_1_non_homo
-    #elif graph=='16_8_1_pairs':
-    #  G = G_16_8_1_pairs
-    #elif graph=='8_4_1':
-    #  G = G_8_4_1
-    #elif graph=='8_4_1_non_homo':
-    #  G = G_8_4_1_non_homo
-    #elif graph=='8_4_2_non_homo':
-    #  G = G_8_4_2_non_homo
-    #elif graph=='6_3_1':
-    #  G = G_6_3_1
-    #elif graph=='4_2_1':
-    #  G = G_4_2_1
-    #elif graph=='3_4_1':
-    #  G = G_3_4_1
-    #elif graph=='4_6_1':
-    #  G = G_4_6_1
-    #elif graph=='4_6_2':
-    #  G = G_4_6_2
-    #else: 
     # create graph 
     if uniform_subpaths and not pickled:
       raise('error, cannot have uniform_subpaths and not pickled')
