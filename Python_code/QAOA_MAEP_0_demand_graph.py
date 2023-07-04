@@ -2162,34 +2162,39 @@ def get_ctgs_subgraphs_dict_uniform_paths(G, subpaths):
     for ix, subpath in enumerate(subpaths):
         subpath_dict = {}
         subpath_dict['start_end'] = (subpath[0][0], subpath[len(subpath)-1][1])
-        
+
         subpath_network = nx.DiGraph()
         subpath_network.add_edges_from(subpath)
         
-        subpath_dict['ctgs_subpath'] = subpath_network
+        subpath_dict['ctgs_subgraph'] = subpath_network
         subpath_dict['subgraph_weight'] = sum([G.weights_dict[arc] for arc in subpath])
         ctgs_subgraphs_dict[ix] = subpath_dict
         
-    return ctgs_subgraphs_dict
+    return ctgs_subgraphs_dict, G.weights_dict
 
-
-def get_reduced_graph_uniform_paths(G,subpath_size, num_subpaths):
-
-    demand_graph, subpaths = get_demand_graph_uniform_subpaths(G, subpath_size, num_subpaths)
-    ctgs_subgraphs_dict = get_ctgs_subgraphs_dict_uniform_paths(demand_graph, subpaths)
-    reduced_graph = set_node_attributes(ctgs_subgraphs_dict) 
-    return reduced_graph
-
-def set_node_attributes(ctgs_subgraphs_dict):
+def set_node_attributes(ctgs_subgraphs_dict, weights_dict):
     # get new directed subgraph for agent j
     reduced_graph = nx.DiGraph()
     subgraph_nodes = list(sorted(ctgs_subgraphs_dict.keys()))
     reduced_graph.add_nodes_from(subgraph_nodes)
     reduced_graph.add_edges_from(itertools.permutations(subgraph_nodes, 2))   
     nx.set_node_attributes(reduced_graph, ctgs_subgraphs_dict, name='ctgs_subgraph')
-  
+    reduced_graph.weights_dict = weights_dict 
     return reduced_graph
 
+
+def get_reduced_graph_uniform_paths(G,subpath_size, num_subpaths):
+
+    demand_graph, subpaths = get_demand_graph_uniform_subpaths(G, subpath_size, num_subpaths)
+    ctgs_subgraphs_dict, weights_dict = get_ctgs_subgraphs_dict_uniform_paths(demand_graph, subpaths)
+    reduced_graph = set_node_attributes(ctgs_subgraphs_dict, weights_dict)
+
+    reduced_graph.m = G.m 
+    reduced_graph.a = G.a 
+    reduced_graph.b = G.b 
+    reduced_graph.a_v = G.a_v 
+    reduced_graph.b_v = G.b_v 
+    return reduced_graph
 
 if __name__ == "__main__":
     # stuff only to run when not called via 'import' here

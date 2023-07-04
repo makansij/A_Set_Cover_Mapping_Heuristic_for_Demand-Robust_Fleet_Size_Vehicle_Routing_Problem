@@ -285,6 +285,8 @@ def run_capacity_restriction_algorithm(G, redoversized=True, assignment=False, c
     if uniform_subpaths:
       reduced_graph = G
     else:
+      import pdb
+      pdb.set_trace()
       reduced_graph = get_reduced_graph(G)
 
     # 0.5) Check for len(reduced_graph.nodes) < m:
@@ -528,6 +530,7 @@ if __name__ == "__main__":
     parser.add_argument('--redoversized', default=True, action=argparse.BooleanOptionalAction)
     parser.add_argument('--capacitated', default=False, action=argparse.BooleanOptionalAction)
     parser.add_argument('--pickled', default=False, action=argparse.BooleanOptionalAction)
+    parser.add_argument('--uniform_subpaths', default=False, action=argparse.BooleanOptionalAction)
    
     args = parser.parse_args()
     warm_start = args.warm_start
@@ -548,6 +551,7 @@ if __name__ == "__main__":
     redoversized = args.redoversized
     capacitated = args.capacitated
     pickled = args.pickled
+    uniform_subpaths = args.uniform_subpaths
 
     assert(not all([warm_start, relaxed]))
 
@@ -640,7 +644,10 @@ if __name__ == "__main__":
     G.warm_start = warm_start
     G.penalty = penalty
     G.p = p
-    assigned_arcs = assign_arcs(G)
+    if capacity_restriction:
+      pass
+    else:
+      assigned_arcs = assign_arcs(G)
 
     # network_name=str(len(G.nodes))+'_'+str(len(G.edges))+'_'+str(G.m)
     network_name=str(graph)
@@ -661,6 +668,8 @@ if __name__ == "__main__":
         except:
             pass
         if capacity_restriction==True:
+          import pdb
+          pdb.set_trace()
           solutions_dict = run_capacity_restriction_algorithm(G, redoversized=redoversized, assignment=assignment, capacitated=capacitated, uniform_subpaths=uniform_subpaths)
         elif multi_max_cut==True:
           print('running multi_max_cut with worst_case=', str(worst_case))
