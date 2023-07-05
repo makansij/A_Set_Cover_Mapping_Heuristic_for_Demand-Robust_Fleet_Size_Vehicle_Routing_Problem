@@ -1909,9 +1909,9 @@ def get_closest_core(core_tuples, non_core_tuple, D):
 #    return closest_core_ix, closest_core
 
 def has_capacity(closest_core_ix, non_core_tuple, size_max, curr_sizes):
-    if closest_core_ix==0 and size_max[0]==0:
-        import pdb
-        pdb.set_trace()
+    #if closest_core_ix==0 and size_max[0]==0:
+    #    import pdb
+    #    pdb.set_trace()
     subgraph_weight = non_core_tuple[1]['subgraph_weight']
     curr_size = curr_sizes[closest_core_ix]
     # estimate the cost by average virtual arc cost
