@@ -741,8 +741,6 @@ if __name__ == "__main__":
             pass
         if capacity_restriction==True:
           params= [int(x) for x in graph.split('_')]
-          import pdb
-          pdb.set_trace()
           if len(params)==7:
             V,E,m,a,b,a_v,b_v = params
             if pickled:
