@@ -305,6 +305,8 @@ def run_capacity_restriction_algorithm(G, redoversized=True, assignment=False, c
     num_non_core_nodes = len(list(non_core_tuples))
     avg_num_nodes = num_non_core_nodes/G.m
     size_min = np.round([0]*G.m)
+    import pdb
+    pdb.set_trace()
     size_max, task_sizes = get_initial_values(G, assignment, capacitated, non_core_tuples, core_tuples, D, reduced_graph)
     if capacitated:
         reduced_graph = get_initial_clusters(non_core_tuples, core_tuples, D, reduced_graph)
@@ -348,7 +350,7 @@ def run_capacity_restriction_algorithm(G, redoversized=True, assignment=False, c
             if i==0:
                 pass # clustering already solved by "get_initial_clusters"
             else:
-                reduced_graph = solve_clustering(non_core_tuples, core_tuples, D, size_max, reduced_graph, curr_sizes, solutions_dict, c)
+                reduced_graph = solve_clustering(non_core_tuples, core_tuples, D, size_max, reduced_graph, solutions_dict, G)
         else:
             edges, costs, capacities, supplies, n_C, n_X = minimum_cost_flow_problem_graph_jm(n_X, n_C, D_array, size_min, size_max)
             labels = solve_min_cost_flow_graph(edges, costs, capacities, supplies, n_C, n_X)

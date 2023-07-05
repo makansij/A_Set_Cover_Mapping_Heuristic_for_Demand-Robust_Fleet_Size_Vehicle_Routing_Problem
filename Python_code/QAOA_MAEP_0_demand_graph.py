@@ -4,7 +4,7 @@
 import sys
 sys.path.append('/Users/jordanmakansi/opt/anaconda3/lib/python3.9/site-packages') 
 
-
+import collections
 import numpy as np
 import numpy.matlib as matlib
 import networkx as nx
@@ -1502,7 +1502,8 @@ def rebalance(solutions_dict, size_min, size_max, agent_ix_max_cost, agent_ix_mi
         lower_limit = get_total_weight_of_non_core_subgraphs(reduced_graph)
     else:
         lower_limit= len(list(reduced_graph.nodes))-len(size_min)
-
+    import pdb
+    pdb.set_trace()
     if assignment:
       feasible = solve_multi_knapsack(size_max, task_sizes)
       if any([sum(size_max) < lower_limit, not feasible]):
@@ -1521,7 +1522,7 @@ def rebalance(solutions_dict, size_min, size_max, agent_ix_max_cost, agent_ix_mi
 
     elif sum(size_max) < lower_limit:
       n = 0
-      residual =  lower_limit - sum(size_max)
+      residual = lower_limit - sum(size_max)
       while sum(size_max) < lower_limit:
           ix = n%len(agents_below_sorted_items_list)
           agent_ix = agents_below_sorted_items_list[ix][0]
@@ -1877,36 +1878,34 @@ def reduce_oversized_demand_subpath(solutions_dict, agent_ix_max_cost, reduced_g
         new_reduced_graph = get_new_reduced_graph(reduced_graph, nodes_dict, graph)
         return new_reduced_graph
 
-def get_closest_core(core_tuples, non_core_tuple, D):
-    min_distance = np.infty
-    for ix, core_tuple in enumerate(core_tuples):
-        core_node = core_tuple[0]
-        col = str(core_tuple[0])
-        row = non_core_tuple[0]
-        distance = D[col].loc[row]
-        if distance < min_distance:
-            min_distance = distance
-            closest_core = core_node
-            closest_core_ix = ix
-    # returns the *node* index for the closest core
-    return closest_core_ix, closest_core
-
-#def get_closest_core(core_tuples, non_core_tuple, D, cores_tried):
+#def get_closest_core(core_tuples, non_core_tuple, D):
 #    min_distance = np.infty
 #    for ix, core_tuple in enumerate(core_tuples):
 #        core_node = core_tuple[0]
-#        if core_node in cores_tried:
-#            continue
-#        else:
-#            col = str(core_tuple[0])
-#            row = non_core_tuple[0]
-#            distance = D[col].loc[row]
-#            if distance < min_distance:
-#                min_distance = distance
-#                closest_core = core_node
-#                closest_core_ix = ix
-#    # returns the *node* index for the closest core
+#        col = str(core_tuple[0])
+#        row = non_core_tuple[0]
+#        distance = D[col].loc[row]
+#        if distance < min_distance:
+#            min_distance = distance
+#            closest_core = core_node
+#            closest_core_ix = ix
 #    return closest_core_ix, closest_core
+
+def get_closest_core(core_tuples, non_core_tuple, D, cores_tried):
+    min_distance = np.infty
+    for ix, core_tuple in enumerate(core_tuples):
+        core_node = core_tuple[0]
+        if core_node in cores_tried:
+            continue
+        else:
+            col = str(core_tuple[0])
+            row = non_core_tuple[0]
+            distance = D[col].loc[row]
+            if distance < min_distance:
+                min_distance = distance
+                closest_core = core_node
+                closest_core_ix = ix
+    return closest_core_ix, closest_core
 
 def has_capacity(closest_core_ix, non_core_tuple, size_max, curr_sizes):
     #if closest_core_ix==0 and size_max[0]==0:
@@ -1924,16 +1923,26 @@ def get_agent_ix_of_closest_core_with_available_capacity(size_max, non_core_tupl
     cores_tried = []
     converged = False
     while not converged:
+        # 5th time through it barfs
         closest_core_ix, closest_core = get_closest_core(core_tuples, non_core_tuple, D, cores_tried)
-        if has_capacity(closest_core_ix, non_core_tuple, size_max, curr_sizes, graph):
+        if has_capacity(closest_core_ix, non_core_tuple, size_max, curr_sizes):
             converged = True
         else:
             cores_tried.append(closest_core)
-    return closest_core_ix, closest_core
+        #try:
+        if sorted(cores_tried)==sorted(list(set(cores_tried).intersection([core_tuple[0] for core_tuple in core_tuples]))):
+            cores_tried = []
+            closest_core_ix, closest_core = get_closest_core(core_tuples, non_core_tuple, D, cores_tried)
+            break
+        #except:
+        #  import pdb
+        #  pdb.set_trace()
+    return closest_core_ix, closest_core 
 
 def get_agent_ix_of_closest_core(non_core_tuple, D, core_tuples):
     # ix corresponds to the agent, since we maintain the same order of core_tuples throughout
-    closest_core_ix, closest_core = get_closest_core(core_tuples, non_core_tuple, D)
+    cores_tried = []
+    closest_core_ix, closest_core = get_closest_core(core_tuples, non_core_tuple, D, cores_tried)
     return closest_core_ix, closest_core
 
 def get_initial_clusters(non_core_tuples, core_tuples, D, reduced_graph):
@@ -1949,18 +1958,20 @@ def get_initial_clusters(non_core_tuples, core_tuples, D, reduced_graph):
     nx.set_node_attributes(reduced_graph, agent_assignments_dict, name='agent_assigned')
     return reduced_graph
 
-#def get_initial_clusters(non_core_tuples, core_tuples, D, size_max, reduced_graph, curr_sizes, graph):
-#    agent_assignments_dict = {}
-#    for non_core_tuple in non_core_tuples:
-#        closest_core_ix, closest_core = get_agent_ix_of_closest_core_with_available_capacity(size_max, non_core_tuple, D, core_tuples, curr_sizes, graph)
-#        non_core_node = non_core_tuple[0]
-#        agent_assignments_dict[non_core_node] = closest_core_ix
-#    for ix, core_node_tuple in enumerate(core_tuples):
-#        core_node = core_node_tuple[0]
-#        agent_assignments_dict[core_node] = ix
-#        
-#    nx.set_node_attributes(reduced_graph, agent_assignments_dict, name='agent_assigned')
-#    return reduced_graph
+def solve_clustering(non_core_tuples, core_tuples, D, size_max, reduced_graph, solutions_dict, graph):
+    curr_sizes = [core_tuple[1]['subgraph_weight'] for core_tuple in core_tuples]
+    agent_assignments_dict = {}
+    for ix, core_node_tuple in enumerate(core_tuples):
+        core_node = core_node_tuple[0]
+        agent_assignments_dict[core_node] = ix
+    for non_core_tuple in non_core_tuples:
+        closest_core_ix, closest_core = get_agent_ix_of_closest_core_with_available_capacity(size_max, non_core_tuple, D, core_tuples, curr_sizes, graph)
+        non_core_node = non_core_tuple[0]
+        agent_assignments_dict[non_core_node] = closest_core_ix
+        curr_sizes[closest_core_ix] += ((graph.a + graph.b)/2.0) + non_core_tuple[1]['subgraph_weight']
+        
+    nx.set_node_attributes(reduced_graph, agent_assignments_dict, name='agent_assigned')
+    return reduced_graph
 
 def get_curr_total_costs(solutions_dict):
     agent_total_costs = [solutions_dict[ix]['total_cost'] for ix in solutions_dict.keys()]
@@ -1973,57 +1984,57 @@ def get_curr_sizes(reduced_graph, core_tuples):
         curr_sizes.append(curr_size)
     return curr_sizes
 
-def solve_clustering(non_core_tuples, core_tuples, D, size_max, reduced_graph, curr_sizes, solutions_dict, c):
-    agent_assignments_dict={}
-    agent_total_costs = [solutions_dict[ix]['total_cost'] for ix in solutions_dict.keys()]
-    agent_indices = [ix for ix in solutions_dict.keys()]
-    agent_total_costs_dict = dict(zip(agent_indices, agent_total_costs))
-    agents_cost_avg = np.mean(agent_total_costs)
-    agents_below = {key:value for (key, value) in agent_total_costs_dict.items() if value <= agents_cost_avg}
-    agents_above = {key:value for (key, value) in agent_total_costs_dict.items() if value >= agents_cost_avg}
-    agents_below_sorted = {k: v for k, v in sorted(agents_below.items(), key=lambda item: item[1], reverse=False)}
-    relative_drifts = get_relative_drifts(agent_total_costs_dict, agents_cost_avg)
-
-    for agent_above_tuple in agents_above.items():
-        agent_ix = agent_above_tuple[0]
-        relative_drift = relative_drifts[agent_ix]
-        num_residual_subpaths = c*relative_drift
-
-        assigned_subpaths = [(ix,reduced_graph.nodes[ix]) for ix in reduced_graph.nodes if reduced_graph.nodes[ix]['agent_assigned']==agent_ix]
-        assigned_cores = [atuple for atuple in assigned_subpaths if atuple[1]['core']==1]
-        assigned_non_cores = [atuple for atuple in assigned_subpaths if atuple[1]['core']==0]
-        core_tuple_1 = assigned_cores[0]
-        if assigned_non_cores==[]:
-            converged = True
-        else:
-            converged = False
-        k = 0
-        converged = False
-        while not converged: 
-            non_core_tuple = assigned_non_cores[k]
-            for agent_below_tuple in enumerate(agents_below_sorted):
-                agent_ix_2 = agent_below_tuple[0]
-
-                assigned_subpaths = [(ix,reduced_graph.nodes[ix]) for ix in reduced_graph.nodes if reduced_graph.nodes[ix]['agent_assigned']==agent_ix_2]
-                assigned_cores = [atuple for atuple in assigned_subpaths if atuple[1]['core']==1]
-                assigned_non_cores = [atuple for atuple in assigned_subpaths if atuple[1]['core']==0]
-                core_tuple_2 = assigned_cores[0]
-                row = non_core_tuple[0]
-                col_1 = str(core_tuple_1[0])
-                distance_1 = D[col_1].loc[row]
-                col_2 = str(core_tuple_2[0])
-                distance_2 = D[col_2].loc[row]
-                if distance_2 < distance_1:
-                    if has_capacity(agent_ix_2, non_core_tuple, size_max, curr_sizes):
-                        non_core_node = non_core_tuple[0]
-                        agent_assignments_dict[non_core_node] = agent_ix_2
-            k += 1            
-            if k >= num_residual_subpaths:
-                converged = True
-            if k >= len(assigned_non_cores):
-                converged = True
-    nx.set_node_attributes(reduced_graph, agent_assignments_dict, name='agent_assigned') 
-    return reduced_graph
+#def solve_clustering(non_core_tuples, core_tuples, D, size_max, reduced_graph, curr_sizes, solutions_dict, c):
+#    agent_assignments_dict={}
+#    agent_total_costs = [solutions_dict[ix]['total_cost'] for ix in solutions_dict.keys()]
+#    agent_indices = [ix for ix in solutions_dict.keys()]
+#    agent_total_costs_dict = dict(zip(agent_indices, agent_total_costs))
+#    agents_cost_avg = np.mean(agent_total_costs)
+#    agents_below = {key:value for (key, value) in agent_total_costs_dict.items() if value <= agents_cost_avg}
+#    agents_above = {key:value for (key, value) in agent_total_costs_dict.items() if value >= agents_cost_avg}
+#    agents_below_sorted = {k: v for k, v in sorted(agents_below.items(), key=lambda item: item[1], reverse=False)}
+#    relative_drifts = get_relative_drifts(agent_total_costs_dict, agents_cost_avg)
+#
+#    for agent_above_tuple in agents_above.items():
+#        agent_ix = agent_above_tuple[0]
+#        relative_drift = relative_drifts[agent_ix]
+#        num_residual_subpaths = c*relative_drift
+#
+#        assigned_subpaths = [(ix,reduced_graph.nodes[ix]) for ix in reduced_graph.nodes if reduced_graph.nodes[ix]['agent_assigned']==agent_ix]
+#        assigned_cores = [atuple for atuple in assigned_subpaths if atuple[1]['core']==1]
+#        assigned_non_cores = [atuple for atuple in assigned_subpaths if atuple[1]['core']==0]
+#        core_tuple_1 = assigned_cores[0]
+#        if assigned_non_cores==[]:
+#            converged = True
+#        else:
+#            converged = False
+#        k = 0
+#        converged = False
+#        while not converged: 
+#            non_core_tuple = assigned_non_cores[k]
+#            for agent_below_tuple in enumerate(agents_below_sorted):
+#                agent_ix_2 = agent_below_tuple[0]
+#
+#                assigned_subpaths = [(ix,reduced_graph.nodes[ix]) for ix in reduced_graph.nodes if reduced_graph.nodes[ix]['agent_assigned']==agent_ix_2]
+#                assigned_cores = [atuple for atuple in assigned_subpaths if atuple[1]['core']==1]
+#                assigned_non_cores = [atuple for atuple in assigned_subpaths if atuple[1]['core']==0]
+#                core_tuple_2 = assigned_cores[0]
+#                row = non_core_tuple[0]
+#                col_1 = str(core_tuple_1[0])
+#                distance_1 = D[col_1].loc[row]
+#                col_2 = str(core_tuple_2[0])
+#                distance_2 = D[col_2].loc[row]
+#                if distance_2 < distance_1:
+#                    if has_capacity(agent_ix_2, non_core_tuple, size_max, curr_sizes):
+#                        non_core_node = non_core_tuple[0]
+#                        agent_assignments_dict[non_core_node] = agent_ix_2
+#            k += 1            
+#            if k >= num_residual_subpaths:
+#                converged = True
+#            if k >= len(assigned_non_cores):
+#                converged = True
+#    nx.set_node_attributes(reduced_graph, agent_assignments_dict, name='agent_assigned') 
+#    return reduced_graph
 
 def get_new_graph(V,E,m,a,b,a_v,b_v):
     ### graph G_new_graph
@@ -2084,7 +2095,13 @@ def get_initial_values_assignment(G, assignment, capacitated, reduced_graph):
     return size_max, task_sizes
 
 def get_initial_values_capacitated(G, assignment, capacitated, reduced_graph):
-    size_max, task_sizes = get_initial_values_assignment(G, assignment, capacitated, reduced_graph)
+    # estimate size max 
+    subgraph_weights = [reduced_graph.nodes[ix]['subgraph_weight'] for ix in range(len(reduced_graph.nodes))]
+    avg_num_subgraphs = float(len(subgraph_weights)/G.m)
+    avg_subgraph_weight = (float(sum(subgraph_weights))/len(subgraph_weights))
+    avg_virtual_arc_cost = float(G.a_v + G.b_v)/G.m
+    size_max = [avg_subgraph_weight + (avg_virtual_arc_cost*(avg_num_subgraphs-1))*1.5]*G.m
+    task_sizes = None
     return size_max, task_sizes
 
 def get_initial_values_min_cost_flow(G, assignment, capacitated, non_core_tuples):
