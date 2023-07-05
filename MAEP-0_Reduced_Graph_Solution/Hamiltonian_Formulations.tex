@@ -225,19 +225,30 @@ Stated in terms of our notation:
 \\
 &&& \text{s.t.} \, \, \sum_{j} x_{k,j} =1 \,\, \forall k
 \\
-&&& \text{s.t.} \, \, \sum_{k} c(v_k) x_{k,j} \le y_j \,\,  \forall j 
+&&&  \, \, \sum_{k} c(v_k) x_{k,j} \le y_j \,\,  \forall j \label{eq:assignment_cap}
+\\
+&&&  \, \,  x_{k,j} \in \{0,1\} \,\,  \forall k,j 
 \end{alignat}
 \end{subequations}
 \end{itemize}
 The assignment sub-problem is parameterized by the capacities $y_j$ which are controlled by the outer loop of the $\Call{CapacityRestriction}{}$ algorithm.  In this work, we explore 3 variations of this assignment problem. The first is solving \ref{eq:assignment_subprob} at each iteration, which is an integer program (IP).  The second is a simpler version, where the costs of the subpaths are assumed to be approximately equal, and the assignment problem reduces to a min cost flow (MCF) problem which can be solved using a linear program.  The third is an iterative procedure which attempts to solve the assignment problem by a clustering algorithm that runs in $O(m^2)$.\\
-\textbf{Min Cost Flow (MCF)}.If the costs of subpaths $c(v_k)$ are assumed to be approximately equal, then the capacities $y_j$ in \ref{eq:assignment_subprob} correspond to limiting the \textit{number of subpaths}, rather than the subpath cost.  Notice this assumption does not hold true in general because the output of $\Call{FindSubpaths}{}$ is non-deterministic. 
+\textbf{Min Cost Flow (MCF)}. \\
+If the costs of subpaths $c(v_k)$ are equal, then the capacities $y_j$ in problem \ref{eq:assignment_subprob} correspond to limiting the \textit{number of subpaths}, rather than the subpath cost. \\
+ We transform \ref{eq:assignment_subprob} into a min cost flow problem by the following steps:
+\begin{itemize}
+\item Scale constraint \ref{eq:assignment_cap} by $\frac{1}{c(v_k)}$, transforming capacities $y_j$ into $\bar{y}_j=\frac{y_j}{c(v_k)}$
+\item Assume that $\bar{y}_j=\frac{y_j}{c(v_k)}$ is integral.
+\end{itemize}
+Notice this assumption does not hold true in general because the output of $\Call{FindSubpaths}{}$ is non-deterministic. 
 \begin{subequations} \label{eq:min_cost_flow}
 \begin{alignat}{2}
 && \min_{x_{k,j}} & \sum_{k,j} c_{w.c.}(k,j) x_{k,j}
 \\
 &&& \text{s.t.} \, \, \sum_{j} x_{k,j} =1 \,\, \forall k
 \\
-&&& \text{s.t.} \, \, \sum_{k} x_{k,j} \le y_j \,\,  \forall j 
+&&& \text{s.t.} \, \, \sum_{k} x_{k,j} \le \bar{y}_j \,\,  \forall j 
+\\
+&&&  \, \,  x_{k,j} \in \{0,1\} \,\,  \forall k,j 
 \end{alignat}
 \end{subequations}
 \begin{remark}
