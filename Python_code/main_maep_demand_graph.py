@@ -305,8 +305,6 @@ def run_capacity_restriction_algorithm(G, redoversized=True, assignment=False, c
     num_non_core_nodes = len(list(non_core_tuples))
     avg_num_nodes = num_non_core_nodes/G.m
     size_min = np.round([0]*G.m)
-    import pdb
-    pdb.set_trace()
     size_max, task_sizes = get_initial_values(G, assignment, capacitated, non_core_tuples, core_tuples, D, reduced_graph)
     if capacitated:
         reduced_graph = get_initial_clusters(non_core_tuples, core_tuples, D, reduced_graph)
@@ -399,7 +397,7 @@ def run_capacity_restriction_algorithm(G, redoversized=True, assignment=False, c
         else:
             # rebalance
             if capacitated:
-                size_min, size_max = rebalance(solutions_dict, size_min, size_max, agent_ix_max_cost, agent_ix_min_cost, reduced_graph, c, r, True)
+                size_min, size_max = rebalance_capacitated(solutions_dict, size_min, size_max, agent_ix_max_cost, agent_ix_min_cost, reduced_graph, c, r)
             else:
                 size_min, size_max = rebalance(solutions_dict, size_min, size_max, agent_ix_max_cost, agent_ix_min_cost, reduced_graph, c, r, assignment)
         if redoversized:
@@ -547,7 +545,7 @@ def run_capacity_restriction_algorithm_dwave(G, redoversized=True, assignment=Fa
         else:
             # rebalance
             if capacitated:
-                size_min, size_max = rebalance(solutions_dict, size_min, size_max, agent_ix_max_cost, agent_ix_min_cost, reduced_graph, c, r, True)
+                size_min, size_max = rebalance_capacitated(solutions_dict, size_min, size_max, agent_ix_max_cost, agent_ix_min_cost, reduced_graph, c, r)
             else:
                 size_min, size_max = rebalance(solutions_dict, size_min, size_max, agent_ix_max_cost, agent_ix_min_cost, reduced_graph, c, r, assignment)
         if redoversized:
