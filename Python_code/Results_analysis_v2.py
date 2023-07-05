@@ -43,7 +43,7 @@ import cloudpickle
 # from qiskit import Aer, execute
 # from qiskit.circuit import Parameter
 # from QAOA_MAEP_0_demand_graph import *
-# from results_analysis_demand_graph import *
+from results_analysis_demand_graph import *
 
 
 # In[1]:
@@ -58,14 +58,6 @@ def get_graph(G_str):
       graph=cloudpickle.load(file)
     return graph
   
-def get_solutions_dict(G_str, capacity_restriction, multi_max_cut, worst_case, assignment, redoversized):
-    graph=get_graph(G_str)
-    directory = 'demand_graph_'+G_str+'/'
-    with open(directory+'solutions_dict_capacity_restriction='+str(capacity_restriction)+'_multi_max_cut='+str(multi_max_cut)+'_worst_case='+str(worst_case)+'_assignment='+str(assignment)+'_redoversized='+str(redoversized)+'.pickle', 'rb') as file_:
-      solutions_dict = cloudpickle.load(file_)                                                           
-    return solutions_dict                                                                                
-
-
 
 def plot_agent_tts(solutions_dict):
     import numpy as np
@@ -230,14 +222,27 @@ def get_objective_value(solutions_dict):
       return  max([item[1]['route_cost'] + item[1]['agent_arcs_cost'] for item in solutions_dict.items() if item[0] not in ('elapsed_time', 'elapsed_preproc_time')])
 
 
-def get_results(graph_str, capacity_restriction=False, assignment=False, redoversized=True):
+def get_results(graph_str, sample, capacity_restriction=False, assignment=False, redoversized=True):
   multi_max_cut = False
   worst_case = False
-  solutions_dict = get_solutions_dict(graph_str, capacity_restriction=capacity_restriction, multi_max_cut=multi_max_cut, worst_case=worst_case, assignment=assignment, redoversized=redoversized)
+  solutions_dict = get_solutions_dict(graph_str, capacity_restriction=capacity_restriction, multi_max_cut=multi_max_cut, worst_case=worst_case, assignment=assignment, redoversized=redoversized, sample=sample)
   # plot_agent_total_path_cost(solutions_dict)
   print('objective is ', get_objective_value(solutions_dict))
   print('elapsed time was ', solutions_dict['elapsed_time'])
-  return solutions_dict
+  objective = get_objective_value(solutions_dict)
+  elapsed_time = solutions_dict['elapsed_time']
+  return  objective, elapsed_time
+
+def get_avg_results(graph_str, capacity_restriction=False, assignment=False, redoversized=True):
+  running_sum_objective = 0
+  running_sum_time = 0
+  for i in range(10):
+    objective, elapsed_time = get_results(graph_str, i, capacity_restriction=capacity_restriction, assignment=assignment, redoversized=redoversized)
+    running_sum_objective +=objective
+    running_sum_time +=elapsed_time
+  avg_objective = float(running_sum_objective)/10
+  avg_time = float(running_sum_time)/10
+  return avg_objective, avg_time
 
 # In[ ]:
 graphs=['30_60_5', '100_2000_20', '200_2000_50']
@@ -249,27 +254,27 @@ for graph in graphs:
       graph_str = graph+'_'+a_b+'_'+a_v_b_v
       print('graph is '+ graph_str)
       # Reduced Graph
-      capacity_restriction=False
-      assignment=False
-      redoversized=False
-      print('Reduced Graph: ')
-      solutions_dict = get_results(graph_str, capacity_restriction=False, assignment=False, redoversized=True)
-      # Capacity Restriction
       capacity_restriction=True
       assignment=False
       redoversized=True
-      print('Capacity_Restriction - MCF:')
-      solutions_dict = get_results(graph_str, capacity_restriction, assignment, redoversized)
-
-      # Capacity Restriction Assignment
-      capacity_restriction=True
-      assignment=True
-      redoversized=True
-      print('Capacity_Restriction - Assignment:')
-      try:
-        solutions_dict = get_results(graph_str, capacity_restriction, assignment, redoversized)
-      except:
-        print('no solutions_dict available ')
-
+      avg_objective, avg_time = get_avg_results(graph_str, capacity_restriction=capacity_restriction, assignment=False, redoversized=redoversized)
+      print(avg_objective, avg_time)
+      ## Capacity Restriction
+      #capacity_restriction=True
+      #assignment=False
+      #redoversized=True
+      #print('Capacity_Restriction - MCF:')
+      #solutions_dict = get_results(graph_str, capacity_restriction, assignment, redoversized)
+  
+      ## Capacity Restriction Assignment
+      #capacity_restriction=True
+      #assignment=True
+      #redoversized=True
+      #print('Capacity_Restriction - Assignment:')
+      #try:
+      #  solutions_dict = get_results(graph_str, capacity_restriction, assignment, redoversized)
+      #except:
+      #  print('no solutions_dict available ')
+  
       print('\n')
 
