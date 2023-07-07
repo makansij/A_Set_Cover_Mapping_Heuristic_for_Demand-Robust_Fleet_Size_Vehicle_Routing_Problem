@@ -740,7 +740,7 @@ if __name__ == "__main__":
         except:
             pass
         if capacity_restriction==True:
-          params= [int(x) for x in graph.split('_')]
+          params = [int(x) for x in graph.split('_')]
           if len(params)==7:
             V,E,m,a,b,a_v,b_v = params
             if pickled:
@@ -751,7 +751,7 @@ if __name__ == "__main__":
                 with open('G_'+str(graph)+'_'+str(sample)+'.pickle', 'rb') as file_:
                   G=cloudpickle.load(file_)
                 solutions_dict = run_capacity_restriction_algorithm(G, redoversized=redoversized, assignment=assignment, capacitated=capacitated, uniform_subpaths=uniform_subpaths)
-                with open(directory+'solutions_dict_capacity_restriction='+str(capacity_restriction)+'_multi_max_cut='+str(multi_max_cut)+'_worst_case='+str(worst_case)+'_assignment='+str(assignment)+'_redoversized='+str(redoversized)+'_sample='+str(sample)+'.pickle', 'wb') as file_:
+                with open(directory+'solutions_dict_capacity_restriction='+str(capacity_restriction)+'_multi_max_cut='+str(multi_max_cut)+'_worst_case='+str(worst_case)+'_assignment='+str(assignment)+'_redoversized='+str(redoversized)+'_capacitated='+str(capacitated)+'_sample='+str(sample)+'.pickle', 'wb') as file_:
                   cloudpickle.dump(solutions_dict, file_)
 
           if len(params)==8:
@@ -763,7 +763,7 @@ if __name__ == "__main__":
               with open('G_'+str(graph)+'_'+str(sample)+'.pickle', 'rb') as file_:
                 G=cloudpickle.load(file_)
               solutions_dict = run_capacity_restriction_algorithm(G, redoversized=redoversized, assignment=assignment, capacitated=capacitated, uniform_subpaths=uniform_subpaths)
-              with open(directory+'solutions_dict_capacity_restriction='+str(capacity_restriction)+'_multi_max_cut='+str(multi_max_cut)+'_worst_case='+str(worst_case)+'_assignment='+str(assignment)+'_redoversized='+str(redoversized)+'_sample='+str(sample)+'.pickle', 'wb') as file_:
+              with open(directory+'solutions_dict_capacity_restriction='+str(capacity_restriction)+'_multi_max_cut='+str(multi_max_cut)+'_worst_case='+str(worst_case)+'_assignment='+str(assignment)+'_redoversized='+str(redoversized)+'_capacitated='+str(capacitated)+'_sample='+str(sample)+'.pickle', 'wb') as file_:
                 cloudpickle.dump(solutions_dict, file_)
 
             
@@ -826,10 +826,11 @@ if __name__ == "__main__":
               solutions_dict[agent_ix] = agent_solutions_dict
           solutions_dict['elapsed_time'] = time.time() - total_start
         print(solutions_dict)
-        network_name=str(graph)
-        directory = 'demand_graph_'+network_name+'/'
-        with open(directory+'solutions_dict_capacity_restriction='+str(capacity_restriction)+'_multi_max_cut='+str(multi_max_cut)+'_worst_case='+str(worst_case)+'_assignment='+str(assignment)+'_redoversized='+str(redoversized)+'.pickle', 'wb') as file_:
-          cloudpickle.dump(solutions_dict, file_)
+        # I don't think we need to save this solutions dict anymore, since we have one for each sample
+        #network_name=str(graph)
+        #directory = 'demand_graph_'+network_name+'/'
+        # with open(directory+'solutions_dict_capacity_restriction='+str(capacity_restriction)+'_multi_max_cut='+str(multi_max_cut)+'_worst_case='+str(worst_case)+'_assignment='+str(assignment)+'_redoversized='+str(redoversized)+'.pickle', 'wb') as file_:
+        #  cloudpickle.dump(solutions_dict, file_)
 
     else:
         for j in range(G.m):

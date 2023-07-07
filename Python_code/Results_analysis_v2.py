@@ -222,10 +222,10 @@ def get_objective_value(solutions_dict):
       return  max([item[1]['route_cost'] + item[1]['agent_arcs_cost'] for item in solutions_dict.items() if item[0] not in ('elapsed_time', 'elapsed_preproc_time')])
 
 
-def get_results(graph_str, sample, capacity_restriction=False, assignment=False, redoversized=True):
+def get_results(graph_str, sample, capacity_restriction=False, assignment=False, redoversized=True, capacitated=False):
   multi_max_cut = False
   worst_case = False
-  solutions_dict = get_solutions_dict(graph_str, capacity_restriction=capacity_restriction, multi_max_cut=multi_max_cut, worst_case=worst_case, assignment=assignment, redoversized=redoversized, sample=sample)
+  solutions_dict = get_solutions_dict(graph_str, capacity_restriction=capacity_restriction, multi_max_cut=multi_max_cut, worst_case=worst_case, assignment=assignment, redoversized=redoversized, capacitated=capacitated, sample=sample)
   # plot_agent_total_path_cost(solutions_dict)
   print('objective is ', get_objective_value(solutions_dict))
   print('elapsed time was ', solutions_dict['elapsed_time'])
@@ -233,11 +233,11 @@ def get_results(graph_str, sample, capacity_restriction=False, assignment=False,
   elapsed_time = solutions_dict['elapsed_time']
   return  objective, elapsed_time
 
-def get_avg_results(graph_str, capacity_restriction=False, assignment=False, redoversized=True):
+def get_avg_results(graph_str, capacity_restriction=False, assignment=False, redoversized=True, capacitated=False):
   running_sum_objective = 0
   running_sum_time = 0
   for i in range(10):
-    objective, elapsed_time = get_results(graph_str, i, capacity_restriction=capacity_restriction, assignment=assignment, redoversized=redoversized)
+    objective, elapsed_time = get_results(graph_str, i, capacity_restriction=capacity_restriction, assignment=assignment, redoversized=redoversized, capacitated=capacitated)
     running_sum_objective +=objective
     running_sum_time +=elapsed_time
   avg_objective = float(running_sum_objective)/10
@@ -257,7 +257,8 @@ for graph in graphs:
       capacity_restriction=True
       assignment=False
       redoversized=True
-      avg_objective, avg_time = get_avg_results(graph_str, capacity_restriction=capacity_restriction, assignment=False, redoversized=redoversized)
+      capacitated=True
+      avg_objective, avg_time = get_avg_results(graph_str, capacity_restriction=capacity_restriction, assignment=False, redoversized=redoversized, capacitated)
       print(avg_objective, avg_time)
       ## Capacity Restriction
       #capacity_restriction=True

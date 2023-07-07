@@ -262,14 +262,14 @@ def get_graph(G_str):
       graph=cloudpickle.load(file_)
     return graph
 
-def get_solutions_dict(G_str, capacity_restriction, multi_max_cut, worst_case, assignment, redoversized, sample=None):
+def get_solutions_dict(G_str, capacity_restriction, multi_max_cut, worst_case, assignment, redoversized, capacitated, sample=None):
     graph=get_graph(G_str)
     directory = 'demand_graph_'+G_str+'/'
     if sample==None:
-      with open(directory+'solutions_dict_capacity_restriction='+str(capacity_restriction)+'_multi_max_cut='+str(multi_max_cut)+'_worst_case='+str(worst_case)+'_assignment='+str(assignment)+'_redoversized='+str(redoversized)+'.pickle', 'rb') as file_:
+      with open(directory+'solutions_dict_capacity_restriction='+str(capacity_restriction)+'_multi_max_cut='+str(multi_max_cut)+'_worst_case='+str(worst_case)+'_assignment='+str(assignment)+'_redoversized='+str(redoversized)+'_capacitated='+str(capacitated)+'.pickle', 'rb') as file_:
         solutions_dict = cloudpickle.load(file_)
     else:
-      with open(directory+'solutions_dict_capacity_restriction='+str(capacity_restriction)+'_multi_max_cut='+str(multi_max_cut)+'_worst_case='+str(worst_case)+'_assignment='+str(assignment)+'_redoversized='+str(redoversized)+'_sample='+str(sample)+'.pickle', 'rb') as file_:
+      with open(directory+'solutions_dict_capacity_restriction='+str(capacity_restriction)+'_multi_max_cut='+str(multi_max_cut)+'_worst_case='+str(worst_case)+'_assignment='+str(assignment)+'_redoversized='+str(redoversized)+'_capacitated='+str(capacitated)+'_sample='+str(sample)+'.pickle', 'rb') as file_:
         solutions_dict = cloudpickle.load(file_)
     return solutions_dict
 
