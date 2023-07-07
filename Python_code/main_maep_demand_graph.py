@@ -764,7 +764,7 @@ if __name__ == "__main__":
                 G=cloudpickle.load(file_)
               solutions_dict = run_capacity_restriction_algorithm(G, redoversized=redoversized, assignment=assignment, capacitated=capacitated, uniform_subpaths=uniform_subpaths)
               with open(directory+'solutions_dict_capacity_restriction='+str(capacity_restriction)+'_multi_max_cut='+str(multi_max_cut)+'_worst_case='+str(worst_case)+'_assignment='+str(assignment)+'_redoversized='+str(redoversized)+'_sample='+str(sample)+'.pickle', 'wb') as file_:
-                  cloudpickle.dump(solutions_dict, file_)
+                cloudpickle.dump(solutions_dict, file_)
 
             
         elif multi_max_cut==True:

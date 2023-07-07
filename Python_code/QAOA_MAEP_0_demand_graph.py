@@ -1954,7 +1954,8 @@ def get_agent_ix_of_closest_core_with_available_capacity(size_max, non_core_tupl
           converged = True
         else:
             cores_tried.append(closest_core)
-        if sorted(cores_tried)==sorted(list(set(cores_tried).intersection([core_tuple[0] for core_tuple in core_tuples]))):
+        # if none of them have capacity, then assign to closest TODO: Change this so that it gets assigned to the one with highest size_max
+        if sorted(cores_tried)==sorted([core_tuple[0] for core_tuple in core_tuples]):
             cores_tried = []
             # assign to one that has capacity
             #for ix, core_tuple in enumerate(core_tuples):
@@ -1986,6 +1987,9 @@ def get_initial_clusters(non_core_tuples, core_tuples, D, reduced_graph):
 def solve_clustering(non_core_tuples, core_tuples, D, size_max, reduced_graph, solutions_dict, graph):
     curr_sizes = [core_tuple[1]['subgraph_weight'] for core_tuple in core_tuples]
     agent_assignments_dict = {}
+    if solutions_dict[1]['total_cost']==165 and size_max[1]==0:
+        import pdb
+        pdb.set_trace()
     for ix, core_node_tuple in enumerate(core_tuples):
         core_node = core_node_tuple[0]
         agent_assignments_dict[core_node] = ix
