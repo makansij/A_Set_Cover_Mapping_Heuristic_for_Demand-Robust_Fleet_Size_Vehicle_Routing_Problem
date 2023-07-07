@@ -1948,9 +1948,6 @@ def get_agent_ix_of_closest_core_with_available_capacity(size_max, non_core_tupl
         # 5th time through it barfs
         closest_core_ix, closest_core = get_closest_core(core_tuples, non_core_tuple, D, cores_tried)
         if has_capacity(closest_core_ix, non_core_tuple, size_max, curr_sizes):
-          if closest_core_ix==1 and size_max[1]<10:
-            import pdb
-            pdb.set_trace()
           converged = True
         else:
             cores_tried.append(closest_core)
@@ -1987,9 +1984,6 @@ def get_initial_clusters(non_core_tuples, core_tuples, D, reduced_graph):
 def solve_clustering(non_core_tuples, core_tuples, D, size_max, reduced_graph, solutions_dict, graph):
     curr_sizes = [core_tuple[1]['subgraph_weight'] for core_tuple in core_tuples]
     agent_assignments_dict = {}
-    if solutions_dict[1]['total_cost']==165 and size_max[1]==0:
-        import pdb
-        pdb.set_trace()
     for ix, core_node_tuple in enumerate(core_tuples):
         core_node = core_node_tuple[0]
         agent_assignments_dict[core_node] = ix
@@ -1997,7 +1991,8 @@ def solve_clustering(non_core_tuples, core_tuples, D, size_max, reduced_graph, s
         closest_core_ix, closest_core = get_agent_ix_of_closest_core_with_available_capacity(size_max, non_core_tuple, D, core_tuples, curr_sizes, graph)
         non_core_node = non_core_tuple[0]
         agent_assignments_dict[non_core_node] = closest_core_ix
-        curr_sizes[closest_core_ix] += ((graph.a_v + graph.b_v)/2.0) + non_core_tuple[1]['subgraph_weight']
+        curr_sizes[closest_core_ix] += non_core_tuple[1]['subgraph_weight']
+        # curr_sizes[closest_core_ix] += ((graph.a_v + graph.b_v)/10.0) + non_core_tuple[1]['subgraph_weight']
         
     nx.set_node_attributes(reduced_graph, agent_assignments_dict, name='agent_assigned')
     return reduced_graph
