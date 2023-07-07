@@ -2,7 +2,7 @@
 \section{Introduction}
 The tail assignment problem (TAP) remains one of the most challenging problems in the aviation industry \cite{Grnkvist2005TheTA}. The problem is assigning a set of flights to aircraft, under practical constraints such as aircraft-route pairing, crew downtime, etc., while minimizing the cost.  
 Existing approaches to solving TAP have primarily focused on framing the problem as a feasibility problem, and solve the problem using constraint programming \cite{cdi_springer_journals_10_1007_s10479_008_0379_1}. The approach presented here makes 2 contributions: First, it poses the problem as a Min-Max problem, by minimizing the maximum cost incurred by any single aircraft and crew combination (which we refer to as an "agent"), which we believe to be more practical.  The closest example to a min-max formulation of a relevant problem can be found in \cite{jnger2003rotationpf}, where the objective is to minimize the maximum delay.. To our knowledge, no algorithm for solving the TAP when framed as a min-max problem, has ever been presented.\\
-Another methodological contribution of this work is that we map the TAP onto other canonical vehicle routing sub-problems in the literature that typically take place in a planar graph. By forming what we call the "Reduced Graph", we are able to map TAP to other canonical problems such as traveling salesman problem (TSP), Multi-Depot Vehicle Routing (MDVRP), and Capacitated Vehicle Routing (CVRP).    This allows us to take advantage of specialized solvers for these canonical problems, rather than solving using generic MIP or IP approaches.  Based on our survey of the literature, the only canonical problem that has been mapped under TAP is the exact cover problem \cite{Vikstal.Gronkvist.ea:20}. \\
+Another methodological contribution of this work is that we map the TAP onto other canonical vehicle routing sub-problems in the literature that typically take place in a planar graph. By forming what we call the "Reduced Graph", we are able to map TAP to other canonical problems such as traveling salesman problem (TSP), Multi-Depot Vehicle Routing (MDVRP), and Capacitated Vehicle Routing (CVRP).   This allows us to take advantage of specialized solvers for these canonical problems, rather than solving using generic MIP or IP approaches.  Based on our survey of the literature, the only canonical problem that has been mapped under TAP is the exact cover problem \cite{Vikstal.Gronkvist.ea:20}. \\
 We offer 2 heuristics to solve the Min-Max TAP: An initial heuristic that runs in worst-case $O(|E'|\log(|E'|)+m(|E'|+ 2^{|E'|})$, and another that involves an outer loop that balances the burden on each aircraft, and an inner loop that solves one of the aforementioned canonical vehicle routing problems.  We then present 3 different ways of embedding state-of-the-art algorithms for solving these canonical vehicle routing problems inside TAP, parameterized by "capacities" which are tuned by the outer loop.  First we provide a Problem Formulation, and then for each algorihm, we offer some intuition and some analysis, before comparing them, and finally show computational results, and conclude.
 %\begin{itemize}
 %    \item Framing TAP as other canonical problems, such as exact cover \cite{Vikstal.Gronkvist.ea:20}, but pose the problem as a feasibility problem, rather than an optimization problem. 
@@ -188,7 +188,7 @@ The routing of agents in the inner loop may still be run in parallel, similar to
 \State $y_j^t \gets \, (N-m)$ \Comment $\sum y_j^t \ge N-m$ req'd for feasibility of assignment problem
 \State Construct reduced graph $G_{\text{red}}$, using subpaths $v_k$ found.
 \While {$t < T$ and $\frac{c(P)_{min} - c(P)_{max}}{c(P)_{max}} \ge r$}
-    \State $(V_{1,\text{red}},...,V_{j,\text{red}},...V_{m,\text{red}}) \gets$  \Call{SolveAssignment}{$v_1,...v_k,...v_N$} 
+    \State $(V_{1,\text{red}},...,V_{j,\text{red}},...V_{m,\text{red}}) \gets$  \Call{SolveAssignment}{$(v_1,...v_k,...v_N), (y^t_1,...,y^t_j,...y^t_m)$} 
     \For {$j \in 1....m$}
         \State $P_j \gets$ \Call{openTSP}{$V_{j,\text{red}}, G$}
     \EndFor
@@ -198,6 +198,13 @@ The routing of agents in the inner loop may still be run in parallel, similar to
 \end{algorithmic}
 \end{algorithm}
 \clearpage
+This algorithm runs in worst-case $O(|E'| + |E'| \log (|E'|) + T * \left[ |E'|^2 * (|E'|-m)*m*\log(|E'|*b_v)\right] + m*|E'|^2*\log |E'|)$.
+\begin{itemize}
+\item \Call{FindSubpaths}{} is  $O(|E'|)$
+\item \Call{IdentifyCores}{} is  $O(|E'|*\log |E'|)$
+\item \Call{SolveAssignment}{} using MCF  $O(|E'|^2 * (|E'|-m)*m*\log(|E'|*b_v)$
+\item \Call{OpenTSP}{} using Guided local Search is  $O(|E'|^2*\log |E'|)$
+\end{itemize}
 We now describe each of the sub-routines.
 \subsubsection{IdentifyCores}
 \begin{itemize}
