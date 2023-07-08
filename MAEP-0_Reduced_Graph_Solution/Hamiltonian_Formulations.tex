@@ -11,18 +11,22 @@ We offer 2 heuristics to solve the Min-Max TAP: An initial heuristic that runs i
 %    \item Others use XXXX but not YYYY: \cite{martins2020applying}.
 %\end{itemize}
 \section{Literature Review}
-The TAP may be decomposed into 2 stages:  Fleet assignment, and aircraft routing, each of which are optimization problems which can be solved separately, or in a coupled approach, and further maintenance constraints may be added \cite{gabteni2006hybrid}. In this work we specifically solve "basic TAP" which solves fleet assignment and aircraft routing, but does not solve maintenance.\\
-There are three mathematical formulations in existing work on this problem:
+The problem stated in its most general form, with both fleet assignment, aircraft routing, and maintenance constraints is NP-Hard \cite{GU199459}.  As such, reducing its complexity has led innovative approaches to either decomposing into sub-problems, or pre-processing.
+The TAP may be decomposed into 2 stages:  Fleet assignment, and aircraft routing, each of which are optimization problems which can be solved separately, or in a coupled approach.   Fleet assignment problem (FAP) involves assigning particular aircraft types (or "fleets") to specific flight segments, and aircraft routing problem (ARP) determines the order in which the aircrafts service their respective routes.  Further maintenance constraints may also be added, and may appear in FAP, ARP, or solved as a separate optimization problem \cite{gabteni2006hybrid}. In this work we specifically solve the aircraft routing problem.\\
+There are three mathematical formulations in existing work on ARP:
+\begin{enumerate}
+\item \textbf{Set Partitioning}: in which the demand graph is divided amongst aircraft while ensuring that all arcs in the demand graph are accounted for.
+\item \textbf{Flow Models}, in which a cost objective is minimized under typical network flow constraints such as conservation, demand/supply, etc., \cite{gabteni2009combining}.
+\item \textbf{Connection-based Network Models}, also called "time-space networks" which represents the problem as a series of incoming/outgoing arcs at each airport, and also an internal arc at each airport to ensure sufficient downtime between consecutive flights (called a "ground arc").
+\end{enumerate}
+The pre-processing techniques that are considered common practice mostly occur locally in the demand graph \cite{hane1995fleet}:
 \begin{itemize}
-\item Set Partitioning, in which the demand graph is divided amongst aircraft while ensuring that all arcs in the demand graph are accounted for.
-\item Flow models, in which a cost objective is minimized under typical network flow constraints such as conservation, demand/supply, etc., \cite{gabteni2009combining}.
-\item Connection-based network models
+\item Node aggregation:  Combines consecutive arrivals and subsequent consecutive departures into a single node such that teach arrival at the aggregated node can still be feasibly connected to any departure at this node.
+\item Island removal:  Removes ground arcs which have zero flows and have no effect on the optimization problem.
+\item Eliminating missed connections: If two consecutively-flown flights would result in a missed connection, then both are removed as options to be flown by the same aircraft.
 \end{itemize}
-Many references on pre-processing, and subsequently solving using vehicle routing, involve a procedure called "node and arc aggregation", which removes ground arcs, and replaces them with "through flights".  A notable example of this is Clarke et. al. \cite{clarke1997aircraft}, in which:
-\begin{itemize}
-\item combines arcs into nodes, using line graph idea
-\item Reduces to Assymmetric TSP
-\end{itemize}
+The above techniques are applied locally on at most 2 airports at a time.  Rather than local pre-processing approaches, this paper proposes a global pre-processing technique, which combines routes over more than just 2 airports, which significantly reduces the size of the aircraft routing problem, and solving instead using vehicle routing problems with additional constraints.  in which the demand graph is pre-processed to form subpaths, before assigning subpaths to aircraft. Notable attempts to map to vehicle routing problems involve the three pre-processing techniques above, e.g. Clarke et. al. \cite{clarke1997aircraft} in which they solve a maximization problem mapped to an assymmetric TSP problem.\\
+More formally, our reduced graph approach can be considered a simplified version of graph or edge contraction in graph theory \cite{west2001introduction}.
 \section{Problem Formulation}
 \subsection{MAEP-0}
 Notation and Terminology:
