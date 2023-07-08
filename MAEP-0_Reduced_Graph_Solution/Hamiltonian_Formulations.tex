@@ -11,6 +11,18 @@ We offer 2 heuristics to solve the Min-Max TAP: An initial heuristic that runs i
 %    \item Others use XXXX but not YYYY: \cite{martins2020applying}.
 %\end{itemize}
 \section{Literature Review}
+The TAP may be decomposed into 2 stages:  Fleet assignment, and aircraft routing, each of which are optimization problems which can be solved separately, or in a coupled approach, and further maintenance constraints may be added \cite{gabteni2006hybrid}. In this work we specifically solve "basic TAP" which solves fleet assignment and aircraft routing, but does not solve maintenance.\\
+There are three mathematical formulations in existing work on this problem:
+\begin{itemize}
+\item Set Partitioning, in which the demand graph is divided amongst aircraft while ensuring that all arcs in the demand graph are accounted for.
+\item Flow models, in which a cost objective is minimized under typical network flow constraints such as conservation, demand/supply, etc., \cite{gabteni2009combining}.
+\item Connection-based network models
+\end{itemize}
+Many references on pre-processing, and subsequently solving using vehicle routing, involve a procedure called "node and arc aggregation", which removes ground arcs, and replaces them with "through flights".  A notable example of this is Clarke et. al. \cite{clarke1997aircraft}, in which:
+\begin{itemize}
+\item
+\item
+\end{itemize}
 \section{Problem Formulation}
 \subsection{MAEP-0}
 Notation and Terminology:
