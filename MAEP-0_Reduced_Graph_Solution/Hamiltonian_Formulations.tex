@@ -25,7 +25,16 @@ The pre-processing techniques that are considered common practice mostly occur l
 \item Island removal:  Removes ground arcs which have zero flows and have no effect on the optimization problem.
 \item Eliminating missed connections: If two consecutively-flown flights would result in a missed connection, then both are removed as options to be flown by the same aircraft.
 \end{itemize}
-The above techniques are applied locally on at most 2 airports at a time.  Rather than local pre-processing approaches, this paper proposes a global pre-processing technique, which combines routes over more than just 2 airports, which significantly reduces the size of the aircraft routing problem, and solving instead using vehicle routing problems with additional constraints.  in which the demand graph is pre-processed to form subpaths, before assigning subpaths to aircraft. Notable attempts to map to vehicle routing problems involve the three pre-processing techniques above, e.g. Clarke et. al. \cite{clarke1997aircraft} in which they solve a maximization problem mapped to an assymmetric TSP problem.\\
+The above techniques are applied locally on at most 2 airports at a time.  Rather than local pre-processing approaches, this paper proposes a global pre-processing technique, which combines routes over more than just 2 airports, which significantly reduces the size of the aircraft routing problem, and solving instead using vehicle routing problems (VRP) with additional constraints.  in which the demand graph is pre-processed to form subpaths, before assigning subpaths to aircraft. Notable attempts to map to vehicle routing problems involve the three pre-processing techniques above, e.g. Clarke et. al. \cite{clarke1997aircraft} in which they solve a maximization problem mapped to an assymmetric TSP problem.\\
+There are three distinguishing features of our problem:
+\begin{enumerate}
+\item \textbf{Min-Max}:  Our approach solves a Min-Max problem. 
+\item \textbf{Pre-processing (Reduced Graph)}: We pre-process the graph to solve a reduced problem size.
+\item \textbf{VRP}: We use an algorithmic approach that takes advantage of state-of-the-art techniques for VRPs. 
+\end{enumerate}
+The above characteristics make our approach ideal for re-solving during service disruptions such as weather, or emergency maintenance.  Because of the speed at which we can solve even large-scale problems, our approach is much faster than re-solving the same problem using integer programs. Most current aircraft routing solution approaches involve solving IPs which are suitable for static optimization problems, but under disruptions, re-computing a solution which takes on the order of several hours is impractical.\\
+Furthermore, because disruptions can be localized and may affect aircraft and airports disproportionally, many heuristics used to recover from such calamities can result in an imbalance in the workload amongst aircraft.  For example, if an aircraft $k$ needs to undergo emergency maintenance at airport $A$, a natural heuristic is to assign the remaining route of aircraft A, to aircraft $j$ which is currently idle at airport $A$.  However, if aircraft $j$ just completed its route for the day, then covering the remainder of the route of aircraft $k$ is likely to approach either limits imposed by the FAA, or limits on crew availability, etc.  The authors of this paper have yet to see a balanced recovery be incorporated into the objective of real-time recovery from disruptions in aircraft routing.\\
+   the general consensus in the literature is that minimizing the m
 More formally, our reduced graph approach can be considered a simplified version of graph or edge contraction in graph theory \cite{west2001introduction}.
 \section{Problem Formulation}
 \subsection{MAEP-0}
@@ -221,6 +230,16 @@ This algorithm runs in worst-case $O(|E'| + |E'| \log (|E'|) + T * \left[ |E'|^2
 \item \Call{SolveAssignment}{} using MCF  $O(|E'|^2 * (|E'|-m)*m*\log(|E'|*b_v)$
 \item \Call{OpenTSP}{} using Guided local Search is  $O(|E'|^2*\log |E'|)$
 \end{itemize}
+\begin{remark}
+The above analysis was very conservative, and considers the worst case when the number of subpaths is $|E'|$.  However, if something is known about the number of subpaths $N$, the analysis above could be less conservative.
+\begin{itemize}
+\item \Call{FindSubpaths}{} is  $O(N)$
+\item \Call{IdentifyCores}{} is  $O(N*\log N)$
+\item \Call{SolveAssignment}{} using MCF  $O(N^2 * (N-m)*m*\log(N*b_v)$
+\item \Call{OpenTSP}{} using Guided local Search is  $O(N^2*\log E)$
+\end{itemize}
+
+\end{remark}
 We now describe each of the sub-routines.
 \subsubsection{IdentifyCores}
 \begin{itemize}
