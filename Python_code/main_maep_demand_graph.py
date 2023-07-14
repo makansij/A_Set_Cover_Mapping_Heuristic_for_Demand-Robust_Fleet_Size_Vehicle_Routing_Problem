@@ -742,8 +742,6 @@ if __name__ == "__main__":
             import DWaveSolvers
         except:
             pass
-        import pdb
-        pdb.set_trace()
         if brute_force==True:
           params = [int(x) for x in graph.split('_')]
           file_name = directory+'true_min_'+str(graph)+'.pickle' 

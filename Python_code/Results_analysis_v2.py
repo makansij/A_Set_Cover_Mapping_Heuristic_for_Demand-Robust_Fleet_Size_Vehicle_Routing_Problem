@@ -258,7 +258,7 @@ for graph in graphs:
       assignment=False
       redoversized=True
       capacitated=False
-      avg_objective, avg_time = get_avg_results(graph_str, capacity_restriction=capacity_restriction, assignment=False, redoversized=redoversized, capacitated=capacitated)
+      avg_objective, avg_time = get_avg_results(graph_str, capacity_restriction=capacity_restriction, assignment=assignment, redoversized=redoversized, capacitated=capacitated)
       print(avg_objective, avg_time)
       ## Capacity Restriction
       #capacity_restriction=True
