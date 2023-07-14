@@ -725,7 +725,7 @@ if __name__ == "__main__":
       assigned_arcs = assign_arcs(G)
 
     # network_name=str(len(G.nodes))+'_'+str(len(G.edges))+'_'+str(G.m)
-    network_name=str(graph)
+    network_name = str(graph)
     directory = 'demand_graph_'+network_name+'/'
     ##### Create directory if doesn't exist
     if not os.path.isdir(directory):
@@ -743,7 +743,20 @@ if __name__ == "__main__":
         except:
             pass
         if brute_force==True:
-          solutions_dict_brute_force = run_brute_force(G)
+          file_name = directory+'true_min_'+str(graph)+'.pickle' 
+          if os.path.exists(file_name):
+            with open(file_name, 'rb') as file_:
+              true_min = cloudpickle.load(file_)
+          else:
+            with open('G_'+str(graph)+'.pickle', 'rb') as file_:
+              G = cloudpickle.load(file_)
+            partition_objective_values, partition_paths = run_brute_force(G)
+            true_min = min(partition_objective_values)
+            min_index = partition_objective_values.index(min_val)
+            with open(file_name, 'wb') as file_:
+              cloudpickle.dump(true_min, file_)
+          solutions_dict = true_min
+       
         if capacity_restriction==True:
           params = [int(x) for x in graph.split('_')]
           if len(params)==7:

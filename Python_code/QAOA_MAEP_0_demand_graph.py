@@ -2323,6 +2323,67 @@ def sorted_k_partitions(seq, k):
 
     return result
 
+def get_agent_path(arc_list, G):
+    agent_path = [arc_list[0]]
+    prev_arc = arc_list[0]
+    path_cost = G.weights_dict[prev_arc]
+    arc_list = arc_list[1:]
+    arc_list_mutable = copy.deepcopy(arc_list)
+    ix = 0
+    while arc_list_mutable!=[]:
+        arc = arc_list[ix]
+        # if arc is not in arc_list_mutable then must have been an intermediate arc that was already removed
+        if arc not in arc_list_mutable:
+            continue
+        if ix != 0:
+            prev_ix = len(agent_path) - 1
+            prev_arc = agent_path[prev_ix]
+        if prev_arc[1] != arc[0]:
+            # if the intermediate arc between these consecutive arcs, is a demand arc then take it and remove from arc_list_mutable
+            intermediate_arc = (prev_arc[1], arc[0])
+            if intermediate_arc in arc_list_mutable:
+                arc_list_mutable.remove(intermediate_arc)
+                path_cost = path_cost + G.weights_dict[intermediate_arc] + G.weights_dict[arc]
+            else:
+                path_cost = path_cost + G.virtual_weights_dict[intermediate_arc] + G.weights_dict[arc]
+            agent_path.extend([intermediate_arc, arc])
+        else:
+            path_cost += G.weights_dict[arc]
+            agent_path.append(arc)
+        arc_list_mutable.remove(arc)
+        ix += 1
+            
+    return agent_path, path_cost
+
+def get_agent_objective_value(agent_partition, G):
+    # try all orderings
+    min_path_cost = np.inf
+    all_orderings = list(itertools.permutations(agent_partition))
+    for arc_list in all_orderings:
+        arc_list=list(arc_list)
+        agent_path, path_cost = get_agent_path(arc_list, G)
+        if path_cost < min_path_cost:
+            min_path = agent_path
+            min_path_cost = path_cost 
+    return min_path, min_path_cost
+    
+def run_brute_force(G):
+    m = G.m
+    partitions = list(sorted_k_partitions(list(G.edges), m))
+    partition_objective_values = []
+    partition_paths = []
+    for p in partitions:
+        max_agent_cost = 0
+        for agent_ix in range(m):
+            agent_partition = list(p[agent_ix])
+            agent_min_path, agent_min_path_cost = get_agent_objective_value(agent_partition, G)
+            if agent_min_path_cost > max_agent_cost:
+                max_agent_cost = agent_min_path_cost
+                max_agent_path = agent_min_path
+        partition_objective_values.append(max_agent_cost)
+        partition_paths.append(max_agent_path)
+    return partition_objective_values, partition_paths
+
 if __name__ == "__main__":
     # stuff only to run when not called via 'import' here
     ##'python3 QAOA_MAEP_0_demand_graph.py  --graph 3_4_1 --arc_indices 0 2 9  --warm_start --penalty 10 --p 1'
