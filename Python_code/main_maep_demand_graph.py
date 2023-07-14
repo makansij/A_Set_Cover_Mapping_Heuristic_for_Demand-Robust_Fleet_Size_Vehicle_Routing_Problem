@@ -676,6 +676,7 @@ if __name__ == "__main__":
     parser.add_argument('--capacitated', default=False, action=argparse.BooleanOptionalAction)
     parser.add_argument('--pickled', default=False, action=argparse.BooleanOptionalAction)
     parser.add_argument('--uniform_subpaths', default=False, action=argparse.BooleanOptionalAction)
+    parser.add_argument('--brute_force', default=False, action=argparse.BooleanOptionalAction)
    
     args = parser.parse_args()
     warm_start = args.warm_start
@@ -697,8 +698,10 @@ if __name__ == "__main__":
     capacitated = args.capacitated
     pickled = args.pickled
     uniform_subpaths = args.uniform_subpaths
+    brute_force = args.brute_force
 
     assert(not all([warm_start, relaxed]))
+    assert(not all([brute_force, capacity_restriction]))
 
     
     # create graph 
@@ -739,6 +742,8 @@ if __name__ == "__main__":
             import DWaveSolvers
         except:
             pass
+        if brute_force==True:
+          solutions_dict_brute_force = run_brute_force(G)
         if capacity_restriction==True:
           params = [int(x) for x in graph.split('_')]
           if len(params)==7:
