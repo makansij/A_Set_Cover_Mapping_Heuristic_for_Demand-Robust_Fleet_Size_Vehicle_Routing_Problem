@@ -2064,24 +2064,38 @@ def get_new_graph(V,E,m,a,b,a_v,b_v):
     ### graph G_new_graph
     G_new_graph = nx.DiGraph()
 
-    def generate_edges(V,E):
-        edges = [(random.randint(0,V), random.randint(0,V)) for e in range(E)]
-        edges_cleaned = filter(lambda atuple: atuple[0]!=atuple[1], edges)
-        return edges_cleaned
+    if E > V*(V-1):
+        raise ValueError('Too many edges for that number of vertices')
+        
+    G_new_graph.complete_graph_arcs = list(itertools.permutations(list(range(V)), 2))
+    
+    def generate_edges(V, complete_graph_arcs, E):
+        edges = []
+        converged = False
 
-    G_new_graph.add_edges_from(generate_edges(V,E))
+        while not converged:
+            new_edge = complete_graph_arcs[random.randint(0,len(complete_graph_arcs)-1)]
+            if new_edge[0]==new_edge[1] or new_edge in edges:
+                continue
+            else:
+                edges.append(new_edge)
+            if len(edges) >= E:
+                converged = True
+        return edges
+    
+    demand_arcs = generate_edges(V, G_new_graph.complete_graph_arcs, E)
+    G_new_graph.add_edges_from(demand_arcs)
     G_new_graph.edge_list = list(G_new_graph.edges)
 
-    G_new_graph.complete_graph_arcs = list(itertools.permutations(list(G_new_graph.nodes), 2)) 
     G_new_graph.weights = [random.randint(a_v,b_v) for p in range(len(G_new_graph.complete_graph_arcs))]
     G_new_graph.weights_dict = dict(zip(G_new_graph.complete_graph_arcs, G_new_graph.weights))
-    # overwrite the weight with random value between a and b for all demand arcs
+    # overwrite the weight with random value between 1 and 5 for all demand arcs
     for item in G_new_graph.weights_dict.items():
         if item[0] in G_new_graph.edge_list:
             G_new_graph.weights_dict[item[0]] = random.randint(a,b) 
-    G_new_graph.m = m    
-    G_new_graph.a = a    
-    G_new_graph.b = b   
+    G_new_graph.m = m
+    G_new_graph.a = a
+    G_new_graph.b = b
     G_new_graph.a_v = a_v    
     G_new_graph.b_v = b_v    
     return G_new_graph
