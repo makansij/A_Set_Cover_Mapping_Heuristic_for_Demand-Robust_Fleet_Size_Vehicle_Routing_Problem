@@ -2254,35 +2254,6 @@ def get_reduced_graph_uniform_paths(G, subpath_size, num_subpaths):
     reduced_graph = add_weights(reduced_graph, G.weights_dict)
     return reduced_graph
 
-def run_brute_force(G):
-    start = time.time()
-    solutions_dict = {}
-    agents = list(range(G.m))
-    best_solutions_dict = {}
-    min_max_agent_cost = np.inf
-    elapsed_preproc_time = end_preproc_time - start_preproc_time
-    running_time = 0 
-    timeout = time.time()
-    max_time = 21600 # 21600 seconds is 6 hours 
-    partitions = get_partitions(G)
-    for partition in partitions:
-      for partition in partitions:
-        reduced_graph = add_agent_assignments_assignment_problem(reduced_graph, solver, x, G, agents, non_core_tuples, core_tuples)
-        elapsed_time_after_tsp = time.time() - start_time_after_tsp
-        running_time = running_time + elapsed_time_before_tsp + max_agent_tsp_time + elapsed_time_after_tsp
-        curr_time = time.time()
-        if (curr_time - timeout) > max_time:
-          print(' max_time was exceeded:  ', curr_time)
-          converged = True
-    total_time = elapsed_preproc_time + running_time
-    best_solutions_dict['elapsed_time'] = total_time
-    best_solutions_dict['elapsed_preproc_time'] = elapsed_preproc_time
-    agent_ix_max_cost, agent_max_cost, agent_ix_min_cost, agent_min_cost = get_agent_ix_max_agent_ix_min_indices(best_solutions_dict)
-    print('best solution found has objective value of ', agent_max_cost)
-    print('and elapsed time was  ', total_time)
-    print('This solution is for parameters ', ' assignment =', assignment, ' redoversized = ', redoversized, '  capacitated = ', capacitated)
-    return best_solutions_dict
-
 def sorted_k_partitions(seq, k):
     """Returns a list of all unique k-partitions of `seq`.
 

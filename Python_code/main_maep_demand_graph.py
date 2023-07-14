@@ -742,7 +742,10 @@ if __name__ == "__main__":
             import DWaveSolvers
         except:
             pass
+        import pdb
+        pdb.set_trace()
         if brute_force==True:
+          params = [int(x) for x in graph.split('_')]
           file_name = directory+'true_min_'+str(graph)+'.pickle' 
           if os.path.exists(file_name):
             with open(file_name, 'rb') as file_:
@@ -752,11 +755,11 @@ if __name__ == "__main__":
               G = cloudpickle.load(file_)
             partition_objective_values, partition_paths = run_brute_force(G)
             true_min = min(partition_objective_values)
-            min_index = partition_objective_values.index(min_val)
+            min_index = partition_objective_values.index(true_min)
             with open(file_name, 'wb') as file_:
               cloudpickle.dump(true_min, file_)
           solutions_dict = true_min
-       
+          exit() 
         if capacity_restriction==True:
           params = [int(x) for x in graph.split('_')]
           if len(params)==7:
