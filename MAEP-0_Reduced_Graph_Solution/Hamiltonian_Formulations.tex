@@ -35,7 +35,7 @@ Recovery from disruptions may be incorporated into the original aircraft routing
 Furthermore, because disruptions can be localized and may affect aircraft and airports disproportionally, many heuristics used to recover from such calamities can result in an imbalance in the workload amongst aircraft.  For example, if aircraft $k$ needs to undergo emergency maintenance at airport $A$, a natural heuristic is to assign the remaining route of aircraft $A$, to aircraft $j$ which is currently idle at airport $A$.  However, if aircraft $j$ just completed its route for the day, then covering the remainder of the route of aircraft $k$ is likely to approach either limits imposed by the FAA, or limits on crew availability, etc.  Although it is common to impose limitations on the maximum number of flights on any aircraft (e.g. \cite{4811397}), this upper bound is given as input and not considered as part of the optimization. The authors of this paper have yet to see a balanced recovery be incorporated into the objective of real-time recovery from disruptions in aircraft routing in the form of a min-max problem, as proposed in this work.\\
 Another methodological contribution of this work is that we map the TAP onto other canonical vehicle routing sub-problems in the literature.  By forming what we call the "Reduced Graph", we are able to map TAP to other canonical problems such as traveling salesman problem (TSP), Multi-Depot Vehicle Routing (MDVRP), and Capacitated Vehicle Routing (CVRP).   This allows us to take advantage of specialized solvers for these canonical problems, rather than solving using generic MIP or IP approaches.  Based on our survey of the literature, the only canonical problem that has been mapped under TAP is the exact cover problem \cite{Vikstal.Gronkvist.ea:20}. \\
 The approach presented here makes 3 contributions: First, it poses the problem as a Min-Max problem, by minimizing the maximum cost incurred by any single aircraft and crew combination (which we refer to as an "agent"), which is more practical.  The closest example to a min-max formulation of a relevant problem can be found in \cite{jnger2003rotationpf}, where the objective is to minimize the maximum delay.  However, they don't offer any suggestions for re-solving after disruptions - they only minimize maximum delay in the original problem.  To our knowledge, no algorithm for re-solving the TAP when framed as a min-max problem, has ever been presented.\\
-We offer 2 heuristics to solve the Min-Max TAP: An initial heuristic that runs in worst-case $O(|E'|\log(|E'|)+m(|E'|+ 2^{|E'|})$, and another that involves an outer loop that balances the burden on each aircraft, and an inner loop that solves one of the aforementioned canonical vehicle routing problems.  We then present 3 different ways of embedding state-of-the-art algorithms for solving these canonical vehicle routing problems inside TAP, parameterized by "capacities" which are tuned by the outer loop.  First we provide a Problem Formulation, and then for each algorihm, we offer some intuition and some analysis, before comparing them, and finally show computational results, and conclude.
+We offer 4 heuristics to solve the Min-Max TAP: An initial heuristic that runs in worst-case $O(|E'|\log(|E'|)+m(|E'|+ 2^{|E'|})$, and another that involves an outer loop that balances the burden on each aircraft, and an inner loop that solves one of the aforementioned canonical vehicle routing problems.  We then present 3 different ways of embedding state-of-the-art algorithms for solving these canonical vehicle routing problems inside ARP, parameterized by "capacities" which are tuned by the outer loop.  First we provide a Problem Formulation, and then for each algorihm, we offer some intuition and some analysis, before comparing them, show computational results, and conclude.
 \section{Problem Formulation}
 \subsection{MAEP-0}
 Notation and Terminology:
@@ -460,16 +460,16 @@ For subpaths $v_k, v_l, v_j$ as $b_v$ increases the following approaches 1:
 $$\mathbb{P}\left[ c_{w.c.}(k,l) \le c_{w.c.}(k,j) + c_{w.c.}(j,l) \right] $$
 \end{remark}
 This has been mentioned as a remark since the below analysis is incomplete.  However, simulation results show that for any fixed $a_v$, this inequality holds as $b_v \rightarrow \infty$.
-\begin{itemize}
-\item The probability distribution for the maximum of two i.i.d. uniformly-distributed random variables $c(k,l) \sim U[a_v,b_v], c(k,j) \sim U[a_v,b_v]$ 
-$$ f_{c_{w.c.}} (x) = \frac{2(x-a_v)}{(b_v-a_v)^2}$$ where $x \in [2 a_v,2 b_v]$.
-\item (to be completed).
-\end{itemize}
-\begin{remark}
-The above assumptions are conservative.  However, if something is known about the distribution of the costs of the subpaths $c(v_k)$, then if the following holds, then the worst case triangle inequality also holds:
-$$ c_{w.c.}(k,l) + c(v_k) \le c_{w.c.}(k,j) + c_{w.c.}(j,l) $$
-Because of assumption \ref{cost} then it might be practical that $c(v_k)$ is not very costly as compared to the virtual arcs \textbf{connecting} the subpaths.  An practical example of this is in aircraft/crew maximum duration constraints.  Crews and aircraft can only fly flight segments consecutively for a limited time before the crew and/or aircraft need downtime or maintenance, respectively.  A close example of this can be found in \cite{jnger2003rotationpf}, in which they seek balanced flight durations.
-\end{remark}
+%\begin{itemize}
+%\item The probability distribution for the maximum of two i.i.d. uniformly-distributed random variables $c(k,l) \sim U[a_v,b_v], c(k,j) \sim U[a_v,b_v]$ 
+%$$ f_{c_{w.c.}} (x) = \frac{2(x-a_v)}{(b_v-a_v)^2}$$ where $x \in [2 a_v,2 b_v]$.
+%\item (to be completed).
+%\end{itemize}
+%\begin{remark}
+%The above assumptions are conservative.  However, if something is known about the distribution of the costs of the subpaths $c(v_k)$, then if the following holds, then the worst case triangle inequality also holds:
+%$$ c_{w.c.}(k,l) + c(v_k) \le c_{w.c.}(k,j) + c_{w.c.}(j,l) $$
+%Because of assumption \ref{cost} then it might be practical that $c(v_k)$ is not very costly as compared to the virtual arcs \textbf{connecting} the subpaths.  An practical example of this is in aircraft/crew maximum duration constraints.  Crews and aircraft can only fly flight segments consecutively for a limited time before the crew and/or aircraft need downtime or maintenance, respectively.  A close example of this can be found in \cite{jnger2003rotationpf}, in which they seek balanced flight durations.
+%\end{remark}
 \section{Simulation Results}
 To our knowledge, no known algorithms exist for solving TAP as a Min-Max problem. However, in searching for similar Min-Max benchmarking problems, we did notice that CR-MCF embeds the problem Min-Max Multi-Depot Vehicle Routing Problem (MDVRP).  So, we give due credit to the authors of \cite{939e1b7e-dfb5-3b2f-8859-c82b8e471a10}.  Our approach is slightly different, since we adjust capacities based on total cost rather than just distance, but the rebalancing procedure is very much the same. 
 It would be nice to benchmark using an algorithm that solves the TAP specifically, but no existing algorithms could be found which solve TAP as a Min-Max problem.  In future versions of this work, we will benchmark using an algorithm that solves the TAP as a minimization problem, except we will reformulate it to minimize an upper bound on the cost incurred by one aircraft.
@@ -482,7 +482,7 @@ The main observations this section are:
 \end{itemize} 
 The simulation results were run under the following conditions:
 \begin{itemize}
-        \item Implemented in python 2.7, run on USC's HPC Cluster using a single 64-bit core with 2.6GHz.
+        \item Implemented in python 3.9, run on USC's HPC Cluster using a single 64-bit core with 2.6GHz.
         \item Averaged over $10$ runs, using parameter settings shown below.
 \end{itemize} 
 The table below shows results for each of the three approaches, for various problem sizes and distributions on $c(e)$, with the lowest objective function value in \textbf{bold}.  We use $V'-E'-m$ to denote size of the demand graph $G'$. 
@@ -541,7 +541,7 @@ The table below shows results for each of the three approaches, for various prob
 \end{tabular}
 \end{center}
 \begin{center}
-\begin{tabular}{||c c c c c c ||}
+\begin{tabular}{||c c c c c c c ||}
  \hline
  Scenario & $c(e')$ Dist'b'n & $c(e)$ Dist'b'n & RG & CR-Assignment & CR-MCF & CR-Clustering \\ [0.95ex] 
  \hline\hline
@@ -568,6 +568,6 @@ Solution times below:
  \hline
 \end{tabular}
 \end{center}
-As mentioned above, even without guaranteeing that the sizes of subpaths $c(v_k)$ are approximately equal, in all graph scenarios CR-MCF is no more than $34\%$ less optimal (averaged over 10 runs) as compared to the most optimal algorithm.  We believe this is for two reasons: Firstly, because the $\Call{ReduceOversizedSubpath}{}$ sub-routine limits the sizes of subpaths. Secondly, the capacities are adjusted based on the total cost incurred by an agent $c(P_j) = c(V_{j,\text{red}}) + c(E_{j,\text{red}})$, which includes the costs of subpaths, so in adjusting the capacities in $\Call{Rebalance}{}$, it if an agent is overburdened due to a  disproportionally large/small subpath, then the capacity $y_j$ would be adjusted accordingly in the next iteration.
+As mentioned above, even without guaranteeing that the sizes of subpaths $c(v_k)$ are approximately equal, in all graph scenarios CR-MCF is no more than $34\%$ less optimal (averaged over 10 runs) as compared to the most optimal algorithm.  We believe this is for two reasons: Firstly, because the $\Call{ReduceOversizedSubpath}{}$ sub-routine reduces the sizes of subpaths if a single agent's cost is too high. Secondly, the capacities are adjusted based on the total cost incurred by an agent $c(P_j) = c(V_{j,\text{red}}) + c(E_{j,\text{red}})$, which includes the costs of subpaths, so in adjusting the capacities in $\Call{Rebalance}{}$, it if an agent is overburdened due to a  disproportionally large/small subpath, then the capacity $y_j$ would be adjusted accordingly in the next iteration.
 \section{Conclusion}
-In conclusion, using this Reduced Graph approach to solving the Min-Max TAP can be effective and solved efficiently.
+In conclusion, using this Reduced Graph approach we can solve the Aircraft Maintenance Schedule Recovery Problem by taking advantage of the special structure of the cost difference between demand arcs and virtual arcs, and subsequently embedding the problem of assigning subpaths to agents, using algorithms the typically take place in a Euclidean graph.  Furthermore our analysis indicates that if we assume the costs of subpaths are equal, then the assignment subproblem may be solved using a Min Cost Flow solver, which has an integral solution to its LP-relaxation.  And the computational results show that this lower computation time comes with little sacrifice in optimality as compared to other assignment methods which do not make this assumption.  Our solution times are competitive with other solution approaches to the airline schedule disruption recovery problem, e.g. \cite{9309768}, even though we solve a Min-Max problem rather than a traditional minimization problem.
