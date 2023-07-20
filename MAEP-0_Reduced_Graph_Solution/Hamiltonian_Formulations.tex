@@ -1,27 +1,23 @@
 \vspace{-0.2in}
 \section{Introduction}
 Arc routing problems have been some of the most relevant optimization topics since the Chinese postman problem (CPP) was introduced in 1959 \cite{mei1962graphic}.  The CPP can be described as finding the shortest closed path that visits every edge at least once. An extension, the Rural Postman Problem (RPP) requires only a subset of the edges be visited exactly once \cite{pearn1995algorithms}.  Traditionally, the objective in these, and similar arc routing problems is to minimize the total cost.   Solution approaches typically involve either an LP relaxation such as benders decomposition, or algorithmic approaches such as simulated annealing and other randomized searches.  There are two lesser-known variants of this problem:  the so-called Windy Rural Postman Problem with several vehicles and the Mixed Capacitated Arc Routing Problem.  They each involve different costs for each direction and multiple vehicles released from a single depot.\\
-However, in many practical cases, the cost difference between servicing a required arc, and a "deadhead" arc can be very extreme.  This is practically justifiable by the fact that a service is offered at the expectation of some benefit/profit.  Traversing an arc without providing service however, incurs a large opportunity cost.  Examples include aircraft routing, emergency evacuation, and underground waterway inspection.  In the problem that we solve, there is also an arbitrary start and end vertex in each agent's path (and may be different for each agent) in the underlying graph, rather than a single depot node.  The word "agent" may be interchanged with "vehicle" throughout our paper.\\
-Here, we consider the Min-Max Multi-Agent Deadhead Arc Routing Problem, which has 2 distinguishing features from most typical arc routing problems:
+However, in many practical cases, the cost difference between servicing a required arc, and a "deadhead" arc can be very extreme.  This is practically justifiable by the fact that a service is offered at the expectation of some benefit/profit.  Traversing an arc without providing service however, incurs a large opportunity cost.  Examples include aircraft routing, emergency evacuation, and underground waterway inspection, in which it is expensive to operate a vehicle when no compensation is oferred for services.  In the problem that we solve, there is also an arbitrary start and end vertex in each agent's path (and may be different for each agent) in the underlying graph, rather than a single depot node.  The word "agent" may be interchanged with "vehicle" throughout our paper.\\
+Here, we consider the Min-Max Multi-Agent Deadhead Arc Routing Problem, which has 2 distinguishing features from other arc routing problems:
 \begin{enumerate}
-\item The cost of any deadheading arc is much greater than the cost of any servicing arc.
+\item The upper bound of the distribution of costs of the deadhead arcs $c(e)$ is sufficiently large.
 \item Start and end vertices of each agent are aribtrary.
 \end{enumerate}
-% Problem context 
-The multi-vehicle rural postman problem with a min-max objective has received significantly less attention than its aforementioned ancestors, but no less practical \cite{rabbani2016capacitated}.
-A similar problem is considered in \cite{belenguer2006lower}, except they do not exploit the problem structure, namely the fact that the cost of deadheading is much greater than the cost of servicing.\\
 % What problem EXACTLY we are solving
-The formulation of Min-Max Multi-Agent Deadhead Arc Routing Problem is the following:  Given a graph $G'=(V, E')$, $e' \in E'$ are the required "service" arcs which must be traversed by an agent at cost $c(e')$.  Between any two vertices in $V$, there also exists an edge $e$ with a deadhead cost $c(e)$ which is greater than the cost of any demand arc.  
-
+The formulation of Min-Max Multi-Agent Deadhead Arc Routing Problem is the following:  Given a graph $G'=(V, E')$, $e' \in E'$ are the required "service" arcs which must be traversed by an agent at cost $c(e')$.  Between any two vertices in $V$, there also exists an edge $e$ with a deadhead cost $c(e)$.  The objective is to find paths for all of the agents, while minimizing the maximum path cost for any single agent.  RPP is a special case in which there is a single agent, and the start and end vertices are the same.  So, this problem is NP-Hard, because the special case of RPP is NP-Hard \cite{lenstra1976general}.
 \section{Literature Review}
-% Literature Review, i.e. why other approaches don't solve your problem.
-One might think it possible to reduce Min-Max MADARP to an existing arc-routing problem such as Capacitated arc routing (CARP). 
-Other approaches to similar arc routing problems which distinguish between deadhead arcs, and service arcs, either 1) assume those costs to be the same, or 2) mention them as distintly different quantities, but don't mention anything regarding how they compare.  E.g. \cite{hintsch2021branch}involves a single depot for the routes of all vehicles and assigns the same cost to all arcs, deadhead or not, and justify this because it will only result in a fixed cost offset if the same cost is assigned to all service arcs, and same cost is assigned to all deadhead arcs .  \\
+% Problem context 
+Other similar problems include Rural Postman Problem, and Capacitated Arc Routing Problem.  The multi-vehicle rural postman problem with a min-max objective has received significantly less attention than its aforementioned ancestors, but no less practical \cite{rabbani2016capacitated}.  A similar problem called Mixed CARP, is considered in \cite{belenguer2006lower}.\\
+% Why other approaches don't solve your problem.
+One might think it possible to solve Min-Max MADARP by solving an existing arc-routing problem.  Other approaches to similar arc routing problems which distinguish between deadhead arcs, and service arcs, either 1) assume those costs to be the same, or 2) mention them as distintly different quantities, but don't mention anything regarding how they compare.  E.g. \cite{hintsch2021branch}involves a single depot for the routes of all vehicles and assigns the same cost to all arcs, deadhead or not, and justify this because it will only result in a fixed cost offset if the same cost is assigned to all service arcs, and same cost is assigned to all deadhead arcs .  \\
 \\
-It is also non-trivial to adapt the existing algorithms for solving CARP and RPP to solve Min-Max MADARP.  
-Notice that the capacitated arc routing problem (CARP) places a restriction on the demand that each vehicle can service, whereas the Min-Max objective that we consider in this paper minimizes the largest cost that a vehicle can incur.  So, the Min-Max problem may not be reduced to solving a series for CARP problems parameterized by capacities.\\
+It is also non-trivial to adapt the existing algorithms for solving CARP and RPP to solve Min-Max MADARP.  Notice that the capacitated arc routing problem (CARP) places a restriction on the demand that each vehicle can service, whereas the Min-Max objective that we consider in this paper minimizes the largest cost that a vehicle can incur.  So, the Min-Max problem may not be reduced to solving a series for CARP problems parameterized by capacities, because these capacities are filled by the demand rather than the cost.\\
 % What are your three novel contributions
-By taking advantage of the special structure of this unsolved problem, we make the following contributions:
+By taking advantage of the fact that the cost of deadhead arcs $c(e)$ may be arbitrarily large, we make the following contributions:
 \begin{enumerate}
 \item \textbf{Probabilistic Worst-Case Triangle Inequality}: We show that under modest assumptions on the input graph $G'=(V', E')$, as the upper bound on the cost of the deadheading increases, the probability that the "Worst Case Triangle Inequality on Subpaths"  holds, approaches 1 (details are left to the analysis section).
 \item \textbf{Pre-processing (Reduced Graph)}: We pre-process the entire service graph to solve a reduced problem size at each iteration.
@@ -29,12 +25,13 @@ By taking advantage of the special structure of this unsolved problem, we make t
 \end{enumerate}
 The specific application we target in this paper is the aircraft schedule recovery problem (ASRP). When recovering quickly from service disruptions such as weather, or emergency maintenance, the most important objective is to satisfy passenger demand \cite{hu2015optimization}.  We consider this to be a requirement to prevent passengers from being stranded at an airport.  In some cases, there is no alternative transportation for these passengers, especially in life-threatening situations such as air transportation to/from a hospital.\\ 
   The above characteristics make our approach ideal for satisfying passenger demand, without over-burdening any single aircraft.  In contrast to other approaches such as \cite{khaled2018compact}, we do not assume the number of aircraft $m$ to be a decision variable.  This is inline with common practices since airlines typically have a limited supply of aircraft available to be deployed immediately \cite{thengvall2001multiple}.
-Furthermore, because disruptions can be localized and may affect aircraft and airports disproportionally, many heuristics used to recover from such calamities can result in an imbalance in the workload amongst aircraft.  For example, if aircraft $k$ needs to undergo emergency maintenance at airport $A$, a natural heuristic is to assign the remaining route of aircraft $A$, to aircraft $j$ which is currently idle at airport $A$.  However, if aircraft $j$ just completed its route for the day, then covering the remainder of the route of aircraft $k$ is likely to approach either limits imposed by the FAA, or limits on crew availability, etc.  Although it is common to impose limitations on the maximum number of flights on any aircraft (e.g. \cite{4811397}), this upper bound is given as input and not considered as part of the optimization. The authors of this paper have yet to see a balanced recovery be incorporated into the objective of real-time recovery from disruptions in aircraft routing in the form of a min-max problem, as proposed in this work.\\
-The approach presented here makes 3 contributions: First, it presents the Min-Max problem, by minimizing the maximum cost incurred by any single aircraft and crew combination (which we refer to as an "agent"), which is more practical.  The closest example to a min-max formulation of a relevant problem can be found in \cite{jnger2003rotationpf}, where the objective is to minimize the maximum delay.  However, they don't offer any suggestions for re-solving after disruptions - they only minimize maximum delay in the original problem.  To our knowledge, no algorithm for re-solving the TAP when framed as a min-max problem, has ever been presented.\\
-We offer 4 heuristics to solve the Min-Max TAP: An initial heuristic that runs in worst-case $O(|E'|\log(|E'|)+m(|E'|+ 2^{|E'|})$, and another that involves an outer loop that balances the burden on each aircraft, and an inner loop that solves one of the aforementioned canonical vehicle routing problems.  We then present 3 different ways of embedding state-of-the-art algorithms for solving these canonical vehicle routing problems inside ARP, parameterized by "capacities" which are tuned by the outer loop.  First we provide a Problem Formulation, and then for each algorihm, we offer some intuition and some analysis, before comparing them, show computational results, and conclude.
+%Furthermore, because disruptions can be localized and may affect aircraft and airports disproportionally, many heuristics used to recover from such calamities can result in an imbalance in the workload amongst aircraft.  For example, if aircraft $k$ needs to undergo emergency maintenance at airport $A$, a natural heuristic is to assign the remaining route of aircraft $A$, to aircraft $j$ which is currently idle at airport $A$.  However, if aircraft $j$ just completed its route for the day, then covering the remainder of the route of aircraft $k$ is likely to approach either limits imposed by the FAA, or limits on crew availability, etc.  Although it is common to impose limitations on the maximum number of flights on any aircraft (e.g. \cite{4811397}), this upper bound is given as input and not considered as part of the optimization. The authors of this paper have yet to see a balanced recovery be incorporated into the objective of real-time recovery from disruptions in aircraft routing in the form of a min-max problem, as proposed in this work.\\
+The approach presented here makes 3 contributions: First, it presents the Min-Max MADARP problem.  Then, it shows the conditions under which some useful properties, including probabilistic worst-case triangle inequality, hold.  It also presents an efficient algorithm for solving the Min-Max MADARP. To our knowledge, no published papers address Min-Max MADARP, and furthermore, no existing algotihms can be trivially adapted to take advantage of the problem structure.\\
+We offer 4 heuristics to solve the Min-Max MADARP: An initial heuristic that runs in worst-case $O(|E'|\log(|E'|)+m(|E'|+ 2^{|E'|})$, and another that involves an outer loop that balances the burden on each aircraft, and an inner loop that solves one of the aforementioned canonical vehicle routing problems.  We then present 3 different ways of embedding state-of-the-art algorithms for solving these canonical vehicle routing problems inside ARP, parameterized by "capacities" which are tuned by the outer loop.  First we provide a Problem Formulation, and then for each algorihm, we offer some intuition and some analysis, before comparing them, show computational results, and conclude.
 \section{Problem Formulation}
 \subsection{MAEP-0}
-Notation and Terminology:
+The Min-Max MADARP is defined on a multi directed weighted graph $G'=(V',E')$, called the "service graph", a directed multi-graph, i.e., it allows multiple edges between the same pair of nodes.  Each edge $e'$ has a service cost $c(e')$, and the multiplicity represents the number of times the arc must be traversed.  The agent index $j$, and the number of agents available to serve the service the graph is $m$. Between any two vertices in $V$, there also exists an edge $e$ with a deadhead cost $c(e)$.  The inputs to the problem are $m$, $G'$, $c(e)$, and $c(e')$.\\
+To summarize our notation:
 \begin{itemize}
     \item $G=(V, E)$ = "complete graph", strongly connected graph representing connections between all nodes $V'$ in demand graph.
     \item $G'=(V',E')$ = "demand graph", a directed multi-graph, i.e., it allows multiple edges between the same pair of nodes. This multiplicity represents the demand frequency on the corresponding segment.    
@@ -51,7 +48,7 @@ Notation and Terminology:
     \item $y_j$, capacity of agent $j$ 
     \item $v_{k}$, subpath with start and end vertices $s_k, t_k$.
     \item $v^{*}_{j}$, core subpath assigned to agent $j$
-    \item $d_j$, node deviation for agent $j$
+    \item $d_j$, cost deviation for agent $j$
     \item $N$, number of subpaths.
     \item $K$, maximum number of arcs in a subpath.
 \end{itemize}
@@ -67,21 +64,10 @@ Inputs:
 \begin{alignat}{2}
 &\min_{{P_1}, \ldots, P_m} & \, \, \max_{j \in \{1,\ldots,m\}} & \, \, c(P_j)
 \\
-& &  & \text{s.t. } \, \, P_1 \cup \ldots \cup P_m = E'
-\\
-&&& \,\, \, \,  P_j=\{e_{i,j}\} \subseteq G \qquad \forall j=1\dots m
+& &  & \text{s.t. } \, \, P_1 \cup \ldots \cup P_m = E' \label{eq:coverage_constraint}
 \end{alignat}
 \end{subequations}
-Description:
-\begin{itemize}
-\item Minimize the "burden" on any one agent (by minimizing the max cost of the subgraph $G^j$ corresponding to the most overworked agent), while meeting the demand.
-\item The walk for agent $j$ must be a connected walk in the complete graph $G_j$
-\end{itemize}
-Notice:
-\begin{itemize}
-\item $G'_j$ need not be a connected graph.
-\item $c(P_j) =$ cost of demand arcs assigned to agent $j$ plus cost of virtual arcs agent $j$ traverses when going between subpaths of demand arcs, i.e.  $ c(P_j) = c(E'_j) + c(P_{j,\text{red}})$ 
-\end{itemize}
+Constraint \ref{eq:coverage_constraint} ensures coverage of all arcs in the service graph and the objective is to service all required arcs while minimizing the cost of any single agent.
 \section{Main Results}
 \subsection{"Reduced Graph" Approach}
 First we describe the methodological step of forming the "Reduced Graph" by making several observations:
