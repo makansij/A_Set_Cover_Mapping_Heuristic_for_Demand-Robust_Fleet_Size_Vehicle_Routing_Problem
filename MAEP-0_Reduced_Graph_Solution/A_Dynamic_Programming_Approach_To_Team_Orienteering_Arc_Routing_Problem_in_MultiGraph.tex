@@ -16,22 +16,19 @@ Also, our solution approach is different from those in other papers.  Other pape
 The formulation of Team Orienteering Arc Routing Problem in a Multi-Graph (TOARPM) is the following:  Given a graph $G'=(V, E')$, $e' \in E'$ are the required "service" arcs which must be traversed by an agent at cost $c(e')$.  Between any two vertices in $V$, there also exists an edge $e$ with a deadhead cost $c(e)$.  The objective is to find paths for all of the agents, while minimizing the maximum path cost for any single agent.  RPP is a special case in which there is a single agent, and the start and end vertices are the same.  So, this problem is NP-Hard, because the special case of RPP is NP-Hard \cite{lenstra1976general}.
 \section{Literature Review}
 % Problem context 
-Other approaches for solving RPP, and CARP either involve some type of greedy heuristic, or solve using generic MILP approaches - neither of which takes advantage of problem structure.   
+%Other approaches for solving RPP, and CARP either involve some type of greedy heuristic, or solve using generic MILP approaches - neither of which takes advantage of problem structure.   
 % What are your three novel contributions
-By taking advantage of the fact that the cost of deadhead arcs $c(e)$ may be arbitrarily large, we make the following contributions:
-\begin{enumerate}
-\item \textbf{Probabilistic Worst-Case Triangle Inequality}: We show that under modest assumptions on the input graph $G'=(V', E')$, as the upper bound on the cost of the deadheading increases, the probability that the "Worst Case Triangle Inequality on Subpaths"  holds, approaches 1 (details are left to the analysis section).
-\item \textbf{Pre-processing (Reduced Graph)}: We pre-process the entire service graph to solve a reduced problem size at each iteration.
-\item \textbf{Capacity Restriction Algorithm}: We present a combinatorial algorithm to solve the Min-Max Multi-Agent Deadhead Arc Routing Problem.
-\end{enumerate}
-The specific application we target in this paper is the aircraft schedule recovery problem (ASRP). When recovering quickly from service disruptions such as weather, or emergency maintenance, the most important objective is to satisfy passenger demand \cite{hu2015optimization}.  We consider this to be a requirement to prevent passengers from being stranded at an airport.  In some cases, there is no alternative transportation for these passengers, especially in life-threatening situations such as air transportation to/from a hospital.\\ 
-  The above characteristics make our approach ideal for satisfying passenger demand, without over-burdening any single aircraft.  In contrast to other approaches such as \cite{khaled2018compact}, we do not assume the number of aircraft $m$ to be a decision variable.  This is inline with common practices since airlines typically have a limited supply of aircraft available to be deployed immediately \cite{thengvall2001multiple}.
-%Furthermore, because disruptions can be localized and may affect aircraft and airports disproportionally, many heuristics used to recover from such calamities can result in an imbalance in the workload amongst aircraft.  For example, if aircraft $k$ needs to undergo emergency maintenance at airport $A$, a natural heuristic is to assign the remaining route of aircraft $A$, to aircraft $j$ which is currently idle at airport $A$.  However, if aircraft $j$ just completed its route for the day, then covering the remainder of the route of aircraft $k$ is likely to approach either limits imposed by the FAA, or limits on crew availability, etc.  Although it is common to impose limitations on the maximum number of flights on any aircraft (e.g. \cite{4811397}), this upper bound is given as input and not considered as part of the optimization. The authors of this paper have yet to see a balanced recovery be incorporated into the objective of real-time recovery from disruptions in aircraft routing in the form of a min-max problem, as proposed in this work.\\
-The approach presented here makes 3 contributions: First, it presents the Min-Max MADARP problem.  Then, it shows the conditions under which some useful properties, including probabilistic worst-case triangle inequality, hold.  It also presents an efficient algorithm for solving the Min-Max MADARP. To our knowledge, no published papers address Min-Max MADARP, and furthermore, no existing algotihms can be trivially adapted to take advantage of the problem structure.\\
-We offer 4 heuristics to solve the Min-Max MADARP: An initial heuristic that runs in worst-case $O(|E'|\log(|E'|)+m(|E'|+ 2^{|E'|})$, and another that involves an outer loop that balances the burden on each aircraft, and an inner loop that solves one of the aforementioned canonical vehicle routing problems.  We then present 3 different ways of embedding state-of-the-art algorithms for solving these canonical vehicle routing problems inside ARP, parameterized by "capacities" which are tuned by the outer loop.  First we provide a Problem Formulation, and then for each algorihm, we offer some intuition and some analysis, before comparing them, show computational results, and conclude.
+%By taking advantage of the fact that the cost of deadhead arcs $c(e)$ may be arbitrarily large, we make the following contributions:
+%\begin{enumerate}
+%\item \textbf{Probabilistic Worst-Case Triangle Inequality}: We show that under modest assumptions on the input graph $G'=(V', E')$, as the upper bound on the cost of the deadheading increases, the probability that the "Worst Case Triangle Inequality on Subpaths"  holds, approaches 1 (details are left to the analysis section).
+%\item \textbf{Pre-processing (Reduced Graph)}: We pre-process the entire service graph to solve a reduced problem size at each iteration.
+%\item \textbf{Capacity Restriction Algorithm}: We present a combinatorial algorithm to solve the Min-Max Multi-Agent Deadhead Arc Routing Problem.
+%\end{enumerate}
+%The specific application we target in this paper is the aircraft schedule recovery problem (ASRP). When recovering quickly from service disruptions such as weather, or emergency maintenance, the most important objective is to satisfy passenger demand \cite{hu2015optimization}.  We consider this to be a requirement to prevent passengers from being stranded at an airport.  In some cases, there is no alternative transportation for these passengers, especially in life-threatening situations such as air transportation to/from a hospital.\\ 
+%  The above characteristics make our approach ideal for satisfying passenger demand, without over-burdening any single aircraft.  In contrast to other approaches such as \cite{khaled2018compact}, we do not assume the number of aircraft $m$ to be a decision variable.  This is inline with common practices since airlines typically have a limited supply of aircraft available to be deployed immediately \cite{thengvall2001multiple}.
 \section{Problem Formulation}
 \subsection{TOARPM}
-The TOARPM is defined on a multi directed weighted graph $G'=(V',E')$, called the "service graph", a directed multi-graph, i.e., it allows multiple edges between the same pair of nodes.  Each edge $e'$ has a service cost $c(e')$, and a profit the multiplicity represents the number of times the arc must be traversed.  The agent index $j$, and the number of agents available to serve the service the graph is $m$. Between any two vertices in $V$, there also exists an edge $e$ with a deadhead cost $c(e)$.  The inputs to the problem are $m$, $G'$, $c(e)$, and $c(e')$.\\
+The TOARPM is defined on a multi directed weighted graph $G'=(V',A')$, called the "service graph", a directed multi-graph, i.e., it allows multiple arcs between the same pair of nodes.  Each arc $e'$ has a service cost $c(e')$, and a profit $p(e')$ the multiplicity represents the number of times the arc must be serviced, both of which are direction-dependent.  The agent index $j$, and the number of agents available to serve the service the graph is $m$. Between any two vertices in $V'$, there also exists an arc $e$ with a deadhead cost $c(e)$.  We consider the the profit to be zero for all deadhead arcs, and the service cost and deadhead costs to be equal to the distance between vertices.  $G'$ is a Euclidean Graph.  The inputs to the problem are $m$, $G'$, $c(e)$, and $c(e') \forall e, e'$.\\
 To summarize our notation:
 \begin{itemize}
     \item $G=(V, E)$ = "complete graph", strongly connected graph representing connections between all nodes $V'$ in demand graph.
@@ -61,16 +58,25 @@ Inputs:
     \item $c(e) \qquad \forall e \in E$
 \end{itemize}
 %\vspace{-0.1in}
-\begin{subequations} \label{eq:maep_0}
+\subsubsection{Single Agent}
+\begin{subequations} \label{eq:toarpm}
 \begin{alignat}{2}
-&\min_{{P_1}, \ldots, P_m} & \, \, \max_{j \in \{1,\ldots,m\}} & \, \, c(P_j)
+&\min_{P_j} \sum_{e \in P_j} c(e)-p(e) && 
 \\
-& &  & \text{s.t. } \, \, P_1 \cup \ldots \cup P_m = E' \label{eq:coverage_constraint}
 \end{alignat}
 \end{subequations}
-Constraint \ref{eq:coverage_constraint} ensures coverage of all arcs in the service graph and the objective is to service all required arcs while minimizing the cost of any single agent.
+\subsubsection{Multi-Agent}
+\begin{subequations} \label{eq:toarpm}
+\begin{alignat}{2}
+&\min_{P_j} \sum_{e \in P_j} c(e)-p(e) && 
+\\
+& &  & \text{s.t. } \, \, \sum_{e \in P_j} c(e) \le L  \label{eq:length_constraints}
+\end{alignat}
+\end{subequations}
+Constraint \ref{eq:length_constraints} ensures no agent exceeds its length constraint.
 \section{Main Results}
-\subsection{"Reduced Graph" Approach}
+\subsection{Dynamic Programming Algorithm}
+\subsection{Reduced Graph}
 First we describe the methodological step of forming the "Reduced Graph" by making several observations:
 \begin{itemize}
     \item Graph $G'$ can be divided into $N$ eulerian trails, each of which we call a "subpath" $v_k$. (Details for finding subpaths below).
