@@ -4,7 +4,7 @@ Arc routing problems have been some of the most relevant optimization topics sin
 However, in many practical cases, the cost difference between servicing a required arc, and a "deadhead" arc can be very extreme.  This is practically justifiable by the fact that a service is offered at the expectation of some benefit/profit.  Traversing an arc without providing service however, incurs a large opportunity cost.  Examples include aircraft routing, emergency evacuation, and underground waterway inspection, in which it is expensive to operate a vehicle when no compensation is oferred for services.  In the problem that we solve, there is also an arbitrary start and end vertex in each agent's path (and may be different for each agent) in the underlying graph, rather than a single depot node.  The word "agent" may be interchanged with "vehicle" throughout our paper.\\
 Here, we consider the Min-Max Multi-Agent Deadhead Arc Routing Problem, which has 2 distinguishing features from other arc routing problems:
 \begin{enumerate}
-\item The upper bound of the distribution of costs of the deadhead arcs $c(e)$ is sufficiently large.
+\item The upper bound of the distribution of costs of the deadhead arcs $c(e)$ may be arbitrarily large.
 \item Start and end vertices of each agent are aribtrary.
 \end{enumerate}
 % What problem EXACTLY we are solving
@@ -16,6 +16,7 @@ Other similar problems include Rural Postman Problem, and Capacitated Arc Routin
 One might think it possible to solve Min-Max MADARP by solving an existing arc-routing problem.  Other approaches to similar arc routing problems which distinguish between deadhead arcs, and service arcs, either 1) assume those costs to be the same, or 2) mention them as distintly different quantities, but don't mention anything regarding how they compare.  E.g. \cite{hintsch2021branch}involves a single depot for the routes of all vehicles and assigns the same cost to all arcs, deadhead or not, and justify this because it will only result in a fixed cost offset if the same cost is assigned to all service arcs, and same cost is assigned to all deadhead arcs .  \\
 \\
 It is also non-trivial to adapt the existing algorithms for solving CARP and RPP to solve Min-Max MADARP.  Notice that the capacitated arc routing problem (CARP) places a restriction on the demand that each vehicle can service, whereas the Min-Max objective that we consider in this paper minimizes the largest cost that a vehicle can incur.  So, the Min-Max problem may not be reduced to solving a series for CARP problems parameterized by capacities, because these capacities are filled by the demand rather than the cost.\\
+Other approaches for solving RPP, and CARP either involve some type of greedy heuristic, or solve using generic MILP approaches - neither of which takes advantage of problem structure.   
 % What are your three novel contributions
 By taking advantage of the fact that the cost of deadhead arcs $c(e)$ may be arbitrarily large, we make the following contributions:
 \begin{enumerate}
