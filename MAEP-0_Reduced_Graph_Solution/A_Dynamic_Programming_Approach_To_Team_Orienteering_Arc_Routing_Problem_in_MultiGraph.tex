@@ -2,18 +2,21 @@
 \section{Introduction}
 Arc routing problems have been some of the most relevant optimization topics since the Chinese postman problem (CPP) was introduced in 1959 \cite{mei1962graphic}.  The CPP can be described as finding the shortest closed path that visits every edge at least once. An extension, the Rural Postman Problem (RPP) requires only a subset of the edges be visited exactly once \cite{pearn1995algorithms}.  Traditionally, the objective in these, and similar arc routing problems is to minimize the total cost.   Solution approaches typically involve either an LP relaxation such as benders decomposition, or algorithmic approaches such as simulated annealing and other randomized searches.  There are two lesser-known variants of this problem:  the so-called Windy Rural Postman Problem with several vehicles and the Mixed Capacitated Arc Routing Problem.  They each involve different costs for each direction and multiple vehicles released from a single depot.\\
 The word "agent" may be interchanged with "vehicle" throughout our paper.\\
-Here, we consider the the Team Orienteering Arc Routing Problem in a Multi-Graph, which has 2 distinguishing features from other arc routing problems:
+Here, we consider the the Team Orienteering Arc Routing Problem in a Multi-DiGraph, which has 2 distinguishing features from most other arc routing problems:
 \begin{enumerate}
-\item The profit may be different in different directions.
-\item Any two vertices are connected by a deadhead arc.
+\item The profit may be different in different directions, i.e. assymmetrical.
+\item The shortest distance between any two vertices can be traversed by a deadhead arc.
 \end{enumerate}
-Also, our solution approach is different from those in other papers.  Other papers use:
+Most arc routing problems are solved by mapping to node routing problems. They transform the graph so that the required and/or profitable arcs are represented as nodes, and the arcs in the transformed graph are created by the shortest path between the end of one arc, and the start of another.  This approach has been used for arc routing problems such as Team Orienteering Arc Routing \cite{[8]}, \cite{[9]}, CARP \cite{[3]}.\\
+However, this reduction to a node-routing problem is not always trivial for some problems, in particular when the shortest path between two arcs may not be the most optimal.  In the problem we study in this paper, there are two distinguishing features that can make the existing solutions unhelpful:
 \begin{enumerate}
-\item MILP approaches and greedy random search \cite{zhang2023robust}
-\item
+\item The profitable arcs $a$ must be serviced within a time window $[l_a, u_a]$ otherwise no profit is awarded.  This makes the shortest path non-optimal in some cases.
+\item The objective is a function of both travel time along the deadhead arcs, as well as profit from the profitable arcs.  This means that the objective function cannot be evaluated by only consider combinations of profitable arcs - it must also consider the permutations.  This makes approaches used in \cite{[8]} not directly applicable.  
+\item The vehicles are not allowed to wait at nodes, and must start traversing/servicing the next arc immediately.
 \end{enumerate}
 % What problem EXACTLY we are solving
-The formulation of Team Orienteering Arc Routing Problem in a Multi-Graph (TOARPM) is the following:  Given a graph $G'=(V, E')$, $e' \in E'$ are the required "service" arcs which must be traversed by an agent at cost $c(e')$.  Between any two vertices in $V$, there also exists an edge $e$ with a deadhead cost $c(e)$.  The objective is to find paths for all of the agents, while minimizing the maximum path cost for any single agent.  RPP is a special case in which there is a single agent, and the start and end vertices are the same.  So, this problem is NP-Hard, because the special case of RPP is NP-Hard \cite{lenstra1976general}.
+Profitable Arc Routing Problem with Hard Time Windows:
+The formulation of Team Orienteering Arc Routing Problem in a Multi-Graph (TOARPM) is the following:  Given a graph $G=(V, A)$, there are 2 types of arcs: $a_s \in A_S$ are the "service" arcs which may be traversed by an agent with cost $c(a_s)$ (represented by the euclidean distance), and profit $p(a_s)$.  Between any two vertices in $V$, there also exists an undirected edge $e$ with a deadhead cost $c(e)$.  The objective is to find paths for all of the agents, while minimizing the sum of fuel cost minus profits over all agents.  TOARP is a special case of this problem in which the service arcs form a simple directed graph (not a multi-digraph).  So, TOARPM is NP-Hard, because the special case of TOARP is NP-Hard \cite{lenstra1976general}.
 \section{Literature Review}
 % Problem context 
 %Other approaches for solving RPP, and CARP either involve some type of greedy heuristic, or solve using generic MILP approaches - neither of which takes advantage of problem structure.   
