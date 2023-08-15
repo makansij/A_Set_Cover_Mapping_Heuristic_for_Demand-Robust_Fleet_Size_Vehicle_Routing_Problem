@@ -384,7 +384,6 @@ def run_capacity_restriction_algorithm(G, redoversized=True, assignment=False, c
         print('and relative difference is : \n (agent_max_cost - agent_min_cost)/agent_max_cost = ', float(agent_max_cost - agent_min_cost)/float(agent_max_cost))
         print('and max agent cost is : \n agent_max_cost', float(agent_max_cost))
         print('solutions dict is ', solutions_dict)
-
         if agent_max_cost < min_max_agent_cost:
             best_solutions_dict = solutions_dict
             min_max_agent_cost = agent_max_cost
@@ -785,7 +784,6 @@ if __name__ == "__main__":
               with open(directory+'solutions_dict_capacity_restriction='+str(capacity_restriction)+'_multi_max_cut='+str(multi_max_cut)+'_worst_case='+str(worst_case)+'_assignment='+str(assignment)+'_redoversized='+str(redoversized)+'_capacitated='+str(capacitated)+'_sample='+str(sample)+'.pickle', 'wb') as file_:
                 cloudpickle.dump(solutions_dict, file_)
 
-            
         elif multi_max_cut==True:
           print('running multi_max_cut with worst_case=', str(worst_case))
           solutions_dict = multi_max_cut_algorithm(graph, worst_case)

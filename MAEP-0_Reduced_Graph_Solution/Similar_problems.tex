@@ -1,0 +1,29 @@
+\vspace{-0.2in}
+\section{Problem Formulation 1}
+\begin{subequations} \label{eq:maep_0}
+\begin{alignat}{2}
+&\min_{{P_1}, \ldots, P_m} & \, \, \max_{j \in \{1,\ldots,m\}} & \, \, c(P_j)
+\\
+& &  & \text{s.t. } \, \, P_1 \cup \ldots \cup P_m = E' \label{eq:coverage_constraint}
+\end{alignat}
+\end{subequations}
+\subsection{Problem Formulation 1 - Similar Problems}
+\begin{enumerate}
+\item Min-Max Vehicle Routing Problem (MM VRP)
+\item Min Max k-Windy Rural Postman Problem (MM kWRPP)
+\item Min-Max Close-Enough Arc Routing Problem (MM CEARP)
+\end{enumerate}
+\subsubsection{Min-Max Vehicle Routing Problem (MM VRP)}
+Most arc routing problems are solved by mapping to node routing problems. They transform the graph so that the required and/or profitable arcs are represented as nodes, and the arcs in the transformed graph are created by the shortest path between the end of one arc, and the start of another. This transformed graph we will call $H=(W,B)$, which has costs for each of the vertices $s_v$, as well as costs for the arcs $c_{i,j}$.  If we apply this transformation to solve \ref{eq:maep_0}, then the problem becomes the following: Minimize the largest-costing tour and service all required vertices in $W$.\\
+This is very similar to the Min-Max Vehicle Routing Problem, except for 2 additional features:
+\begin{enumerate}
+\item There are costs on the vertices (or "customers" as they're called in the Vehicle Routing Problem).  This is in addition to the cost of the arcs connecting the customers.
+\item The costs of the arcs connecting vertices $w$ in the transformed graph are asymmetric.  This is unlike min-max vehicle routing problem in which the costs of edges are symmetric and undirected.
+\end{enumerate}
+Solutions to MM VRP have been presented in \cite{[21]}.  However, the solution presented in that paper doesn't directly apply because the constraint requiring alternating patterns of depot, customer, dummy, customer, depot, customer, etc., does not represent the a path of the same cost in the original graph because the costs are asymmetric.
+\subsubsection{Min Max k-Windy Rural Postman Problem (MM kWRPP)}
+If we do not transform the arc routing problem into a node-routing problem, then \ref{eq:maep_0} is similar to the MM kWRPP.  The differences are:
+\begin{enumerate}
+\item The required arcs must be serviced in the direction specified.
+\item The input graph is a MultiDiGraph, i.e. there may be multiple required arcs between the same two vertices. 
+\end{enumerate}
