@@ -2,10 +2,10 @@
 \section{Introduction}
 Arc routing problems have been some of the most relevant optimization topics since the Chinese postman problem (CPP) was introduced in 1959 \cite{mei1962graphic}.  The CPP can be described as finding the shortest closed path that visits every edge at least once. An extension, the Rural Postman Problem (RPP) requires only a subset of the edges be visited exactly once \cite{pearn1995algorithms}.  Traditionally, the objective in these, and similar arc routing problems is to minimize the total cost.   Solution approaches typically involve either an LP relaxation such as benders decomposition, or algorithmic approaches such as simulated annealing and other randomized searches.  There are two lesser-known variants of this problem:  the so-called Windy Rural Postman Problem with several vehicles and the Mixed Capacitated Arc Routing Problem.  They each involve different costs for each direction and multiple vehicles released from a single depot.\\
 The word "agent" may be interchanged with "vehicle" throughout our paper.\\
-Here, we consider the the Team Orienteering Arc Routing Problem in a Multi-DiGraph, which has 2 distinguishing features from most other arc routing problems:
+Here, we consider the Fleet Size, Time-Constrained Arc Routing Problem with Time Windows, which has 2 distinguishing features from most other arc routing problems:
 \begin{enumerate}
-\item The profit may be different in different directions, i.e. assymmetrical.
-\item The shortest distance between any two vertices can be traversed by a deadhead arc.
+\item The objective is to determine the fleet size.
+\item Each vehicle's path is constrained by time.  
 \end{enumerate}
 Most arc routing problems are solved by mapping to node routing problems. They transform the graph so that the required and/or profitable arcs are represented as nodes, and the arcs in the transformed graph are created by the shortest path between the end of one arc, and the start of another.  This approach has been used for arc routing problems such as Team Orienteering Arc Routing \cite{[8]}, \cite{[9]}, CARP \cite{[3]}.\\
 However, this reduction to a node-routing problem is not always trivial for some problems, in particular when the shortest path between two arcs may not be the most optimal.  In the problem we study in this paper, there are two distinguishing features that can make the existing solutions unhelpful:
