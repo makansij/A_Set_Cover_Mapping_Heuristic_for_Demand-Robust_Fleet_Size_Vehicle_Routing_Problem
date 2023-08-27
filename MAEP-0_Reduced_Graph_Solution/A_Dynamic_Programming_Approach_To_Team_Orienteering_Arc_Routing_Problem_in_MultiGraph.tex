@@ -15,7 +15,8 @@ However, this reduction to a node-routing problem is not always trivial for some
 \end{enumerate}
 % What problem EXACTLY we are solving
 Fleet Size Arc Routing Problem with Time Windows and Downtime Constraints (FS-ARP-TW-DTC):\\
-The formulation of FS-ARP-TW-DTC is the following:  Given a directed Multigraph $G=(V, A)$, a subset of the arcs $A_R \subseteq A$ are the "service" arcs which are required to be traversed by an agent with the time window $[l_a, u_a]$.  Between any two vertices in $V$, there also exists a deadhead arc which may optionally be traversed. All arcs have an associated travel time $d_a$, and each agent must rest for time $L$ at least once every $T$ travel time.  The objective is minimize the number of agents required to cover all required arcs. 
+The formulation of FS-ARP-TW-DTC is the following:  Given a directed Multigraph $G=(V, A)$, a subset of the arcs $A_R \subseteq A$ are the "service" arcs which are required to be traversed by an agent with the time window $[l_a, u_a]$.  Between any two vertices in $V$, there also exists a deadhead arc which may optionally be traversed. All arcs have an associated travel time $d_a$, and each agent must rest for time $L$ at least once every $T$ travel time.  The objective is minimize the number of agents required to cover all required arcs. \\
+The decision version of this problem for a given number of agents $k$ (\textit{Does there exist a feasible set of paths for $K$ agents that service all required arcs and satisfy the downtime constraints?}) is NP-Complete unless $P=NP$ because special cases of it are NP-Complete.  Namely, if $k=1$, and the downtime constraints are removed, the decision version is the same as the rural postman problem with time windows.
 \section{Literature Review}
 % Problem context 
 \begin{itemize}
