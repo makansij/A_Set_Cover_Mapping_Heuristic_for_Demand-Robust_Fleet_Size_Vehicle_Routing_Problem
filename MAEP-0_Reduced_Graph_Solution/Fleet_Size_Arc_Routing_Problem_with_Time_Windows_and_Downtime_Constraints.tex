@@ -1,0 +1,98 @@
+\vspace{-0.2in}
+\section{Introduction}
+Arc routing problems have been some of the most relevant optimization topics since the Chinese postman problem (CPP) was introduced in 1959 \cite{mei1962graphic}.  The CPP can be described as finding the shortest closed path that visits every edge at least once. An extension, the Rural Postman Problem (RPP) requires only a subset of the edges be visited exactly once \cite{pearn1995algorithms}.  Traditionally, the objective in these, and similar arc routing problems is to minimize the total cost.   Solution approaches typically involve either an LP relaxation such as benders decomposition, or algorithmic approaches such as simulated annealing and other randomized searches.  There are two lesser-known variants of this problem:  the so-called Windy Rural Postman Problem with several vehicles and the Mixed Capacitated Arc Routing Problem.  They each involve different costs for each direction and multiple vehicles released from a single depot.\\
+The word "agent" may be interchanged with "vehicle" throughout our paper.\\
+Here, we consider the Fleet Size Arc Routing Problem with Time Windows and Downtime Constraints, which has 2 distinguishing features from most other arc routing problems:
+\begin{enumerate}
+\item The objective is to determine the fleet size.
+\item Each agent's path is subject to a "downtime constraint", which means the agent must rest at least once after certain amount of time has passed. 
+\end{enumerate}
+Most arc routing problems are solved by mapping to node routing problems. They transform the graph so that the required and/or profitable arcs are represented as nodes, and the arcs in the transformed graph are created by the shortest path between the end of one arc, and the start of another.  This approach has been used for arc routing problems such as Team Orienteering Arc Routing \cite{[8]}, \cite{[9]}, CARP \cite{[3]}.\\
+However, this reduction to a node-routing problem is not always trivial for some problems, in particular when the shortest path between two arcs may not be the most optimal.  In the problem we study in this paper, there are two distinguishing features that can make this graph transformation solution not apply:
+\begin{enumerate}
+\item The service arcs $i\in A_R$ must be serviced within a time window $[a_i, b_i]$.
+\item The agent must rest for time $L$ at least every $T$ travel time.   
+\end{enumerate}
+% What problem EXACTLY we are solving
+Fleet Size Arc Routing Problem with Time Windows and Downtime Constraints (FS-ARP-TW-DTC):\\
+The formulation of FS-ARP-TW-DTC is the following:  Given a directed Multigraph $G=(V, A)$, a subset of the arcs $A_R \subseteq A$ are the "service" arcs which are required to be traversed by an agent with the time window $[a_i, b_i]$ for arc $i$.  Between any two vertices in $V$, there also exists a deadhead arc which may optionally be traversed. All arcs have an associated travel time $T_i$, and each agent must rest for time $L$ at least once every $T$ travel time.  Each agents' path must start and end at a distinguished depot denoted vertex $0$. The objective is minimize the number of agents required to cover all required arcs. \\
+The decision version of this problem for a given number of agents $k$ (\textit{Does there exist a feasible set of paths for $K$ agents that service all required arcs and satisfy the downtime constraints?}) is NP-Complete unless $P=NP$ because special cases of it are NP-Complete.  If $k=1$, and the downtime constraints are removed, the decision version is the same as the Rural Postman Problem with time windows, which can be solved using a graph transformation that maps to asymmetric traveling salesman problem with time windows.  The decision problem for ATSP-TW (\textit{Does there exist a feasible path to service all required vertices within the time windows?}) is NP-Complete. 
+\section{Literature Review}
+% Problem context 
+\begin{itemize}
+\item This problem is different from \textit{Arc Routing Problems with Time Windows} because the shortest path between two required arcs is not necessarily feasible.
+\item This problem is different from \textit{Arc Routing Problems with Refueling Constraints} because...
+\item This problem is different from \textit{Arc Routing Problems with Intermediate "Dumping" Sites} because in those problems the capacity is only filled during required arcs. We cannot pre-compute the "best" dumping site, or analogously the best vertex for required  downtime, for any pair of required arcs, because it isn't known in advance the amount of travel since the most recent downtime.
+\end{itemize}
+Many arc routing problems with time windows have been studied using the aforementioned graph transformation, but very few studies have been conducted using arc routing formulation \cite{corberan2021arc}.
+%Other approaches for solving RPP, and CARP either involve some type of greedy heuristic, or solve using generic MILP approaches - neither of which takes advantage of problem structure.   
+% What are your three novel contributions
+First, we present an MILP formulation.  Noting that this is computationally intractable, we present a few heuristics to solve it.
+%\begin{enumerate}
+%\item \textbf{Probabilistic Worst-Case Triangle Inequality}: We show that under modest assumptions on the input graph $G'=(V', E')$, as the upper bound on the cost of the deadheading increases, the probability that the "Worst Case Triangle Inequality on Subpaths"  holds, approaches 1 (details are left to the analysis section).
+%\item \textbf{Pre-processing (Reduced Graph)}: We pre-process the entire service graph to solve a reduced problem size at each iteration.
+%\item \textbf{Capacity Restriction Algorithm}: We present a combinatorial algorithm to solve the Min-Max Multi-Agent Deadhead Arc Routing Problem.
+%\end{enumerate}
+%The specific application we target in this paper is the aircraft schedule recovery problem (ASRP). When recovering quickly from service disruptions such as weather, or emergency maintenance, the most important objective is to satisfy passenger demand \cite{hu2015optimization}.  We consider this to be a requirement to prevent passengers from being stranded at an airport.  In some cases, there is no alternative transportation for these passengers, especially in life-threatening situations such as air transportation to/from a hospital.\\ 
+%  The above characteristics make our approach ideal for satisfying passenger demand, without over-burdening any single aircraft.  In contrast to other approaches such as \cite{khaled2018compact}, we do not assume the number of aircraft $m$ to be a decision variable.  This is inline with common practices since airlines typically have a limited supply of aircraft available to be deployed immediately \cite{thengvall2001multiple}.
+\section{Problem Formulation}
+\subsection{Fleet Sizing Arc Routing Problem with Time Windows and Downtime Constraints (FS-ARP-TW-DTC)}
+For the MILP formulation we modify the graph $G$ in the following ways:
+\begin{enumerate}
+\item \textbf{Duplicate each arc the maximum number of times it may be traversed/serviced}.  Since the required arcs may only be serviced once, they are marked by the first index $1$.  All other indices $i=2...m$ indicate traversal of a deadhead arc. Each arc will be duplicated $m =|A|$ times, since it is possible for a single agent to traverse all arcs.  All duplicates have the same travel times as original arcs, and the required arc maintains the same time window.
+\end{enumerate}
+To summarize our notation:
+\subsubsection{MILP Notation}
+\begin{itemize}
+    \item $G=(V, A)$= MultiDiGraph with required and deadhead arcs. Deadhead arcs form a complete graph on the vertices  $V$.
+    \item $A_R \subseteq A$ Required arcs
+    \item $T_i$ = Travel time of arc $i$.
+    \item $T$ = Max working time for any agent.
+    \item $L$ = Downtime that each agent must endure at least once every $T$ working time.
+    \item $x^p_{ijkl}$ = Binary decision variable representing if copy $k$ of arc $i$ is traversed before copy $l$ of arc $j$ in path of agent $p$.
+    \item $t^p_{ik}$ = Real-valued decision variable representing time to start traversing copy $k$ of arc $i$.
+    \item $M = \max_{i \in A} T_i$, used for logical constraints regarding time windows and downtime.
+    \item $P$, total number of agents.
+\end{itemize}
+\begin{alignat}{2}
+& \min_{x^p_{ijkl}, t^p_{ik}, P} P && 
+\end{alignat}
+\end{subequations}
+We also have notation for the path of a single agent which will be used later:
+\subsubsection{Single-Agent Notation}
+\begin{itemize}
+    \item $\Epsilon^+ (i)$ =  
+    \item $\Epsilon^- (i)$ =  
+    \item $r_i$ = rest before traversing arc $i$
+    \item $t_i$ = time to start traversing arc $i$
+\end{itemize}
+\begin{itemize}
+    \item $m$ 
+    \item $G'$
+    \item $c(e') \qquad \forall e' \in E'$
+    \item $c(e) \qquad \forall e \in E$
+\end{itemize}
+%\vspace{-0.1in}
+\subsubsection{Single Agent}
+\begin{subequations} \label{eq:single_agent_toarpm}
+\begin{alignat}{2}
+&\min_{P_j} \sum_{e \in P_j} c(e)-p(e) && 
+\\
+\end{alignat}
+\end{subequations}
+\subsubsection{Multi-Agent}
+\begin{subequations} \label{eq:toarpm}
+\begin{alignat}{2}
+&\min_{P_j} \sum_{e \in P_j} c(e)-p(e) && 
+\\
+& &  & \text{s.t. } \, \, \sum_{e \in P_j} c(e) \le L  \label{eq:length_constraints}
+\end{alignat}
+\end{subequations}
+Constraint \ref{eq:length_constraints} ensures no agent exceeds its length constraint.
+\section{Main Results}
+\subsection{Dynamic Programming Algorithm}
+\section{Question and Answers}
+\begin{enumerate}
+  \item Is the only distinguishing feature of your problem the fact that the crew downtime prevents the shortest path from necessarily being preferable when traveling from one service arc to another? \\ \textit{No}
+\end{enumerate}
+\end{document}
