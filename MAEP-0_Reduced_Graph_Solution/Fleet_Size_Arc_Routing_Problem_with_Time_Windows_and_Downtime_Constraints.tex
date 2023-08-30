@@ -106,6 +106,16 @@ We also have notation for the path of a single agent which will be used later:
 \end{itemize}
 %\vspace{-0.1in}
 \section{Solution Approaches}
+\subsection{QUBO}
+Because the MILP has continuous variables, it's not trivial to convert it into a QUBO.  But there are techniques you can use:
+\begin{itemize}
+\item Decompose the MILP into QUBO and Convex Program  
+\end{itemize}
+\subsection{Modify Solution that is feasible wrt TW}
+If a solution is feasible wrt TW, it's not tivial to modify it so that it is feasible wrt DTC.
+\begin{itemize}
+\item Our problem with single agent, and without DTC, and consider minimization objective becomes: RPP w/ TW   
+\end{itemize}
 \subsection{MILP}
 Unless we use some pre-processing, it is not possible to form a tractable MILP or MIP for this problem.  To distinguish between the paths of different agents, you need to either:
 \begin{itemize}
