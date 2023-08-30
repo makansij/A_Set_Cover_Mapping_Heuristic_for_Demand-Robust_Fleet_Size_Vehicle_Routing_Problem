@@ -97,6 +97,11 @@ Constraint \ref{eq:downtime_constraint_logic_M}, and \ref{eq:downtime_constraint
 Constraint \ref{eq:sufficient_rest_constraint} and  \ref{eq:working_time_constraint}  enforce the following logic: If $w^p_{jl} > T$ then $x^p_{ijkl}=0$, to prevent an arc from being traversed if the maximum working time would be exceeded.
 \\
 We also have notation for the path of a single agent which will be used later:
+\subsection{Rural Postman Problem with TW - Discrete Time}
+\begin{itemize}
+\item As noted before, if we remove the downtime constraints, and consider the problem for a single agent, and consider the objective of minimizing the travel time, then the problem becomes RPP w/ TW.  
+\item It's not possible to form a QUBO directly for continuous time.  In discrete time, the number of binary variables is at least $|A|^2*\max_{i} T_i$.  
+\end{itemize}
 \subsubsection{Single-Agent Notation}
 \begin{itemize}
     \item $\epsilon^+(i)$ = arc outgoing from arc $i$
@@ -125,8 +130,8 @@ Unless we use some pre-processing, it is not possible to form a tractable MILP o
 Both require a horrendous amount of indices.
 \subsection{Set Cover Approach}
 \subsection{Iterative Approach}
-\section{Question and Answers}
+\section{Questions
 \begin{enumerate}
-  \item 
+  \item Should we use discrete time? Continuous time?  Or try both?
 \end{enumerate}
 \end{document}
