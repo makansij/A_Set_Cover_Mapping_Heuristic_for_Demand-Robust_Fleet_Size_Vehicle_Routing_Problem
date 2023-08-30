@@ -105,6 +105,14 @@ We also have notation for the path of a single agent which will be used later:
     \item $t_i$ = time to start traversing arc $i$
 \end{itemize}
 %\vspace{-0.1in}
+\section{Solution Approaches}
+\subsection{MILP}
+Unless we use some pre-processing, it is not possible to form a tractable MILP or MIP for this problem.  To distinguish between the paths of different agents, you need to either:
+\begin{itemize}
+\item discretize time. and minimize the number of copies of arcs being simultaneously traversed, in order to minimize the number of agents required.  The number of time steps will be extremely large.
+\item continuous time. In cts time the number of constraints depends on the number of agents, so you would need to fix a value of $P$ first, and then use constraint programming to solve minimizing total cost for a fixed $P$, and if infeasible, increase $P$.  
+\end{itemize}
+Both require a horrendous amount of indices.
 \subsection{Set Cover Approach}
 \subsection{Iterative Approach}
 \section{Question and Answers}
