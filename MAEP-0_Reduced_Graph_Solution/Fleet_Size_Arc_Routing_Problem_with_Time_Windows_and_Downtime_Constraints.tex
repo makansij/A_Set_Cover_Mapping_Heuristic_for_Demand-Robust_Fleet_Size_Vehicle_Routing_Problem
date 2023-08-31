@@ -62,6 +62,8 @@ To summarize our notation:
     \item $w^p_{ik}$ = auxiliary variable for working time before traversing $k$ of arc $i$ in path of agent $p$
     \item $y^p_{ik}$ = auxiliary binary variable to indicate working time should be reset after downtime
 \end{itemize}
+\section{Classical Solution Approaches}
+\subsection{MILP - Continuous Time}
 \begin{subequations} \label{eq:milp}
 \begin{alignat}{2}
 & \min_{x^p_{ijkl}, t^p_{ik}, r^p_{ijkl}, w^p_{ik}, y^p_{jl}, z^p}  && \sum^P_{p=1} z^p\label{eq:milp_obj}
@@ -97,17 +99,17 @@ Constraint \ref{eq:flow_conservation} ensures flow conservation.
 Constraint \ref{eq:consistent} ensures consistency between departure times, travel times, and rest times.
 Constraint \ref{eq:time_window_a}, and \ref{eq:time_window_b} ensures arcs serviced within the time window.
 Constraint \ref{eq:downtime_constraint_logic_M}, and \ref{eq:downtime_constraint_logic_m} enforce the following logic: If $r^p_{ijkl} \geq L$ then $w^p_{jl}=0$ otherwise $w^p_{jl}=w^p_{ik}+T_j + r^p_{ijkl}$.
-Constraint \ref{eq:sufficient_rest_constraint} and  \ref{eq:working_time_constraint}  enforce the following logic: If $w^p_{jl} > T$ then $x^p_{ijkl}=0$, to prevent an arc from being traversed if the maximum working time would be exceeded.
+Constraint \ref{eq:sufficient_rest_constraint} and  \ref{eq:working_time_constraint} enforce the following logic: If $w^p_{jl} > T$ then $x^p_{ijkl}=0$, to prevent an arc from being traversed if the maximum working time would be exceeded.
 \\
-We also have notation for the path of a single agent which will be used later:
-\subsection{Rural Postman Problem with TW - Discrete Time}
+\subsection{MILP - Discrete Time}
 \begin{itemize}
-\item As noted before, if we remove the downtime constraints, and consider the problem for a single agent, and consider the objective of minimizing the travel time, then the problem becomes RPP w/ TW.  
-\item It's not possible to form a QUBO directly for continuous time.  In discrete time, there are two options for encoding in binary variables:
+\item Advantage:  Can be converted to QUBO more easily, although bilinear inequalities, e.g., \ref{eq:time_window_a}, will still need a reformulation.
+\item Disadvantage: There are two options for encoding in binary variables:
 \begin{itemize}
-\item one-hot encoding:  the number of binary variables is at least $|A|^2*\max_{i} T_i$.
-\item binary encoding:  the number of binary variables is at least $\log_2 |A|^2*\max_{i} T_i $.
+\item one-hot encoding:  the number of binary variables is at least $O(|A|^2*\max_{i} T_i)$.
+\item binary encoding:  the number of binary variables is at least $O(\log_2 |A|^2*\max_{i} T_i) $.
 \end{itemize}
+Both will be extremely large if the discretization of the time windows, and downtime is at a practical level for airline scheduline (which has very tight time windows).
 \end{itemize}
 \subsubsection{Single-Agent Notation}
 \begin{itemize}
@@ -117,28 +119,53 @@ We also have notation for the path of a single agent which will be used later:
     \item $t_i$ = time to start traversing arc $i$
 \end{itemize}
 %\vspace{-0.1in}
-\section{Solution Approaches}
-\subsection{QUBO}
-Because the MILP has continuous variables, it's not trivial to convert it into a QUBO.  But there are techniques you can use:
+\section{Quantum Solution Approaches}
+\subsection{QUBO - Continuous Time}
+Because the MILP has continuous variables, $t^p_{ijkl}, r^p_{ijkl}$, it's not immediately  a QUBO.  But there are techniques you can use:
 \begin{itemize}
-\item Decompose the MILP into QUBO and Convex Program  
-\end{itemize}
-\subsection{Modify Solution that is feasible wrt TW}
-If a solution is feasible wrt TW, it's not tivial to modify it so that it is feasible wrt DTC.
+\item Decompose the MILP into into two types of variables:
 \begin{itemize}
-\item Our problem with single agent, and without DTC, and consider minimization objective becomes: RPP w/ TW   
+\item MILP, using a subset of the variables  
+\item QUBO, which checks the feasibility of the relaxed solution of the MILP, and adds integer cuts if solution is infeasible.
 \end{itemize}
-\subsection{MILP}
-Unless we use some pre-processing, it is not possible to form a tractable MILP or MIP for this problem.  To distinguish between the paths of different agents, you need to either:
+This was used in \cite{ajagekar2020quantum}, and out-performs classical MILP approaches for the job shop scheduling problem.
+\item Relax constraints  
+\end{itemize}
+\subsection{Iterative Approach - "Wiggle room" algorithm}
+The idea is the following: \textit{Assign arcs to each agent, and try to find a feasible schedule for each agent with regard to the Time Window constraints only (using a QUBO).  Then, modify that solution and see if it is feasible wrt the Down Time Constraints.  If not, then either reassign an arc to a different agent, or increase the number of agents }
 \begin{itemize}
-\item discretize time. and minimize the number of copies of arcs being simultaneously traversed, in order to minimize the number of agents required.  The number of time steps will be extremely large.
-\item continuous time. In cts time the number of constraints depends on the number of agents, so you would need to fix a value of $P$ first, and then use constraint programming to solve minimizing total cost for a fixed $P$, and if infeasible, increase $P$.  
+\item Our problem with single agent, and without DTC, and consider minimization objective becomes: RPP w/ TW.  This problem still suffers from the fact that it is hybrid continuous/discrete.  However, since it is a single agent, and without the binary variables for the downtime constraints, it reduces in size.
 \end{itemize}
-Both require a horrendous amount of indices.
+%\begin{algorithm}
+%\caption{WiggleRoom}\label{alg:find_subpath}
+%\begin{algorithmic}
+%    \Function{WiggleRoom}{$P$} \funclabel{alg:find_forward_subpath} \label{alg:find_forward_subpath}
+%        \State \Call{SolveRuralPostmanProblemWithTimeWindows}{$P$}\Comment Solve RPP w/ Time Windows
+%        \While {$p<P$}
+%            \State $P_f \gets P_f \cup \{(v',w')\} $ \Comment Select arbitrary arc outgoing from vertex $v'$  
+%            \State $E'\gets E' \setminus \{(v',w')\} $ \Comment Remove arc $(v',w')$ from $E'$
+%            \State $v' \gets w'$ 
+%        \EndWhile
+%    \State \Return ${P_f, E'}$
+%    \EndFunction
+%\\
+%    \Function{FindFeasibleDownTime}{$V', E'$} \funclabel{alg:find_subpath} \label{alg:find_subpath}
+%        \State ${P_f, E'} \gets $ \Call{FindForwardSubpath}{$E'$} 
+%        \State ${P_b, E'} \gets $ \Call{FindBackwardSubpath}{$E'$} 
+%        \State ${P} \gets P_f \cup P_b$
+%        \State \Return ${P, E'}$
+%    \EndFunction
+%\end{algorithmic}
+%\end{algorithm}
+%\begin{itemize}
+%\item discretize time. and minimize the number of copies of arcs being simultaneously traversed, in order to minimize the number of agents required.  The number of time steps will be extremely large.
+%\item continuous time. In cts time the number of constraints depends on the number of agents, so you would need to fix a value of $P$ first, and then use constraint programming to solve minimizing total cost for a fixed $P$, and if infeasible, increase $P$.  
+%\end{itemize}
 \subsection{Set Cover Approach}
-\subsection{Iterative Approach}
 \section{Questions}
 \begin{enumerate}
   \item Should we use discrete time? Continuous time?  Or try both?
+  \item The set cover idea isn't new. But I suggest we can still try it for benchmarking.
+  \item To make it tractable, I also suggest we set an upper limit on:  $P$, number of agents, and $M$ number of copies of each arc.
 \end{enumerate}
 \end{document}
