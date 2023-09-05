@@ -2,10 +2,11 @@
 \section{Introduction}
 Arc routing problems have been some of the most relevant optimization topics since the Chinese postman problem (CPP) was introduced in 1959 \cite{mei1962graphic}.  The CPP can be described as finding the shortest closed path that visits every edge at least once. An extension, the Rural Postman Problem (RPP) requires only a subset of the edges be visited exactly once \cite{pearn1995algorithms}.  Traditionally, the objective in these, and similar arc routing problems is to minimize the total cost.   Solution approaches typically involve either an LP relaxation such as benders decomposition, or algorithmic approaches such as simulated annealing and other randomized searches.  There are two lesser-known variants of this problem:  the so-called Windy Rural Postman Problem with several vehicles and the Mixed Capacitated Arc Routing Problem.  They each involve different costs for each direction and multiple vehicles released from a single depot.\\
 The word "agent" may be interchanged with "vehicle" throughout our paper.\\
-Here, we consider the Fleet Size Arc Routing Problem with Time Windows and Downtime Constraints, which has 2 distinguishing features from most other arc routing problems:
+Here, we consider the Robust Fleet Size Arc Routing Problem with Time Windows and Downtime Constraints, which has 3 distinguishing features from most other arc routing problems:
 \begin{enumerate}
-\item The objective is to determine the fleet size.
 \item Each agent's path is subject to a "downtime constraint", which means the agent must rest at least once after certain amount of time has passed. 
+\item The existence of an arc is time-dependent, due to uncertainties such as weather, for example.
+\item The objective is to determine the minimum fleet size.
 \end{enumerate}
 Most arc routing problems are solved by mapping to node routing problems. They transform the graph so that the required and/or profitable arcs are represented as nodes, and the arcs in the transformed graph are created by the shortest path between the end of one arc, and the start of another.  This approach has been used for arc routing problems such as Team Orienteering Arc Routing \cite{[8]}, \cite{[9]}, CARP \cite{[3]}.\\
 However, this reduction to a node-routing problem is not always trivial for some problems, in particular when the shortest path between two arcs may not be the most optimal.  In the problem we study in this paper, there are two distinguishing features that can make this graph transformation solution not apply:
@@ -14,9 +15,9 @@ However, this reduction to a node-routing problem is not always trivial for some
 \item The agent must rest for time $L$ at least every $T$ travel time.   
 \end{enumerate}
 % What problem EXACTLY we are solving
-Fleet Size Arc Routing Problem with Time Windows and Downtime Constraints (FS-ARP-TW-DTC):\\
-The formulation of FS-ARP-TW-DTC is the following:  Given a directed Multigraph $G=(V, A)$, a subset of the arcs $A_R \subseteq A$ are the "service" arcs which are required to be traversed by an agent with the time window $[a_i, b_i]$ for arc $i$.  Between any two vertices in $V$, there also exists a deadhead arc which may optionally be traversed. All arcs have an associated travel time $T_i$, and each agent must rest for time $L$ at least once every $T$ travel time.  Each agents' path must start and end at a distinguished depot denoted vertex $0$.  Given some maximum number of agents available $P$, the objective is to determine a schedule to minimize the number of agents required to cover all required arcs. \\
-The decision version of this problem for a given number of agents $k$ (\textit{Does there exist a feasible set of paths for $K$ agents that service all required arcs and satisfy the downtime constraints?}) is NP-Complete unless $P=NP$ because special cases of it are NP-Complete.  If $k=1$, and the downtime constraints are removed, the decision version is the same as the Rural Postman Problem with time windows, which can be solved using a graph transformation that maps to asymmetric traveling salesman problem with time windows.  The decision problem for ATSP-TW (\textit{Does there exist a feasible path to service all required vertices within the time windows?}) is NP-Complete. 
+Robust Fleet Size Arc Routing Problem with Time Windows and Downtime Constraints (RFS-ARP-TW-DTC):\\
+The formulation of RFS-ARP-TW-DTC is the following:  Given a directed Multigraph $G=(V, A)$, a subset of the arcs $A_R \subseteq A$ are the "service" arcs which are required to be traversed by an agent with the time window $[a_i, b_i]$ for arc $i$.  Between any two vertices in $V$, there also exists a deadhead arc which may optionally be traversed. All arcs have an associated travel time $T_i$, and each agent must rest for time $L$ at least once every $T$ travel time.  Each agents' path must start and end at a distinguished depot denoted vertex $0$.  Given some maximum number of agents available $P$, the objective is to determine a schedule to minimize the number of agents required to cover all required arcs. \\
+For fixed values of the uncertain parameters $\zeta$, the decision version of this problem for a given number of agents $k$ (\textit{Does there exist a feasible set of paths for $K$ agents that service all required arcs and satisfy the downtime constraints?}) is NP-Complete unless $P=NP$ because special cases of it are NP-Complete.  If $k=1$, and the downtime constraints are removed, the decision version is the same as the Rural Postman Problem with time windows, which can be solved using a graph transformation that maps to asymmetric traveling salesman problem with time windows.  The decision problem for ATSP-TW (\textit{Does there exist a feasible path to service all required vertices within the time windows?}) is NP-Complete. 
 \section{Literature Review}
 % Problem context 
 \begin{itemize}
@@ -36,7 +37,7 @@ First, we present an MILP formulation.  Noting that this is computationally intr
 %The specific application we target in this paper is the aircraft schedule recovery problem (ASRP). When recovering quickly from service disruptions such as weather, or emergency maintenance, the most important objective is to satisfy passenger demand \cite{hu2015optimization}.  We consider this to be a requirement to prevent passengers from being stranded at an airport.  In some cases, there is no alternative transportation for these passengers, especially in life-threatening situations such as air transportation to/from a hospital.\\ 
 %  The above characteristics make our approach ideal for satisfying passenger demand, without over-burdening any single aircraft.  In contrast to other approaches such as \cite{khaled2018compact}, we do not assume the number of aircraft $m$ to be a decision variable.  This is inline with common practices since airlines typically have a limited supply of aircraft available to be deployed immediately \cite{thengvall2001multiple}.
 \section{Problem Formulation}
-\subsection{Fleet Sizing Arc Routing Problem with Time Windows and Downtime Constraints (FS-ARP-TW-DTC)}
+\subsection{Robust Fleet Sizing Arc Routing Problem with Time Windows and Downtime Constraints (RFS-ARP-TW-DTC)}
 For the MILP formulation we modify the graph $G$ in the following ways:
 \begin{enumerate}
 \item \textbf{Duplicate each arc the maximum number of times it may be traversed/serviced}.  Since the required arcs may only be serviced once, they are marked by the first index $1$.  All other indices $i=2...m$ indicate traversal of a deadhead arc. Each arc will be duplicated $m =|A|$ times, since it is possible for a single agent to traverse all arcs.  All duplicates have the same travel times as original arcs, and the required arc maintains the same time window.
@@ -60,6 +61,7 @@ To summarize our notation:
     \item $r^p_{ijkl}$ = rest between traversing copy $k$ of arc $i$ and copy $l$ of arc $j$ in path of agent $p$
     \item $z^p$ = binary variable indicating agent $p$ will be employed.
     \item $w^p_{ik}$ = auxiliary variable for working time before traversing $k$ of arc $i$ in path of agent $p$
+    \item $y^p_{ik}$ = auxiliary binary variable to indicate working time should be reset after downtime
     \item $y^p_{ik}$ = auxiliary binary variable to indicate working time should be reset after downtime
 \end{itemize}
 \section{Classical Solution Approaches}
