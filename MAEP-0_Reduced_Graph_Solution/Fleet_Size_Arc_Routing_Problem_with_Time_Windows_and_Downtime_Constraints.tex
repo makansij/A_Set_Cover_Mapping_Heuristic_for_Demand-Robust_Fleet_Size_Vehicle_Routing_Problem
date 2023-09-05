@@ -8,7 +8,7 @@ Here, we consider the Robust Fleet Size Arc Routing Problem with Time Windows an
 \item The existence of an arc is time-dependent, due to uncertainties such as weather, for example.
 \item The objective is to determine the minimum fleet size.
 \end{enumerate}
-Most arc routing problems are solved by mapping to node routing problems. They transform the graph so that the required and/or profitable arcs are represented as nodes, and the arcs in the transformed graph are created by the shortest path between the end of one arc, and the start of another.  This approach has been used for arc routing problems such as Team Orienteering Arc Routing \cite{[8]}, \cite{[9]}, CARP \cite{[3]}.\\
+Most arc routing problems are solved by mapping to node routing problems. They transform the graph so that the required and/or profitable arcs are represented as nodes, and the arcs in the transformed graph are created by the shortest path between the end of one arc, and the start of another.  This approach has been used for arc routing problems such as Team Orienteering Arc Routing \cite{riera2017solving}.\\
 However, this reduction to a node-routing problem is not always trivial for some problems, in particular when the shortest path between two arcs may not be the most optimal.  In the problem we study in this paper, there are two distinguishing features that can make this graph transformation solution not apply:
 \begin{enumerate}
 \item The service arcs $i\in A_R$ must be serviced within a time window $[a_i, b_i]$.
@@ -16,16 +16,20 @@ However, this reduction to a node-routing problem is not always trivial for some
 \end{enumerate}
 % What problem EXACTLY we are solving
 Robust Fleet Size Arc Routing Problem with Time Windows and Downtime Constraints (RFS-ARP-TW-DTC):\\
-The formulation of RFS-ARP-TW-DTC is the following:  Given a directed Multigraph $G=(V, A)$, a subset of the arcs $A_R \subseteq A$ are the "service" arcs which are required to be traversed by an agent with the time window $[a_i, b_i]$ for arc $i$.  Between any two vertices in $V$, there also exists a deadhead arc which may optionally be traversed. All arcs have an associated travel time $T_i$, and each agent must rest for time $L$ at least once every $T$ travel time.  Each agents' path must start and end at a distinguished depot denoted vertex $0$.  Given some maximum number of agents available $P$, the objective is to determine a schedule to minimize the number of agents required to cover all required arcs. \\
+The formulation of RFS-ARP-TW-DTC is the following:  Given a directed Multigraph $G=(V, A)$, a subset of the arcs $A_R \subseteq A$ are the "service" arcs which are required to be traversed by an agent with the time window $[a_i, b_i]$ for arc $i$.  Between any two vertices in $V$, there also exists a deadhead arc which may optionally be traversed. All arcs have an associated travel time $T_i$, and each agent must rest for time $L$ at least once every $T$ travel time.  Each agents' path must start and end at a distinguished depot denoted vertex $0$.  The existence of each arc in $A$ is time-dependent and subject to some uncertainty described by uncertainty set $\mathcal{U}$ (details are left to section \ref{sec:unc_set}).  Given some maximum number of agents available $P$, the objective is to determine a schedule to minimize the number of agents required to cover all required arcs. \\
 For fixed values of the uncertain parameters $\zeta$, the decision version of this problem for a given number of agents $k$ (\textit{Does there exist a feasible set of paths for $K$ agents that service all required arcs and satisfy the downtime constraints?}) is NP-Complete unless $P=NP$ because special cases of it are NP-Complete.  If $k=1$, and the downtime constraints are removed, the decision version is the same as the Rural Postman Problem with time windows, which can be solved using a graph transformation that maps to asymmetric traveling salesman problem with time windows.  The decision problem for ATSP-TW (\textit{Does there exist a feasible path to service all required vertices within the time windows?}) is NP-Complete. 
-\section{Literature Review}
+\section{Literature Review} 
 % Problem context 
+There are three areas of the literature that pertain to this problem: 
 \begin{itemize}
-\item This problem is different from \textit{Arc Routing Problems with Time Windows} because the shortest path between two required arcs is not necessarily feasible.
-\item This problem is different from \textit{Arc Routing Problems with Refueling Constraints} because...
-\item This problem is different from \textit{Arc Routing Problems with Intermediate "Dumping" Sites} because in those problems the capacity is only filled during required arcs. We cannot pre-compute the "best" dumping site, or analogously the best vertex for required  downtime, for any pair of required arcs, because it isn't known in advance the amount of travel since the most recent downtime.
+\item Arc Routing Problems with Time Windows
+\item Robust Optimization
+\item Aircraft Routing/Scheduling   
 \end{itemize}
-Many arc routing problems with time windows have been studied using the aforementioned graph transformation, but very few studies have been conducted using arc routing formulation \cite{corberan2021arc}.
+Many arc routing problems with time windows have been studied using the aforementioned graph transformation, but very few studies have been conducted using arc routing formulation \cite{corberan2021arc}. By the introduction of the downtime constraint, our problem cannot be solved by pre-computing the shortest distance between incident vertices of required arcs. Without the downtime constraints, the deterministic version of our problem is similar to the rural postman problem with time windows,  considered in \cite{monroy2014rural} except that our objective is to minimize the fleet size. More recently, a vehicle routing problem with time windows and a charge constraint was solved \cite{hiermann2016electric} by the commonly-used set partitioning approach, and also a neighborhood search heuristic. However, in all of the above approaches, uncertainty in the existence of an arc is not considered.  In other areas or arc routing, \cite{liu2014memetic}, and \cite{mei2013evolutionary} consider the possibility of an edge disappearing, but they consider the problem of re-optimizing after having knowledge of the arc's disappearance.  \\
+\\
+Robust optimization addresses this shortcoming by planning for the worst-case scenario, making it appropriate for medium to long term planning.  Since fleet-sizing is a capital cost, robust optimization is more appropriate for such problems.  The arc routing literature has had limited exposure to robust optimization. \cite{shen2022robust} solves a robust vehicle routing problem with time windows, but the uncertainty is on the demand, rather than the existence of an arc.  \cite{zhang2023robust} also solves a robust arc routing problem, but the uncertainty is in the travel time, and since it doesn't have downtime constraints/charging constraints, it uses a graph transformation technique to map it to a node-routing problem.\\
+\\
 %Other approaches for solving RPP, and CARP either involve some type of greedy heuristic, or solve using generic MILP approaches - neither of which takes advantage of problem structure.   
 % What are your three novel contributions
 First, we present an MILP formulation.  Noting that this is computationally intractable, we present a few heuristics to solve it.
@@ -64,6 +68,7 @@ To summarize our notation:
     \item $y^p_{ik}$ = auxiliary binary variable to indicate working time should be reset after downtime
     \item $y^p_{ik}$ = auxiliary binary variable to indicate working time should be reset after downtime
 \end{itemize}
+\section{Uncertainty Set} \label{sec:unc_set} 
 \section{Classical Solution Approaches}
 \subsection{MILP - Continuous Time}
 \begin{subequations} \label{eq:milp}
