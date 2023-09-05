@@ -1,0 +1,70 @@
+\documentclass[a4paper]{article}
+%\usepackage{simplemargins}
+\usepackage[legalpaper, portrait, margin=1in]{geometry}
+
+%\usepackage[square]{natbib}
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{graphicx}
+
+\begin{document}
+\pagenumbering{gobble}
+
+\Large
+ \begin{center}
+Solutions to Aircraft Recovery Problem using "Reduced Graph" Approach \\ 
+
+\hspace{10pt}
+
+% Author names and affiliations
+\large
+Jordan Makansi$^1$, Ketan Savla$^1$ \\
+
+\hspace{8pt}
+
+\small  
+$^1$ University of Southern California\\
+
+\end{center}
+
+\normalsize
+\section{Background}
+The tail assignment problem  remains one of the most challenging problems in the aviation industry. In its basic form, The problem is assigning a set of flights to aircraft, under practical constraints such as aircraft-route pairing, crew downtime, etc., while minimizing the cost.
+The problem stated in its most general form, with both fleet assignment, aircraft routing, and maintenance constraints is NP-Hard.  As such, reducing its complexity has led innovative approaches to either decomposing into sub-problems, or pre-processing.
+However, in reality weather disruptions, and other delays are unavoidable, so the schedules that are created up to several months in advance are rendered obsolete even less than a week later. 
+% What problem EXACTLY we are solving
+In this work we focus on re-solving the aircraft routing problem , after external disruptions, under the set-partitioning model.  Many approaches for solving aircraft routing problem have primarily focused on the solving the problem, inherently assuming that all of the problem data will remain static.  In this work, we consider the problem of re-assigning aircraft after short-term disruptions to allow quick recovery from delays, weather, urgent crew re-staffing etc.
+\section{Methods} 
+Given a demand graph $G'=(V', E')$, with costs on the demand arcs $c(e')$, we wish to solve the following integer program to solve the aircraft routing problem:
+\begin{subequations} \label{eq:maep_0}
+\begin{alignat}{2}
+&\min_{{P_1}, \ldots, P_m} & \, \, \max_{j \in \{1,\ldots,m\}} & \, \, c(P_j)
+\\
+& &  & \text{s.t. } \, \, P_1 \cup \ldots \cup P_m = E'
+\\
+&&& \,\, \, \,  P_j=\{e_{i,j}\} \subseteq G \qquad \forall j=1\dots m
+\end{alignat}
+\end{subequations}
+where $G$ is the complete graph containing arcs representing connections between all nodes in the demand graph $G'$, and $P_j$ is the sequence of arcs $(i,j)$ representing the path taken by agent $j$.   The objective is to minimize the "burden" on any one agent (by minimizing the max cost of the subgraph $G^j$ corresponding to the most overworked agent), while meeting the demand.\\
+The method proposed here first pre-processes the demand graph by finding subpaths involving only demand arcs.  These subpaths become vertices in the reduced graph.  This allows us to encode the each agent's subproblem in a new graph.  Each agent solves the problem of finding the shortest path that visits all vertices in the graph $G_{j,\text{red}}$.  We denote the openTSP subproblem over vertices $V$  as $\Call{openTSP}{V}$.
+\begin{wrapfigure}[H]{R}{0.6\textwidth}
+\centering
+\vspace{0.2in}
+    \includegraphics[width =0.875\textwidth]{Figures/red_graph.png}
+    \caption{Demand graph with subpaths $v_k,v_l,v_j$}
+\label{fig:red_graph}
+\end{wrapfigure}
+\begin{wrapfigure}[H]{R}{0.6\textwidth}
+\centering
+\vspace{0.2in}
+    \includegraphics[width =0.875\textwidth]{Figures/red_graph_vertices.png}
+    \caption{Reduced graph with vertices $V_{j,\text{red}}=\{v_k,v_l,v_j\}$, formed from demand graph $G'$}
+\label{fig:red_graph_vertices}
+\end{wrapfigure}
+\section{Results}
+\\
+\section{Conclusion}
+Our method offers a computational way to achieve decentralized control, rather than analytical methods, which are much less practical. 
+\end{document}
+
