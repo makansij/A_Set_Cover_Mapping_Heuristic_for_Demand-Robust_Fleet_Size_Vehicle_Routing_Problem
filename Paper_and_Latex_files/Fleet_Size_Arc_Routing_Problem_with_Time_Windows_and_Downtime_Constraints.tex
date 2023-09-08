@@ -79,36 +79,43 @@ To summarize our notation:
 \begin{alignat}{2}
 & \min_{x^p_{ijkl}, t^p_{ik}, r^p_{ijkl}, w^p_{ik}, y^p_{jl}}  && \sum^P_{p=1} \sum_{j \in \{ A|\delta_i \cap \delta_j \neq \emptyset, j\neq i \} } \sum_{l=1}^m \sum_{k=1}^m x^p_{e_0 jkl} \label{eq:milp_obj}
 \\
-& &  & \text{s.t. } \, \, \sum_{j \in \{ A|\delta_i \cap \delta_j \neq \emptyset, j\neq i \} } \sum_{l=1}^m  x^p_{ij1l} = 1, \,\, \forall i \in A, \forall p \in 1...P \label{eq:cover_req_arcs}
+& &  & \text{s.t. } \, \, \sum_{j \in \{ A|\delta_i \cap \delta_j \neq \emptyset, j\neq i \} } \sum_{l=1}^m  x^p_{ij1l} = 1, \,\, \forall i \in A_R, \forall p \in 1...P \label{eq:cover_req_arcs}
 \\
 & &  &  \sum_{j \in \{ A|\delta_i \cap \delta_j \neq \emptyset, j\neq e_0 \} } \sum_{l=1}^m  x^p_{e_0 j1l} \geq 1, \,\,  \forall p \in 1...P \label{eq:depot}
 \\
+& &  &  a_{e_0} =0  \label{eq:start_window_depot}
+\\
 & &  &  w^p_{e_0, 1} =0  \forall p \in 1...P \label{eq:initial_working_time}
 \\
-& &  &  \sum_{j \in \{ A|\delta_i \cap \delta_j \neq \emptyset, j\neq i \} } \sum_{k=1}^m  x^p_{ijkl} = \sum_{j \in \{ A|\delta_i \cap \delta_j \neq \emptyset, j\neq i \} } \sum_{k=1}^m  x^p_{jilk}, \,\, \forall j \in A, \forall l=\{1....m\}, \forall p \in 1...P \label{eq:flow_conservation}
+& &  &  y^p_{e_0, 1} =0  \forall p \in 1...P \label{eq:initial_working_time_reset}
 \\
-& &  &   (t^p_{ik} + T_i + r^p_{ijkl}) \le (t^p_{jl} + M(1- x^p_{ijkl}))  \,\, \forall i \in A, \forall l=\{1....m\}, \forall j \in \{ A|\delta_i \cap \delta_j \neq \emptyset, j\neq i \}, \,\, j \neq \emptyset, \,\, \forall p \in 1...P \label{eq:consistent}
+& &  &  \sum_{i \in \{ A|\delta_i \cap \delta_j \neq \emptyset, j\neq i \} } \sum_{k=1}^m  x^p_{ijkl} = \sum_{i \in \{ A|\delta_i \cap \delta_j \neq \emptyset, j\neq i \} } \sum_{k=1}^m  x^p_{jilk}, \,\, \forall j \in A, \forall k,l=\{1....m\}, \forall p \in 1...P \label{eq:flow_conservation}
+\\
+& &  &   (t^p_{ik} + T_i + r^p_{ijkl}) \le (t^p_{jl} + M(1- x^p_{ijkl}))  \,\, \forall i \in A, \forall k,l=\{1....m\}, \forall j \in \{ A|\delta_i \cap \delta_j \neq \emptyset, j\neq i \}, \,\, j \neq e_0, \,\, \forall p \in 1...P \label{eq:consistent}
 \\
 & &  &  (t^p_{i1} - a_i) \geq 0 \,\, \forall i \in A_R \cup \{e_0\},  \forall p \in 1...P \label{eq:time_window_a}
 \\
 & &  &  (t^p_{i1} -  b_i) \leq 0 \,\, \forall i \in A_R, \forall p \in 1...P \label{eq:time_window_b}
 \\
-& &  &  (L-r^p_{ijkl}) \leq (M - M(y^p_{jl}))  \,\, \forall j \in A, \, \forall l=1....m  \forall p \in 1...P \label{eq:downtime_constraint_logic_M}
+& &  &  (L-r^p_{ijkl}) \leq (M - M(y^p_{jl}))  \,\, \forall i \in A, \forall k,l=\{1....m\}, \forall j \in \{ A|\delta_i \cap \delta_j \neq \emptyset, j\neq i \}, \,\, j \neq e_0, \,\, \forall p \in 1...P \label{eq:downtime_constraint_logic_M}
 \\
-& &  &  (L-r^p_{ijkl}) \geq (\epsilon  + (m - \epsilon)(1-y^p_{jl}))  \,\, \forall j \in A, \, \forall l=1....m  \forall p \in 1...P \label{eq:downtime_constraint_logic_m}
+& &  &  (L-r^p_{ijkl}) \geq (\epsilon  + (m - \epsilon)(1-y^p_{jl}))  \,\, \forall j \in A, \, \forall k,l=1....m  \forall p \in 1...P \label{eq:downtime_constraint_logic_m}
 \\
-& &  &  (w^p_{jl}) = ((w^p_{ik} + T_j + r^p_{ijkl})y^p_{jl})   \,\, \forall i \in A, \forall l=\{1....m\}, \forall j \in \{ A|\delta_i \cap \delta_j \neq \emptyset, j\neq i \}, \,\, j \neq \emptyset, \,\, \forall p \in 1...P  \label{eq:sufficient_rest_constraint}
+& &  &  (w^p_{jl}) = ((w^p_{ik} + T_j + r^p_{ijkl})y^p_{jl})   \,\, \forall i \in A, \forall k,l=\{1....m\}, \forall j \in \{ A|\delta_i \cap \delta_j \neq \emptyset, j\neq i \}, \,\, j \neq \emptyset, \,\, \forall p \in 1...P  \label{eq:sufficient_rest_constraint}
 \\
-& &  &  (T - w^p_{jl}) \geq (\epsilon + (m-\epsilon)(1-x^p_{ijkl}))   \,\, \forall i \in A, \forall l=\{1....m\}, \forall j \in \{ A|\delta_i \cap \delta_j \neq \emptyset, j\neq i \}, \,\, j \neq \emptyset, \,\, \forall p \in 1...P  \label{eq:working_time_constraint}
+& &  &  (T - w^p_{jl}) \geq (\epsilon + (m-\epsilon)(1-x^p_{ijkl}))   \,\, \forall i \in A, \forall k,l=\{1....m\}, \forall j \in \{ A|\delta_i \cap \delta_j \neq \emptyset, j\neq i \}, \,\, j \neq \emptyset, \,\, \forall p \in 1...P  \label{eq:working_time_constraint}
 \\
 & &  &  x^p_{ijkl}, y^p_{ik} \in \{0,1\}, \,\, \,\, \forall i,j \in A, \forall l,k=\{1....m\},  \forall p \in 1...P
 \\
 & &  &  w^p_{jl}, r^p_{ijkl}, t^p_{ik} \in \mathbb{R^+}, \,\, \forall i,j \in A, \forall l,k=\{1....m\},  \forall p \in 1...P
+\\
+& &  &  a_{e_0} =0  \label{eq:start_window_depot}
 \end{alignat}
 \end{subequations}
 Constraint \ref{eq:cover_req_arcs} ensures all required arcs are covered. \\
 Constraint \ref{eq:depot} ensures all tours start and end at depot. \\
 Constraint \ref{eq:initial_working_time} ensures that initial working time is set to $0$ at depot.\\
+Constraint \ref{eq:initial_working_time_reset} ensures that initial indicator variable for working time is set to $0$ at depot.\\
 Constraint \ref{eq:flow_conservation} ensures flow conservation. \\
 Constraint \ref{eq:consistent} ensures consistency between departure times, travel times, and rest times.\\
 Constraint \ref{eq:time_window_a}, and \ref{eq:time_window_b} ensures arcs serviced within the time window.\\
