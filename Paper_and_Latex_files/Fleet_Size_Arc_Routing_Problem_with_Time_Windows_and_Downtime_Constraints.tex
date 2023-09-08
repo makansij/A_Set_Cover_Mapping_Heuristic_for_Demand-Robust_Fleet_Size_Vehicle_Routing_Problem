@@ -28,6 +28,8 @@ There are three areas of the literature that pertain to this problem:
 \end{itemize}
 Many arc routing problems with time windows have been studied using the aforementioned graph transformation, but very few studies have been conducted using arc routing formulation \cite{corberan2021arc}. By the introduction of the downtime constraint, our problem cannot be solved by pre-computing the shortest distance between incident vertices of required arcs. Without the downtime constraints, the deterministic version of our problem is similar to the rural postman problem with time windows,  considered in \cite{monroy2014rural} except that our objective is to minimize the fleet size. More recently, a vehicle routing problem with time windows and a charge constraint was solved \cite{hiermann2016electric} by the commonly-used set partitioning approach, and also a neighborhood search heuristic. However, in all of the above approaches, uncertainty in the existence of an arc is not considered.  In other areas or arc routing, \cite{liu2014memetic}, and \cite{mei2013evolutionary} consider the possibility of an edge disappearing, but they consider the problem of re-optimizing after having knowledge of the arc's disappearance.  \\
 \\
+Even the nominal (deterministic) version of our problem is different from \cite{hiermann2016electric}:  we have an extra degree of freedom in where we grant the crew downtime - in contrast to pre-determined "recharging stations" in the electric vehicle scheduling problem.  This makes our constraints non-linear because of an extra indicator variable representing to take downtime at current node.
+\\
 Robust optimization addresses this shortcoming by planning for the worst-case scenario, making it appropriate for medium to long term planning.  Since fleet-sizing is a capital cost, robust optimization is more appropriate for such problems.  The arc routing literature has had limited exposure to robust optimization. \cite{shen2022robust} solves a robust vehicle routing problem with time windows, but the uncertainty is on the demand, rather than the existence of an arc.  \cite{zhang2023robust} also solves a robust arc routing problem, but the uncertainty is in the travel time, and since it doesn't have downtime constraints/charging constraints, it uses a graph transformation technique to map it to a node-routing problem.\\
 \\
 The aircraft routing literature contains some examples in which robust optimization has been applied to scheduling, but in most cases the uncertainty is on the delay of an aircraft and the objective is to minimize the maximum propagated delay \cite{yan2018robust}, \cite{marla2018robust}.  Others model uncertainty using stochastic programming, which minimizes expected value rather than considering the worst case scenario \cite{hu2015optimization}.
@@ -171,7 +173,7 @@ The idea is the following: \textit{Assign arcs to each agent, and try to find a 
 %\item continuous time. In cts time the number of constraints depends on the number of agents, so you would need to fix a value of $P$ first, and then use constraint programming to solve minimizing total cost for a fixed $P$, and if infeasible, increase $P$.  
 %\end{itemize}
 \subsection{Set Cover Approach}
-\section{Questions}
+\section{Question}
 \begin{enumerate}
   \item Should we use discrete time? Continuous time?  Or try both?
   \item The set cover idea isn't new. But I suggest we can still try it for benchmarking.
