@@ -139,11 +139,11 @@ In this formulation, we duplicate each of the copies of each arc to create anoth
 \\
 & &  &  (L-r^p_{ijkl}) \geq (\epsilon  + (m - \epsilon)(1-y^p_{jl}))  \,\, \forall i \in A, i \neq e_0 \forall k,l=\{1....m\}, \forall j \in \{ A|\delta_i \cap \delta_j \neq \emptyset, j\neq i \}, \,\,  \forall p \in 1...P \label{eq:downtime_constraint_logic_m_DT_dupes}
 \\
-& &  &  w^p_{ik} + (T_j + r^p_{ijkl})x^p_{ijkl} \le w^p_{jl} \le T   \,\, \forall i \in A, i \neq e_0 \forall k,l=\{1....m\}, \forall j \in \{ A\\A'|\delta_i \cap \delta_j \neq \emptyset, j\neq i \}, \,\,  \forall p \in 1...P  \label{eq:sufficient_rest_constraint_no_DT}
+& &  &  w^p_{ik} + (T_j + r^p_{ijkl})x^p_{ijkl} \le w^p_{jl} \le T   \,\, \forall i \in A, i \neq e_0 \forall k,l=\{1....m\}, \forall j \in \{ A \setminus A'|\delta_i \cap \delta_j \neq \emptyset, j\neq i \}, \,\,  \forall p \in 1...P  \label{eq:sufficient_rest_constraint_no_DT}
 \\
 & &  &  0 \le w^p_{jl} \le T(1-x^p_{ijkl})  \,\, \forall i \in A, i \neq e_0 \forall k,l=\{1....m\}, \forall j \in \{ A'|\delta_i \cap \delta_j \neq \emptyset, j\neq i \}, \,\,  \forall p \in 1...P  \label{eq:sufficient_rest_constraint_DT}
 \\
-& &  &  t^p_{ik} + (T_i + r^p_{ijkl})x^p_{ijkl} \leq t^p_{jk}   \,\, \forall i \in A, \forall k,l=\{1....m\}, \forall j \in \{ A\\A'|\delta_i \cap \delta_j \neq \emptyset, j\neq i \}, \,\, j \neq \emptyset, \,\, \forall p \in 1...P  \label{eq:working_time_constraint_no_DT}
+& &  &  t^p_{ik} + (T_i + r^p_{ijkl})x^p_{ijkl} \leq t^p_{jk}   \,\, \forall i \in A, \forall k,l=\{1....m\}, \forall j \in \{ A \setminus A'|\delta_i \cap \delta_j \neq \emptyset, j\neq i \}, \,\, j \neq \emptyset, \,\, \forall p \in 1...P  \label{eq:working_time_constraint_no_DT}
 \\
 & &  &  t^p_{ik} + (T_i + L)x^p_{ijkl} \leq t^p_{jk}   \,\, \forall i \in A, \forall k,l=\{1....m\}, \forall j \in \{ A'|\delta_i \cap \delta_j \neq \emptyset, j\neq i \}, \,\, j \neq \emptyset, \,\, \forall p \in 1...P  \label{eq:working_time_constraint_DT}
 \\
