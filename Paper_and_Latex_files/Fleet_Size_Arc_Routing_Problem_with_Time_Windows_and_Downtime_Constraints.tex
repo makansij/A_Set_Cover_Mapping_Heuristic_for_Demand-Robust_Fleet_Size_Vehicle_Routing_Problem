@@ -109,6 +109,16 @@ To summarize our notation:
 & &  &  a_{e_0} =0  \label{eq:start_window_depot}
 \end{alignat}
 \end{subequations}
+Constraint \ref{eq:cover_req_arcs} ensures all required arcs are covered. \\
+Constraint \ref{eq:depot} ensures all tours start and end at depot. \\
+Constraint \ref{eq:initial_working_time} ensures that initial working time is set to $0$ at depot.\\
+Constraint \ref{eq:initial_working_time_reset} ensures that initial indicator variable for working time is set to $0$ at depot.\\
+Constraint \ref{eq:flow_conservation} ensures flow conservation. \\
+Constraint \ref{eq:consistent} ensures consistency between departure times, travel times, and rest times.\\
+Constraint \ref{eq:time_window_a}, and \ref{eq:time_window_b} ensures arcs serviced within the time window.\\
+Constraint \ref{eq:downtime_constraint_logic_M}, and \ref{eq:downtime_constraint_logic_m} enforce the following logic: If $r^p_{ijkl} \geq L$ then $w^p_{jl}=0$ otherwise $w^p_{jl}=w^p_{ik}+T_j + r^p_{ijkl}$.\\
+Constraint \ref{eq:sufficient_rest_constraint} and  \ref{eq:working_time_constraint} enforce the following logic: If $w^p_{jl} > T$ then $x^p_{ijkl}=0$, to prevent an arc from being traversed if the maximum working time would be exceeded.\\
+\\
 \subsection{MILP - Continuous Time - With duplicates for downtime}
 In this formulation, we duplicate each of the copies of each arc to create another set of arcs $A'$. Notice this is after the copies that were created in the formulation without duplicates.  So each arc is copied $m$ times, and then each of those copies are duplicated 1 time.  If an arc $j \in A'$ is traversed, then it implies that downtime was granted immediately before traversing that arc.  The duplicates have all of the same properties as the original arcs, but allow us to create different constraints depending on which arc was traversed.  If an arc $j \in A\\A'$ was traversed, then it means no downtime was granted before arc $j$, and if $j \in A'$ was traversed, it means downtime was granted before arc $j$.  
 \begin{itemize}
@@ -139,7 +149,7 @@ In this formulation, we duplicate each of the copies of each arc to create anoth
 \\
 & &  &  (L-r^p_{ijkl}) \geq (\epsilon  + (m - \epsilon)(1-y^p_{jl}))  \,\, \forall i \in A, i \neq e_0 \forall k,l=\{1....m\}, \forall j \in \{ A|\delta_i \cap \delta_j \neq \emptyset, j\neq i \}, \,\,  \forall p \in 1...P \label{eq:downtime_constraint_logic_m_DT_dupes}
 \\
-& &  &  w^p_{ik} + (T_j + r^p_{ijkl})x^p_{ijkl} \le w^p_{jl} \le T   \,\, \forall i \in A, i \neq e_0 \forall k,l=\{1....m\}, \forall j \in \{ A \setminus A'|\delta_i \cap \delta_j \neq \emptyset, j\neq i \}, \,\,  \forall p \in 1...P  \label{eq:sufficient_rest_constraint_no_DT}
+& &  &  w^p_{ik} + (T_i + r^p_{ijkl})x^p_{ijkl} \le w^p_{jl} \le T   \,\, \forall i \in A, i \neq e_0 \forall k,l=\{1....m\}, \forall j \in \{ A \setminus A'|\delta_i \cap \delta_j \neq \emptyset, j\neq i \}, \,\,  \forall p \in 1...P  \label{eq:sufficient_rest_constraint_no_DT}
 \\
 & &  &  0 \le w^p_{jl} \le T(1-x^p_{ijkl})  \,\, \forall i \in A, i \neq e_0 \forall k,l=\{1....m\}, \forall j \in \{ A'|\delta_i \cap \delta_j \neq \emptyset, j\neq i \}, \,\,  \forall p \in 1...P  \label{eq:sufficient_rest_constraint_DT}
 \\
