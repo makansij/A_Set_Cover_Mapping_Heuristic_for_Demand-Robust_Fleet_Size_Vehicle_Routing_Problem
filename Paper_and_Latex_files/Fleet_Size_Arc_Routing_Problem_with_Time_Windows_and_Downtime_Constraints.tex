@@ -224,3 +224,10 @@ The idea is the following: \textit{Assign arcs to each agent, and try to find a 
   \item The set cover idea isn't new. But I suggest we can still try it for benchmarking.
   \item To make it tractable, I also suggest we set an upper limit on:  $P$, number of agents, and $M$ number of copies of each arc.
 \end{enumerate}
+\section{Updates}
+\begin{enumerate}
+  \item I have a new formulation that is linear in the decision variables, by duplicating the arcs.
+  \item Our problem is new because the uncertain parameters are integer/discrete.   
+  \item There are a discrete finite number of scenarios.  Each scenario has a discrete value for the lower and upper bound on the times between which each arc is unavailable. 
+  \item Integer Robust Optimization mostly deals with only simple cases where the uncertainty set is convex, etc., but I'm pretty sure our uncertainty set is non-convex.
+\end{enumerate}
