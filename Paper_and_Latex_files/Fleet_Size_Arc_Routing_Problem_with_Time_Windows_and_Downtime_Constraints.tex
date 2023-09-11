@@ -230,4 +230,5 @@ The idea is the following: \textit{Assign arcs to each agent, and try to find a 
   \item Our problem is new because the uncertain parameters are integer/discrete.   
   \item There are a discrete finite number of scenarios.  Each scenario has a discrete value for the lower and upper bound on the times between which each arc is unavailable. 
   \item Integer Robust Optimization mostly deals with only simple cases where the uncertainty set is convex, etc., but I'm pretty sure our uncertainty set is non-convex.
+  \item Started trying to solve the nominal robust counterpart, i.e. assuming all arcs are present, on DWave.  I'm considering solving it in discrete time.
 \end{enumerate}
