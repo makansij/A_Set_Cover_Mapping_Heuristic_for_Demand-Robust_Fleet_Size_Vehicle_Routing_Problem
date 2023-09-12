@@ -127,7 +127,7 @@ In this formulation, we duplicate each of the copies of each arc to create anoth
 \end{itemize} 
 \begin{subequations} \label{eq:milp_DT_dupes}
 \begin{alignat}{2}
-& \min_{x^p_{ijkl}, t^p_{ik}, r^p_{ijkl}, w^p_{ik}}  && \sum^P_{p=1} \sum_{j \in \{ A|\delta_i \cap \delta_j \neq \emptyset, j\neq i \} } \sum_{l=1}^m \sum_{k=1}^m x^p_{e_0 jkl} \label{eq:milp_obj_DT_dupes}
+& \min_{x^p_{ijkl}, t^p_{ik}, w^p_{ik}}  && \sum^P_{p=1} \sum_{j \in \{ A|\delta_i \cap \delta_j \neq \emptyset, j\neq i \} } \sum_{l=1}^m \sum_{k=1}^m x^p_{e_0 jkl} \label{eq:milp_obj_DT_dupes}
 \\
 & &  & \text{s.t. } \, \, \sum_{j \in \{ A|\delta_i \cap \delta_j \neq \emptyset, j\neq i \} } \sum_{l=1}^m  x^p_{ij1l} = 1, \,\, \forall i \in A_R, \forall p \in 1...P \label{eq:cover_req_arcs_DT_dupes}
 \\
@@ -151,7 +151,7 @@ In this formulation, we duplicate each of the copies of each arc to create anoth
 \\
 & &  &  x^p_{ijkl} \in \{0,1\}, \,\, \,\, \forall i,j \in A, \forall l,k=\{1....m\},  \forall p \in 1...P
 \\
-& &  &  w^p_{jl}, r^p_{ijkl}, t^p_{ik} \in \mathbb{R^+}, \,\, \forall i,j \in A, \forall l,k=\{1....m\},  \forall p \in 1...P
+& &  &  w^p_{jl}, t^p_{ik} \in \mathbb{R^+}, \,\, \forall i,j \in A, \forall l,k=\{1....m\},  \forall p \in 1...P
 \\
 & &  &  a_{e_0} =0  \label{eq:start_window_depot_DT_dupes}
 \end{alignat}
