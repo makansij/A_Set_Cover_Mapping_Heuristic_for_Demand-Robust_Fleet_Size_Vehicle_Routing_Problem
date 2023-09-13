@@ -233,8 +233,10 @@ Same as formulation \ref{eq:milp_DT_dupes}, except we add parameters $[\zeta_{a,
 & &  &  w^p_{jl}, t^p_{ik} \in \mathbb{R^+}, \,\, \forall i,j \in A, \forall l,k=\{1....m\},  \forall p \in 1...P
 \end{alignat}
 \end{subequations}
-Constraints\label{eq:window_1a_constraint_no_DT}, \label{eq:window_1b_constraint_no_DT},\label{eq:window_2a_constraint_no_DT}, \label{eq:window_2b_constraint_no_DT},\label{eq:window_XOR_constraint_no_DT} ensure that an arc must either be traversed before, or after its inaccessible window.
+Constraints\ref{eq:window_1a_constraint_no_DT}, \ref{eq:window_1b_constraint_no_DT},\ref{eq:window_2a_constraint_no_DT}, \ref{eq:window_2b_constraint_no_DT},\ref{eq:window_XOR_constraint_no_DT} ensure that an arc must either be traversed before, or after its inaccessible window.
 \\
+\subsection{Uncertainty Set}
+The uncertainty set is the convex hull of a finite number of scenarios. Each scenario $s$ has a window $[\zeta^s_{a,i}, \zeta^s_{b,i}]$ for each arc.
 \subsection{MILP - Discrete Time}
 \begin{itemize}
 \item Advantage:  Can be converted to QUBO more easily, although bilinear inequalities, e.g., \ref{eq:time_window_a}, will still need a reformulation.
