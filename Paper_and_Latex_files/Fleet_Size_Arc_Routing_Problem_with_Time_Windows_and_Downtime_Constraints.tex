@@ -125,6 +125,12 @@ In this formulation, we duplicate each of the copies of each arc to create anoth
 \item The advantage of this formulation is that it is linear in the decision variables.
 \item The disadvantage of this formulation is that it doubles the number of variables.
 \end{itemize} 
+In \cite{hiermann2016electric}, a very similar problem has been solved.  Our problem maps to this problem by the following changes:
+\begin{itemize}
+\item Transform our graph by making the required arcs into nodes.  This maps to a problem in which we must service certain nodes within a time window, rather than certain arcs.
+\item Set the time window for these required arcs to be serviced $ e_i = a_i + T_i$ , and $ l_i = b_i + T_i$
+\item To the incoming/outgoing arcs connecting to these nodes, compute new, asymmetric travel times corresponding to connecting the terminal node, and similarly for the source node.
+\end{itemize} 
 \begin{subequations} \label{eq:milp_DT_dupes}
 \begin{alignat}{2}
 & \min_{x^p_{ijkl}, t^p_{ik}, w^p_{ik}}  && \sum^P_{p=1} \sum_{j \in \{ A|\delta_i \cap \delta_j \neq \emptyset, j\neq i \} } \sum_{l=1}^m \sum_{k=1}^m x^p_{e_0 jkl} \label{eq:milp_obj_DT_dupes}
