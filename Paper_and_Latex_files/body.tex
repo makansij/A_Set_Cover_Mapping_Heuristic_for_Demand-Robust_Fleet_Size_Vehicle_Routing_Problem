@@ -291,11 +291,13 @@ Because the MILP has continuous variables, $t^p_{ijkl}, r^p_{ijkl}$, it's not im
 This was used in \cite{ajagekar2020quantum}, and out-performs classical MILP approaches for the job shop scheduling problem.
 \item Relax constraints  
 \end{itemize}
-\section{Question}
+\section{Questions}
 \begin{enumerate}
-  \item Should we use discrete time? Continuous time?  Or try both?
-  \item The set cover idea isn't new. But I suggest we can still try it for benchmarking.
-  \item To make it tractable, I also suggest we set an upper limit on:  $P$, number of agents, and $M$ number of copies of each arc.
+  \item Why does Adjustable Robust Optimization, and Robust Optimization not apply?
+  \item Can we just assign a probability to each arc and or scenario and solve that way?
+  \item Why does Demand-Robust Optimization not apply?
+  \item Why does this problem require a new solution method?
+  \item Do any papers apply Demand-Robust Optimization to a practical problem of our scale?
 \end{enumerate}
 \section{Updates}
 \begin{enumerate}
