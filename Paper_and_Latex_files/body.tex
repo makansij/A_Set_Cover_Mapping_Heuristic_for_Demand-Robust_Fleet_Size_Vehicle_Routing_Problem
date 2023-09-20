@@ -79,7 +79,7 @@ To summarize our notation:
 \begin{alignat}{2}
 & \min_{x^p_{ijkl}, t^p_{ik}}   && \sum^P_{p=1} \sum_{j \in \{ A|\delta_i \cap \delta_j \neq \emptyset, j\neq i \} } \sum_{l=1}^m \sum_{k=1}^m x^p_{e_0 jkl}   \label{eq:milp_obj}
 \\
-& &  & \text{s.t. } \sum_{j \in \{ A|\delta_i \cap \delta_j \neq \emptyset, j\neq i \} } \sum_{l=1}^m  x^p_{ij1l} = 1, \,\, \forall i \in A_R, \forall p \in 1...P \label{eq:cover_req_arcs}
+& &  & \text{s.t. } \sum_p^P \sum_{j \in \{ A|\delta_i \cap \delta_j \neq \emptyset, j\neq i \} } \sum_{l=1}^m  x^p_{ij1l} \ge 1, \,\, \forall i \in A_R  \label{eq:cover_req_arcs}
 \\
 & &  &  \sum_{j \in \{ A|\delta_i \cap \delta_j \neq \emptyset, j\neq e_0 \} } \sum_{l=1}^m  x^p_{e_0 j1l} \geq 1, \,\,  \forall p \in 1...P \label{eq:depot}
 \\
@@ -98,7 +98,7 @@ To summarize our notation:
 & &  &  a_{e_0} =0  \label{eq:start_window_depot}
 \end{alignat}
 \end{subequations}
-Constraint \ref{eq:cover_req_arcs} ensures all required arcs are covered. \\
+Constraint \ref{eq:cover_req_arcs} ensures that at least one agent must traverse each required arc. \\
 Constraint \ref{eq:depot} ensures all tours start and end at depot. \\
 Constraint \ref{eq:flow_conservation} ensures flow conservation. \\
 Constraint \ref{eq:consistent} ensures consistency between departure times, travel times, and rest times. It expresses \textit{If copy $k$ of arc $i$ is taken immediately before copy $l$ of arc $j$, then the start time plus travel time must be less than the start time of arc $j$}\\
@@ -112,7 +112,7 @@ In the \textit{Static Robust} version, the decision-maker must make a decision b
 \\
 & &  & \text{s.t. } \, \, \sum^P_{p=1} \sum_{j \in \{ A|\delta_i \cap \delta_j \neq \emptyset, j\neq i \} } \sum_{l=1}^m \sum_{k=1}^m x^{p,s}_{e_0 jkl} \le \gamma  \,\, \forall i \in A^s_R, \forall p \in 1...P \,, \forall s \in S\label{eq:min_max_static_robust}
 \\
-& &  & \sum_{j \in \{ A|\delta_i \cap \delta_j \neq \emptyset, j\neq i \} } \sum_{l=1}^m  x^{p,s}_{ij1l} = 1, \,\, \forall i \in A^s_R, \forall p \in 1...P \,, \forall s \in S\label{eq:cover_req_arcs_static_robust}
+& &  & \sum_p^P \sum_{j \in \{ A|\delta_i \cap \delta_j \neq \emptyset, j\neq i \} } \sum_{l=1}^m  x^{p,s}_{ij1l} \ge 1, \,\, \forall i \in A^s_R, \forall s \in S\label{eq:cover_req_arcs_static_robust}
 \\
 & &  &  \sum_{j \in \{ A|\delta_i \cap \delta_j \neq \emptyset, j\neq e_0 \} } \sum_{l=1}^m  x^{p,s}_{e_0 j1l} \geq 1, \,\,  \forall p \in 1...P \,, \forall s \in S\label{eq:depot_static_robust}
 \\
@@ -131,7 +131,7 @@ In the \textit{Static Robust} version, the decision-maker must make a decision b
 & &  &  a_{e_0} =0  \label{eq:start_window_depot_static_robust}
 \end{alignat}
 \end{subequations}
-Constraint \ref{eq:cover_req_arcs_static_robust} ensures all required arcs are covered. \\
+Constraint \ref{eq:cover_req_arcs_static_robust} ensures that at least one agent must traverse each required arc. \\
 Constraint \ref{eq:depot_static_robust} ensures all tours start and end at depot. \\
 Constraint \ref{eq:flow_conservation_static_robust} ensures flow conservation. \\
 Constraint \ref{eq:consistent_static_robust} ensures consistency between departure times, travel times, and rest times.\\
@@ -267,7 +267,7 @@ The uncertainty set is the convex hull of a finite number of scenarios. Each sce
 \item Disadvantage: There are two options for encoding in binary variables:
 \begin{itemize}
 \item one-hot encoding:  the number of binary variables is at least $O(|A|^2*\max_{i} T_i)$.
-\item binary encoding:  the number of binary variables is at least $O(\log_2 |A|^2*\max_{i} T_i) $.
+\item binary encoding:  the number of binary variables is at least $O(\log_2 |A|^2*\max_{i} T_i)$.
 \end{itemize}
 Both will be extremely large if the discretization of the time windows, and downtime is at a practical level for airline scheduline (which has very tight time windows).
 \end{itemize}
