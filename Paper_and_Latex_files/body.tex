@@ -191,13 +191,6 @@ Constraint \ref{eq:time_window_a_static_robust}, and \ref{eq:time_window_b_stati
 \end{itemize}
 Both will be extremely large if the discretization of the time windows, and downtime is at a practical level for airline scheduline (which has very tight time windows).
 \end{itemize}
-\subsubsection{Single-Agent Notation}
-\begin{itemize}
-    \item $\epsilon^+(i)$ = arc outgoing from arc $i$
-    \item $\epsilon^-(i)$ = arc incoming to arc $i$
-    \item $r_i$ = rest before traversing arc $i$
-    \item $t_i$ = time to start traversing arc $i$
-\end{itemize}
 %\vspace{-0.1in}
 \section{Solution Approaches}
 \subsection{QUBO - Continuous Time}
@@ -210,11 +203,6 @@ Because the MILP has continuous variables, $t^p_{ijkl}, r^p_{ijkl}$, it's not im
 \end{itemize}
 This was used in \cite{ajagekar2020quantum}, and out-performs classical MILP approaches for the job shop scheduling problem.
 \item Relax constraints  
-\end{itemize}
-\subsection{Iterative Approach - "Wiggle room" algorithm}
-The idea is the following: \textit{Assign arcs to each agent, and try to find a feasible schedule for each agent with regard to the Time Window constraints only (using a QUBO).  Then, modify that solution and see if it is feasible wrt the Down Time Constraints.  If not, then either reassign an arc to a different agent, or increase the number of agents }
-\begin{itemize}
-\item Our problem with single agent, and without DTC, and consider minimization objective becomes: RPP w/ TW.  This problem still suffers from the fact that it is hybrid continuous/discrete.  However, since it is a single agent, and without the binary variables for the downtime constraints, it reduces in size.
 \end{itemize}
 %\subsection{MIP - Continuous Time - With duplicates for downtime - Nominal Problem}
 %Same as formulation \ref{eq:milp_DT_dupes}, except we add parameters $[\zeta_{a,i}, \zeta_{b,i}]$ representing a window in time for which arc $i$ is inaccessible.  In this formulation we assume all parameters are known.  We introduce auxiliary binary variables $\delta^p_{1,ik}, \delta^p_{2,ik}$ to indicate whether the arc is traversed before or after the time window.
@@ -281,8 +269,6 @@ In this formulation, we first use a graph transformation to convert the required
 & &  &  (t^p_{i} - a_i) \geq 0 \,\, \forall i \in W,  \forall p \in 1...P \label{eq:time_window_a_nominal_nodes}
 \\
 & &  &  (t^p_{i} -  b_i) \leq 0 \,\, \forall i \in W, \forall p \in 1...P \label{eq:time_window_b_nominal_nodes}
-%\\
-%& &  &  SUBTOUR ELIMINATION CONSTRAINTS
 \\
 & &  &  x^p_{ij} \in \{0,1\}, \,\, \,\, \forall i,j \in W, \,  \forall p \in 1...P
 \\
@@ -305,11 +291,11 @@ Constraint \ref{eq:time_window_a_nominal_nodes}, and \ref{eq:time_window_b_nomin
 \end{itemize}
 \section{Questions}
 \begin{enumerate}
-  \item Why does Adjustable Robust Optimization, and Robust Optimization not apply?
+  \item Why does Adjustable Robust Optimization, and Robust Optimization not apply?  \textit{They assume uncertainty in the data.  We have uncertainty in whether or not a constraint exists, which cannot be solved using either technique}.
   \item Can we just assign a probability to each arc and or scenario and solve that way?
-  \item Why does Demand-Robust Optimization not apply?
-  \item Why does this problem require a new solution method?
-  \item Do any papers apply Demand-Robust Optimization to a practical problem of our scale?
+  \item Why does Demand-Robust Optimization not apply? \textit{For the problems Nominal, Static Robust, and 2-stage robust, it does apply.  However, Demand-Robust Optimization would not apply if we were to additionally include uncertainty in the data.  Demand-Robust Optimization is only designed to handle uncertainty in which customers/what demand needs to be served.}
+  \item Why does this problem require a new solution method?  \textit{Demand-Robust Optimization currently only exists in theory.  Here, we plan to apply it to  a practical problem of scale.}
+  \item Do any papers apply Demand-Robust Optimization to a practical problem of our scale? \textit{No. None.}
 \end{enumerate}
 \section{Updates}
 \begin{enumerate}
