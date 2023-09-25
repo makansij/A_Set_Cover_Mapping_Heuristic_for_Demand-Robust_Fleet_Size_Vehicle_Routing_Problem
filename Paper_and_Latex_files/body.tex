@@ -234,7 +234,7 @@ In this formulation, we first use a graph transformation to convert the required
     \item $r^t_i$ = Binary parameter representing if vertex $i$ may be served by agent type $t$.
     \item $M \ge \max_{i \in B} d_{ij}$, used for logical constraints regarding consistency between time windows and service times.
     \item $s_i$ = Time to service vertex $i$.
-    \item $d_{i,j}$ = distance from vertex $i$ to vertex $j$.
+    \item $d_{i,j}$ = travel time from vertex $i$ to vertex $j$.
 \end{itemize}
 \begin{subequations} \label{eq:milp_nominal_nodes}
 \begin{alignat}{2}
@@ -277,16 +277,14 @@ Constraint \ref{eq:time_window_a_nominal_nodes}, and \ref{eq:time_window_b_nomin
 \section{Questions}
 \begin{enumerate}
   \item Why does Adjustable Robust Optimization, and Robust Optimization not apply?  \textit{They assume uncertainty in the data.  We have uncertainty in whether or not a constraint exists, which cannot be solved using either technique}.
-  \item Can we just assign a probability to each arc and or scenario and solve that way?
-  \item Why does Demand-Robust Optimization not apply? \textit{For the problems Nominal, Static Robust, and 2-stage robust, it does apply.  However, Demand-Robust Optimization would not apply if we were to additionally include uncertainty in the data.  Demand-Robust Optimization is only designed to handle uncertainty in which customers/what demand needs to be served.}
+  \item What aspects of Demand-Robust Optimization DO apply? \textit{If the problem had only time windows, and no compatibility constraints, then given the set of scenarios $S$, one could find the fleet size simply by solving for each scenario, the number of agents required.  Since agents are always cheaper in the first round, and the objective is to minimize the maximum cost over all scenarios, then the solution would just be the maximum number of agents required over all scenarios, and they would all be purchased in the first round.  This is because the solution to the most expensive scenario in the first round can always be used to cover any other scenario since more agents will always be able to cover a scenario requiring fewer agents.  This is equivalent to the Demand-Robust set cover problem having only one set in $S$ available to cover all elements in the universe $U$, e.g. if $U=(1,1,2,2,3,3)$ and $S=(1,2,3)$, then we would just purchase as many sets $S$ as possible in the first round.}\\
+\textit{However, if we introduce a heterogeneous fleet, and compatibility constraints for each arc, then the problem requires Demand-Robust Optimization, because the fleet mix required to service one scenario, even if it costs more in the first round, may not necessarily be a feasible solution for all other scenarios, due to incompatibility.}.\\
+\textit{Notice, however, if we only had compatibility constraints, and no time windows, then only one of each type of agent would be required and the problem would become trivial}.
+  \item What aspects of Demand-Robust Optimization DO NOT apply? \textit{For the problems Nominal, Static Robust, and 2-stage robust, it does apply.  However, Demand-Robust Optimization would not apply if we were to additionally include uncertainty in the data.  Demand-Robust Optimization is only designed to handle uncertainty in which customers/what demand needs to be served.}
   \item Why does this problem require a new solution method?  \textit{Demand-Robust Optimization currently only exists in theory.  Here, we plan to apply it to  a practical problem of scale.}
   \item Do any papers apply Demand-Robust Optimization to a practical problem of our scale? \textit{No. None.}
 \end{enumerate}
 \section{Updates}
 \begin{enumerate}
-  \item I have a new formulation that is linear in the decision variables, by duplicating the arcs.
-  \item Our problem is new because the uncertain parameters are integer/discrete.   
-  \item There are a discrete finite number of scenarios.  Each scenario has a discrete value for the lower and upper bound on the times between which each arc is unavailable. 
-  \item Integer Robust Optimization mostly deals with only simple cases where the uncertainty set is convex, etc., but I'm pretty sure our uncertainty set is non-convex.
-  \item Started trying to solve the nominal robust counterpart, i.e. assuming all arcs are present, on DWave.  I'm considering solving it in discrete time.
+\item Found some QUBO sub-problems.
 \end{enumerate}
