@@ -31,20 +31,14 @@ However, robust optimization only considers uncertainty in the data of the const
 \\
 The aircraft routing literature contains some examples in which robust optimization has been applied to scheduling, but in most cases the uncertainty is on the delay of an aircraft and the objective is to minimize the maximum propagated delay \cite{yan2018robust}, \cite{marla2018robust}.  Others model uncertainty using stochastic programming, which minimizes expected value rather than considering the worst case scenario \cite{hu2015optimization}.
 \\
-In terms of the theory of robust optimization, uncertainty in the existence of a constraint has only recently been theoretically developed \cite{dhamdhere2005pay} in the form of \textit{demand-robust} optimization. It has mostly been applied to canonical problems such as shortest path, set covering etc., but with the exception of \cite{el2021power} which applies it to the facility location problem, it has not been applied to any practical-scale problems.  
+In terms of the theory of robust optimization, uncertainty in the existence of a constraint has only recently been theoretically developed \cite{dhamdhere2005pay} in the form of \textit{demand-robust} optimization. It has mostly been applied to canonical problems such as shortest path, set covering etc., but with the exception of \cite{el2021power} which applies it to the facility location problem (written by the same authors), it has not been applied to any practical optimization problems.  
 % What are your three novel contributions
 \\
-Due to the complex novelty of this problem, the development of new solution approaches were required to solve it:
-\begin{itemize}
-\item Non-linear Nominal Optimization Problem: The nominal problem is nonlinear in the decision variables.  
-\item Uncertain Integer Parameters: The nominal problem is nonlinear in the decision variables.  
-\end{itemize}
-First, we present an MINLP formulation.  Noting that this is computationally intractable, we present a few heuristics to solve it.
-\section{Problem Formulation}
-\subsection{Robust Fleet Sizing Arc Routing Problem with Time Windows and Downtime Constraints (RFS-ARP-TW-DTC)}
+First, we present an MILP formulation for the nominal problem.  
+\section{Nominal Problem - Graph Transformation - MILP}
+\subsection{DR-FSM-ARP-TW-CC}
 For the MILP formulation we modify the graph $G$ in the following ways:
 \begin{enumerate}
-\item \textbf{Duplicate each arc the maximum number of times it may be traversed/serviced}.  Since the required arcs may only be serviced once, they are marked by the first index $1$.  All other indices $i=2...m$ indicate traversal of a deadhead arc. Each arc will be duplicated $m =|A|$ times, since it is possible for a single agent to traverse all arcs.  All duplicates have the same travel times as original arcs, and the required arc maintains the same time window.
 \item \textbf{Use a special index for the depot, $e_0$}. The depot is not an arc, so the arcs extending from the depot will be marked by index $e_0$.
 \end{enumerate}
 To summarize our notation:
@@ -52,11 +46,10 @@ To summarize our notation:
 \begin{itemize}
     \item $G=(V, A)$= MultiDiGraph with required and deadhead arcs. Deadhead arcs form a complete graph on the vertices  $V$.
     \item $A_R \subseteq A$ Required arcs
-    \item $T_i$ = Travel time of arc $i$.
+    \item $T_i$ = agents compatible with arc $i$.
     \item $T$ = Max working time for any agent, with the restriction that $T > T_i \,  \forall i$.
-    \item $L$ = Downtime that each agent must endure at least once every $T$ working time.
-    \item $x^p_{ijkl}$ = Binary decision variable representing if copy $k$ of arc $i$ is traversed before copy $l$ of arc $j$ in path of agent $p$.
-    \item $t^p_{ik}$ = Real-valued decision variable representing time to start traversing copy $k$ of arc $i$.
+    \item $x^{t,p}_{ij}$ = Binary decision variable representing if arc $i,j$ is traversed by agent $p$ of type $t$.
+    \item $t^{t,p}_{i}$ = Real-valued decision variable representing time to start traversing copy $k$ of arc $i$.
     \item $M = \max_{i \in A} T_i$, used for logical constraints regarding time windows and downtime.
     \item $m = \min_{i \in A} T_i$, used for logical constraints regarding time windows and downtime.
     \item $\epsilon = $ machine precision, used for logical constraints regarding time windows and downtime.
@@ -67,8 +60,6 @@ To summarize our notation:
     \item $w^p_{ik}$ = auxiliary variable for working time before traversing $k$ of arc $i$ in path of agent $p$
     \item $y^p_{ik}$ = auxiliary binary variable to indicate working time should be reset after downtime before traversing $k$ of arc $i$ in path of agent $p$
 \end{itemize}
-\section{Uncertainty Set} \label{sec:unc_set} 
-\section{Classical Solution Approaches}
 \subsection{MILP - Continuous Time - Nominal Problem}
 \begin{subequations} \label{eq:milp}
 \begin{alignat}{2}
@@ -176,29 +167,7 @@ Constraint \ref{eq:time_window_a_static_robust}, and \ref{eq:time_window_b_stati
 %\end{alignat}
 %\end{subequations}
 %\\
-%\subsection{MILP - Discrete Time}
-\begin{itemize}
-\item Advantage:  Can be converted to QUBO more easily, although bilinear inequalities, e.g., \ref{eq:time_window_a}, will still need a reformulation.
-\item Disadvantage: There are two options for encoding in binary variables:
-\begin{itemize}
-\item one-hot encoding:  the number of binary variables is at least $O(|A|^2*\max_{i} T_i)$.
-\item binary encoding:  the number of binary variables is at least $O(\log_2 |A|^2*\max_{i} T_i) $.
-\end{itemize}
-Both will be extremely large if the discretization of the time windows, and downtime is at a practical level for airline scheduline (which has very tight time windows).
-\end{itemize}
 %\vspace{-0.1in}
-\section{Solution Approaches}
-\subsection{QUBO - Continuous Time}
-Because the MILP has continuous variables, $t^p_{ijkl}, r^p_{ijkl}$, it's not immediately  a QUBO.  But there are techniques you can use:
-\begin{itemize}
-\item Decompose the MILP into into two types of variables:
-\begin{itemize}
-\item MILP, using a subset of the variables  
-\item QUBO, which checks the feasibility of the relaxed solution of the MILP, and adds integer cuts if solution is infeasible.
-\end{itemize}
-This was used in \cite{ajagekar2020quantum}, and out-performs classical MILP approaches for the job shop scheduling problem.
-\item Relax constraints  
-\end{itemize}
 %\subsection{MIP - Continuous Time - With duplicates for downtime - Nominal Problem}
 %Same as formulation \ref{eq:milp_DT_dupes}, except we add parameters $[\zeta_{a,i}, \zeta_{b,i}]$ representing a window in time for which arc $i$ is inaccessible.  In this formulation we assume all parameters are known.  We introduce auxiliary binary variables $\delta^p_{1,ik}, \delta^p_{2,ik}$ to indicate whether the arc is traversed before or after the time window.
 %\begin{subequations} \label{eq:milp_DT_dupe_nominal}
@@ -242,7 +211,7 @@ This was used in \cite{ajagekar2020quantum}, and out-performs classical MILP app
 %\end{subequations}
 %Constraints\ref{eq:window_1a_constraint_no_DT}, \ref{eq:window_1b_constraint_no_DT},\ref{eq:window_2a_constraint_no_DT}, \ref{eq:window_2b_constraint_no_DT},\ref{eq:window_XOR_constraint_no_DT} ensure that an arc must either be traversed before, or after its inaccessible window.
 %\\
-\subsection{MILP - Continuous Time - Formulation on the Nodes - Nominal Problem}
+\subsection{MILP - Transformed graph - Nominal Problem}
 In this formulation, we first use a graph transformation to convert the required arcs into required vertices.
 \begin{itemize}
 \item The transformed graph is a complete graph.
@@ -251,6 +220,21 @@ In this formulation, we first use a graph transformation to convert the required
 \item Since shortest paths are pre-computed, then there is no reason not to have all agents traverse elementary paths.
 \item Following the point above, each vertex in the transformed graph will be visited exactly once by an agent.
 \item From the given time table, we may construct a compatibility matrix $r$:  $r^t_i=1$ if and only if vertex $i$ may be serviced by agent type $t$.
+\item Each node in $W$ has a service time $s_i$ equal to the travel time of the corresponding required arc in the time table.
+\end{itemize}
+\subsubsection{MILP - Transformed graph - Nominal Problem - Notation}
+\begin{itemize}
+    \item $H=(W, B)$= Complete graph on the vertices  $W$.
+    \item $A_R \subseteq A$ Required arcs
+    \item $T_i$ = set of agents compatible with arc $i$.
+    \item $x^{t,p}_{ij}$ = Binary decision variable representing if arc $i,j$ is traversed by agent $p$ of type $t$.
+    \item $t^{t,p}_{i}$ = Real-valued decision variable representing time for agent $p$ of type $t$ to start serving vertex $i$.
+    \item $P$, total number of agents.
+    \item $\delta^+(i), \delta^-(i)$ = set of vertices outgoing/incoming from/to arc $i$.
+    \item $r^t_i$ = Binary parameter representing if vertex $i$ may be served by agent type $t$.
+    \item $M \ge \max_{i \in B} d_{ij}$, used for logical constraints regarding consistency between time windows and service times.
+    \item $s_i$ = Time to service vertex $i$.
+    \item $d_{i,j}$ = distance from vertex $i$ to vertex $j$.
 \end{itemize}
 \begin{subequations} \label{eq:milp_nominal_nodes}
 \begin{alignat}{2}
@@ -264,7 +248,7 @@ In this formulation, we first use a graph transformation to convert the required
 \\
 & &  &  \sum_{j \in \delta^-(i)} x^{t,p}_{ij}= \sum_{j \in \delta^+(i)} x^{t,p}_{ji}, \, \forall p \in 1...P, \,\, \forall i,j \in W, \, i \neq 0, \, \forall t \in 1...T \label{eq:flow_conservation_nominal_nodes}
 \\
-& &  &   (t^{t,p}_{i} + T_i + T_{i,j}) \le t^{t,p}_j + M(1- x^{t,p}_{ij})  \,\, \forall i,j \in W,\, \forall p \in 1...P, \, \forall t \in 1...T \label{eq:consistent_nominal_nodes}
+& &  &   (t^{t,p}_{i} + s_i + d_{i,j}) \le t^{t,p}_j + M(1- x^{t,p}_{ij})  \,\, \forall i,j \in W,\, \forall p \in 1...P, \, \forall t \in 1...T \label{eq:consistent_nominal_nodes}
 \\
 & &  &  (t^{t,p}_{i} - a_i) \geq 0 \,\, \forall i \in W,  \forall p \in 1...P, \forall t \in 1...T \label{eq:time_window_a_nominal_nodes}
 \\
@@ -281,7 +265,7 @@ Constraint \ref{eq:cover_req_arcs_nominal_nodes} ensures that at least one agent
 Constraint \ref{eq:depot_nominal_nodes} ensures all tours start and end at depot. \\
 Constraint \ref{eq:compatibility_nominal_nodes} ensures compatibility. \\
 Constraint \ref{eq:flow_conservation_nominal_nodes} ensures flow conservation. \\
-Constraint \ref{eq:consistent_nominal_nodes} ensures consistency between departure times, travel times, and rest times. It expresses \textit{If copy $k$ of arc $i$ is taken immediately before copy $l$ of arc $j$, then the start time plus travel time must be less than the start time of arc $j$}\\
+Constraint \ref{eq:consistent_nominal_nodes} ensures consistency between service times and travel times.\\
 Constraint \ref{eq:time_window_a_nominal_nodes}, and \ref{eq:time_window_b_nominal_nodes} ensures arcs serviced within the time window.\\
 %\vspace{-0.1in}
 \section{Solution Approaches}
