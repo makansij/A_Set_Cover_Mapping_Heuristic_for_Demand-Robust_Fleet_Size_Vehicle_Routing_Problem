@@ -14,8 +14,15 @@ Several areas of the literature that pertain to this problem:
 \item Vehicle Routing Problems with Time Windows and Compatibility Constraints
 \item Demand-Robust Optimization
 \end{itemize}
+Even the nominal version of this problem, (i.e. only a single scenario, and no second-stage costs) lacks attention in the literature. 
 \subsubsection{Fleet Size and Mix Arc Routing Problem with Time Windows and Compatibility Constraints (FSM-ARP-TW-CC)}
-Even the nominal version of this problem, (i.e. only a single scenario, and no second-stage costs) lacks attention in the literature. There are  
+\textbf{Arc Routing Problems with Time Windows and Compatibility Constraints}
+In arc routing papers that solve the problem using the original graph, only one has treated the case of both time windows and compatibility constraints \cite{ghiani2005waste}.  However, their solution method solves using the typical method for capacitated arc routing problems, a cluster-first-route-second algorithm, and incorporates the compatibility constraints simply by adding a penalty to the cost for when compatibility is violated.\\
+\textbf{Vehicle Routing Problems with Time Windows and Compatibility Constraints}
+A common technique in arc routing problems is to transform the original graph by pre-computing shortest paths between the terminal vertices and source vertices of required arcs.  The resulting graph is then a complete graph, with vertices each representing a required arc (except for the depot, which remains unchanged).  With the exception of the triangle inequality, all of the properties of the transformed graph map onto a vehicle routing problem.\\
+When considering vehicle routing problems, there are more studies combining time windows and compatibility constraints. \cite{bustos2022drayage} solves a similar problem using a space-time network and branch-and-cut algorithm.  Another example is \cite{saksuriya2022hybrid}, which solves using a simple particle swarm optimization, and only incorporates the compatibility constraints by rejecting infeasible solutions in the population which don't satisfy it. \\
+\textbf{Partial Flexibility Job Shop Scheduling}
+More broadly, the nominal version of this problem can be considered a type of job shop scheduling problem under the following mapping:  The agents become machines, the required arcs become jobs, the time windows and travel times can be used to compute release dates and due dates, and the compatibility constraints are equivalent to the "partial flexibility" property of job shop problems.
 \subsubsection{Demand-Robust Optimization}
 Robust optimization addresses this shortcoming by planning for the worst-case scenario, making it appropriate for medium to long term planning.  Since fleet-sizing is a capital cost, robust optimization is more appropriate for such problems.  The arc routing literature has had limited exposure to robust optimization. \cite{shen2022robust} solves a robust vehicle routing problem with time windows, but the uncertainty is on the demand, rather than the existence of an arc.  \cite{zhang2023robust} also solves a robust arc routing problem, but the uncertainty is in the travel time, and since it doesn't have downtime constraints/charging constraints, it uses a graph transformation technique to map it to a node-routing problem.\\
 \\
