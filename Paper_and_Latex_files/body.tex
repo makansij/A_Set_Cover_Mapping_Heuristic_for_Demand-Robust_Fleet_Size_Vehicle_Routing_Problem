@@ -225,16 +225,17 @@ In this formulation, we first use a graph transformation to convert the required
 \item Since shortest paths are pre-computed, then there is no reason not to have all agents traverse elementary paths.
 \item Following the point above, each vertex in the transformed graph will be visited exactly once by an agent.
 \item From the given time table, we may construct a compatibility matrix $r$:  $r^t_i=1$ if and only if vertex $i$ may be serviced by agent type $t$.
-\item Each node in $W$ has a service time $s_i$ equal to the travel time of the corresponding required arc in the time table.
+\item A copy of the depot node is made to so that tours start at the original depot $0$ and ending at the copied depot $N$.
+\item All arcs that were connected to the original depot $0$ as a result of the graph transformation, are replicated with the same costs and connected to the copied depot $N$.
+\item Each node $i \in W,\, i \notin \{0,N\}$ has a service time $s_i$ equal to the travel time of the corresponding required arc in the time table.
 \end{itemize}
 \subsubsection{MILP - Transformed graph - Nominal Problem - Notation}
 \begin{itemize}
     \item $H=(W, B)$= Complete graph on the vertices  $W$.
-    \item $A_R \subseteq A$ Required arcs
     \item $T_i$ = set of agents compatible with arc $i$.
     \item $x^{t,p}_{ij}$ = Binary decision variable representing if arc $i,j$ is traversed by agent $p$ of type $t$.
     \item $t^{t,p}_{i}$ = Real-valued decision variable representing time for agent $p$ of type $t$ to start serving vertex $i$.
-    \item $P$, total number of agents.
+    \item $P$ = total number of agents.
     \item $\delta^+(i), \delta^-(i)$ = set of vertices outgoing/incoming from/to arc $i$.
     \item $r^t_i$ = Binary parameter representing if vertex $i$ may be served by agent type $t$.
     \item $M \ge \max_{i \in B} d_{ij}$, used for logical constraints regarding consistency between time windows and service times.
@@ -245,7 +246,7 @@ In this formulation, we first use a graph transformation to convert the required
 \begin{alignat}{2}
 & \min_{x^{t,p}_{ij}, t^{t,p}_{i}}   && \sum^P_{p=1} \sum_{j \in W}  x^{t,p}_{0 j}   \label{eq:milp_obj_nominal_nodes}
 \\
-& &  & \text{s.t. } \sum_p^P \sum_{j \in \delta^+(i)} x^{t,p}_{ij} = 1, \,\, \forall i \in W,\, i \neq 0, \,\, \forall p \in 1...P, \,\,\forall t \in 1...T \label{eq:cover_req_arcs_nominal_nodes}
+& &  & \text{s.t. } \sum_p^P \sum_{j \in \delta^+(i)} x^{t,p}_{ij} = 1, \,\, \forall i \in W,\, i \notin \{0,N\}, \,\, \forall p \in 1...P, \,\,\forall t \in 1...T \label{eq:cover_req_arcs_nominal_nodes}
 \\
 & &  &   \sum_{j \in \delta^+(i)} x^{t,p}_{0j} = 1, \,\,  \forall i \in W,\,\forall p \in 1...P, \,\, \forall t \in 1...T\label{eq:depot_nominal_nodes}
 \\
