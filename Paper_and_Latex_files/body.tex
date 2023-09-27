@@ -26,7 +26,7 @@ Even the nominal version of this problem, (i.e. only a single scenario, and no s
 \textbf{Arc Routing Problems with Time Windows and Compatibility Constraints}
 In arc routing papers that solve the problem using the original graph, only one has treated the case of both time windows and compatibility constraints \cite{ghiani2005waste}.  However, their solution method solves using the typical method for capacitated arc routing problems, a cluster-first-route-second algorithm, and incorporates the compatibility constraints simply by adding a penalty to the cost for when compatibility is violated.\\
 \textbf{Vehicle Routing Problems with Time Windows and Compatibility Constraints}
-A common technique in arc routing problems is to transform the original graph by pre-computing shortest paths between the terminal vertices and source vertices of required arcs.  The resulting graph is then a complete graph, with vertices each representing a required arc (except for the depot, which remains unchanged).  With the exception of the triangle inequality, all of the properties of the transformed graph map onto a vehicle routing problem.\\
+A common technique in arc routing problems is to transform the original graph by pre-computing shortest paths between the terminal vertices and source vertices of required arcs.  Each vertex in the resulting graph represents a required arc (except for the depot, which remains unchanged).  With the exception of the triangle inequality, all of the properties of the transformed graph map onto a vehicle routing problem.\\
 When considering vehicle routing problems, there are more studies combining time windows and compatibility constraints. \cite{bustos2022drayage} solves a similar problem using a space-time network and branch-and-cut algorithm.  Another example is \cite{saksuriya2022hybrid}, which solves using a simple particle swarm optimization, and only incorporates the compatibility constraints by rejecting infeasible solutions in the population which don't satisfy it. \\
 \textbf{Partial Flexibility Job Shop Scheduling}
 More broadly, the nominal version of this problem can be considered a type of job shop scheduling problem under the following mapping:  The agents become machines, the required arcs become jobs, the time windows and travel times can be used to compute release dates and due dates, and the compatibility constraints are equivalent to the "partial flexibility" property of job shop problems.  Because this problem is strongly NP-Hard, it is typically solved using heuristic methods, e.g. \cite{pezzella2008genetic} uses a genetic algorithm.
@@ -219,7 +219,6 @@ Constraint \ref{eq:time_window_a_static_robust}, and \ref{eq:time_window_b_stati
 \subsection{MILP - Transformed graph - Nominal Problem}
 In this formulation, we first use a graph transformation to convert the required arcs into required vertices.
 \begin{itemize}
-\item The transformed graph is a complete graph.
 \item The transformation precomputes the shortest path between terminal and source vertices of required arcs. 
 \item The new graph $H$ we denote $(W,B)$ for the vertices and arcs, respectively.
 \item Since shortest paths are pre-computed, then there is no reason not to have all agents traverse elementary paths.
@@ -227,7 +226,7 @@ In this formulation, we first use a graph transformation to convert the required
 \item From the given time table, we may construct a compatibility matrix $r$:  $r^t_i=1$ if and only if vertex $i$ may be serviced by agent type $t$.
 \item A copy of the depot node is made to so that tours start at the original depot $0$ and ending at the copied depot $N$.
 \item All arcs that were connected to the original depot $0$ as a result of the graph transformation, are replicated with the same costs and connected to the copied depot $N$.
-\item Each node $i \in W,\, i \notin \{0,N\}$ has a service time $s_i$ equal to the travel time of the corresponding required arc in the time table.
+\item Each node $i \in W$ has a service time $s_i$ equal to the travel time of the corresponding required arc in the time table.
 \end{itemize}
 \subsubsection{MILP - Transformed graph - Nominal Problem - Notation}
 \begin{itemize}
@@ -246,13 +245,13 @@ In this formulation, we first use a graph transformation to convert the required
 \begin{alignat}{2}
 & \min_{x^{t,p}_{ij}, t^{t,p}_{i}}   && \sum^P_{p=1} \sum_{j \in W}  x^{t,p}_{0 j}   \label{eq:milp_obj_nominal_nodes}
 \\
-& &  & \text{s.t. } \sum_p^P \sum_{j \in \delta^+(i)} x^{t,p}_{ij} = 1, \,\, \forall i \in W,\, i \notin \{0,N\}, \,\, \forall p \in 1...P, \,\,\forall t \in 1...T \label{eq:cover_req_arcs_nominal_nodes}
+& &  & \text{s.t. } \sum_p^P \sum_{j \in \delta^+(i)} x^{t,p}_{ij} = 1, \,\, \forall i \in W,  \,\, \forall p \in 1...P, \,\,\forall t \in 1...T \label{eq:cover_req_arcs_nominal_nodes}
+%\\
+%& &  &   \sum_{j \in \delta^+(i)} x^{t,p}_{0j} = 1, \,\,  \forall i \in W,\,\forall p \in 1...P, \,\, \forall t \in 1...T\label{eq:depot_nominal_nodes}
 \\
-& &  &   \sum_{j \in \delta^+(i)} x^{t,p}_{0j} = 1, \,\,  \forall i \in W,\,\forall p \in 1...P, \,\, \forall t \in 1...T\label{eq:depot_nominal_nodes}
+& &  &   \sum_{j \in \delta^-(i)} x^{t,p}_{ij} \le r^t_i, \,\,  \forall i \in W, \,\forall p \in 1...P, \,\, \forall t \in 1...T  \label{eq:compatibility_nominal_nodes}
 \\
-& &  &   \sum_{j \in \delta^+(i)} x^{t,p}_{ij} \le r^t_j, \,\,  \forall i \in W,\,\forall p \in 1...P, \,\, \forall t \in 1...T  \label{eq:compatibility_nominal_nodes}
-\\
-& &  &  \sum_{j \in \delta^-(i)} x^{t,p}_{ij}= \sum_{j \in \delta^+(i)} x^{t,p}_{ji}, \, \forall p \in 1...P, \,\, \forall i,j \in W, \, i \neq 0, \, \forall t \in 1...T \label{eq:flow_conservation_nominal_nodes}
+& &  &  \sum_{j \in \delta^-(i), \, i \in \{W, N\}} x^{t,p}_{ij}= \sum_{j \in \delta^+(i), i \in \{W, 0\}} x^{t,p}_{ji}, \, \forall p \in 1...P, \,\, \forall j \in W, \, \, \forall t \in 1...T \label{eq:flow_conservation_nominal_nodes}
 \\
 & &  &   (t^{t,p}_{i} + s_i + d_{i,j}) \le t^{t,p}_j + M(1- x^{t,p}_{ij})  \,\, \forall i,j \in W,\, \forall p \in 1...P, \, \forall t \in 1...T \label{eq:consistent_nominal_nodes}
 \\
@@ -268,7 +267,6 @@ In this formulation, we first use a graph transformation to convert the required
 \end{alignat}
 \end{subequations}
 Constraint \ref{eq:cover_req_arcs_nominal_nodes} ensures that at least one agent must traverse each required arc. \\
-Constraint \ref{eq:depot_nominal_nodes} ensures all tours start and end at depot. \\
 Constraint \ref{eq:compatibility_nominal_nodes} ensures compatibility. \\
 Constraint \ref{eq:flow_conservation_nominal_nodes} ensures flow conservation. \\
 Constraint \ref{eq:consistent_nominal_nodes} ensures consistency between service times and travel times.\\
