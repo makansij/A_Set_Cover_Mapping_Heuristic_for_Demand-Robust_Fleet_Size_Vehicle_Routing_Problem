@@ -6,6 +6,11 @@ Here, we solve the Demand-Robust Fleet Size and Mix  Arc Routing Problem with Ti
 % What problem EXACTLY we are solving
 \subsection{Demand-Robust Fleet Size and Mix Arc Routing Problem with Time Windows and Compatibility Constraints (DR-FSM-ARP-TW-CC)}
 Given a set of vertices $V$, and a finite number of scenarios $s=1...S$, and for each scenario a "time table" is given.  Each entry in the time table contains an arc $i$ and a time window $[a_i, b_i]$ within which that arc must start being serviced, and the set of types of agents $T_i$ which are allowed to service that arc.  Note that not all vertices need appear in all time tables, and also note that an arc may appear more than once in a time table, with a different time window or a different set of agents $T_i$.  There are 2 stages of decision-making.  We are given the cost of agents in the first stage $c^t_0$, and the cost of agents in the second stage $c^t_s > c^t_0$ for each scenario $s$.  In the first stage, the decision-maker does not know which scenario will be realized, and purchases some initial number of agents at price $c^t_0$.  In the second stage, the scenario $s$ is realized, and the decision-maker purchases the remaining agents at a cost of $c^t_s$ required to service all of the arcs in the time table.  The objective is to determine the number and type of agents to purchase in the first stage at a cost of $c^t_0$, to minimize the maximum cost required over all of the scenarios.   Each agents' path must start and end at a distinguished depot denoted vertex $0$. \\
+\begin{remark}
+If the problem had only time windows, and no compatibility constraints, then given the set of scenarios $S$, one could find the fleet size simply by solving for each scenario, the number of agents required.  Since agents are always cheaper in the first round, and the objective is to minimize the maximum cost over all scenarios, then the solution would just be the maximum number of agents required over all scenarios, and they would all be purchased in the first round.  This is because the solution to the most expensive scenario in the first round can always be used to cover any other scenario since more agents will always be able to cover a scenario requiring fewer agents.  This is equivalent to the Demand-Robust set cover problem having only one set in $S$ available to cover all elements in the universe $U$, e.g. if $U=(1,1,2,2,3,3)$ and $S=(1,2,3)$, then we would just purchase as many sets $S$ as possible in the first round.\\
+However, if we introduce a heterogeneous fleet, and compatibility constraints for each arc, then the problem requires Demand-Robust Optimization, because the fleet mix required to service one scenario, even if it costs more in the first round, may not necessarily be a feasible solution for all other scenarios, due to incompatibility..\\
+Notice, however, if we only had compatibility constraints, and no time windows, then only one of each type of agent would be required and the problem would become trivial.
+\end{remark}
 The nominal version of this problem, will refer to the above problem with only a single scenario, and no second-stage costs, which will be denoted FSM-ARP-TW-CC. 
 \section{Literature Review}
 % Problem context 
@@ -269,11 +274,14 @@ Constraint \ref{eq:consistent_nominal_nodes} ensures consistency between service
 Constraint \ref{eq:time_window_a_nominal_nodes}, and \ref{eq:time_window_b_nominal_nodes} ensures arcs serviced within the time window.\\
 %\vspace{-0.1in}
 \section{Solution Approaches}
-\subsection{Formulation on the Nodes - Nominal Problem - Solution Approaches}
 \begin{itemize}
 \item Solve using customer insertion heuristic similar to \cite{solomon1987algorithms}.
 \item Solve using QC-MILP decomposition similar to  \cite{ajagekar2020quantum}. It out-performs classical MILP approaches for the job shop scheduling problem.
 \end{itemize}
+\subsection{Formulation on the Nodes - Nominal Problem - Solution Approaches}
+\subsubsection{Customer Insertion Heuristic}
+\subsubsection{Set Partition}
+\subsubsection{QC-MILP}
 \section{Questions}
 \begin{enumerate}
   \item Why does Adjustable Robust Optimization, and Robust Optimization not apply?  \textit{They assume uncertainty in the data.  We have uncertainty in whether or not a constraint exists, which cannot be solved using either technique}.
