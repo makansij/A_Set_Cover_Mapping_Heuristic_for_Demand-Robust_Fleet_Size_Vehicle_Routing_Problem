@@ -251,7 +251,7 @@ In this formulation, we first use a graph transformation to convert the required
 \\
 & &  &   \sum_{j \in \delta^-(i)} x^{t,p}_{ij} \le r^t_i, \,\,  \forall i \in W, \,\forall p \in 1...P, \,\, \forall t \in 1...T  \label{eq:compatibility_nominal_nodes}
 \\
-& &  &  \sum_{j \in \delta^-(i), \, i \in \{W, N\}} x^{t,p}_{ij}= \sum_{j \in \delta^+(i), i \in \{W, 0\}} x^{t,p}_{ji}, \, \forall p \in 1...P, \,\, \forall j \in W, \, \, \forall t \in 1...T \label{eq:flow_conservation_nominal_nodes}
+& &  &  \sum_{i \in \{W, N\}, i \neq j} x^{t,p}_{ij}= \sum_{i \in \{W, 0\}, i \neq j} x^{t,p}_{ji}, \, \forall p \in 1...P, \,\, \forall j \in W, \, \, \forall t \in 1...T \label{eq:flow_conservation_nominal_nodes}
 \\
 & &  &   (t^{t,p}_{i} + s_i + d_{i,j}) \le t^{t,p}_j + M(1- x^{t,p}_{ij})  \,\, \forall i,j \in W,\, \forall p \in 1...P, \, \forall t \in 1...T \label{eq:consistent_nominal_nodes}
 \\
