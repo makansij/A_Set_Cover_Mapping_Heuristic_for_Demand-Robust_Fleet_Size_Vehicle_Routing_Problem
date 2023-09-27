@@ -266,7 +266,7 @@ In this formulation, we first use a graph transformation to convert the required
 & &  &  a_{0} =0  \label{eq:start_window_depot_nominal_nodes}
 \end{alignat}
 \end{subequations}
-Constraint \ref{eq:cover_req_arcs_nominal_nodes} ensures that at least one agent must traverse each required arc. \\
+Constraint \ref{eq:cover_req_arcs_nominal_nodes} ensures that exactly one agent visits each required arc $i \in W$. \\
 Constraint \ref{eq:compatibility_nominal_nodes} ensures compatibility. \\
 Constraint \ref{eq:flow_conservation_nominal_nodes} ensures flow conservation. \\
 Constraint \ref{eq:consistent_nominal_nodes} ensures consistency between service times and travel times.\\
