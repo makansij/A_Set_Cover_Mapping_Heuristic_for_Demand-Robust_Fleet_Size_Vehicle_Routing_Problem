@@ -51,9 +51,7 @@ compatibility_list = [('A','B',), ('A','B',)]
 time_windows_arr = np.array([[0,0.5],[1,1.5]])
 edges_list = [(0,1), (0,1)]
 
-
 demand_graph.add_edges_from(edges_list)
-
 
 required_arc_dict=dict(zip(demand_graph.edges, [1]*len(demand_graph.edges)))
 compatibility_arc_dict=dict(zip(demand_graph.edges, compatibility_list))
@@ -62,6 +60,22 @@ time_windows_arc_dict=dict(zip(demand_graph.edges, time_windows_arr))
 nx.set_edge_attributes(demand_graph, required_arc_dict, 'required_flag')
 nx.set_edge_attributes(demand_graph, compatibility_arc_dict, 'compatibility_tuple')
 nx.set_edge_attributes(demand_graph, time_windows_arc_dict, 'time_windows_arr')
+
+def get_complete_graph(demand_graph):
+
+    ### demand graph should be a directed multigraph, then we just add arcs to it as needed
+    # add an arc in each direction for each pair of vertices, mark it required = 0
+
+    V = len(demand_graph.nodes)        
+    complete_graph_arcs = list(itertools.permutations(list(range(V)), 2))
+    for arc in complete_graph_arcs:
+        arc_dupes = [elm for elm in list(demand_graph.edges) if elm[:2]==(arc[0],arc[1],)]
+        arc_ix = len(arc_dupes)
+        demand_graph.add_edges_from([arc])
+        required_arc_dict = {arc+(arc_ix,):0} 
+        nx.set_edge_attributes(demand_graph, required_arc_dict, 'required_flag')
+    return demand_graph
+
 
 
 
