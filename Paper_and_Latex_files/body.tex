@@ -291,19 +291,19 @@ We can map the nominal problem to MILP-CP by doing the following:
 \end{itemize}
 \begin{subequations} \label{eq:milp_milp_cp}
 \begin{alignat}{2}
-& \min_{x^{t,p}_{ijk}, t^{t,p}_{ik}}   && \sum^T_{t=1} \sum^P_{p=1}  x^{t,p}_{0}    \label{eq:milp_obj_milp_cp}
+& \min_{x^{t,p}_{ijk}, t^{t,p}_{ik}}   && \sum^T_{t=1} c^t \sum^P_{p=1}  z^{t,p}   \label{eq:milp_obj_milp_cp}
 \\
 & &  & \text{s.t. } \sum^T_{t=1} \sum^P_{p=1}  x^{t,p}_{i} =1 , \,\, \forall i \in W, \,\,  \forall p \in 1...P, \,\,\forall t \in 1...T \label{eq:cover_req_arcs_milp_cp}
 \\
-& &  &   \sum_{j \in \delta^-(i)} x^{t,p}_{ijk} \le r^t_i, \,\,  \forall i \in W_k, \,\forall p \in 1...P, \,\, \forall t \in 1...T, \forall k \in 1...m,  \label{eq:compatibility_milp_cp}
+& &  &  (t_i - a_i) \geq 0 \,\, \forall i \in W \label{eq:time_window_a_milp_cp}
+\\
+& &  &  (t_i - b_i) \leq 0 \,\, \forall i \in W \label{eq:time_window_b_milp_cp}
+\\
+& &  &    x^{t,p}_{i} \le r^t_i, \,\,  \forall i \in W, \,\,\forall p \in 1...P, \,\, \forall t \in 1...T,   \label{eq:compatibility_milp_cp}
 \\
 & &  &  \sum_{i \in \{W_k, N\}, i \neq j} x^{t,p}_{ijk}= \sum_{i \in \{W_k, 0\}, i \neq j} x^{t,p}_{jik}, \, \forall p \in 1...P, \,\, \forall j \in W_k, \, \, \forall t \in 1...T, \forall k \in 1...m \label{eq:flow_conservation_milp_cp}
 \\
 & &  &   (t^{t,p}_{ik} + s_i + d_{i,j}) \le t^{t,p}_{jk} + M(1- x^{t,p}_{ijk})  \,\, \forall i,j \in W_k,\, \forall p \in 1...P, \, \forall t \in 1...T,  \forall k \in 1...m, \label{eq:consistent_milp_cp}
-\\
-& &  &  (t^{t,p}_{ik} - a_i) \geq 0 \,\, \forall i \in W_k,  \forall p \in 1...P, \forall t \in 1...T, \forall k \in 1...m, \label{eq:time_window_a_milp_cp}
-\\
-& &  &  (t^{t,p}_{ik} -  b_i) \leq 0 \,\, \forall i \in W_k, \forall p \in 1...P, \forall t \in 1...T, \forall k \in 1...m, \label{eq:time_window_b_milp_cp}
 \\
 & &  &  x^{t,p}_{ijk} \in \{0,1\}, \,\, \,\, \forall i,j \in W_k, \,  \forall p \in 1...P, \forall k \in 1...m, \forall t \in 1...T
 \\
