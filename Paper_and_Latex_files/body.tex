@@ -291,7 +291,7 @@ We can map the nominal problem to MILP-CP by doing the following:
 \end{itemize}
 \begin{subequations} \label{eq:milp_milp_cp}
 \begin{alignat}{2}
-& \min_{x^{t,p}_{ijk}, t^{t,p}_{ik}}   && \sum^T_{t=1} c^t \sum^P_{p=1}  z^{t,p}   \label{eq:milp_obj_milp_cp}
+& \min_{y_{i,j}, x^{t,p}_{i}, z^{tp}, t_i}   && \sum^T_{t=1} c^t \sum^P_{p=1}  z^{t,p}   \label{eq:milp_obj_milp_cp}
 \\
 & &  & \text{s.t. } \sum^T_{t=1} \sum^P_{p=1}  x^{t,p}_{i} =1 , \,\, \forall i \in W, \,\,  \forall p \in 1...P, \,\,\forall t \in 1...T \label{eq:cover_req_arcs_milp_cp}
 \\
@@ -301,13 +301,23 @@ We can map the nominal problem to MILP-CP by doing the following:
 \\
 & &  &    x^{t,p}_{i} \le r^t_i, \,\,  \forall i \in W, \,\,\forall p \in 1...P, \,\, \forall t \in 1...T,   \label{eq:compatibility_milp_cp}
 \\
-& &  &  \sum_{i \in \{W_k, N\}, i \neq j} x^{t,p}_{ijk}= \sum_{i \in \{W_k, 0\}, i \neq j} x^{t,p}_{jik}, \, \forall p \in 1...P, \,\, \forall j \in W_k, \, \, \forall t \in 1...T, \forall k \in 1...m \label{eq:flow_conservation_milp_cp}
+& &  &    y_{0,j} =1, y_{i,0} =1, \,\,  \forall i,j \in W,  \label{eq:depot_milp_cp}
 \\
-& &  &   (t^{t,p}_{ik} + s_i + d_{i,j}) \le t^{t,p}_{jk} + M(1- x^{t,p}_{ijk})  \,\, \forall i,j \in W_k,\, \forall p \in 1...P, \, \forall t \in 1...T,  \forall k \in 1...m, \label{eq:consistent_milp_cp}
+& &  &  y_{i,j} + y_{j,i} \ge x^{t,p}_i + x^{t,p}_j - 1, \, \forall p \in 1...P, \,\, \forall i,j \in W, \, \, \forall t \in 1...T,  \label{eq:flow_conservation_milp_cp}
 \\
-& &  &  x^{t,p}_{ijk} \in \{0,1\}, \,\, \,\, \forall i,j \in W_k, \,  \forall p \in 1...P, \forall k \in 1...m, \forall t \in 1...T
+& &  &   t_i + \sum_{t} \sum_{p}  (s_i + d_{i,j}) \le t_j + M(1- y_{ij})  \,\, \forall i,j \in W,\, \forall p \in 1...P, \, \forall t \in 1...T \label{eq:consistent_milp_cp}
 \\
-& &  &  t^{t,p}_{ik} \in \mathbb{R^+}, \,\, \forall i \in W_k, \, \forall p \in 1...P, \forall k \in 1...m, \forall t \in 1...T
+& &  &  y_{i,j} + y_{j,i} \le  1, \, \forall p \in 1...P, \,\, \forall i,j \in W, \, \, \forall t \in 1...T,  \label{eq:sequence_constraints_milp_cp}
+\\
+& &  &  y_{i,j} + y_{j,i} + x^{t,p}_i + x^{t,p}_j \le 2, \, \forall p,q \in 1...P, \,\, \forall i,j \in W,\,\, i<j,  \, \, \forall t \in 1...T,  \label{eq:flow_conservation_milp_cp}
+\\
+& &  &  (x^{t,p}_i-1) + z^{t,p} \le 0, \, \forall p \in 1...P, \,\, \forall i \in W,\,\,  \forall t \in 1...T,  \label{eq:AND_1_milp_cp}
+\\
+& &  &  \sum_i (1-x^{t,p}_i) - z^{t,p} \le |W| -1, \, \forall p \in 1...P, \,\, \forall i \in W,\,\,  \forall t \in 1...T,  \label{eq:AND_2_milp_cp}
+\\
+& &  &  y_{i,j}, x^{t,p}_{i}, z^{t,p} \in \{0,1\}, \,\, \,\, \forall i,j \in W, \,  \forall p \in 1...P, \forall t \in 1...T
+\\
+& &  &  t_i \in \mathbb{R^+}, \,\, \forall i \in W
 \end{alignat}
 \end{subequations}
 Constraint \ref{eq:cover_req_arcs_milp_cp} ensures that exactly one agent visits each required arc $i \in W$. \\
