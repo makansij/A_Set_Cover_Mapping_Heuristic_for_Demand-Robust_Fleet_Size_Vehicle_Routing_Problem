@@ -293,7 +293,11 @@ We can map the nominal problem to MILP-CP by doing the following:
 \begin{alignat}{2}
 & \min_{y_{i,j}, x^{t,p}_{i}, z^{tp}, t_i}   && \sum^T_{t=1} c^t \sum^P_{p=1}  z^{t,p}   \label{eq:milp_obj_milp_cp}
 \\
-& &  & \text{s.t. } \sum^T_{t=1} \sum^P_{p=1}  x^{t,p}_{i} =1 , \,\, \forall i \in W, \,\,  \forall p \in 1...P, \,\,\forall t \in 1...T \label{eq:cover_req_arcs_milp_cp}
+& &  & \text{s.t. } (x^{t,p}_i-1) + z^{t,p} \le 0, \, \forall p \in 1...P, \,\, \forall i \in W,\,\,  \forall t \in 1...T,  \label{eq:AND_1_milp_cp}
+\\
+& &  &  \sum_i (1-x^{t,p}_i) - z^{t,p} \le |W| -1, \, \forall p \in 1...P, \,\, \forall i \in W,\,\,  \forall t \in 1...T,  \label{eq:AND_2_milp_cp}
+\\
+& &  &  \sum^T_{t=1} \sum^P_{p=1}  x^{t,p}_{i} =1 , \,\, \forall i \in W, \,\,  \forall p \in 1...P, \,\,\forall t \in 1...T \label{eq:cover_req_arcs_milp_cp}
 \\
 & &  &  (t_i - a_i) \geq 0 \,\, \forall i \in W \label{eq:time_window_a_milp_cp}
 \\
@@ -310,10 +314,6 @@ We can map the nominal problem to MILP-CP by doing the following:
 & &  &  y_{i,j} + y_{j,i} \le  1, \, \forall p \in 1...P, \,\, \forall i,j \in W, \, \, \forall t \in 1...T,  \label{eq:sequence_constraints_milp_cp}
 \\
 & &  &  y_{i,j} + y_{j,i} + x^{t,p}_i + x^{t,p}_j \le 2, \, \forall p,q \in 1...P, \,\, \forall i,j \in W,\,\, i<j,  \, \, \forall t \in 1...T,  \label{eq:flow_conservation_milp_cp}
-\\
-& &  &  (x^{t,p}_i-1) + z^{t,p} \le 0, \, \forall p \in 1...P, \,\, \forall i \in W,\,\,  \forall t \in 1...T,  \label{eq:AND_1_milp_cp}
-\\
-& &  &  \sum_i (1-x^{t,p}_i) - z^{t,p} \le |W| -1, \, \forall p \in 1...P, \,\, \forall i \in W,\,\,  \forall t \in 1...T,  \label{eq:AND_2_milp_cp}
 \\
 & &  &  y_{i,j}, x^{t,p}_{i}, z^{t,p} \in \{0,1\}, \,\, \,\, \forall i,j \in W, \,  \forall p \in 1...P, \forall t \in 1...T
 \\
