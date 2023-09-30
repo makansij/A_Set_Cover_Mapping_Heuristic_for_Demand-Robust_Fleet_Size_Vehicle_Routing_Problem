@@ -274,10 +274,48 @@ Constraint \ref{eq:time_window_a_demand_robust}, and \ref{eq:time_window_b_deman
 \item Solve using customer insertion heuristic similar to \cite{solomon1987algorithms}.
 \item Solve using QC-MILP decomposition similar to  \cite{ajagekar2020quantum}. It out-performs classical MILP approaches for the job shop scheduling problem.
 \end{itemize}
-\subsection{Formulation on the Nodes - Nominal Problem - Solution Approaches}
+\subsection{Transformed Graph - Nominal Problem - Solution Approaches}
 \subsubsection{Customer Insertion Heuristic}
-\subsubsection{Set Partition}
-\subsubsection{QC-MILP}
+There are two phases to this approach:
+\begin{itemize}
+\item First, assign each required vertex to a type of agent that it is compatible with.
+\item Second, for each agent, solve the FSM-VRP-TW.
+\end{itemize}
+\subsubsection{Set Cover} 
+\subsubsection{MILP-CP}
+We can map the nominal problem to MILP-CP by doing the following:
+\begin{itemize}
+\item Introduce two types of variables:  assignment variables, and sequencing variables
+\item assignment variable $x^{t,p}_i=1$ IFF vertex $i$ is assigned to agent $p$ of type $t$
+\item sequencing variables $y_{i,j}=1$ IFF vertex $i$ is serviced before $j$ 
+\end{itemize}
+\begin{subequations} \label{eq:milp_milp_cp}
+\begin{alignat}{2}
+& \min_{x^{t,p}_{ijk}, t^{t,p}_{ik}}   && \sum^T_{t=1} \sum^P_{p=1}  x^{t,p}_{0}    \label{eq:milp_obj_milp_cp}
+\\
+& &  & \text{s.t. } \sum^T_{t=1} \sum^P_{p=1}  x^{t,p}_{i} =1 , \,\, \forall i \in W, \,\,  \forall p \in 1...P, \,\,\forall t \in 1...T \label{eq:cover_req_arcs_milp_cp}
+\\
+& &  &   \sum_{j \in \delta^-(i)} x^{t,p}_{ijk} \le r^t_i, \,\,  \forall i \in W_k, \,\forall p \in 1...P, \,\, \forall t \in 1...T, \forall k \in 1...m,  \label{eq:compatibility_milp_cp}
+\\
+& &  &  \sum_{i \in \{W_k, N\}, i \neq j} x^{t,p}_{ijk}= \sum_{i \in \{W_k, 0\}, i \neq j} x^{t,p}_{jik}, \, \forall p \in 1...P, \,\, \forall j \in W_k, \, \, \forall t \in 1...T, \forall k \in 1...m \label{eq:flow_conservation_milp_cp}
+\\
+& &  &   (t^{t,p}_{ik} + s_i + d_{i,j}) \le t^{t,p}_{jk} + M(1- x^{t,p}_{ijk})  \,\, \forall i,j \in W_k,\, \forall p \in 1...P, \, \forall t \in 1...T,  \forall k \in 1...m, \label{eq:consistent_milp_cp}
+\\
+& &  &  (t^{t,p}_{ik} - a_i) \geq 0 \,\, \forall i \in W_k,  \forall p \in 1...P, \forall t \in 1...T, \forall k \in 1...m, \label{eq:time_window_a_milp_cp}
+\\
+& &  &  (t^{t,p}_{ik} -  b_i) \leq 0 \,\, \forall i \in W_k, \forall p \in 1...P, \forall t \in 1...T, \forall k \in 1...m, \label{eq:time_window_b_milp_cp}
+\\
+& &  &  x^{t,p}_{ijk} \in \{0,1\}, \,\, \,\, \forall i,j \in W_k, \,  \forall p \in 1...P, \forall k \in 1...m, \forall t \in 1...T
+\\
+& &  &  t^{t,p}_{ik} \in \mathbb{R^+}, \,\, \forall i \in W_k, \, \forall p \in 1...P, \forall k \in 1...m, \forall t \in 1...T
+\end{alignat}
+\end{subequations}
+Constraint \ref{eq:cover_req_arcs_milp_cp} ensures that exactly one agent visits each required arc $i \in W$. \\
+Constraint \ref{eq:compatibility_milp_cp} ensures compatibility. \\
+Constraint \ref{eq:flow_conservation_milp_cp} ensures flow conservation. \\
+Constraint \ref{eq:consistent_milp_cp} ensures consistency between service times and travel times.\\
+Constraint \ref{eq:time_window_a_milp_cp}, and \ref{eq:time_window_b_milp_cp} ensures arcs serviced within the time window.\\
+\\
 \section{Questions}
 \begin{enumerate}
   \item Why does Adjustable Robust Optimization, and Robust Optimization not apply?  \textit{They assume uncertainty in the data.  We have uncertainty in whether or not a constraint exists, which cannot be solved using either technique}.
