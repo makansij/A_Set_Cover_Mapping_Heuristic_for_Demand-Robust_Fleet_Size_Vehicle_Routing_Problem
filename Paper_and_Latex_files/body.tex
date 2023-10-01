@@ -214,7 +214,7 @@ In this formulation, we first use a graph transformation to convert the required
 %\\
 %& &  &   \sum_{j \in \delta^+(i)} x^{t,p}_{0j} = 1, \,\,  \forall i \in W,\,\forall p \in 1...P, \,\, \forall t \in 1...T\label{eq:depot_nominal_nodes}
 \\
-& &  &   \sum_{i \in \{0, W\}} x^{t,p}_{i,j} \le r^t_j, \,\,  \forall j \in W, \,\forall p \in 1...P, \,\, \forall t \in 1...T  \label{eq:compatibility_nominal_nodes}
+& &  &   \sum_{i \in \{0, W\}, i \neq j} x^{t,p}_{i,j} \le r^t_j, \,\,  \forall j \in W, \,\forall p \in 1...P, \,\, \forall t \in 1...T  \label{eq:compatibility_nominal_nodes}
 \\
 & &  &  \sum_{i \in \{0, W\}, i \neq j} x^{t,p}_{i,j}= \sum_{i \in \{W\}, i \neq j} x^{t,p}_{j,i}, \, \forall j \in \{W,0\} \, \, \forall p \in 1...P, \,\,  \forall t \in 1...T \label{eq:flow_conservation_nominal_nodes}
 \\
