@@ -61,19 +61,39 @@ def setup_model_nominal():
   T = pe.value(m.T)
 
   def r_matrix_init(m, i, t):
+    # compatibility matrix
     r_matrix = np.array([[1,1], [0,1], [1,0], [1,0]]) # hard-coded for now for one vertex
-    # r_matrix = np.repmat([[1,1,1]],num_nodes,axis=0) # hard-coded for now for one vertex
+    # r_matrix = np.repmat([[1,1,1]],m.num_nodes,axis=0) # hard-coded for now for one vertex
     return r_matrix[i, t]
 
   m.del_component('r_matrix')
-  m.add_component('r_matrix', pe.Param(range(num_nodes), range(num_types), mutable=True, initialize=r_matrix_init))
+  m.add_component('r_matrix', pe.Param(range(m.num_nodes), range(m.num_types), mutable=True, initialize=r_matrix_init))
 
-  def d_matrix_init(m, i, j):
+  def d_matrix_init(m, i, j): 
+    # travel times in transformed graph
     d_matrix = np.array([[1,0,1,2], [2,1,2,1], [1,2,1,1], [1,2,1,1]]) # hard-coded for now for one vertex
     return d_matrix[i, j]
 
   m.del_component('d_matrix')
-  m.add_component('d_matrix', pe.Param(range(num_nodes), range(num_nodes), mutable=True, initialize=d_matrix_init))
+  m.add_component('d_matrix', pe.Param(range(m.num_nodes), range(m.num_nodes), mutable=True, initialize=d_matrix_init))
+
+  def s_matrix_init(m, i):
+    # service times
+    s_matrix = np.array([[1,1,1,1]]) # hard-coded for now for one vertex
+    return s_matrix[0, i]
+
+  m.del_component('s_matrix')
+  m.add_component('s_matrix', pe.Param(range(m.num_nodes), mutable=True, initialize=s_matrix_init))
+
+  def c_matrix_init(m, i):
+    # costs
+    c_matrix = np.array([[1,1]]) # hard-coded for now for 2 types
+    return c_matrix[0, i]
+
+  m.del_component('c_matrix')
+  m.add_component('c_matrix', pe.Param(range(m.num_types), mutable=True, initialize=c_matrix_init))
+  
+  return m
 
 def graph_transformation(graph):
   pass 
