@@ -2,9 +2,9 @@
 
 import numpy as np
 import pyomo.environ as pe
-import generate_constraints_clcctm as gen_constr
-import generate_objective_function_clcctm as gen_obj
 import scipy.io as sp_io
+import networkx as nx
+import itertools
 
 def setup_model_nominal(graph):
   # transorm the graph
@@ -31,17 +31,17 @@ def setup_model_nominal(graph):
     return r_matrix[i, t]
 
   m.del_component('r_matrix')
-  m.add_component('r_matrix', pe.Param(range(num_nodes), range(T), mutable=True, initialize=r_matrix_init) 
+  m.add_component('r_matrix', pe.Param(range(num_nodes), range(T), mutable=True, initialize=r_matrix_init)) 
 
   def d_matrix_init(m, i, j):
     d_matrix = np.array([[1,1,1], [1,1,1], [1,1,1]]) # hard-coded for now for one vertex
     return d_matrix[i, j]
 
   m.del_component('d_matrix')
-  m.add_component('d_matrix', pe.Param(range(num_nodes), range(num_nodes), mutable=True, initialize=d_matrix_init) 
+  m.add_component('d_matrix', pe.Param(range(num_nodes), range(num_nodes), mutable=True, initialize=d_matrix_init))
 
 def graph_transformation(graph):
-  pass
+  pass 
 
 demand_graph = nx.MultiDiGraph()
 
@@ -50,16 +50,19 @@ demand_graph = nx.MultiDiGraph()
 compatibility_list = [('A','B',), ('A','B',)]
 time_windows_arr = np.array([[0,0.5],[1,1.5]])
 edges_list = [(0,1), (0,1)]
+weights_list = [1,1]
 
 demand_graph.add_edges_from(edges_list)
 
 required_arc_dict=dict(zip(demand_graph.edges, [1]*len(demand_graph.edges)))
 compatibility_arc_dict=dict(zip(demand_graph.edges, compatibility_list))
 time_windows_arc_dict=dict(zip(demand_graph.edges, time_windows_arr))
+weights_dict=dict(zip(demand_graph.edges, weights_list))
 
 nx.set_edge_attributes(demand_graph, required_arc_dict, 'required_flag')
 nx.set_edge_attributes(demand_graph, compatibility_arc_dict, 'compatibility_tuple')
 nx.set_edge_attributes(demand_graph, time_windows_arc_dict, 'time_windows_arr')
+nx.set_edge_attributes(demand_graph, weights_dict, 'weight')
 
 def get_complete_graph(demand_graph):
 

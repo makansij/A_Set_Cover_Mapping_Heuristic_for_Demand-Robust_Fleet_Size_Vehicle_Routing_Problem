@@ -210,7 +210,7 @@ In this formulation, we first use a graph transformation to convert the required
 \begin{alignat}{2}
 & \min_{x^{t,p}_{ij}, t^{t,p}_{i}}   && \sum^P_{p=1} \sum_{j \in W}  x^{t,p}_{0 j}   \label{eq:milp_obj_nominal_nodes}
 \\
-& &  & \text{s.t. } \sum_t^T \sum_p^P \sum_{j \in \delta^+(i)} x^{t,p}_{ij} = 1, \,\, \forall i \in W,  \,\, \forall p \in 1...P, \,\, \label{eq:cover_req_arcs_nominal_nodes}
+& &  & \text{s.t. } \sum_t^T \sum_p^P \sum_{j \in \delta^+(i)} x^{t,p}_{ij} = 1, \,\, \forall i \in W,  \,\,  \label{eq:cover_req_arcs_nominal_nodes}
 %\\
 %& &  &   \sum_{j \in \delta^+(i)} x^{t,p}_{0j} = 1, \,\,  \forall i \in W,\,\forall p \in 1...P, \,\, \forall t \in 1...T\label{eq:depot_nominal_nodes}
 \\
