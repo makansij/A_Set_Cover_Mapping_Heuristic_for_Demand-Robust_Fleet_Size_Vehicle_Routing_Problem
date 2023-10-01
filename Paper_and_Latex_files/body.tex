@@ -283,12 +283,13 @@ There are two phases to this approach:
 \end{itemize}
 \subsubsection{Set Cover} 
 \subsubsection{MILP-CP}
-We can map the nominal problem to MILP-CP by doing the following:
+We attempt to  map the nominal problem to MILP-CP by doing the following:
 \begin{itemize}
 \item Introduce two types of variables:  assignment variables, and sequencing variables
 \item assignment variable $x^{t,p}_i=1$ IFF vertex $i$ is assigned to agent $p$ of type $t$
-\item sequencing variables $y_{i,j}=1$ IFF vertex $i$ is serviced before $j$ 
+\item sequencing variables $y_{i,j}=1$ IFF vertex $i$ is serviced \textit{immediately before} $j$ by the same agent. 
 \end{itemize}
+\textit{Tried to apply the decomposition by introducing new variables, assignment, sequencing, etc.  However it quickly gets out of hand.  In particular, we have sequence-dependent travel times, so we need the logic $x_i$ and $x_j$ and "i immediately before j". implies that $t_i + s_i + d_ij <= t_j$}
 \begin{subequations} \label{eq:milp_milp_cp}
 \begin{alignat}{2}
 & \min_{y_{i,j}, x^{t,p}_{i}, z^{tp}, t_i}   && \sum^T_{t=1} c^t \sum^P_{p=1}  z^{t,p}   \label{eq:milp_obj_milp_cp}
@@ -305,15 +306,15 @@ We can map the nominal problem to MILP-CP by doing the following:
 \\
 & &  &    x^{t,p}_{i} \le r^t_i, \,\,  \forall i \in W, \,\,\forall p \in 1...P, \,\, \forall t \in 1...T,   \label{eq:compatibility_milp_cp}
 \\
-& &  &    y_{0,j} =1, y_{i,0} =1, \,\,  \forall i,j \in W,  \label{eq:depot_milp_cp}
+& &  &    \sum_{i \in W} y_{0,i} =1, \,\, \sum_{i \in W} y_{i,0} =1, \,\,  \label{eq:depot_milp_cp}
 \\
 & &  &  y_{i,j} + y_{j,i} \ge x^{t,p}_i + x^{t,p}_j - 1, \, \forall p \in 1...P, \,\, \forall i,j \in W, \, \, \forall t \in 1...T,  \label{eq:flow_conservation_milp_cp}
 \\
-& &  &   t_i + \sum_{t} \sum_{p}  (s_i + d_{i,j}) \le t_j + M(1- y_{ij})  \,\, \forall i,j \in W,\, \forall p \in 1...P, \, \forall t \in 1...T \label{eq:consistent_milp_cp}
+& &  &   t_i + \sum_{t} \sum_{p}  (s_i + d_{i,j}) \le t_j + M(1- y_{ij})  \,\, \forall i,j \in \{W, 0\},\, \forall p \in 1...P, \, \forall t \in 1...T \label{eq:consistent_milp_cp}
 \\
-& &  &  y_{i,j} + y_{j,i} \le  1, \, \forall p \in 1...P, \,\, \forall i,j \in W, \, \, \forall t \in 1...T,  \label{eq:sequence_constraints_milp_cp}
+& &  &  y_{i,j} + y_{j,i} \le  1, \,  \forall i,j \in \{W, 0\}, \, \,  \label{eq:sequence_constraints_milp_cp}
 \\
-& &  &  y_{i,j} + y_{j,i} + x^{t,p}_i + x^{t,p}_j \le 2, \, \forall p,q \in 1...P, \,\, \forall i,j \in W,\,\, i<j,  \, \, \forall t \in 1...T,  \label{eq:flow_conservation_milp_cp}
+& &  &  y_{i,j} + y_{j,i} + x^{t,p}_i + x^{t,q}_j \le 2, \, \forall p,q \in 1...P, \,\, \forall i,j \in W,\,\, i<j,  \, \, \forall t \in 1...T,  \label{eq:flow_conservation_milp_cp}
 \\
 & &  &  y_{i,j}, x^{t,p}_{i}, z^{t,p} \in \{0,1\}, \,\, \,\, \forall i,j \in W, \,  \forall p \in 1...P, \forall t \in 1...T
 \\
