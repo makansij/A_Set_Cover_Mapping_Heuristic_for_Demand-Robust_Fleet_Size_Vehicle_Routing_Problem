@@ -92,7 +92,26 @@ def setup_model_nominal():
 
   m.del_component('c_matrix')
   m.add_component('c_matrix', pe.Param(range(m.num_types), mutable=True, initialize=c_matrix_init))
-  
+
+  # add variables x and t
+  def x_init(m, t, p, i, j):
+      x = np.zeros((m.T.value, m.P.value, (m.num_nodes+1), (m.num_nodes+1)))
+      return x[t, p, i, j]
+
+  m.del_component('x')
+  m.del_component('x_index')
+  # add an index for the depot
+  m.add_component('x', pe.Var(range(m.T.value), range(m.P.value), range(m.num_nodes + 1), range(m.num_nodes + 1),  initialize=x_init, within=pe.Reals))
+
+  def ts_init(m, t, p, i):
+      ts = np.zeros((m.T.value, m.P.value, (m.num_nodes+1)))
+      return ts[t, p, i]
+
+  m.del_component('ts')
+  m.del_component('ts_index')
+  # add an index for the depot
+  m.add_component('ts', pe.Var(range(m.T.value), range(m.P.value), range(m.num_nodes + 1), initialize=ts_init, within=pe.Reals))
+
   return m
 
 def graph_transformation(graph):
