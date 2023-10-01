@@ -10,22 +10,30 @@ import numpy as np
 
 
 def generate_constraints(model):
-    model = generate_constraint_cover_req_arcs_nominal_nodes(m)
+    model = generate_constraint_cover_req_arcs(model)
     #model = generate_constraint_compatibility_nominal_nodes(m)
     #model = generate_constraint_flow_conservation_nominal_nodes(m)
     #model = generate_constraint_consistent_nominal_nodes(m)
     #model = generate_constraint_time_window_a_nominal_nodes(m)
     #model = generate_constraint_time_window_b_nominal_nodes(m)
+    return model
    
-def cover_req_arcs_rule(m, i):
-    T = pe.value(m.T)
-    P = pe.value(m.P)
-    for t in range(T):
-      for p in range(P):
-        for i in range([0,])
-    running_sum_u_i_j = pe.quicksum([running_sum_u_i_j, term_0_a_i_j, term_0_b_i_j])
+def cover_req_arcs_rule(m, j):
+    if j==0:
+      return pe.Constraint.Skip
+    else:
+      sum_list=[]
+      T = pe.value(m.T)
+      P = pe.value(m.P)
+      for t in range(T):
+        for p in range(P):
+          for i in range(m.num_nodes):
+            sum_list.append(m.x[t, p, i, j])
+      req_arcs_sum = pe.quicksum(sum_list)
+      return req_arcs_sum == 1
    
 def generate_constraint_cover_req_arcs(m):
-    m.constraints_cover_req_arcs = pe.Constraint(range(m.num_nodes), rule = cover_req_arcs_rule)
+    m.del_component('constraint_cover_req_arcs')
+    m.add_component('constraints_cover_req_arcs', pe.Constraint(range(m.num_nodes + 1), rule = cover_req_arcs_rule))
     return m
     
