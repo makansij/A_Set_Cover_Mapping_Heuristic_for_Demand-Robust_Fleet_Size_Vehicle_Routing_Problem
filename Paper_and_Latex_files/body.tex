@@ -208,17 +208,17 @@ In this formulation, we first use a graph transformation to convert the required
 \end{itemize}
 \begin{subequations} \label{eq:milp_nominal_nodes}
 \begin{alignat}{2}
-& \min_{x^{t,p}_{ij}, t^{t,p}_{i}}   && \sum^T_{t=1} \sum^P_{p=1} \sum_{j \in W}  x^{t,p}_{0 j}   \label{eq:milp_obj_nominal_nodes}
+& \min_{x^{t,p}_{ij}, t^{t,p}_{i}}   && \sum^T_{t=1} c^t  \sum^P_{p=1} \sum_{j \in W}  x^{t,p}_{0,j}   \label{eq:milp_obj_nominal_nodes}
 \\
-& &  & \text{s.t. } \sum_t^T \sum_p^P \sum_{j \in \delta^+(i)} x^{t,p}_{ij} = 1, \,\, \forall i \in W,  \,\,  \label{eq:cover_req_arcs_nominal_nodes}
+& &  & \text{s.t. } \sum_t^T \sum_p^P \sum_{i \in \{0, W\}, i \neq j} x^{t,p}_{i,j} = 1, \,\, \forall j \in W  \,\,  \label{eq:cover_req_arcs_nominal_nodes}
 %\\
 %& &  &   \sum_{j \in \delta^+(i)} x^{t,p}_{0j} = 1, \,\,  \forall i \in W,\,\forall p \in 1...P, \,\, \forall t \in 1...T\label{eq:depot_nominal_nodes}
 \\
-& &  &   \sum_{j \in \delta^-(i)} x^{t,p}_{ij} \le r^t_i, \,\,  \forall i \in W, \,\forall p \in 1...P, \,\, \forall t \in 1...T  \label{eq:compatibility_nominal_nodes}
+& &  &   \sum_{i \in \{0, W\}} x^{t,p}_{i,j} \le r^t_j, \,\,  \forall j \in W, \,\forall p \in 1...P, \,\, \forall t \in 1...T  \label{eq:compatibility_nominal_nodes}
 \\
-& &  &  \sum_{i \in \{W, N\}, i \neq j} x^{t,p}_{ij}= \sum_{i \in \{W, 0\}, i \neq j} x^{t,p}_{ji}, \, \forall p \in 1...P, \,\, \forall j \in W, \, \, \forall t \in 1...T \label{eq:flow_conservation_nominal_nodes}
+& &  &  \sum_{i \in \{0, W\}, i \neq j} x^{t,p}_{i,j}= \sum_{i \in \{W\}, i \neq j} x^{t,p}_{j,i}, \, \forall j \in \{W,0\} \, \, \forall p \in 1...P, \,\,  \forall t \in 1...T \label{eq:flow_conservation_nominal_nodes}
 \\
-& &  &   (t^{t,p}_{i} + s_i + d_{i,j}) \le t^{t,p}_j + M(1- x^{t,p}_{ij})  \,\, \forall i,j \in W,\, \forall p \in 1...P, \, \forall t \in 1...T \label{eq:consistent_nominal_nodes}
+& &  &   (t^{t,p}_{i} + s_i + d_{i,j}) \le t^{t,p}_j + M(1- x^{t,p}_{ij})  \,\, \forall i,j \in W,\, i \neq j, \,\, \forall p \in 1...P, \, \forall t \in 1...T \label{eq:consistent_nominal_nodes}
 \\
 & &  &  (t^{t,p}_{i} - a_i) \geq 0 \,\, \forall i \in W,  \forall p \in 1...P, \forall t \in 1...T \label{eq:time_window_a_nominal_nodes}
 \\
@@ -340,4 +340,9 @@ Constraint \ref{eq:time_window_a_milp_cp}, and \ref{eq:time_window_b_milp_cp} en
 \section{Updates}
 \begin{enumerate}
 \item Found some QUBO sub-problems.
+\end{enumerate}
+\section{Conventions}
+\begin{enumerate}
+\item Use "vertex" instead of node/customer wherever possible.
+\item Use $j \in \delta^+(i)$ for constraints regarding paths wherever possible.
 \end{enumerate}
