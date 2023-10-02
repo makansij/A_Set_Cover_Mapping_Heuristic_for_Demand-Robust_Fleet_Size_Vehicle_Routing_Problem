@@ -53,11 +53,12 @@ def setup_model_nominal():
   #m.num_edges = num_edges
 
   m.del_component('P')
+  m.del_component('P_index')
   m.add_component('P', pe.Param(mutable=True, within=pe.Reals, initialize=3))
   P = pe.value(m.P)
 
-  m.del_component('T')
-  m.add_component('T', pe.Param(mutable=True, within=pe.Reals, initialize=3))
+  m.del_component('T_index')
+  m.add_component('T', pe.Param(mutable=True, within=pe.Reals, initialize=m.num_types))
   T = pe.value(m.T)
 
   def r_matrix_init(m, i, t):
@@ -67,6 +68,7 @@ def setup_model_nominal():
     return r_matrix[i, t]
 
   m.del_component('r_matrix')
+  m.del_component('r_matrix_index')
   m.add_component('r_matrix', pe.Param(range(m.num_nodes), range(m.num_types), mutable=True, initialize=r_matrix_init))
 
   def d_matrix_init(m, i, j): 
@@ -75,6 +77,7 @@ def setup_model_nominal():
     return d_matrix[i, j]
 
   m.del_component('d_matrix')
+  m.del_component('d_matrix_index')
   m.add_component('d_matrix', pe.Param(range(m.num_nodes), range(m.num_nodes), mutable=True, initialize=d_matrix_init))
 
   def s_matrix_init(m, i):
@@ -83,14 +86,16 @@ def setup_model_nominal():
     return s_matrix[0, i]
 
   m.del_component('s_matrix')
+  m.del_component('s_matrix_index')
   m.add_component('s_matrix', pe.Param(range(m.num_nodes), mutable=True, initialize=s_matrix_init))
 
-  def c_matrix_init(m, i):
+  def c_matrix_init(m, t):
     # costs
     c_matrix = np.array([[1,1]]) # hard-coded for now for 2 types
-    return c_matrix[0, i]
+    return c_matrix[0, t]
 
   m.del_component('c_matrix')
+  m.del_component('c_matrix_index')
   m.add_component('c_matrix', pe.Param(range(m.num_types), mutable=True, initialize=c_matrix_init))
 
   # add variables x and t

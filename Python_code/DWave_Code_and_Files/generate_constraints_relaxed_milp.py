@@ -34,6 +34,7 @@ def cover_req_arcs_rule(m, j):
    
 def generate_constraint_cover_req_arcs(m):
     m.del_component('constraint_cover_req_arcs')
-    m.add_component('constraints_cover_req_arcs', pe.Constraint(range(m.num_nodes + 1), rule = cover_req_arcs_rule))
+    m.del_component('constraint_cover_req_arcs_index')
+    m.add_component('constraint_cover_req_arcs', pe.Constraint(range(m.num_nodes + 1), rule = cover_req_arcs_rule))
     return m
     
