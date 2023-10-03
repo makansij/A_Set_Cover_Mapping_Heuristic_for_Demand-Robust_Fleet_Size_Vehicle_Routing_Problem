@@ -20,7 +20,7 @@ def generate_constraints(model):
     return model
    
 def cover_req_arcs_rule(m, j):
-    if j==0:
+    if j in [0, m.num_nodes+1]:
       return pe.Constraint.Skip
     else:
       sum_list=[]
@@ -28,7 +28,7 @@ def cover_req_arcs_rule(m, j):
       P = pe.value(m.P)
       for t in range(T):
         for p in range(P):
-          for i in range(m.num_nodes):
+          for i in range(m.num_nodes+2):
             sum_list.append(m.x[t, p, i, j])
       req_arcs_sum = pe.quicksum(sum_list)
       return req_arcs_sum == 1
@@ -36,7 +36,7 @@ def cover_req_arcs_rule(m, j):
 def generate_constraint_cover_req_arcs(m):
     m.del_component('constraint_cover_req_arcs')
     m.del_component('constraint_cover_req_arcs_index')
-    m.add_component('constraint_cover_req_arcs', pe.Constraint(range(m.num_nodes), rule = cover_req_arcs_rule))
+    m.add_component('constraint_cover_req_arcs', pe.Constraint(range(m.num_nodes+2), rule = cover_req_arcs_rule))
     return m
 
 def compatibility_rule(m, j, p, t):
