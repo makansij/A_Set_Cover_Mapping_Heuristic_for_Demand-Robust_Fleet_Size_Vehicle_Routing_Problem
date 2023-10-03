@@ -118,8 +118,8 @@ def setup_model_nominal():
 
   # add variables x and t
   def x_init(m, t, p, i, j):
-      x = np.zeros((m.T.value, m.P.value, (m.num_nodes+2), (m.num_nodes+2)))
-      return x[t, p, i, j]
+    x = np.zeros((m.T.value, m.P.value, (m.num_nodes+2), (m.num_nodes+2)))
+    return x[t, p, i, j]
 
   m.del_component('x')
   m.del_component('x_index')
@@ -127,8 +127,8 @@ def setup_model_nominal():
   m.add_component('x', pe.Var(range(m.T.value), range(m.P.value), range(m.num_nodes + 2), range(m.num_nodes + 2),  initialize=x_init, within=pe.Binary))
 
   def t_init(m, t, p, i):
-      t = np.zeros((m.T.value, m.P.value, m.num_nodes))
-      return t[t, p, i]
+      t_arr = np.zeros((m.T.value, m.P.value, m.num_nodes))
+      return t_arr[t, p, i]
 
   m.del_component('t')
   m.del_component('t_index')

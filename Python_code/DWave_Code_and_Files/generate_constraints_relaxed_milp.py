@@ -16,6 +16,7 @@ def generate_constraints(model):
     #model = generate_constraint_consistent(m)
     model = generate_constraint_time_window_a(model)
     model = generate_constraint_time_window_b(model)
+    model = generate_constraint_no_self_loop(model)
     return model
    
 def cover_req_arcs_rule(m, j):
@@ -63,7 +64,7 @@ def compatibility_rule(m, t, p, j):
       return pe.Constraint.Skip
     else:
       sum_list=[]
-      for i in range(m.num_nodes + 1):
+      for i in range(m.num_nodes):
         if i==j:
           return pe.Constraint.Skip
         sum_list.append(m.x[t, p, i, j])
@@ -75,7 +76,7 @@ def generate_constraint_compatibility(m):
     P = pe.value(m.P)
     m.del_component('compatibility')
     m.del_component('compatibility_index')
-    m.add_component('compatibility', pe.Constraint(range(T), range(P), range(m.num_nodes + 1), rule = compatibility_rule))
+    m.add_component('compatibility', pe.Constraint(range(T), range(P), range(m.num_nodes), rule = compatibility_rule))
     return m
 
 def time_window_a_rule(m, t, p, j):
@@ -86,7 +87,7 @@ def generate_constraint_time_window_a(m):
     P = pe.value(m.P)
     m.del_component('constraint_time_window_a')
     m.del_component('constraint_time_window_a_index')
-    m.add_component('constraint_time_window_a', pe.Constraint(range(T), range(P), range(m.num_nodes + 1), rule = time_window_a_rule))
+    m.add_component('constraint_time_window_a', pe.Constraint(range(T), range(P), range(m.num_nodes), rule = time_window_a_rule))
     return m
 
 def time_window_b_rule(m, t, p, j):
@@ -97,20 +98,18 @@ def generate_constraint_time_window_b(m):
     P = pe.value(m.P)
     m.del_component('constraint_time_window_b')
     m.del_component('constraint_time_window_b_index')
-    m.add_component('constraint_time_window_b', pe.Constraint(range(T), range(P), range(m.num_nodes + 1), rule = time_window_b_rule))
+    m.add_component('constraint_time_window_b', pe.Constraint(range(T), range(P), range(m.num_nodes), rule = time_window_b_rule))
     return m
 
 def flow_rule(m, t, p, j):
     LHS_sum_list=[]
-    for i in range(m.num_nodes + 1):
+    for i in range(1, m.num_nodes + 2):
       if i==j:
         continue
       LHS_sum_list.append(m.x[t, p, i, j])
     LHS_sum = pe.quicksum(LHS_sum_list)
     RHS_sum_list=[]
-    for i in range(m.num_nodes + 1):
-      if i==0:
-        continue
+    for i in range(0, m.num_nodes + 1):
       if i==j:
         continue
       RHS_sum_list.append(m.x[t, p, j, i])
@@ -122,7 +121,18 @@ def generate_constraint_flow(m):
     P = pe.value(m.P)
     m.del_component('constraint_flow')
     m.del_component('constraint_flow_index')
-    m.add_component('constraint_flow', pe.Constraint(range(T), range(P), range(m.num_nodes + 1), rule = flow_rule))
+    m.add_component('constraint_flow', pe.Constraint(range(T), range(P), range(m.num_nodes), rule = flow_rule))
+    return m
+
+def no_self_loop_rule(m, t, p, j):
+    return m.x[t, p, j, j] == 0
+   
+def generate_constraint_no_self_loop(m):
+    T = pe.value(m.T)
+    P = pe.value(m.P)
+    m.del_component('constraint_no_self_loop')
+    m.del_component('constraint_no_self_loop_index')
+    m.add_component('constraint_no_self_loop', pe.Constraint(range(T), range(P), range(m.num_nodes), rule = no_self_loop_rule))
     return m
 
 
