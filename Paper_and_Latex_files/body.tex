@@ -214,7 +214,7 @@ In this formulation, we first use a graph transformation to convert the required
 \\
 & &  &   \sum_{i \in \{0, W\}, i \neq j} x^{t,p}_{i,j} \le r^t_j, \,\,  \forall j \in W, \,\forall p \in 1...P, \,\, \forall t \in 1...T  \label{eq:compatibility_nominal_nodes}
 \\
-& &  &  \sum_{i \in \{0, W\}, i \neq j} x^{t,p}_{i,j}= \sum_{i \in \{W\}, i \neq j} x^{t,p}_{j,i}, \, \forall j \in \{W,0\} \, \, \forall p \in 1...P, \,\,  \forall t \in 1...T \label{eq:flow_conservation_nominal_nodes}
+& &  &  \sum_{i \in \{0, W\}, i \neq j} x^{t,p}_{i,j}= \sum_{i \in \{W\}, i \neq j} x^{t,p}_{j,i}, \, \forall j \in \{0,W,\} \, \, \forall p \in 1...P, \,\,  \forall t \in 1...T \label{eq:flow_conservation_nominal_nodes}
 \\
 & &  &   (t^{t,p}_{i} + s_i + d_{i,j}) \le t^{t,p}_j + M(1- x^{t,p}_{ij})  \,\, \forall i,j \in W,\, i \neq j, \,\, \forall p \in 1...P, \, \forall t \in 1...T \label{eq:consistent_nominal_nodes}
 \\

@@ -12,7 +12,7 @@ import numpy as np
 def generate_constraints(model):
     model = generate_constraint_cover_req_arcs(model)
     model = generate_constraint_compatibility(model)
-    #model = generate_constraint_flow_conservation(m)
+    model = generate_constraint_flow(model)
     #model = generate_constraint_consistent(m)
     model = generate_constraint_time_window_a(model)
     model = generate_constraint_time_window_b(model)
@@ -35,7 +35,7 @@ def cover_req_arcs_rule(m, j):
 def generate_constraint_cover_req_arcs(m):
     m.del_component('constraint_cover_req_arcs')
     m.del_component('constraint_cover_req_arcs_index')
-    m.add_component('constraint_cover_req_arcs', pe.Constraint(range(m.num_nodes + 1), rule = cover_req_arcs_rule))
+    m.add_component('constraint_cover_req_arcs', pe.Constraint(range(m.num_nodes), rule = cover_req_arcs_rule))
     return m
 
 def compatibility_rule(m, j, p, t):
@@ -43,7 +43,7 @@ def compatibility_rule(m, j, p, t):
       return pe.Constraint.Skip
     else:
       sum_list=[]
-      for i in range(m.num_nodes + 1):
+      for i in range(m.num_nodes):
         if i==j:
           return pe.Constraint.Skip
         sum_list.append(m.x[t, p, i, j])
@@ -55,7 +55,7 @@ def generate_constraint_compatibility(m):
     P = pe.value(m.P)
     m.del_component('compatibility')
     m.del_component('compatibility_index')
-    m.add_component('compatibility', pe.Constraint(range(m.num_nodes + 1), range(P), range(T), rule = compatibility_rule))
+    m.add_component('compatibility', pe.Constraint(range(m.num_nodes), range(P), range(T), rule = compatibility_rule))
     return m
 
 def compatibility_rule(m, t, p, j):
@@ -100,15 +100,29 @@ def generate_constraint_time_window_b(m):
     m.add_component('constraint_time_window_b', pe.Constraint(range(T), range(P), range(m.num_nodes + 1), rule = time_window_b_rule))
     return m
 
-def time_window_b_rule(m, t, p, j):
-    return m.t[t, p, j] <= m.b_matrix[j]
+def flow_rule(m, t, p, j):
+    LHS_sum_list=[]
+    for i in range(m.num_nodes + 1):
+      if i==j:
+        continue
+      LHS_sum_list.append(m.x[t, p, i, j])
+    LHS_sum = pe.quicksum(LHS_sum_list)
+    RHS_sum_list=[]
+    for i in range(m.num_nodes + 1):
+      if i==0:
+        continue
+      if i==j:
+        continue
+      RHS_sum_list.append(m.x[t, p, j, i])
+    RHS_sum = pe.quicksum(RHS_sum_list)
+    return LHS_sum == RHS_sum
    
-def generate_constraint_time_window_b(m):
+def generate_constraint_flow(m):
     T = pe.value(m.T)
     P = pe.value(m.P)
-    m.del_component('constraint_time_window_b')
-    m.del_component('constraint_time_window_b_index')
-    m.add_component('constraint_time_window_b', pe.Constraint(range(T), range(P), range(m.num_nodes + 1), rule = time_window_b_rule))
+    m.del_component('constraint_flow')
+    m.del_component('constraint_flow_index')
+    m.add_component('constraint_flow', pe.Constraint(range(T), range(P), range(m.num_nodes + 1), rule = flow_rule))
     return m
 
 

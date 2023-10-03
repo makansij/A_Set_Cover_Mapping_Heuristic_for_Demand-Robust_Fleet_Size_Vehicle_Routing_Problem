@@ -15,8 +15,11 @@ def generate_objective(m):
   P = pe.value(m.P)
   for t in range(T):
     for p in range(P):
-      for j in range(m.num_nodes):
-        sum_list.append(m.c_matrix[t].value*m.x[t, p, 0, j])
+      for j in range(m.num_nodes + 1):
+        if j==0:
+          continue
+        else:
+          sum_list.append(m.c_matrix[t].value*m.x[t, p, 0, j])
   objective_fn_expression = pe.quicksum(sum_list)
   m.del_component('objective_fn_expression')
   m.add_component('objective_fn_expression', pe.Objective(expr = objective_fn_expression, sense = pe.minimize))
