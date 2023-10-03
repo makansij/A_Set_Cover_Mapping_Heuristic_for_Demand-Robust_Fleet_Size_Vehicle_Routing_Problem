@@ -105,7 +105,7 @@ def setup_model_nominal():
   m.del_component('d_matrix_index')
   m.add_component('d_matrix', pe.Param(range(m.num_nodes), range(m.num_nodes), mutable=True, initialize=d_matrix_init))
 
-  m.S = powerset(list(range(1, model.num_nodes+1)))
+  m.S = list(powerset(list(range(1, m.num_nodes+1))))
 
   def s_matrix_init(m, i):
     # service times

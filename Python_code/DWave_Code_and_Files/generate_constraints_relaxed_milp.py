@@ -7,7 +7,8 @@ sys.path.append('/usr/local/lib/python3.11/site-packages/')
 import pyomo
 import pyomo.environ as pe
 import numpy as np
-
+import itertools
+from itertools import chain, combinations
 
 def generate_constraints(model):
     model = generate_constraint_cover_req_arcs(model)
@@ -137,7 +138,7 @@ def generate_constraint_no_self_loop(m):
     return m
 
 def subtour_elim_rule(m, t, p, s):
-    if s <= m.num_nodes+1:
+    if s <= m.num_nodes:
       return pe.Constraint.Skip
     else:
       vertex_subset = m.S[s]
