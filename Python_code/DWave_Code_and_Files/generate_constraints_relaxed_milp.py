@@ -14,7 +14,7 @@ def generate_constraints(model):
     model = generate_constraint_compatibility(model)
     #model = generate_constraint_flow_conservation(m)
     #model = generate_constraint_consistent(m)
-    #model = generate_constraint_time_window_a(m)
+    model = generate_constraint_time_window_a(m)
     #model = generate_constraint_time_window_b(m)
     return model
    
@@ -39,6 +39,46 @@ def generate_constraint_cover_req_arcs(m):
     return m
 
 def compatibility_rule(m, j, p, t):
+    if j==0:
+      return pe.Constraint.Skip
+    else:
+      sum_list=[]
+      for i in range(m.num_nodes + 1):
+        if i==j:
+          return pe.Constraint.Skip
+        sum_list.append(m.x[t, p, i, j])
+      comp_arcs_sum = pe.quicksum(sum_list)
+      return comp_arcs_sum <= m.r_matrix[j,t]
+   
+def generate_constraint_compatibility(m):
+    T = pe.value(m.T)
+    P = pe.value(m.P)
+    m.del_component('compatibility')
+    m.del_component('compatibility_index')
+    m.add_component('compatibility', pe.Constraint(range(m.num_nodes + 1), range(P), range(T), rule = compatibility_rule))
+    return m
+
+def compatibility_rule(m, j, p, t):
+    if j==0:
+      return pe.Constraint.Skip
+    else:
+      sum_list=[]
+      for i in range(m.num_nodes + 1):
+        if i==j:
+          return pe.Constraint.Skip
+        sum_list.append(m.x[t, p, i, j])
+      comp_arcs_sum = pe.quicksum(sum_list)
+      return comp_arcs_sum <= m.r_matrix[j,t]
+   
+def generate_constraint_compatibility(m):
+    T = pe.value(m.T)
+    P = pe.value(m.P)
+    m.del_component('compatibility')
+    m.del_component('compatibility_index')
+    m.add_component('compatibility', pe.Constraint(range(m.num_nodes + 1), range(P), range(T), rule = compatibility_rule))
+    return m
+
+def time_window_a(m, j, p, t):
     if j==0:
       return pe.Constraint.Skip
     else:

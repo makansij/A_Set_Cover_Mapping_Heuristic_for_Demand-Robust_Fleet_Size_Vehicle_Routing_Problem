@@ -115,7 +115,7 @@ def setup_model_nominal():
   m.del_component('ts')
   m.del_component('ts_index')
   # add an index for the depot
-  m.add_component('ts', pe.Var(range(m.T.value), range(m.P.value), range(m.num_nodes + 1), initialize=ts_init, within=pe.Reals))
+  m.add_component('ts', pe.Var(range(m.T.value), range(m.P.value), range(m.num_nodes + 1), initialize=ts_init, within=pe.NonNegativeReals))
 
   return m
 
