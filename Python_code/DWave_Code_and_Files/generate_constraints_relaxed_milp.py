@@ -11,7 +11,7 @@ import numpy as np
 
 def generate_constraints(model):
     model = generate_constraint_cover_req_arcs(model)
-    model = generate_constraint_compatibility(m)
+    model = generate_constraint_compatibility(model)
     #model = generate_constraint_flow_conservation(m)
     #model = generate_constraint_consistent(m)
     #model = generate_constraint_time_window_a(m)
@@ -38,23 +38,23 @@ def generate_constraint_cover_req_arcs(m):
     m.add_component('constraint_cover_req_arcs', pe.Constraint(range(m.num_nodes + 1), rule = cover_req_arcs_rule))
     return m
 
-def compatibility_rule(m, j):
+def compatibility_rule(m, j, p, t):
     if j==0:
       return pe.Constraint.Skip
     else:
       sum_list=[]
-      T = pe.value(m.T)
-      P = pe.value(m.P)
-      for t in range(T):
-        for p in range(P):
-          for i in range(m.num_nodes):
-            sum_list.append(m.x[t, p, i, j])
-      req_arcs_sum = pe.quicksum(sum_list)
-      return req_arcs_sum == 1
+      for i in range(m.num_nodes + 1):
+        if i==j:
+          return pe.Constraint.Skip
+        sum_list.append(m.x[t, p, i, j])
+      comp_arcs_sum = pe.quicksum(sum_list)
+      return comp_arcs_sum <= m.r_matrix[j,t]
    
-def generate_compatibility(m):
+def generate_constraint_compatibility(m):
+    T = pe.value(m.T)
+    P = pe.value(m.P)
     m.del_component('compatibility')
     m.del_component('compatibility_index')
-    m.add_component('compatibility', pe.Constraint(range(m.num_nodes + 1), rule = compatibility_rule))
+    m.add_component('compatibility', pe.Constraint(range(m.num_nodes + 1), range(P), range(T), rule = compatibility_rule))
     return m
-    
+
