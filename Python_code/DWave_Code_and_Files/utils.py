@@ -5,6 +5,7 @@ import pyomo.environ as pe
 import scipy.io as sp_io
 import networkx as nx
 import itertools
+from itertools import chain, combinations
 
 #def setup_model_nominal():
 #  # transorm the graph
@@ -39,6 +40,12 @@ import itertools
 #
 #  m.del_component('d_matrix')
 #  m.add_component('d_matrix', pe.Param(range(num_nodes), range(num_nodes), mutable=True, initialize=d_matrix_init))
+
+
+def powerset(iterable):
+    "powerset([1,2,3]) --> () (1,) (2,) (3,) (1,2) (1,3) (2,3) (1,2,3)"
+    s = list(iterable)
+    return chain.from_iterable(combinations(s, r) for r in range(len(s)+1))
 
 def setup_model_nominal():
   # transorm the graph
@@ -97,6 +104,8 @@ def setup_model_nominal():
   m.del_component('d_matrix')
   m.del_component('d_matrix_index')
   m.add_component('d_matrix', pe.Param(range(m.num_nodes), range(m.num_nodes), mutable=True, initialize=d_matrix_init))
+
+  m.S = powerset(list(range(1, model.num_nodes+1)))
 
   def s_matrix_init(m, i):
     # service times
