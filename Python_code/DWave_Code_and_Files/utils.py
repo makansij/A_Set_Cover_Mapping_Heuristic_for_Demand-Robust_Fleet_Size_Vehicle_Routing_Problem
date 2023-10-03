@@ -71,6 +71,24 @@ def setup_model_nominal():
   m.del_component('r_matrix_index')
   m.add_component('r_matrix', pe.Param(range(m.num_nodes), range(m.num_types), mutable=True, initialize=r_matrix_init))
 
+  def a_matrix_init(m, j):
+    # start of time window
+    a_matrix = np.array([[0, 0, 1, 4.5, 3.5]]) # hard-coded for now for one vertex
+    return a_matrix[0, j]
+
+  m.del_component('a_matrix')
+  m.del_component('a_matrix_index')
+  m.add_component('a_matrix', pe.Param(range(m.num_nodes + 1), mutable=True, initialize=a_matrix_init))
+
+  def b_matrix_init(m, j):
+    # end of time window
+    b_matrix = np.array([[np.inf, 0.5, 1.5, 5, 4]]) # hard-coded for now for one vertex
+    return b_matrix[0, j]
+
+  m.del_component('b_matrix')
+  m.del_component('b_matrix_index')
+  m.add_component('b_matrix', pe.Param(range(m.num_nodes + 1), mutable=True, initialize=b_matrix_init))
+
   def d_matrix_init(m, i, j): 
     # travel times in transformed graph
     d_matrix = np.array([[1,0,1,2], [2,1,2,1], [1,2,1,1], [1,2,1,1]]) # hard-coded for now for one vertex
@@ -112,10 +130,10 @@ def setup_model_nominal():
       ts = np.zeros((m.T.value, m.P.value, (m.num_nodes+1)))
       return ts[t, p, i]
 
-  m.del_component('ts')
-  m.del_component('ts_index')
+  m.del_component('t')
+  m.del_component('t_index')
   # add an index for the depot
-  m.add_component('ts', pe.Var(range(m.T.value), range(m.P.value), range(m.num_nodes + 1), initialize=ts_init, within=pe.NonNegativeReals))
+  m.add_component('t', pe.Var(range(m.T.value), range(m.P.value), range(m.num_nodes + 1), initialize=ts_init, within=pe.NonNegativeReals))
 
   return m
 
