@@ -17,6 +17,7 @@ def generate_constraints(model):
     model = generate_constraint_time_window_a(model)
     model = generate_constraint_time_window_b(model)
     model = generate_constraint_no_self_loop(model)
+    model = generate_constraint_elm_path(model)
     return model
    
 def cover_req_arcs_rule(m, j):
@@ -133,6 +134,17 @@ def generate_constraint_no_self_loop(m):
     m.del_component('constraint_no_self_loop')
     m.del_component('constraint_no_self_loop_index')
     m.add_component('constraint_no_self_loop', pe.Constraint(range(T), range(P), range(m.num_nodes), rule = no_self_loop_rule))
+    return m
+
+def elm_path_rule(m, t, p, j):
+    return m.x[t, p, j, j] == 0
+   
+def generate_constraint_elm_path(m):
+    T = pe.value(m.T)
+    P = pe.value(m.P)
+    m.del_component('constraint_elm_path')
+    m.del_component('constraint_elm_path_index')
+    m.add_component('constraint_elm_path', pe.Constraint(range(T), range(P), range(m.num_nodes), rule = elm_path_rule))
     return m
 
 

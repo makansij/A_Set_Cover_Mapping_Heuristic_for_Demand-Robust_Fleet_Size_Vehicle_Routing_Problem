@@ -209,8 +209,6 @@ In this formulation, we first use a graph transformation to convert the required
 & \min_{x^{t,p}_{ij}, t^{t,p}_{i}}   && \sum^T_{t=1} c^t  \sum^P_{p=1} \sum_{j \in W}  x^{t,p}_{0,j}   \label{eq:milp_obj_nominal_nodes}
 \\
 & &  & \text{s.t. } \sum_t^T \sum_p^P \sum_{i \in \{0, W\}, i \neq j} x^{t,p}_{i,j} = 1, \,\, \forall j \in W  \,\,  \label{eq:cover_req_arcs_nominal_nodes}
-\\
-& &  &  \sum_{i \in \{0,W,N\}} \sum_{j \in \{0,W,N\}} x^{t,p}_{i,j} \leq 1, \,\, \forall j \in W  \,\,  \label{eq:elm_paths}
 %\\
 %& &  &   \sum_{j \in \delta^+(i)} x^{t,p}_{0j} = 1, \,\,  \forall i \in W,\,\forall p \in 1...P, \,\, \forall t \in 1...T\label{eq:depot_nominal_nodes}
 \\
@@ -218,7 +216,9 @@ In this formulation, we first use a graph transformation to convert the required
 \\
 & &  &  \sum_{i \in \{0, W\}, i \neq j} x^{t,p}_{i,j}= \sum_{i \in \{W, N\}, i \neq j} x^{t,p}_{j,i}, \, \forall j \in \{W\} \, \, \forall p \in 1...P, \,\,  \forall t \in 1...T \label{eq:flow_conservation_nominal_nodes}
 \\
-& &  &   (t^{t,p}_{i} + s_i + d_{i,j}) \le t^{t,p}_j + M(1- x^{t,p}_{ij})  \,\, \forall i,j \in W,\, i \neq j, \,\, \forall p \in 1...P, \, \forall t \in 1...T \label{eq:consistent_nominal_nodes}
+& &  &  \sum_{i,j \in \{S\}, i \neq j} x^{t,p}_{i,j} \le |S| - 1   \,\, \forall S \subseteq W,\, \forall p \in 1...P, \, \forall t \in 1...T \label{eq:subtour_elim_nominal_nodes}
+\\
+& &  &   (t^{t,p}_{i} + s_i + d_{i,j}) \le t^{t,p}_j + M(1- x^{t,p}_{ij}),  \,\, \forall i,j \in W,\, i \neq j, \,\, \forall p \in 1...P, \, \forall t \in 1...T \label{eq:consistent_nominal_nodes}
 \\
 & &  &  (t^{t,p}_{j} - a_j) \geq 0 \,\, \forall j \in W,  \forall p \in 1...P, \forall t \in 1...T \label{eq:time_window_a_nominal_nodes}
 \\
@@ -355,8 +355,15 @@ There are two phases to this approach:
 \textit{However, if we introduce a heterogeneous fleet, and compatibility constraints for each arc, then the problem requires Demand-Robust Optimization, because the fleet mix required to service one scenario, even if it costs more in the first round, may not necessarily be a feasible solution for all other scenarios, due to incompatibility.}.\\
 \textit{Notice, however, if we only had compatibility constraints, and no time windows, then only one of each type of agent would be required and the problem would become trivial}.
   \item What aspects of Demand-Robust Optimization DO NOT apply? \textit{For the problems Nominal, Static Robust, and 2-stage robust, it does apply.  However, Demand-Robust Optimization would not apply if we were to additionally include uncertainty in the data.  Demand-Robust Optimization is only designed to handle uncertainty in which customers/what demand needs to be served.}
-  \item Why does this problem require a new solution method?  \textit{Demand-Robust Optimization currently only exists in theory.  Here, we plan to apply it to  a practical problem of scale.}
+  \item Why does this problem require a new solution method?  \textit{Demand-Robust Optimization currently only exists in theory and has only been applied to canonical problems like set cover, shortest path, vertex cover, etc.  Here, we plan to apply it to  a practical problem of scale.}
   \item Do any papers apply Demand-Robust Optimization to a practical problem of our scale? \textit{No. None.}
+  \item Why do we need to duplicate the depot node with $N$? \textit{Duplicating it allows us to express the flow constraints, while also allowing for a vehicle to not leave the depot at all if it is unused (i.e. $x^{t,p}_{0,j}=0$)}
+  \item Why no elementary paths constraint? \textit{Elementary paths constraint does not eliminate subtours unless you have a constraint that all vehicles leave the depot.  For a fleet size/mix problem where the objective is incentivized to set $x^{t,p}_{0,j}=0$, it doesn't make sense to have a constraint that forces all agents to leave the depot, since some agents may not be used.  To prevent isolated cycles you either:
+\begin{enumerate}
+\item Force all vehicles to leave the depot, and traverse elementary paths.  OR
+\item Use subtour elimination constraints.
+\end{enumerate}}
+  \item Why is the subtour elimination constraint $\forall S \subset W$ instead of  $\forall S \subseteq W$? \textit{We already have flow constraints to say "if agent leaves depot then it must go all the way to N", so there's no need to include $0$ or $N$ in subtour elimination.  It would be redundant.}
 \end{enumerate}
 \section{Updates}
 \begin{enumerate}
