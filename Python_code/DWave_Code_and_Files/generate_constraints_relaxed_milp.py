@@ -161,4 +161,15 @@ def generate_constraint_subtour_elim(m):
     m.add_component('constraint_subtour_elim', pe.Constraint(range(T), range(P), range(len(m.S)), rule = subtour_elim_rule))
     return m
 
+def no_leave_final_depot_rule(m, t, p, j):
+    return m.x[t, p, j, j] == 0
+   
+def generate_constraint_no_leave_final_depot(m):
+    T = pe.value(m.T)
+    P = pe.value(m.P)
+    m.del_component('constraint_no_leave_final_depot')
+    m.del_component('constraint_no_leave_final_depot_index')
+    m.add_component('constraint_no_leave_final_depot', pe.Constraint(range(T), range(P), range(m.num_nodes), rule = no_self_loop_rule))
+    return m
+
 
