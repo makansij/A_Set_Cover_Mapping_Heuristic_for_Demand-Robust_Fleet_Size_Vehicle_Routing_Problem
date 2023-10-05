@@ -19,6 +19,8 @@ def generate_constraints(model):
     model = generate_constraint_time_window_b(model)
     model = generate_constraint_no_self_loop(model)
     model = generate_constraint_subtour_elim(model)
+    model = generate_constraint_no_leave_final_depot_rule(model)
+    model = generate_constraint_no_enter_original_depot_rule(model)
     return model
    
 def cover_req_arcs_rule(m, j):
@@ -104,14 +106,18 @@ def generate_constraint_time_window_b(m):
     return m
 
 def flow_rule(m, t, p, j):
+    if j==0:
+      return pe.Constraint.Skip
+    if j==m.num_nodes+1:
+      return pe.Constraint.Skip
     LHS_sum_list=[]
-    for i in range(1, m.num_nodes + 2):
+    for i in range(0, m.num_nodes + 1):
       if i==j:
         continue
       LHS_sum_list.append(m.x[t, p, i, j])
     LHS_sum = pe.quicksum(LHS_sum_list)
     RHS_sum_list=[]
-    for i in range(0, m.num_nodes + 1):
+    for i in range(1, m.num_nodes + 2):
       if i==j:
         continue
       RHS_sum_list.append(m.x[t, p, j, i])
@@ -123,7 +129,7 @@ def generate_constraint_flow(m):
     P = pe.value(m.P)
     m.del_component('constraint_flow')
     m.del_component('constraint_flow_index')
-    m.add_component('constraint_flow', pe.Constraint(range(T), range(P), range(m.num_nodes), rule = flow_rule))
+    m.add_component('constraint_flow', pe.Constraint(range(T), range(P), range(m.num_nodes+2), rule = flow_rule))
     return m
 
 def no_self_loop_rule(m, t, p, j):
@@ -161,15 +167,26 @@ def generate_constraint_subtour_elim(m):
     m.add_component('constraint_subtour_elim', pe.Constraint(range(T), range(P), range(len(m.S)), rule = subtour_elim_rule))
     return m
 
-def no_leave_final_depot_rule(m, t, p, j):
-    return m.x[t, p, j, j] == 0
+def no_enter_original_depot_rule(m, t, p, i):
+    return m.x[t, p, i, 0] == 0
    
-def generate_constraint_no_leave_final_depot(m):
+def generate_constraint_no_enter_original_depot_rule(m):
+    T = pe.value(m.T)
+    P = pe.value(m.P)
+    m.del_component('constraint_no_enter_original_depot')
+    m.del_component('constraint_no_enter_original_depot_index')
+    m.add_component('constraint_no_enter_original_depot', pe.Constraint(range(T), range(P), range(m.num_nodes + 2), rule = no_enter_original_depot_rule))
+    return m
+
+def no_leave_final_depot_rule(m, t, p, j):
+    return m.x[t, p, m.num_nodes+1, j] == 0
+   
+def generate_constraint_no_leave_final_depot_rule(m):
     T = pe.value(m.T)
     P = pe.value(m.P)
     m.del_component('constraint_no_leave_final_depot')
     m.del_component('constraint_no_leave_final_depot_index')
-    m.add_component('constraint_no_leave_final_depot', pe.Constraint(range(T), range(P), range(m.num_nodes), rule = no_self_loop_rule))
+    m.add_component('constraint_no_leave_final_depot', pe.Constraint(range(T), range(P), range(m.num_nodes + 2), rule = no_leave_final_depot_rule))
     return m
 
 
