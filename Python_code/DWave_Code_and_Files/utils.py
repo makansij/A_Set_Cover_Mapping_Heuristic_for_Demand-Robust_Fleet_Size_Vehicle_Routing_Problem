@@ -6,6 +6,7 @@ import scipy.io as sp_io
 import networkx as nx
 import itertools
 from itertools import chain, combinations
+import pandas as pd
 
 #def setup_model_nominal():
 #  # transorm the graph
@@ -217,8 +218,7 @@ def extract_values_into_matrix(param, row_dim, col_dim):
     for row_col in list(param._index_set):
         param_matrix[row_col] = param[row_col].value
     return param_matrix
-  
-    
+
 def get_time_table_from_model(model):
     r_matrix = extract_values_into_matrix(model.r_matrix, model.num_nodes, model.num_types)
     m,n = np.shape(r_matrix)
@@ -227,3 +227,15 @@ def get_time_table_from_model(model):
              'type': [r_matrix[i] for i in range(m)],
              's_i': [elm.value for elm in list(model.s_matrix.values())]})
     return time_table
+
+def get_compatible_time_table(agent_type, time_table):
+    df = time_table
+    nrows, ncols = df.shape
+    indices_to_keep=[]
+    for ix in range(nrows):
+        if df.loc[ix].type[agent_type]==1.0:
+            indices_to_keep.append(ix)
+    compatible_time_table = df.filter(items = indices_to_keep, axis=0)
+    return compatible_time_table
+
+
