@@ -185,5 +185,24 @@ def get_complete_graph(demand_graph):
         nx.set_edge_attributes(demand_graph, required_arc_dict, 'required_flag')
     return demand_graph
 
-# transformed graph example
+
+def generate_route(agent_type, time_table):
+    initial_feasible_route = []
+    best_locations = []
+    while not STOP:
+      for entry in time_table:
+        best_location = find_best_insertion_location()
+        best_locations.append(best_location)
+      best_entry_to_insert = find_best_entry(best_locations)
+      if no_more_entries_in_timetable or no_feasible_insertion_locations:
+        STOP = True
+      route = construct_route(best_entry_to_insert)
+    return route
+
+
+  
+    
+
+
+
 

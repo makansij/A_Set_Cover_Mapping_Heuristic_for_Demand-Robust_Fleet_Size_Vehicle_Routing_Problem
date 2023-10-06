@@ -224,9 +224,13 @@ In this formulation, we first use a graph transformation to convert the required
 \\
 & &  &  (t^{t,p}_{j} -  b_j) \leq 0 \,\, \forall j \in W, \forall p \in 1...P, \forall t \in 1...T \label{eq:time_window_b_nominal_nodes}
 \\
-& &  &  x^{t,p}_{ij} \in \{0,1\}, \,\, \,\, \forall i,j \in W, \,  \forall p \in 1...P, \forall t \in 1...T
+& &  &  x^{t,p}_{i,j} \in \{0,1\}, \,\, \,\, \forall i,j \in W, \,  \forall p \in 1...P, \forall t \in 1...T
 \\
-& &  &  x^{t,p}_{ij} =0 \,\, \forall i,j \in W, \, i=j, \,  \forall p \in 1...P, \forall t \in 1...T
+& &  &  x^{t,p}_{i,j} =0 \,\, \forall i,j \in W, \, i=j, \,  \forall p \in 1...P, \forall t \in 1...T \label{eq:no_self_loop_nominal_nodes}
+\\
+& &  &  x^{t,p}_{i,0} =0 \,\, \forall i \in W, \, \,  \forall p \in 1...P, \forall t \in 1...T \label{eq:no_enter_original_depot_nominal_nodes}
+\\
+& &  &  x^{t,p}_{N,j} =0 \,\, \forall j \in W, \, j, \,  \forall p \in 1...P, \forall t \in 1...T \label{eq:no_leave_final_depot_nominal_nodes}
 \\
 & &  &  t^{t,p}_{j} \in \mathbb{R^+}, \,\, \forall j \in W, \, \forall p \in 1...P, \forall t \in 1...T
 \end{alignat}
