@@ -200,9 +200,30 @@ def generate_route(agent_type, time_table):
     return route
 
 
+def extract_values_into_array(param):
+    params_array = [extract_values(param, ix) for ix in param._index_set]
+    return params_array
+    
+def extract_values(param, ix):
+    param_ix = pe.value(param[ix])
+    return param_ix 
+  
+def extract_values_2d(param, ix, ix_2):
+    param_val = pe.value(param[ix, ix_2])
+    return param_val
+  
+def extract_values_into_matrix(param, row_dim, col_dim):
+    param_matrix = np.zeros((row_dim, col_dim)) 
+    for row_col in list(param._index_set):
+        param_matrix[row_col] = param[row_col].value
+    return param_matrix
   
     
-
-
-
-
+def get_time_table_from_model(model):
+    r_matrix = extract_values_into_matrix(model.r_matrix, model.num_nodes, model.num_types)
+    m,n = np.shape(r_matrix)
+    time_table = pd.DataFrame({'e_i': [elm.value for elm in list(model.a_matrix.values())],
+             'l_i': [elm.value for elm in list(model.b_matrix.values())],
+             'type': [r_matrix[i] for i in range(m)],
+             's_i': [elm.value for elm in list(model.s_matrix.values())]})
+    return time_table
