@@ -99,7 +99,7 @@ def setup_model_nominal():
 
   def d_matrix_init(m, i, j): 
     # travel times in transformed graph
-    d_matrix = np.array([[1,0,1,2], [2,1,2,1], [1,2,1,1], [1,2,1,1]]) # hard-coded for now for one vertex
+    d_matrix = np.array([[1,0,1,2], [2,1,2,1], [1,2,1,1], [1,2,1,1]]) # hard-coded for now
     return d_matrix[i, j]
 
   m.del_component('d_matrix')
@@ -231,7 +231,7 @@ def get_time_table_from_model(model):
 def get_compatible_time_table(agent_type, time_table):
     df = time_table
     nrows, ncols = df.shape
-    indices_to_keep=[]
+    indices_to_keep = []
     for ix in range(nrows):
         if df.loc[ix].type[agent_type]==1.0:
             indices_to_keep.append(ix)
