@@ -188,7 +188,7 @@ In this formulation, we first use a graph transformation to convert the required
 \item The new graph $H$ we denote $(W,B)$ for the vertices and arcs, respectively.
 \item Since shortest paths are pre-computed, then there is no reason not to have all agents traverse elementary paths.
 \item Following the point above, each vertex in the transformed graph will be visited exactly once by an agent.
-\item From the given time table, we may construct a compatibility matrix $r$:  $r^t_i=1$ if and only if vertex $i$ may be serviced by agent type $t$.
+\item From the given time table, we may construct a compatibility matrix $r$:  $R^t_i=1$ if and only if vertex $i$ may be serviced by agent type $t$.
 \item Each node $i \in W$ has a service time $s_i$ equal to the travel time of the corresponding required arc in the time table.
 \end{itemize}
 \subsubsection{MILP - Transformed graph - Nominal Problem - Notation}
@@ -199,7 +199,7 @@ In this formulation, we first use a graph transformation to convert the required
     \item $t^{t,p}_{i}$ = Real-valued decision variable representing time for agent $p$ of type $t$ to start serving vertex $i$.
     \item $P$ = total number of agents.
     \item $\delta^+(i), \delta^-(i)$ = set of vertices outgoing/incoming from/to arc $i$.
-    \item $r^t_i$ = Binary parameter representing if vertex $i$ may be served by agent type $t$.
+    \item $R^t_i$ = Binary parameter representing if vertex $i$ may be served by agent type $t$.
     \item $M \ge \max_{i \in B} d_{ij}$, used for logical constraints regarding consistency between time windows and service times.
     \item $s_i$ = Time to service vertex $i$.
     \item $d_{i,j}$ = travel time from vertex $i$ to vertex $j$.
@@ -212,7 +212,7 @@ In this formulation, we first use a graph transformation to convert the required
 %\\
 %& &  &   \sum_{j \in \delta^+(i)} x^{t,p}_{0j} = 1, \,\,  \forall i \in W,\,\forall p \in 1...P, \,\, \forall t \in 1...T\label{eq:depot_nominal_nodes}
 \\
-& &  &   \sum_{i \in \{0, W\}, i \neq j} x^{t,p}_{i,j} \le r^t_j, \,\,  \forall j \in W, \,\forall p \in 1...P, \,\, \forall t \in 1...T  \label{eq:compatibility_nominal_nodes}
+& &  &   \sum_{i \in \{0, W\}, i \neq j} x^{t,p}_{i,j} \le R^t_j, \,\,  \forall j \in W, \,\forall p \in 1...P, \,\, \forall t \in 1...T  \label{eq:compatibility_nominal_nodes}
 \\
 & &  &  \sum_{i \in \{0, W\}, i \neq j} x^{t,p}_{i,j}= \sum_{i \in \{W, N\}, i \neq j} x^{t,p}_{j,i}, \, \forall j \in \{W\} \, \, \forall p \in 1...P, \,\,  \forall t \in 1...T \label{eq:flow_conservation_nominal_nodes}
 \\
@@ -268,7 +268,7 @@ This approach uses column generation.
     \item $t^{t,p}_{i,k}$ = Real-valued decision variable representing time for agent $p$ of type $t$ to start serving vertex $i$ in scenario $k$.
     \item $P$ = total number of agents.
     \item $\delta^+(i), \delta^-(i)$ = set of vertices outgoing/incoming from/to arc $i$.
-    \item $r^t_i$ = Binary parameter representing if vertex $i$ may be served by agent type $t$.
+    \item $R^t_i$ = Binary parameter representing if vertex $i$ may be served by agent type $t$.
     \item $M \ge \max_{i \in B} d_{ij}$, used for logical constraints regarding consistency between time windows and service times.
     \item $s_i$ = Time to service vertex $i$.
     \item $d_{i,j}$ = travel time from vertex $i$ to vertex $j$.
@@ -285,7 +285,7 @@ In the \textit{Demand Robust} version, the decision-maker must make a decision b
 %\\
 %& &  &   \sum_{j \in \delta^+(i)} x^{t,p}_{0j} = 1, \,\,  \forall i \in W_k,\,\forall p \in 1...P, \,\, \forall t \in 1...T\label{eq:depot_demand_robust}
 \\
-& &  &   \sum_{j \in \delta^-(i)} x^{t,p}_{ijk} \le r^t_i, \,\,  \forall i \in W_k, \,\forall p \in 1...P, \,\, \forall t \in 1...T, \forall k \in 1...m,  \label{eq:compatibility_demand_robust}
+& &  &   \sum_{j \in \delta^-(i)} x^{t,p}_{ijk} \le R^t_i, \,\,  \forall i \in W_k, \,\forall p \in 1...P, \,\, \forall t \in 1...T, \forall k \in 1...m,  \label{eq:compatibility_demand_robust}
 \\
 & &  &  \sum_{i,j \in \{S\}, i \neq j} x^{t,p}_{ijk} \le |S| - 1   \,\, \forall S \subseteq W_k,\, \forall p \in 1...P, \, \forall t \in 1...T, \,\, \forall k \in 1...m \label{eq:subtour_elim_demand_robust}
 \\
@@ -328,6 +328,7 @@ Demand-Robust Weighted Set Cover is the following:
 \end{alignat}
 \end{subequations}
 The result in \cite{shmoys2004stochastic} states that \textit{if there exists a $\rho$-approximate algorithm for the nominal problem, then there exists a $2\rho$-approximation for the 2-stage demand-robust problem}. This comes from observing the fact that the in solution to the natural linear programming relaxation each element of the realized scenario $A$ will be either "half-covered" in the first or second stage by all sets containing it.  This is evident in constraint \ref{eq:coverage_demand_robust_weighted_set_cover}.
+\newpage
 \begin{definition}[route]
 A \textit{route} $r^{t,p}_k$ for agent $p$ of type $t$ for scenario $k$ is a realization of $\{x^{t,p}_{i,j}\}_{i,j}$ and $\{t^{t,p}_i\}_i$ variables which satisfy the time windows and compatibility constraints for a subset of entries in time table $G_{t,p,l,k} \subseteq G_k$.
 \end{definition}
@@ -340,12 +341,15 @@ A \textit{route} $r^{t,p}_k$ for agent $p$ of type $t$ for scenario $k$ is a rea
     \item $G_k = \{i, (a_i, b_i), T_i \}_i$ "time table" for scenario $k$.
     \item $G_{t,p,l,k}$ = subset of entries in $G_k$ covered by route $r^{t,p}_{k,l}$.
     \item $\mathcal{U} = \cup_{k=1} G_k$ = universe of all elements that may appear in realized scenario $G_k$.
-    \item $y^{t,p}_{l,k}$ = indicates agent $p$ of type $t$ traverses route $l$ in scenario $k$.
-    \item $r^{t,p}_{l,k} = (\{x^{t,p}_{i,j}\}_{i,j},\{t^{t,p}_i\}_i)$ = variable realizations for route $l$.
+    \item $r^{t,p}_{l,k} = (\{x^{t,p}_{i,j}\}_{i,j},\{t^{t,p}_i\}_i)$ = variable realizations for route $l$.  Note that if agent $p$ of type $t$ isn't used in scenario $k$, then $r^{t,p}_{l,k}=\emptyset$.
+    \item $\{x^{t,p}*_{0,k}\}$ = solution to nominal problem for scenario $k$.
+    \item $S^t$ = "set of routes" for type $t$ each indexed by $l$, containing one for each scenario $k$, i.e. $|S^t_l|=m, \,\, \forall l=1....L^t$, where $m$ is the number of scenarios.  E.g. $S^t_l = \{ r^{t,p}_{l,1},...,r^{t,p}_{l,k},...,r^{t,p}_{l,m}\}$.
+    \item $y^{t,p}_{l,k}$ = indicates route $r^{t,p}_{l,k}$ in scenario $k$ is in set $S^t_l$. $y^{t,p}_{l,k}$ are not variables, but rather a description of sets $S^t_l$. For each agent $p$ of type $t$, for each scenario $k$ we may select only one of the routes: $\sum_l  y^{t,p}_{l,k} = 1 , \,\, \forall k,t,p$.
+    \item $L^t$ = number of sets of routes for type $t$.
+    \item $m^{t^*}=\max_k \sum_p x^{t,p}*_{0,k}$, the minimum size of "collection" $S^t$. $L^t \geq m^{t^*}, \,\, \forall t$.
 \end{itemize}
-We can map to demand-robust weighted set cover for a fixed values of $y^{t,p}_{l,k}, r^{t,p}_{l,k}$.
-For each selected agent $p$ of type $t$, for each scenario $k$ we may select only one of the routes: $\sum_l  y^{t,p}_{l,k} = 1 , \,\, \forall k,t,p$.\\
-We then can construct the subsets $S$ available for purchase by sets of values for $y^{t,p}_{l,k}$ for each scenario.  For example $S_1=\{y^{0,0}_{0,0}, y^{0,0}_{1,1}...\}$, $S_2=\{y^{1,0}_{1,0}, y^{1,0}_{1,1}...\}$, each with an associated cost for the fleet:  $c_0(S_1), c_0(S_2)$.\\
+We can map to demand-robust weighted set cover by noticing that we only need to select a collection of routes $S^t$ for each type $t$, such that all entries in $G_k$ for all scenarios are serviced.  Each of these sets $S^t_l$ are available for purchase at a cost of $c_0(S^t_l)$ for first stage, and $\sigma_k c_0(S^t_l)$ for second stage.
+.\\
 The routes are constructed using a customer insertion heuristic, where we start with a simple feasible route from depot to any required arc, and then insert required arcs until either 1) no more required arcs may be added without violating the time windows, or 2) no more required arcs for the current scenario that are compatible with the selected agent type exist.
 \begin{itemize}
 \item The set realized in the second stage $A$ is one of $G_k$'s.
@@ -358,7 +362,13 @@ There are two phases to this approach:
 \item First, assign each required vertex to a type of agent that it is compatible with.
 \item Second, for each agent, solve the FSM-VRP-TW.
 \end{itemize}
-\subsubsection{Set Cover} 
+\subsubsection{Generate Routes}
+For each scenario, determine fleet size and mix by solving FSMVRPTW.  If we assume that those routes generated minimize the cost of the fleet, then there's no need to generate new routes, because we always know that each scenario has enough routes to service all customers at a min cost fleet. But then also there will never be an infeasible solution to the demand-robust weighted set cover, provided we generate the sets $S^t_p$ in the following way:
+\begin{itemize}
+\item The fleet size tells us the minimum number of supersets $|S^t|$ we need for each type, for scenario $k$.  Since the sets $S^t_l$ span all of the scenarios, then we need to generate at least $m^{t^*}=\max_k \sum_p x^{t,p}*_{0,k}$ sets $S^t_p$ for type $t$.
+\item Furthermore, for each type, the union of those sets $S^t_p$, must cover all of the routes for type $t$ and scenario $k$.
+\end{itemize}
+\subsubsection{Set Cover}
 %\subsubsection{MILP_assignment_and_sequencing_variables}
 %We attempt to  map the nominal problem to MILP-CP by doing the following:
 %\begin{itemize}
