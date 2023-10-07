@@ -106,6 +106,15 @@ def setup_model_nominal():
   m.del_component('d_matrix_index')
   m.add_component('d_matrix', pe.Param(range(m.num_nodes), range(m.num_nodes), mutable=True, initialize=d_matrix_init))
 
+  def distance_matrix_init(m, i, j): 
+    # travel times in transformed graph, plus depot and final depot
+    distance_matrix = np.array([[0,0,1,0,3], [1,1,0,1,2], [3,2,1,2,1], [1,1,2,1,1], [1,1,2,1,1]]) # hard-coded for now
+    return distance_matrix[i, j]
+
+  m.del_component('distance_matrix')
+  m.del_component('distance_matrix_index')
+  m.add_component('distance_matrix', pe.Param(range(m.num_nodes + 1), range(m.num_nodes + 1), mutable=True, initialize=distance_matrix_init))
+
   m.S = list(powerset(list(range(1, m.num_nodes+1))))
 
   def s_matrix_init(m, i):
@@ -238,4 +247,6 @@ def get_compatible_time_table(agent_type, time_table):
     compatible_time_table = df.filter(items = indices_to_keep, axis=0)
     return compatible_time_table
 
-
+def get_distance_matrix_from_model(model):
+    distance_df = pd.DataFrame(utils.extract_values_into_matrix(model.distance_matrix, model.num_nodes + 1, model.num_nodes + 1))
+    return distance_df
