@@ -231,10 +231,10 @@ def extract_values_into_matrix(param, row_dim, col_dim):
 def get_time_table_from_model(model):
     r_matrix = extract_values_into_matrix(model.r_matrix, model.num_nodes, model.num_types)
     m,n = np.shape(r_matrix)
-    time_table = pd.DataFrame({'e_i': [elm.value for elm in list(model.a_matrix.values())],
-             'l_i': [elm.value for elm in list(model.b_matrix.values())],
-             'type': [r_matrix[i] for i in range(m)],
-             's_i': [elm.value for elm in list(model.s_matrix.values())]})
+    time_table = pd.DataFrame({'e_i': [0.0]+[elm.value for elm in list(model.a_matrix.values())],
+             'l_i': [np.inf]+[elm.value for elm in list(model.b_matrix.values())],
+             'type': [[1.0]*model.num_types]+[r_matrix[i] for i in range(m)],
+             's_i': [0.0]+[elm.value for elm in list(model.s_matrix.values())]})
     return time_table
 
 def get_compatible_time_table(agent_type, time_table):
@@ -247,6 +247,9 @@ def get_compatible_time_table(agent_type, time_table):
     compatible_time_table = df.filter(items = indices_to_keep, axis=0)
     return compatible_time_table
 
-def get_distance_matrix_from_model(model):
-    distance_df = pd.DataFrame(utils.extract_values_into_matrix(model.distance_matrix, model.num_nodes + 1, model.num_nodes + 1))
+def get_distance_df_from_model(model):
+    distance_df = pd.DataFrame(extract_values_into_matrix(model.distance_matrix, model.num_nodes + 1, model.num_nodes + 1))
     return distance_df
+
+
+
