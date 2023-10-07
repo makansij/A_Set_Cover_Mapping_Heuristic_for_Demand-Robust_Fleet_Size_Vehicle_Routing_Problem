@@ -251,5 +251,21 @@ def get_distance_df_from_model(model):
     distance_df = pd.DataFrame(extract_values_into_matrix(model.distance_matrix, model.num_nodes + 1, model.num_nodes + 1))
     return distance_df
 
+def get_initial_feasible_route(compatible_time_table):
+    # pick entry with earliest deadline
+    ix_first_deadline = compatible_time_table['l_i'].idxmin()
+    # return the route, and also the customer we just inserted most recently
+    return [0,ix_first_deadline,0], ix_first_deadline
 
-
+def get_initial_service_start_times(initial_feasible_route, compatible_time_table, distance_df):
+    
+    loc = initial_feasible_route[1]
+    s_u = compatible_time_table.loc[loc].s_i
+    first_arg = compatible_time_table.loc[loc].e_i
+ 
+    second_arg = distance_df.loc[0, loc]
+    
+    b_u = max([first_arg, second_arg])
+    b_final = max([0, b_u + s_u + distance_df.loc[loc,0]])
+    initial_service_start_times = [0, b_u, b_final]
+    return initial_service_start_times 
