@@ -272,3 +272,112 @@ def get_initial_service_start_times(initial_feasible_route, compatible_time_tabl
 
 def solve_demand_robust_weighted_set_cover():
     pass
+
+
+def setup_model_demand_robust_weighted_set_cover():
+  # transorm the graph
+  # graph = transform_graph(graph)
+  # num_nodes = len(graph.nodes)
+  # num_edges = len(graph.edges)
+
+  m = pe.ConcreteModel()
+  m.num_sets = 3
+  m.num_scenarios = 2
+
+  m.del_component('P')
+  m.del_component('P_index')
+  m.add_component('P', pe.Param(mutable=True, within=pe.Reals, initialize=3))
+  P = pe.value(m.P)
+
+  m.del_component('T_index')
+  m.add_component('T', pe.Param(mutable=True, within=pe.Reals, initialize=m.num_types))
+  T = pe.value(m.T)
+
+  def r_matrix_init(m, i, t):
+    # compatibility matrix
+    r_matrix = np.array([[1,1], [0,1], [1,0], [1,0]]) # hard-coded for now for one vertex
+    # r_matrix = np.repmat([[1,1,1]],m.num_nodes,axis=0) # hard-coded for now for one vertex
+    return r_matrix[i, t]
+
+  m.del_component('r_matrix')
+  m.del_component('r_matrix_index')
+  m.add_component('r_matrix', pe.Param(range(m.num_nodes), range(m.num_types), mutable=True, initialize=r_matrix_init))
+
+  def a_matrix_init(m, j):
+    # start of time window
+    a_matrix = np.array([[0, 1, 4.5, 3.5]]) # hard-coded for now for one vertex
+    return a_matrix[0, j]
+
+  m.del_component('a_matrix')
+  m.del_component('a_matrix_index')
+  m.add_component('a_matrix', pe.Param(range(m.num_nodes), mutable=True, initialize=a_matrix_init))
+
+  def b_matrix_init(m, j):
+    # end of time window
+    b_matrix = np.array([[0.5, 1.5, 5, 4]]) # hard-coded for now for one vertex
+    return b_matrix[0, j]
+
+  m.del_component('b_matrix')
+  m.del_component('b_matrix_index')
+  m.add_component('b_matrix', pe.Param(range(m.num_nodes), mutable=True, initialize=b_matrix_init))
+
+  def d_matrix_init(m, i, j): 
+    # travel times in transformed graph
+    d_matrix = np.array([[1,0,1,2], [2,1,2,1], [1,2,1,1], [1,2,1,1]]) # hard-coded for now
+    return d_matrix[i, j]
+
+  m.del_component('d_matrix')
+  m.del_component('d_matrix_index')
+  m.add_component('d_matrix', pe.Param(range(m.num_nodes), range(m.num_nodes), mutable=True, initialize=d_matrix_init))
+
+  def distance_matrix_init(m, i, j): 
+    # travel times in transformed graph, plus depot and final depot
+    distance_matrix = np.array([[0,0,1,0,3], [1,1,0,1,2], [3,2,1,2,1], [1,1,2,1,1], [1,1,2,1,1]]) # hard-coded for now
+    return distance_matrix[i, j]
+
+  m.del_component('distance_matrix')
+  m.del_component('distance_matrix_index')
+  m.add_component('distance_matrix', pe.Param(range(m.num_nodes + 1), range(m.num_nodes + 1), mutable=True, initialize=distance_matrix_init))
+
+  m.S = list(powerset(list(range(1, m.num_nodes+1))))
+
+  def s_matrix_init(m, i):
+    # service times
+    s_matrix = np.array([[1,1,1,1]]) # hard-coded for now for one vertex
+    return s_matrix[0, i]
+
+  m.del_component('s_matrix')
+  m.del_component('s_matrix_index')
+  m.add_component('s_matrix', pe.Param(range(m.num_nodes), mutable=True, initialize=s_matrix_init))
+
+  def c_matrix_init(m, t):
+    # costs
+    c_matrix = np.array([[1,1]]) # hard-coded for now for 2 types
+    return c_matrix[0, t]
+
+  m.del_component('c_matrix')
+  m.del_component('c_matrix_index')
+  m.add_component('c_matrix', pe.Param(range(m.num_types), mutable=True, initialize=c_matrix_init))
+
+  # add variables x and t
+  def x_init(m, t, p, i, j):
+    x = np.zeros((m.T.value, m.P.value, (m.num_nodes+2), (m.num_nodes+2)))
+    return x[t, p, i, j]
+
+  m.del_component('x')
+  m.del_component('x_index')
+  # add an index for the depot
+  m.add_component('x', pe.Var(range(m.T.value), range(m.P.value), range(m.num_nodes + 2), range(m.num_nodes + 2),  initialize=x_init, within=pe.Binary))
+
+  def t_init(m, t, p, i):
+      t_arr = np.zeros((m.T.value, m.P.value, m.num_nodes))
+      return t_arr[t, p, i]
+
+  m.del_component('t')
+  m.del_component('t_index')
+  # add an index for the depot
+  m.add_component('t', pe.Var(range(m.T.value), range(m.P.value), range(m.num_nodes), initialize=t_init, within=pe.NonNegativeReals))
+
+  return m
+
+
