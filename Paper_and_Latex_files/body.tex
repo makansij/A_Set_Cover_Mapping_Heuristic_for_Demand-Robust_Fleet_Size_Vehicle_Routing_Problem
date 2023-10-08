@@ -342,11 +342,12 @@ A \textit{route} $r^{t,p}_k$ for agent $p$ of type $t$ for scenario $k$ is a rea
     \item $G_{t,p,l,k}$ = subset of entries in $G_k$ covered by route $r^{t,p}_{k,l}$.
     \item $\mathcal{U} = \cup_{k=1} G_k$ = universe of all elements that may appear in realized scenario $G_k$.
     \item $r^{t,p}_{l,k} = (\{x^{t,p}_{i,j}\}_{i,j},\{t^{t,p}_i\}_i)$ = variable realizations for route $l$.  Note that if agent $p$ of type $t$ isn't used in scenario $k$, then $r^{t,p}_{l,k}=\emptyset$.
-    \item $\{x^{t,p}*_{0,k}\}$ = solution to nominal problem for scenario $k$.
-    \item $S^t$ = "set of routes" for type $t$ each indexed by $l$, containing one for each scenario $k$, i.e. $|S^t_l|=m, \,\, \forall l=1....L^t$, where $m$ is the number of scenarios.  E.g. $S^t_l = \{ r^{t,p}_{l,1},...,r^{t,p}_{l,k},...,r^{t,p}_{l,m}\}$.
+    \item $\{{x^{t,p}_{0,k}}^*\}$ = solution to nominal problem for scenario $k$.
+    \item $S^t$ = "collection" of sets of routes for type $t$ each indexed by $l$, containing one for each scenario $k$, i.e. $|S^t_l|=m, \,\, \forall l=1....L^t$, where $m$ is the number of scenarios.  E.g. $S^t_l = \{ r^{t,p}_{l,1},...,r^{t,p}_{l,k},...,r^{t,p}_{l,m}\}$.
+    \item $S^t_l$ = "set" $l$ of routes for type $t$.
     \item $y^{t,p}_{l,k}$ = indicates route $r^{t,p}_{l,k}$ in scenario $k$ is in set $S^t_l$. $y^{t,p}_{l,k}$ are not variables, but rather a description of sets $S^t_l$. For each agent $p$ of type $t$, for each scenario $k$ we may select only one of the routes: $\sum_l  y^{t,p}_{l,k} = 1 , \,\, \forall k,t,p$.
     \item $L^t$ = number of sets of routes for type $t$.
-    \item $m^{t^*}=\max_k \sum_p x^{t,p}*_{0,k}$, the minimum size of "collection" $S^t$. $L^t \geq m^{t^*}, \,\, \forall t$.
+    \item $m^{t^*}=\max_k \sum_p {x^{t,p}_{0,k}}^*$, the minimum size of "collection" $S^t$. $L^t \geq m^{t^*}, \,\, \forall t$.
 \end{itemize}
 We can map to demand-robust weighted set cover by noticing that we only need to select a collection of routes $S^t$ for each type $t$, such that all entries in $G_k$ for all scenarios are serviced.  Each of these sets $S^t_l$ are available for purchase at a cost of $c_0(S^t_l)$ for first stage, and $\sigma_k c_0(S^t_l)$ for second stage.
 .\\

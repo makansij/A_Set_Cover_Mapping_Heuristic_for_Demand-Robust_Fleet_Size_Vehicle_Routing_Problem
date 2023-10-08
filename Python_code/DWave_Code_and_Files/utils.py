@@ -269,3 +269,6 @@ def get_initial_service_start_times(initial_feasible_route, compatible_time_tabl
     b_final = max([0, b_u + s_u + distance_df.loc[loc,0]])
     initial_service_start_times = [0, b_u, b_final]
     return initial_service_start_times 
+
+def solve_demand_robust_weighted_set_cover():
+    pass
