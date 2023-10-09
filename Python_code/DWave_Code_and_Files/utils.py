@@ -279,6 +279,7 @@ def setup_model_demand_robust_weighted_set_cover():
   S_sets = [[1,2],
           [3,5],
           [4,5]]
+  m.S_sets = S_sets
   
   m.del_component('U')
   m.del_component('U_index')
@@ -287,13 +288,13 @@ def setup_model_demand_robust_weighted_set_cover():
   A_1 = [1,2,3]
   A_2 = [5]
   A_3 = [4]
-  A=[[1,2,3], [5], [4]]
+  A = [[1,2,3], [5], [4]]
+  m.A=A
   max_num_elements = max([len(A_set) for A_set in A])
   
   m.del_component('z')
   m.del_component('z_index')
-  # add an index for the depot
-  m.add_component('z', pe.Var(initialize=0.0, within=pe.Reals))
+  m.add_component('z', pe.Var(initialize=2.0, within=pe.Reals))
   
   def x_init(m, k, s): 
   #     x = np.zeros((range(1 + m.num_scenarios), range(m.num_sets)))
@@ -301,7 +302,6 @@ def setup_model_demand_robust_weighted_set_cover():
   
   m.del_component('x')
   m.del_component('x_index')
-  # add an index for the depot
   m.add_component('x', pe.Var(range(1 + m.num_scenarios), range(m.num_sets), initialize=x_init, within=pe.Binary))
   
   def c_0_init(s):

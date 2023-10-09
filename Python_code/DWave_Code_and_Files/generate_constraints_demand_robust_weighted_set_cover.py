@@ -22,7 +22,7 @@ def coverage_rule(m, a_ix, e):
     # For each of the sets S containing those elements (indexed starting at 0), sum over the ones containing element "e".  
     # Do that sum for first stage, as well as scenario a_ix.  Set >= 1.
     # get element from universe
-    A_curr = A[a_ix]
+    A_curr = m.A[a_ix]
     elm = m.U.at(e)
     if elm not in A_curr:
         return pe.Constraint.Skip
@@ -33,14 +33,14 @@ def coverage_rule(m, a_ix, e):
 
 def get_sum_first_stage(m, elm):
     sum_list = []
-    for s,S in enumerate(S_sets):
+    for s,S in enumerate(m.S_sets):
         if elm in S:
             sum_list.append(m.x[0, s]) 
     return pe.quicksum(sum_list)
     
 def get_sum_second_stage(m, elm, a_ix):
     sum_list = []
-    for s,S in enumerate(S_sets):
+    for s,S in enumerate(m.S_sets):
         if elm in S:
             # need to increase by 1 because indices for scenarios start at 1.  0 is for first stage.
             sum_list.append(m.x[a_ix + 1, s])
@@ -52,11 +52,11 @@ def generate_constraint_coverage(m):
     m.add_component('coverage_constraint', pe.Constraint(range(m.num_scenarios), range(1, len(m.U)+1), rule = coverage_rule))
     return m
 
-def robust_rule(m, a_ix): 
+def robust_rule(m, a_ix):
   sum_list = []
-  for s,S in enumerate(S_sets):
-    sum_list.append(m.c_0[s]*(m.x[0, s] + m.x[a_ix, s]))
-    return pe.quicksum(sum_list) <= m.z
+  for s,S in enumerate(m.S_sets):
+    sum_list.append(m.c_0[s]*(m.x[0, s] + m.sigma[a_ix].value*m.x[a_ix, s]))
+  return pe.quicksum(sum_list) <= m.z
   
 def generate_constraint_robust(m):
   m.del_component('robust')

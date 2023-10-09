@@ -11,6 +11,6 @@ import numpy as np
 
 def generate_objective(m):
   m.del_component('objective_fn_expression')
-  m.add_component('objective_fn_expression', pe.Objective(expr = m.z, sense=pe.minimize ))
+  m.add_component('objective_fn_expression', pe.Objective(expr = m.z, sense=pe.minimize))
   return m
 

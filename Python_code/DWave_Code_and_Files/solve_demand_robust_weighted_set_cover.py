@@ -13,7 +13,7 @@ import generate_objective_demand_robust_weighted_set_cover as gen_obj
 def solve_demand_robust_weighted_set_cover(model):
     model = gen_constr.generate_constraints(model)
     print('finished generating constraints for demand_robust_weighted_set_cover')
-    model = generate_obj.generate_objective(model)
+    model = gen_obj.generate_objective(model)
     print('finished adding objective for demand_robust_weighted_set_cover')
     solver = pyomo.opt.SolverFactory('glpk')
     results = solver.solve(model)
