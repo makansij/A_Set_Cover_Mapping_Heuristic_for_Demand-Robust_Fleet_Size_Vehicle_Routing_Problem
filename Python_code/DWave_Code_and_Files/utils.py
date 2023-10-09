@@ -5,7 +5,6 @@ import pyomo.environ as pe
 import scipy.io as sp_io
 import networkx as nx
 import itertools
-from itertools import chain, combinations
 import pandas as pd
 
 #def setup_model_nominal():
@@ -46,7 +45,7 @@ import pandas as pd
 def powerset(iterable):
     "powerset([1,2,3]) --> () (1,) (2,) (3,) (1,2) (1,3) (2,3) (1,2,3)"
     s = list(iterable)
-    return chain.from_iterable(combinations(s, r) for r in range(len(s)+1))
+    return itertools.chain.from_iterable(itertools.combinations(s, r) for r in range(len(s)+1))
 
 def setup_model_nominal():
   # transorm the graph
