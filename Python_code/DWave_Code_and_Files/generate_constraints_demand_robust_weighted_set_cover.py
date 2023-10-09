@@ -57,7 +57,6 @@ def generate_constraint_coverage(m):
 def robust_rule(m, a_ix):
   sum_list = []
   for s in range(m.num_sets):
-  #for s,S in enumerate(m.S_sets):
     S = m.S[s].value
     sum_list.append(m.c_0[s]*(m.x[0, s] + m.sigma[a_ix].value*m.x[a_ix, s]))
   return pe.quicksum(sum_list) <= m.z
