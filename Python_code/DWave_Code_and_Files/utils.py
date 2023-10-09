@@ -278,7 +278,16 @@ def setup_model_demand_robust_weighted_set_cover():
   S_sets = [[1,2],
           [3,5],
           [4,5]]
-  m.S_sets = S_sets
+  #m.S_sets = S_sets
+
+  def S_init(m, j):
+      # end of time window
+      return S_sets[j]
+  
+  m.del_component('S')
+  m.del_component('S_index')
+  m.add_component('S', pe.Param(range(m.num_sets), mutable=True, initialize=S_init))
+
   
   m.del_component('U')
   m.del_component('U_index')
@@ -309,7 +318,7 @@ def setup_model_demand_robust_weighted_set_cover():
   
   m.del_component('c_0')
   m.del_component('c_0_index')
-  m.add_component('c_0', pe.Param(range(len(S_sets)), mutable=True, initialize=c_0_init))
+  m.add_component('c_0', pe.Param(range(m.num_sets), mutable=True, initialize=c_0_init))
   
   def sigma_init(s):
       # inflation factor for all scenarios is 2.0
@@ -317,7 +326,7 @@ def setup_model_demand_robust_weighted_set_cover():
   
   m.del_component('sigma')
   m.del_component('sigma_index')
-  m.add_component('sigma', pe.Param(range(len(S_sets)), mutable=True, initialize=sigma_init))
+  m.add_component('sigma', pe.Param(range(m.num_sets), mutable=True, initialize=sigma_init))
   
   return m  
 
