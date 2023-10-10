@@ -14,7 +14,6 @@ def generate_constraints(model):
     model = generate_constraint_coverage(model)
     model = generate_constraint_robust(model)
     return model
-  
 
 def coverage_rule(m, a_ix, e): 
     # The way to read this is:  
