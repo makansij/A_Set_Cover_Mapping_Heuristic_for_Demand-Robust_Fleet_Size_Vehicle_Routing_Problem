@@ -195,20 +195,6 @@ def get_complete_graph(demand_graph):
     return demand_graph
 
 
-def generate_route(agent_type, time_table):
-    initial_feasible_route = []
-    best_locations = []
-    while not STOP:
-      for entry in time_table:
-        best_location = find_best_insertion_location()
-        best_locations.append(best_location)
-      best_entry_to_insert = find_best_entry(best_locations)
-      if no_more_entries_in_timetable or no_feasible_insertion_locations:
-        STOP = True
-      route = construct_route(best_entry_to_insert)
-    return route
-
-
 def extract_values_into_array(param):
     params_array = [extract_values(param, ix) for ix in param._index_set]
     return params_array
@@ -227,6 +213,7 @@ def extract_values_into_matrix(param, row_dim, col_dim):
         param_matrix[row_col] = param[row_col].value
     return param_matrix
 
+# code for GenerateRoutes
 def get_time_table_from_model(model):
     r_matrix = extract_values_into_matrix(model.r_matrix, model.num_nodes, model.num_types)
     m,n = np.shape(r_matrix)
@@ -256,6 +243,20 @@ def get_initial_feasible_route(compatible_time_table):
     ix_first_deadline = compatible_time_table['l_i'].idxmin()
     # return the route, and also the customer we just inserted most recently
     return [0,ix_first_deadline,0], ix_first_deadline
+
+
+def generate_route(agent_type, time_table):
+    initial_feasible_route = []
+    best_locations = []
+    while not STOP:
+      for entry in time_table:
+        best_location = find_best_insertion_location()
+        best_locations.append(best_location)
+      best_entry_to_insert = find_best_entry(best_locations)
+      if no_more_entries_in_timetable or no_feasible_insertion_locations:
+        STOP = True
+      route = construct_route(best_entry_to_insert)
+    return route
 
 def get_initial_service_start_times(initial_feasible_route, compatible_time_table, distance_df):
     
