@@ -258,18 +258,25 @@ def generate_route(agent_type, time_table):
       route = construct_route(best_entry_to_insert)
     return route
 
-def get_initial_service_start_times(initial_feasible_route, compatible_time_table, distance_df):
-    
-    loc = initial_feasible_route[1]
-    s_u = compatible_time_table.loc[loc].s_i
-    first_arg = compatible_time_table.loc[loc].e_i
- 
-    second_arg = distance_df.loc[0, loc]
-    
-    b_u = max([first_arg, second_arg])
-    b_final = max([0, b_u + s_u + distance_df.loc[loc,0]])
-    initial_service_start_times = [0, b_u, b_final]
-    return initial_service_start_times 
+def get_initial_service_start_times(route, compatible_time_table, distance_df, ix=None):
+    # *This assumes that the route is time-feasible*
+    # (i.e. we don't check for feasibility here)
+    service_start_times = []
+    for ix,loc in enumerate(route):
+        if ix == 0:
+            service_start_times.append(0)
+        else:
+            first_arg = compatible_time_table.loc[loc].e_i
+            
+            prev_loc = route[ix - 1]
+            b_i = service_start_times[ix - 1]
+            s_i = compatible_time_table.loc[prev_loc].s_i
+            d_ij = distance_df.loc[prev_loc, loc]
+
+            second_arg = b_i + s_i + d_ij
+            service_start_times.append(max(first_arg, second_arg))
+
+    return service_start_times
 
 def setup_model_demand_robust_weighted_set_cover():
   m = pe.ConcreteModel()
