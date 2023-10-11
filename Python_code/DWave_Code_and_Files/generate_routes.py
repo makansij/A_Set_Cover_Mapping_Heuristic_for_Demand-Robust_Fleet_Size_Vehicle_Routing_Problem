@@ -137,13 +137,13 @@ def find_best_insertion_location(loc, route, service_start_times, compatible_tim
                 objective = compute_urgency_objective(loc, ix, new_route, service_start_times, compatible_time_table, b_u, b_new_ip, b_old_ip)
                 if objective <= min_objective:
                     min_objective = objective
-                    min_key = (loc, ix, new_route)
+                    min_key = (loc, ix)
                     
                 new_route_and_objective_val_dict[(loc, ix)] = (new_route, objective)
             else:
                 print('Inserting customer ', loc, ' before customer ', route[ix], ' at ix ', ix ,' in route ', route, ' is INFEASIBLE.') 
 
-    return new_route_and_objective_val_dict
+    return new_route_and_objective_val_dict, min_key, min_objective
 
 def is_feasible_for_remaining_route(loc, ix, route, service_start_times, compatible_time_table, distance_df, b_new_ip, PF_ip):
     route_length = len(route)
