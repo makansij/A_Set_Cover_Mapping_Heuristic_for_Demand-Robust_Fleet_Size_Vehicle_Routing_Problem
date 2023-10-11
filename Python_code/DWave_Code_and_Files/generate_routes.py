@@ -103,6 +103,7 @@ def find_best_insertion_location(loc, route, service_start_times, compatible_tim
     new_route_and_objective_val_dict = {}
     # for now, do enumeration
     min_objective = np.inf
+    no_feasible_insertions = True
     for ix in range(1, route_length):
         # ix = position in the route.  route[ix] is the "loc" for the customer at that position.
         # we insert customer "loc" BEFORE "ix".
@@ -128,6 +129,7 @@ def find_best_insertion_location(loc, route, service_start_times, compatible_tim
             new_route = route[:ix] + [loc] + route[ix:]
             objective = compute_urgency_objective(loc, ix, new_route)
             new_route_and_objective_val.append((loc, ix, new_route),objective)
+            no_feasible_insertions = False
         else:
             # check lemma 1.1 in paper referenced above.
             is_time_feasible = is_feasible_for_remaining_route(loc, ix, route, service_start_times, compatible_time_table, distance_df, b_new_ip, PF_ip)
@@ -139,9 +141,14 @@ def find_best_insertion_location(loc, route, service_start_times, compatible_tim
                     min_objective = objective
                     min_key = (loc, ix)
                     
+                no_feasible_insertions = False
                 new_route_and_objective_val_dict[(loc, ix)] = (new_route, objective)
             else:
-                print('Inserting customer ', loc, ' before customer ', route[ix], ' at ix ', ix ,' in route ', route, ' is INFEASIBLE.') 
+                print('Inserting customer ', loc, ' before customer ', route[ix], ' at ix ', ix ,' in route ', route, ' is INFEASIBLE.')
+
+    if no_feasible_insertions:
+        print('No feasible insertions found.')
+        min_key=() 
 
     return new_route_and_objective_val_dict, min_key, min_objective
 
