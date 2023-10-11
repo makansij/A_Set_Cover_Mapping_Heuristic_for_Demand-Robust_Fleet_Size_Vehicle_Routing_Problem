@@ -104,8 +104,6 @@ def find_best_insertion_location(loc, route, service_start_times, compatible_tim
     # for now, do enumeration
     min_objective = np.inf
     for ix in range(1, route_length):
-        import pdb
-        pdb.set_trace()
         # ix = position in the route.  route[ix] is the "loc" for the customer at that position.
         # we insert customer "loc" BEFORE "ix".
         # In the paper above, "p-1" is analogous to "loc", and "ix" is analogous to "p"
@@ -134,7 +132,7 @@ def find_best_insertion_location(loc, route, service_start_times, compatible_tim
             # check lemma 1.1 in paper referenced above.
             is_time_feasible = is_feasible_for_remaining_route(loc, ix, route, service_start_times, compatible_time_table, distance_df, b_new_ip, PF_ip)
             if is_time_feasible:
-                print(' This insertion is feasible!  Inserting customer ', loc, ' before customer ', route[ix], ' in route ', route)
+                print(' This insertion is feasible!  Inserting customer ', loc, ' before customer ', route[ix], ' at ix ', ix ,' in route ', route)
                 new_route = route[:ix] + [loc] + route[ix:]
                 objective = compute_urgency_objective(loc, ix, new_route, service_start_times, compatible_time_table, b_u, b_new_ip, b_old_ip)
                 if objective <= min_objective:
@@ -149,6 +147,10 @@ def is_feasible_for_remaining_route(loc, ix, route, service_start_times, compati
     route_length = len(route)
     b_new_ir = b_new_ip
     PF_ir = PF_ip
+
+    # First check if the customer immediately after is still feasible:
+    if b_new_ir > compatible_time_table.loc[route[ix]].l_i:
+        return False
     for r in range(ix, route_length-1):
         # b_i is when we start service time at entry "loc"
         # ix is the index in the route (of original route before inserting the proposed customer)
@@ -166,7 +168,8 @@ def is_feasible_for_remaining_route(loc, ix, route, service_start_times, compati
         PF_ir_next = max(0, PF_ir - w_ir_next)
         
         l_ir_next = compatible_time_table.loc[loc].l_i
-        if PF_ir_next + b_new_ir_next > l_ir_next:
+        #if PF_ir_next + b_new_ir_next > l_ir_next:
+        if b_new_ir_next > l_ir_next:  # This is same as PF_ir_next + b_old_ir_next > l_ir_next
             return False
         
         # set b_new_ir and PF_ir
