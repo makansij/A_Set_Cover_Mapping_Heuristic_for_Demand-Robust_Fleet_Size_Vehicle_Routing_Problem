@@ -1,0 +1,183 @@
+# utility methods go in this file
+
+import numpy as np
+import pyomo.environ as pe
+import scipy.io as sp_io
+import networkx as nx
+import itertools
+import pandas as pd
+
+
+def compute_wait_time(prev_loc, loc, b_new_ir, b_new_ir_next, compatible_time_table, distance_df):
+
+    s_ir = compatible_time_table.loc[prev_loc].s_i
+    d_ij = distance_df.loc[prev_loc, loc]
+    
+    second_arg =  b_new_ir + s_ir + d_ij
+    
+    wait_time_ir_next = b_new_ir_next - second_arg
+    return wait_time_ir_next
+
+
+def get_time_table_from_model(model):
+    r_matrix = extract_values_into_matrix(model.r_matrix, model.num_nodes, model.num_types)
+    m,n = np.shape(r_matrix)
+    time_table = pd.DataFrame({'e_i': [0.0]+[elm.value for elm in list(model.a_matrix.values())],
+             'l_i': [np.inf]+[elm.value for elm in list(model.b_matrix.values())],
+             'type': [[1.0]*model.num_types]+[r_matrix[i] for i in range(m)],
+             's_i': [0.0]+[elm.value for elm in list(model.s_matrix.values())]})
+    return time_table
+
+def get_compatible_time_table(agent_type, time_table):
+    df = time_table
+    nrows, ncols = df.shape
+    indices_to_keep = []
+    for ix in range(nrows):
+        if df.loc[ix].type[agent_type]==1.0:
+            indices_to_keep.append(ix)
+    compatible_time_table = df.filter(items = indices_to_keep, axis=0)
+    return compatible_time_table
+
+def get_distance_df_from_model(model):
+    distance_df = pd.DataFrame(extract_values_into_matrix(model.distance_matrix, model.num_nodes + 1, model.num_nodes + 1))
+    return distance_df
+
+def get_initial_feasible_route(compatible_time_table):
+    # pick entry with earliest deadline
+    # recall that the contents of a "route" are the unique identifiers (indices) from the compatible_time_table.  They don't refer to vertices/nodes in transformed graph.  This is because there may be multiple entries for the same arc in the time table.
+    ix_first_deadline = compatible_time_table['l_i'].idxmin()
+    # return the route, and also the customer we just inserted most recently
+    return [0,ix_first_deadline,0], ix_first_deadline
+
+
+def generate_route(agent_type, time_table):
+    initial_feasible_route = []
+    best_locations = []
+    while not STOP:
+      for entry in time_table:
+        best_location = find_best_insertion_location()
+        best_locations.append(best_location)
+      best_entry_to_insert = find_best_entry(best_locations)
+      if no_more_entries_in_timetable or no_feasible_insertion_locations:
+        STOP = True
+      route = construct_route(best_entry_to_insert)
+    return route
+
+def get_initial_service_start_times(route, compatible_time_table, distance_df, ix=None):
+    # *This assumes that the route is time-feasible*
+    # (i.e. we don't check for feasibility here)
+    service_start_times = []
+    for ix,loc in enumerate(route):
+        if ix == 0:
+            service_start_times.append(0)
+        else:
+            first_arg = compatible_time_table.loc[loc].e_i
+            
+            prev_loc = route[ix - 1]
+            b_i = service_start_times[ix - 1]
+            s_i = compatible_time_table.loc[prev_loc].s_i
+            d_ij = distance_df.loc[prev_loc, loc]
+
+            second_arg = b_i + s_i + d_ij
+            service_start_times.append(max(first_arg, second_arg))
+
+    return service_start_times
+
+def compute_b_i(prev_loc, loc, ix, service_start_times, compatible_time_table, distance_df, b_u=None):
+    # b_i is when we start service time at entry "loc"
+    # ix is the index in the route (of original route before inserting the proposed customer)
+    # prev_loc is the entry corresponding to the previous customer in the route
+    # use b_u when computing b_new_ip, the new service time after customer was inserted
+    entry = compatible_time_table.loc[loc]
+    first_arg = entry.e_i
+    if b_u:
+        # here we do NOT use the service_start_times
+        b_i = b_u
+        s_i = compatible_time_table.loc[prev_loc].s_i
+    else:
+        # here we use the service_start_times
+        b_i = service_start_times[ix - 1]
+        s_i = compatible_time_table.loc[prev_loc].s_i
+    d_ij = distance_df.loc[prev_loc, loc]
+    second_arg =  b_i + s_i + d_ij
+    return max(first_arg, second_arg)
+
+def find_best_insertion_location(loc, route, service_start_times, compatible_time_table, distance_df): 
+    # this algorithm is from: http://www-labs.iro.umontreal.ca/~dift6751/paper_solomon.pdf 
+    # loc is the *label* of the customer we are inserting 
+    # we are finding the best location in "route" to insert "loc" given the current "service_times"
+    entry = compatible_time_table.loc[loc]
+    # entry is a pd.Series, which is a row from the time_table dataframe
+    route_length = len(route)
+    new_route_and_objective_val_dict = {}
+    # for now, do enumeration
+    min_objective = np.inf
+    for ix in range(1, route_length):
+        # ix = position in the route.  route[ix] is the "loc" for the customer at that position.
+        # we insert customer "loc" BEFORE "ix".
+        # In the paper above, "p-1" is analogous to "loc", and "ix" is analogous to "p"
+        # compute b_u for new entry
+        prev_loc = route[ix-1]
+        b_u = compute_b_i(prev_loc, loc, ix, service_start_times, compatible_time_table, distance_df)
+
+        if b_u > compatible_time_table.loc[loc].l_i:
+            print('service start time is infeasible.  cannot insert customer ', loc, ' before customer ', route[ix], ' in route ', route)
+            # service start time is infeasible
+             continue
+
+        # compute PF for "ix", (i.e. "p" in the paper referenced above)
+        b_new_ip = compute_b_i(loc, route[ix], ix, service_start_times, compatible_time_table, distance_df, b_u=b_u)
+        # b_old_ip is the old service start time, before insertion
+        b_old_ip = service_start_times[ix]
+
+        PF_ip = b_new_ip - b_old_ip
+        if PF_ip < 0:
+            print('feasible - NO need to check Lemma 1.1')
+            # compute objective for inserting loc before ix
+            new_route = route[:ix] + [loc] + route[ix:]
+            objective = compute_urgency_objective(loc, ix, new_route)
+            new_route_and_objective_val.append((loc, ix, new_route),objective)
+        else:
+            # check lemma 1.1 in paper referenced above.
+            is_time_feasible = is_feasible_for_remaining_route(loc, ix, route, service_start_times, compatible_time_table, distance_df, b_new_ip, PF_ip)
+            if is_time_feasible:
+                print(' This insertion is feasible!  Inserting customer ', loc, ' before customer ', route[ix], ' in route ', route)
+                new_route = route[:ix] + [loc] + route[ix:]
+                objective = compute_urgency_objective(loc, ix, new_route)
+                if objective <= min_objective:
+                    min_objective = objective
+                    min_key = (loc, ix, new_route)
+                    
+                new_route_and_objective_val_dict[(loc, ix)] = (new_route, objective)
+
+    return new_route_and_objective_val_dict
+
+def is_feasible_for_remaining_route(loc, ix, route, service_start_times, compatible_time_table, distance_df, b_new_ip, PF_ip):
+    route_length = len(route)
+    b_new_ir = b_new_ip
+    PF_ir = PF_ip
+    for r in range(ix, route_length-1):
+        # b_i is when we start service time at entry "loc"
+        # ix is the index in the route (of original route before inserting the proposed customer)
+        # prev_loc is the entry corresponding to the previous customer in the route
+
+        # we compute the Push Forward for r+1 (i.e. the customer AFTER "r").  r runs from p to m-1. 
+        # compute b_new_ir based on previous r
+        
+        prev_loc = route[r]
+        loc = route[r+1]
+        b_new_ir_next = compute_b_i(prev_loc, loc, r, service_start_times, compatible_time_table, distance_df, b_u=b_new_ir)
+        
+        b_ir = b_new_ip
+        w_ir_next = compute_wait_time(prev_loc, loc, b_new_ir, b_new_ir_next, compatible_time_table, distance_df)
+        PF_ir_next = max(0, PF_ir - w_ir_next)
+        
+        l_ir_next = compatible_time_table.loc[loc].l_i
+        if PF_ir_next + b_new_ir_next > l_ir_next:
+            return False
+        
+        # set b_new_ir and PF_ir
+        b_new_ir = b_new_ir_next
+        PF_ir = PF_ir_next
+        
+    return True
