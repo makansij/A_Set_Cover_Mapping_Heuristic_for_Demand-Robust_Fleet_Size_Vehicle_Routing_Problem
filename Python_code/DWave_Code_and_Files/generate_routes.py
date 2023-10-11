@@ -112,7 +112,7 @@ def find_best_insertion_location(loc, route, service_start_times, compatible_tim
         b_u = compute_b_i(prev_loc, loc, ix, service_start_times, compatible_time_table, distance_df)
 
         if b_u > compatible_time_table.loc[loc].l_i:
-            print('service start time is infeasible.  cannot insert customer ', loc, ' before customer ', route[ix], ' in route ', route)
+            print('service start time is infeasible.  cannot insert customer ', loc, ' before customer ', route[ix], ' at ix ', ix, ' in route ', route)
             # service start time is infeasible
             continue
 
@@ -140,6 +140,8 @@ def find_best_insertion_location(loc, route, service_start_times, compatible_tim
                     min_key = (loc, ix, new_route)
                     
                 new_route_and_objective_val_dict[(loc, ix)] = (new_route, objective)
+            else:
+                print('Inserting customer ', loc, ' before customer ', route[ix], ' at ix ', ix ,' in route ', route, ' is INFEASIBLE.') 
 
     return new_route_and_objective_val_dict
 
