@@ -1,5 +1,3 @@
-# utility methods go in this file
-
 import numpy as np
 import pyomo.environ as pe
 import scipy.io as sp_io
@@ -7,6 +5,8 @@ import networkx as nx
 import itertools
 import pandas as pd
 
+# my files
+import utils
 
 def compute_wait_time(prev_loc, loc, b_new_ir, b_new_ir_next, compatible_time_table, distance_df):
 
@@ -19,15 +19,6 @@ def compute_wait_time(prev_loc, loc, b_new_ir, b_new_ir_next, compatible_time_ta
     return wait_time_ir_next
 
 
-def get_time_table_from_model(model):
-    r_matrix = extract_values_into_matrix(model.r_matrix, model.num_nodes, model.num_types)
-    m,n = np.shape(r_matrix)
-    time_table = pd.DataFrame({'e_i': [0.0]+[elm.value for elm in list(model.a_matrix.values())],
-             'l_i': [np.inf]+[elm.value for elm in list(model.b_matrix.values())],
-             'type': [[1.0]*model.num_types]+[r_matrix[i] for i in range(m)],
-             's_i': [0.0]+[elm.value for elm in list(model.s_matrix.values())]})
-    return time_table
-
 def get_compatible_time_table(agent_type, time_table):
     df = time_table
     nrows, ncols = df.shape
@@ -39,7 +30,7 @@ def get_compatible_time_table(agent_type, time_table):
     return compatible_time_table
 
 def get_distance_df_from_model(model):
-    distance_df = pd.DataFrame(extract_values_into_matrix(model.distance_matrix, model.num_nodes + 1, model.num_nodes + 1))
+    distance_df = pd.DataFrame(utils.extract_values_into_matrix(model.distance_matrix, model.num_nodes + 1, model.num_nodes + 1))
     return distance_df
 
 def get_initial_feasible_route(compatible_time_table):
@@ -113,6 +104,8 @@ def find_best_insertion_location(loc, route, service_start_times, compatible_tim
     # for now, do enumeration
     min_objective = np.inf
     for ix in range(1, route_length):
+        import pdb
+        pdb.set_trace()
         # ix = position in the route.  route[ix] is the "loc" for the customer at that position.
         # we insert customer "loc" BEFORE "ix".
         # In the paper above, "p-1" is analogous to "loc", and "ix" is analogous to "p"
@@ -143,7 +136,7 @@ def find_best_insertion_location(loc, route, service_start_times, compatible_tim
             if is_time_feasible:
                 print(' This insertion is feasible!  Inserting customer ', loc, ' before customer ', route[ix], ' in route ', route)
                 new_route = route[:ix] + [loc] + route[ix:]
-                objective = compute_urgency_objective(loc, ix, new_route)
+                objective = compute_urgency_objective(loc, ix, new_route, service_start_times, compatible_time_table, b_u, b_new_ip, b_old_ip)
                 if objective <= min_objective:
                     min_objective = objective
                     min_key = (loc, ix, new_route)
@@ -181,3 +174,23 @@ def is_feasible_for_remaining_route(loc, ix, route, service_start_times, compati
         PF_ir = PF_ir_next
         
     return True
+
+def compute_urgency_objective(loc, ix, new_route, service_start_times, compatible_time_table, b_u, b_new_ip, b_old_ip):
+    # c_12
+    # new service time for customer at "ix" now that "loc" was inserted
+    new_service_start_time = b_new_ip
+    # old service time for customer at "ix" before "loc" was inserted
+    old_service_start_time = b_old_ip
+    c_12 = new_service_start_time - old_service_start_time
+
+    # c_13
+    # end of time window for inserted customer
+    end_of_window_for_inserted_customer = compatible_time_table.loc[loc].l_i
+    # old service time for customer at "ix" before "loc" was inserted
+    service_start_time_of_inserted_customer = b_u
+    c_13 = end_of_window_for_inserted_customer - service_start_time_of_inserted_customer
+    
+    objective = 0.5*c_12 + 0.5*c_13
+    
+    # for now, hack this
+    return objective
