@@ -123,7 +123,7 @@ def find_best_insertion_location(loc, route, service_start_times, compatible_tim
         if b_u > compatible_time_table.loc[loc].l_i:
             print('service start time is infeasible.  cannot insert customer ', loc, ' before customer ', route[ix], ' in route ', route)
             # service start time is infeasible
-             continue
+            continue
 
         # compute PF for "ix", (i.e. "p" in the paper referenced above)
         b_new_ip = compute_b_i(loc, route[ix], ix, service_start_times, compatible_time_table, distance_df, b_u=b_u)
