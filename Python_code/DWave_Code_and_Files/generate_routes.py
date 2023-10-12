@@ -283,7 +283,6 @@ def generate_all_routes_agent_type(agent_type, time_table, distance_df, routed_c
                 
     return all_routes, routed_compatible_customers
     
-# Protcol:
 def generate_routes_for_all_agent_types():
     model = utils.setup_model_nominal()
     time_table = utils.get_time_table_from_model(model)
