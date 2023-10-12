@@ -50,8 +50,8 @@ def generate_route(agent_type, routed_compatible_customers, compatible_time_tabl
     initial_feasible_route, ix_first_deadline = get_initial_feasible_route(compatible_time_table, routed_compatible_customers)
     service_start_times = get_initial_service_start_times(initial_feasible_route, compatible_time_table, distance_df)
     curr_route = initial_feasible_route
-    import pdb
-    pdb.set_trace()
+    #import pdb
+    #pdb.set_trace()
     STOP = False
     no_feasible_insertion = True
     while not STOP:
@@ -77,8 +77,8 @@ def get_best_insertion(curr_route, service_start_times, compatible_time_table, d
     routed_customers = list(set(routed_compatible_customers + curr_route))
     min_customer_obj = np.inf 
     min_customer_and_objective_val_dict = {}
-    import pdb
-    pdb.set_trace()    
+    #import pdb
+    #pdb.set_trace()    
     # for each unrouted, compatible customer, find best insertion location in curr_route
     no_feasible_insertion = True
     for loc in compatible_time_table.index:
@@ -259,3 +259,46 @@ def compute_urgency_objective(loc, ix, new_route, service_start_times, compatibl
     
     # for now, hack this
     return objective
+
+def get_routed_compatible_customers(agent_type, routed_customers, compatible_time_table):
+    # out of the routed_customers, find which ones are compatible
+    routed_compatible_customers_df = compatible_time_table.loc[[elm for elm in routed_customers if elm in list(compatible_time_table.index)]]
+    routed_compatible_customers = list(routed_compatible_customers_df.index)
+    return routed_compatible_customers
+
+def generate_all_routes_agent_type(agent_type, time_table, distance_df, routed_customers):
+    all_routes = []
+    compatible_time_table = get_compatible_time_table(agent_type, time_table)
+    routed_compatible_customers = get_routed_compatible_customers(agent_type, routed_customers, compatible_time_table)
+    STOP = False
+    while not STOP:
+        agent_type, curr_route, routed_compatible_customers = generate_route(agent_type, routed_compatible_customers, compatible_time_table, distance_df)
+        # this is the ONLY place where we should update routed_compatible_customers
+        curr_customers = list(filter(lambda a: a != 0, curr_route)) 
+        routed_compatible_customers = routed_compatible_customers + curr_customers
+        all_routes.append(curr_route)
+        
+        curr_customers = list(filter(lambda a: a != 0, curr_route))
+        compatible_customers = list(filter(lambda a: a != 0, list(compatible_time_table.index)))
+        curr_routed_compatible_customers = list(set(routed_compatible_customers + curr_customers))
+
+        if len(curr_routed_compatible_customers) == len(compatible_customers):
+            STOP = True
+                
+    return all_routes, routed_compatible_customers
+    
+# Protcol:
+def generate_routes_for_all_agent_types():
+    model = utils.setup_model_nominal()
+    time_table = utils.get_time_table_from_model(model)
+    routed_customers = []
+    all_types = [0,1]
+    agent_types_routes_dict = {}
+    for agent_type in all_types:
+        all_routes, routed_compatible_customers = generate_all_routes_agent_type(agent_type, time_table, distance_df, routed_customers)
+
+        routed_customers.extend(routed_compatible_customers)
+        routed_customers=list(set(routed_customers))
+        print('for agent_type = ', agent_type, ' all_routes=',all_routes)
+        agent_types_routes_dict[agent_type] = all_routes
+    return agent_types_routes_dict
