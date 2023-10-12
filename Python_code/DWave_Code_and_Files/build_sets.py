@@ -1,0 +1,99 @@
+#!/usr/bin/env python
+# coding: utf-8
+
+import sys
+sys.path.append('/usr/local/lib/python3.11/site-packages/')
+
+import numpy as np
+import pyomo.environ as pe
+import scipy.io as sp_io
+import networkx as nx
+import itertools
+import pandas as pd
+import generate_constraints_demand_robust_weighted_set_cover as gen_constr
+import generate_objective_demand_robust_weighted_set_cover as gen_obj
+
+
+class RouteSet():
+    # This is notated by S_t_l
+    # To create one of these using the output from GenerateRoutes, we need:
+    #   1) The agent_type
+    #   2) A set of tuples for each scenario:  (scenario_ix, route).  Route can be empty.
+    # That gives us enough information to convert S_t_l into a set S in DRWSC
+    
+    def __init__(self, agent_type, scenario_ix_route_tuples):
+    #def __init__(self, agent_type, route, service_start_time):
+        # scenario_ix_route_tuples must be a list of tuples: [(0, [0,1,0]), (1, [0,3,0])].  Each scenario must be represented.
+        self.agent_type = agent_type
+        self.scenario_ix_route_tuples_dict = dict(scenario_ix_route_tuples)
+        self.S_t_l = None # this gets filled in later
+#         self.service_start_time = service_start_time
+
+# elements in the universe "U" are each tuple: (scenario_ix, row_index)
+def generate_U(time_tables):
+    universe = []
+    entry_to_id_dict = {}
+    id_to_entry_dict = {}
+    id_counter = 0 
+    
+    scenario_ix_to_set_dict = {}
+    for tt_ix, tt in enumerate(time_tables):
+        curr_scenario_set = []
+        for index, row in tt.iterrows():
+            # add entry in time table to dictionary, and give it an id
+            entry_to_id_dict[(tt_ix, index)] = id_counter
+            id_to_entry_dict[id_counter] = (tt_ix, index)
+            universe.append(id_counter)
+            
+            # create scenario_sets too
+            curr_scenario_set.append(id_counter)
+            
+            # increment the counter
+            id_counter += 1
+            
+        scenario_ix_to_set_dict[tt_ix] = curr_scenario_set
+    return universe, entry_to_id_dict, id_to_entry_dict, scenario_ix_to_set_dict
+
+# create route set S_t_l for consumption by DRWSC.  Takes as input a RouteSet *object* and adds the attribute S_t_l, the set to be used in DRWSC.
+def create_route_set(route_set_instance, scenario_ix_to_set_dict, time_tables):
+    S_t_l = []
+    scenario_ix_route_tuples_dict = route_set_instance.scenario_ix_route_tuples_dict
+    for scenario_ix, tt in enumerate(time_tables):
+        curr_route = scenario_ix_route_tuples_dict[scenario_ix]
+        for elm in curr_route:
+            identifier = entry_to_id_dict[(scenario_ix, elm)]
+            S_t_l.append(identifier)
+    route_set_instance.S_t_l = S_t_l
+    return route_set_instance
+            
+
+def get_route_indices(agent_type, scenario_ix, route_id_list):
+    route_id_list_filtered = list(filter(lambda atuple: all([atuple[0]==1, atuple[1]==2]), route_id_list))
+    return route_id_list_filtered
+
+def get_route(agent_type, scenario_ix, agent_types_routes_dict, route_id_list):
+    # pick one of the routes that is NOT in the route_id_list
+    routes = agent_types_routes_dict[agent_type]
+    route_indices_list = get_route_indices(agent_type, scenario_ix, route_id_list)
+    for route_ix, route in enumerate(routes):
+        if route_ix in route_indices_list:
+            continue
+        else:
+            return route, route_ix
+    # if all of the route_ix are already in the route_indices_list, arbitrarily return the last one
+    return route, route_ix
+
+
+def generate_scenario_ix_route_tuples(agent_type, scenario_agent_types_routes_dict):
+    scenario_ix_route_tuples = []
+    route_id_list = []
+    num_scenarios = len(scenario_agent_types_routes_dict)
+    for scenario_ix in range(num_scenarios):
+        agent_types_routes_dict = scenario_agent_types_routes_dict[scenario_ix]
+        route, route_ix = get_route(agent_type, scenario_ix, agent_types_routes_dict, route_id_list)
+        scenario_ix_route_tuples.append((scenario_ix, route))
+        route_id_list.append((agent_type, scenario_ix, route_ix))
+    
+    return scenario_ix_route_tuples
+
+   
