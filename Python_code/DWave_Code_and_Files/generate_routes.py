@@ -33,10 +33,12 @@ def get_distance_df_from_model(model):
     distance_df = pd.DataFrame(utils.extract_values_into_matrix(model.distance_matrix, model.num_nodes + 1, model.num_nodes + 1))
     return distance_df
 
-def get_initial_feasible_route(compatible_time_table):
-    # pick entry with earliest deadline
+def get_initial_feasible_route(compatible_time_table, routed_compatible_customers):
+    assert(0 not in routed_compatible_customers)
+    # pick entry with earliest deadline 
     # recall that the contents of a "route" are the unique identifiers (indices) from the compatible_time_table.  They don't refer to vertices/nodes in transformed graph.  This is because there may be multiple entries for the same arc in the time table.
-    ix_first_deadline = compatible_time_table['l_i'].idxmin()
+    filtered_time_table = compatible_time_table.loc[~compatible_time_table.index.isin(routed_compatible_customers)]
+    ix_first_deadline = filtered_time_table['l_i'].idxmin()
     # return the route, and also the customer we just inserted most recently
     return [0,ix_first_deadline,0], ix_first_deadline
 
