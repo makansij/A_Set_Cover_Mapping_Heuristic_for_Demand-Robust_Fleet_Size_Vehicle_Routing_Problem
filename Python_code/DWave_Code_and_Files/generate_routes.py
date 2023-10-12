@@ -50,8 +50,6 @@ def generate_route(agent_type, routed_compatible_customers, compatible_time_tabl
     initial_feasible_route, ix_first_deadline = get_initial_feasible_route(compatible_time_table, routed_compatible_customers)
     service_start_times = get_initial_service_start_times(initial_feasible_route, compatible_time_table, distance_df)
     curr_route = initial_feasible_route
-    #import pdb
-    #pdb.set_trace()
     STOP = False
     no_feasible_insertion = True
     while not STOP:
@@ -77,8 +75,6 @@ def get_best_insertion(curr_route, service_start_times, compatible_time_table, d
     routed_customers = list(set(routed_compatible_customers + curr_route))
     min_customer_obj = np.inf 
     min_customer_and_objective_val_dict = {}
-    #import pdb
-    #pdb.set_trace()    
     # for each unrouted, compatible customer, find best insertion location in curr_route
     no_feasible_insertion = True
     for loc in compatible_time_table.index:
