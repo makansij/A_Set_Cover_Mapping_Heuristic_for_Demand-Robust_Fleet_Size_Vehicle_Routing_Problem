@@ -38,7 +38,10 @@ def get_initial_feasible_route(compatible_time_table, routed_compatible_customer
     # pick entry with earliest deadline 
     # recall that the contents of a "route" are the unique identifiers (indices) from the compatible_time_table.  They don't refer to vertices/nodes in transformed graph.  This is because there may be multiple entries for the same arc in the time table.
     filtered_time_table = compatible_time_table.loc[~compatible_time_table.index.isin(routed_compatible_customers)]
-    ix_first_deadline = filtered_time_table['l_i'].idxmin()
+    filtered_no_depot_time_table = filtered_time_table.loc[~filtered_time_table.index.isin([0])]
+    if len(filtered_no_depot_time_table)==0:
+        raise ValueError('Something is wrong - length of filtered_no_depot_time_table is 0')
+    ix_first_deadline = filtered_no_depot_time_table['l_i'].idxmin()
     # return the route, and also the customer we just inserted most recently
     return [0,ix_first_deadline,0], ix_first_deadline
 
