@@ -46,18 +46,66 @@ def get_initial_feasible_route(compatible_time_table, routed_compatible_customer
     return [0,ix_first_deadline,0], ix_first_deadline
 
 
-def generate_route(agent_type, time_table):
-    initial_feasible_route = []
-    best_locations = []
+def generate_route(agent_type, routed_compatible_customers, compatible_time_table, distance_df):
+    initial_feasible_route, ix_first_deadline = get_initial_feasible_route(compatible_time_table, routed_compatible_customers)
+    service_start_times = get_initial_service_start_times(initial_feasible_route, compatible_time_table, distance_df)
+    curr_route = initial_feasible_route
+    import pdb
+    pdb.set_trace()
+    STOP = False
+    no_feasible_insertion = True
     while not STOP:
-      for entry in time_table:
-        best_location = find_best_insertion_location()
-        best_locations.append(best_location)
-      best_entry_to_insert = find_best_entry(best_locations)
-      if no_more_entries_in_timetable or no_feasible_insertion_locations:
-        STOP = True
-      route = construct_route(best_entry_to_insert)
-    return route
+        curr_route, min_objective, no_feasible_insertion = get_best_insertion(curr_route, service_start_times, compatible_time_table, distance_df, routed_compatible_customers)
+        service_start_times = get_initial_service_start_times(curr_route, compatible_time_table, distance_df)
+        
+        curr_customers = list(filter(lambda a: a != 0, curr_route))
+        compatible_customers = list(filter(lambda a: a != 0, list(compatible_time_table.index)))
+        curr_routed_compatible_customers = list(set(routed_compatible_customers + curr_customers))
+    
+        if len(curr_routed_compatible_customers) == len(compatible_customers):
+            STOP = True
+        if no_feasible_insertion:
+            STOP = True
+        else:
+            print('\n Best feasible insertion made, and new route is ', curr_route)
+        
+    return agent_type, curr_route, routed_compatible_customers
+
+
+def get_best_insertion(curr_route, service_start_times, compatible_time_table, distance_df, routed_compatible_customers):
+    route = curr_route
+    routed_customers = list(set(routed_compatible_customers + curr_route))
+    min_customer_obj = np.inf 
+    min_customer_and_objective_val_dict = {}
+    import pdb
+    pdb.set_trace()    
+    # for each unrouted, compatible customer, find best insertion location in curr_route
+    no_feasible_insertion = True
+    for loc in compatible_time_table.index:
+        if loc in routed_customers:
+            continue
+
+        new_route_and_objective_val_dict, min_key, min_objective = find_best_insertion_location(loc, route, service_start_times, compatible_time_table, distance_df)
+        if len(new_route_and_objective_val_dict)!=0:
+            no_feasible_insertion = False
+            # min_key is a tuple of (loc, ix)
+            (new_route, min_objective) = new_route_and_objective_val_dict[min_key]
+            min_customer_and_objective_val_dict[min_key] = (new_route, min_objective)
+            
+            if min_objective < min_customer_obj:
+                min_customer = loc
+                min_obj_key=min_key
+                min_customer_obj = min_objective
+                
+    if no_feasible_insertion:
+        print('No feasible insertions left to be made! Returning current route')
+        new_route = curr_route
+        return new_route, min_customer_obj, no_feasible_insertion    
+    
+    (new_route, min_objective) = min_customer_and_objective_val_dict[min_obj_key]
+
+    return new_route, min_objective, no_feasible_insertion
+  
 
 def get_initial_service_start_times(route, compatible_time_table, distance_df, ix=None):
     # *This assumes that the route is time-feasible*
