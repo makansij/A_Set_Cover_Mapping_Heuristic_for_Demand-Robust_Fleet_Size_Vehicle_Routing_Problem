@@ -72,7 +72,7 @@ def get_route_indices(agent_type, scenario_ix, route_id_list):
     route_id_list_filtered = list(filter(lambda atuple: all([atuple[0]==1, atuple[1]==2]), route_id_list))
     return route_id_list_filtered
 
-def get_route(agent_type, scenario_ix, agent_types_routes_dict, route_id_list):
+def get_route(agent_type, scenario_ix, agent_types_routes_dict, route_id_list, uncovered_entries):
     # pick one of the routes that is NOT in the route_id_list, unless all routes are already in route_id_list
     routes = agent_types_routes_dict[agent_type]
     route_indices_list = get_route_indices(agent_type, scenario_ix, route_id_list)
@@ -85,17 +85,22 @@ def get_route(agent_type, scenario_ix, agent_types_routes_dict, route_id_list):
     return route, route_ix
 
 
-def generate_scenario_ix_route_tuples(agent_type, scenario_agent_types_routes_dict):
-    # for each scenario, pick exactly *one* route to put in scenario_ix_route_tuples 
+def generate_scenario_ix_route_tuples(agent_type, scenario_agent_types_routes_dict, entry_to_id_dict, uncovered_entries):
+    # for each scenario, pick exactly *one* route to put in scenario_ix_route_tuples
     scenario_ix_route_tuples = []
     route_id_list = []
+    covered_entries = []  # entries covered in *this* set of tuples
     num_scenarios = len(scenario_agent_types_routes_dict)
     for scenario_ix in range(num_scenarios):
         agent_types_routes_dict = scenario_agent_types_routes_dict[scenario_ix]
-        route, route_ix = get_route(agent_type, scenario_ix, agent_types_routes_dict, route_id_list)
+
+        route, route_ix = get_route(agent_type, scenario_ix, agent_types_routes_dict, route_id_list, uncovered_entries)
         scenario_ix_route_tuples.append((scenario_ix, route))
         route_id_list.append((agent_type, scenario_ix, route_ix))
-    
-    return scenario_ix_route_tuples
+
+        covered_entries = get_covered_entries(entry_to_id_dict)
+   
+    # we update "uncovered_entries" later after we return from this method 
+    return scenario_ix_route_tuples, covered_entries
 
    
