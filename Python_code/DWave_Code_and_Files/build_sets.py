@@ -78,6 +78,7 @@ def get_route(agent_type, scenario_ix, agent_types_routes_dict, route_id_list, u
     #route_indices_list = get_route_indices(agent_type, scenario_ix, route_id_list)
     route_max_coverage = routes[0]
     max_coverage_len = 0
+    max_coverage = {}
     # find which route maximizes coverage.
     for route_ix, route in enumerate(routes):
         covered_entries = set([entry_to_id_dict[(scenario_ix, elm)] for elm in route])
