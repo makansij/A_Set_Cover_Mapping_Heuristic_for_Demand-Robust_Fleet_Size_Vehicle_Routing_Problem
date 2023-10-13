@@ -72,33 +72,39 @@ def get_route_indices(agent_type, scenario_ix, route_id_list):
     route_id_list_filtered = list(filter(lambda atuple: all([atuple[0]==1, atuple[1]==2]), route_id_list))
     return route_id_list_filtered
 
-def get_route(agent_type, scenario_ix, agent_types_routes_dict, route_id_list, uncovered_entries):
+def get_route(agent_type, scenario_ix, agent_types_routes_dict, route_id_list, uncovered_entries, entry_to_id_dict):
     # pick one of the routes that is NOT in the route_id_list, unless all routes are already in route_id_list
     routes = agent_types_routes_dict[agent_type]
-    route_indices_list = get_route_indices(agent_type, scenario_ix, route_id_list)
+    #route_indices_list = get_route_indices(agent_type, scenario_ix, route_id_list)
+    route_max_coverage = routes[0]
+    max_coverage_len = 0
+    # find which route maximizes coverage.
     for route_ix, route in enumerate(routes):
-        if route_ix in route_indices_list:
-            continue
-        else:
-            return route, route_ix
-    # if all of the route_ix are already in the route_indices_list, arbitrarily return the last one
-    return route, route_ix
+        covered_entries = set([entry_to_id_dict[(scenario_ix, elm)] for elm in route])
+        coverage = set(uncovered_entries).intersection(covered_entries)
+        if len(coverage) > max_coverage_len:
+            route_max_coverage = route
+            #route_ix_max_coverage = route_ix
+            max_coverage_len = len(coverage)
+            max_coverage = coverage
+    # if all of the route_ix are already in the route_indices_list, arbitrarily return the first one
+    return route_max_coverage, max_coverage
 
 
 def generate_scenario_ix_route_tuples(agent_type, scenario_agent_types_routes_dict, entry_to_id_dict, uncovered_entries):
-    # for each scenario, pick exactly *one* route to put in scenario_ix_route_tuples
+    # for each scenario, pick exactly *one* route to put in scenario_ix_route_tuples, and add the entries in that route to "covered_entries"
     scenario_ix_route_tuples = []
     route_id_list = []
-    covered_entries = []  # entries covered in *this* set of tuples
+    covered_entries = []  # entries covered in *this* set of scenario_ix_route_tuples
     num_scenarios = len(scenario_agent_types_routes_dict)
     for scenario_ix in range(num_scenarios):
         agent_types_routes_dict = scenario_agent_types_routes_dict[scenario_ix]
 
-        route, route_ix = get_route(agent_type, scenario_ix, agent_types_routes_dict, route_id_list, uncovered_entries)
-        scenario_ix_route_tuples.append((scenario_ix, route))
-        route_id_list.append((agent_type, scenario_ix, route_ix))
+        route_max_coverage,  max_coverage = get_route(agent_type, scenario_ix, agent_types_routes_dict, route_id_list, uncovered_entries, entry_to_id_dict)
+        scenario_ix_route_tuples.append((scenario_ix, route_max_coverage))
+        #route_id_list.append((agent_type, scenario_ix, route_ix))
 
-        covered_entries = get_covered_entries(entry_to_id_dict)
+        covered_entries.extend(list(max_coverage))
    
     # we update "uncovered_entries" later after we return from this method 
     return scenario_ix_route_tuples, covered_entries
