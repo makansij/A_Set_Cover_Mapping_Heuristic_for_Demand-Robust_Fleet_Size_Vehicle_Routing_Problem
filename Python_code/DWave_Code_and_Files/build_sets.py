@@ -50,7 +50,7 @@ def generate_U(time_tables):
             
             # increment the counter
             id_counter += 1
-            
+
         scenario_ix_to_set_dict[tt_ix] = curr_scenario_set
     return universe, entry_to_id_dict, id_to_entry_dict, scenario_ix_to_set_dict
 
@@ -73,7 +73,7 @@ def get_route_indices(agent_type, scenario_ix, route_id_list):
     return route_id_list_filtered
 
 def get_route(agent_type, scenario_ix, agent_types_routes_dict, route_id_list):
-    # pick one of the routes that is NOT in the route_id_list
+    # pick one of the routes that is NOT in the route_id_list, unless all routes are already in route_id_list
     routes = agent_types_routes_dict[agent_type]
     route_indices_list = get_route_indices(agent_type, scenario_ix, route_id_list)
     for route_ix, route in enumerate(routes):
@@ -86,6 +86,7 @@ def get_route(agent_type, scenario_ix, agent_types_routes_dict, route_id_list):
 
 
 def generate_scenario_ix_route_tuples(agent_type, scenario_agent_types_routes_dict):
+    # for each scenario, pick exactly *one* route to put in scenario_ix_route_tuples 
     scenario_ix_route_tuples = []
     route_id_list = []
     num_scenarios = len(scenario_agent_types_routes_dict)
