@@ -283,11 +283,12 @@ def setup_model_demand_robust_weighted_set_cover():
   
   return m  
 
-def setup_model_demand_robust_weighted_set_cover_2_2(S_sets, universe, time_tables):
+def setup_model_demand_robust_weighted_set_cover_2_2(S_sets, universe, time_tables, entry_to_id_dict):
   # 2_2 means 2-scenarios and 2-types
   m = pe.ConcreteModel()
+  m.num_sets = len(S_sets)
   m.num_types = 2
-  m.num_scenarios = 2
+  m.num_scenarios = len(time_tables)
   m.num_elements = len(universe)
 
   def S_init(m, j):
@@ -309,7 +310,7 @@ def setup_model_demand_robust_weighted_set_cover_2_2(S_sets, universe, time_tabl
   m.del_component('z')
   m.del_component('z_index')
   m.add_component('z', pe.Var(initialize=2.0, within=pe.Reals))
-  
+ 
   def x_init(m, k, s): 
   #     x = np.zeros((range(1 + m.num_scenarios), range(m.num_sets)))
       return 0
