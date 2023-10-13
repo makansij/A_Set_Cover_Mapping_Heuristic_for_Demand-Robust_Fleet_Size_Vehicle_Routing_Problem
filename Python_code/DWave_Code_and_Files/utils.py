@@ -283,3 +283,56 @@ def setup_model_demand_robust_weighted_set_cover():
   
   return m  
 
+def setup_model_demand_robust_weighted_set_cover_2_2(S_sets, universe, time_tables):
+  # 2_2 means 2-scenarios and 2-types
+  m = pe.ConcreteModel()
+  m.num_types = 2
+  m.num_scenarios = 2
+  m.num_elements = len(universe)
+
+  def S_init(m, j):
+      return S_sets[j]
+  
+  m.del_component('S')
+  m.del_component('S_index')
+  m.add_component('S', pe.Param(range(m.num_sets), mutable=True, initialize=S_init))
+
+  
+  m.del_component('U')
+  m.del_component('U_index')
+  m.U = pe.Set(initialize=universe)
+  
+  A = [[atuple[1] for atuple in entry_to_id_dict.items() if atuple[0][0]==scenario_ix] for scenario_ix in range(m.num_scenarios)]
+  m.A = A
+  max_num_elements = max([len(A_set) for A_set in A])
+  
+  m.del_component('z')
+  m.del_component('z_index')
+  m.add_component('z', pe.Var(initialize=2.0, within=pe.Reals))
+  
+  def x_init(m, k, s): 
+  #     x = np.zeros((range(1 + m.num_scenarios), range(m.num_sets)))
+      return 0
+  
+  m.del_component('x')
+  m.del_component('x_index')
+  m.add_component('x', pe.Var(range(1 + m.num_scenarios), range(m.num_sets), initialize=x_init, within=pe.Binary))
+  
+  def c_0_init(s):
+      # first stage costs for all scenarios are 1
+      return 1
+  
+  m.del_component('c_0')
+  m.del_component('c_0_index')
+  m.add_component('c_0', pe.Param(range(m.num_sets), mutable=True, initialize=c_0_init))
+  
+  def sigma_init(s):
+      # inflation factor for all scenarios is 2.0
+      return 2
+  
+  m.del_component('sigma')
+  m.del_component('sigma_index')
+  m.add_component('sigma', pe.Param(range(m.num_sets), mutable=True, initialize=sigma_init))
+  
+  return m  
+

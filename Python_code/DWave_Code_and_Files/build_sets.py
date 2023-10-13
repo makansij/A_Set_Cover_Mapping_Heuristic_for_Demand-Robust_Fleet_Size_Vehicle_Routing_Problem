@@ -55,7 +55,7 @@ def generate_U(time_tables):
     return universe, entry_to_id_dict, id_to_entry_dict, scenario_ix_to_set_dict
 
 # create route set S_t_l for consumption by DRWSC.  Takes as input a RouteSet *object* and adds the attribute S_t_l, the set to be used in DRWSC.
-def create_route_set(route_set_instance, scenario_ix_to_set_dict, time_tables):
+def create_route_set(route_set_instance, scenario_ix_to_set_dict, entry_to_id_dict, time_tables):
     S_t_l = []
     scenario_ix_route_tuples_dict = route_set_instance.scenario_ix_route_tuples_dict
     for scenario_ix, tt in enumerate(time_tables):
@@ -63,6 +63,7 @@ def create_route_set(route_set_instance, scenario_ix_to_set_dict, time_tables):
         for elm in curr_route:
             identifier = entry_to_id_dict[(scenario_ix, elm)]
             S_t_l.append(identifier)
+    # Remember this has duplicates for the depot (since we visit the depot twice in every route)
     route_set_instance.S_t_l = S_t_l
     return route_set_instance
             
