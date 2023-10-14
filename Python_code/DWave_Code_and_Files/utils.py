@@ -300,7 +300,7 @@ def setup_model_demand_robust_weighted_set_cover_2_2(S_sets, universe, time_tabl
 
   def S_init(m, j):
       return S_sets[j]
-  
+ 
   m.del_component('S')
   m.del_component('S_index')
   m.add_component('S', pe.Param(range(m.num_sets), mutable=True, initialize=S_init))

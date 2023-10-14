@@ -72,14 +72,9 @@ def create_route_set(route_set_instance, entry_to_id_dict, time_tables):
     return route_set_instance
             
 
-def get_route_indices(agent_type, scenario_ix, route_id_list):
-    route_id_list_filtered = list(filter(lambda atuple: all([atuple[0]==1, atuple[1]==2]), route_id_list))
-    return route_id_list_filtered
-
 def get_route(agent_type, scenario_ix, agent_types_routes_dict, route_id_list, uncovered_entries, entry_to_id_dict):
     # pick one of the routes that is NOT in the route_id_list, unless all routes are already in route_id_list
     routes = agent_types_routes_dict[agent_type]
-    #route_indices_list = get_route_indices(agent_type, scenario_ix, route_id_list)
     route_max_coverage = routes[0]
     max_coverage_len = 0
     max_coverage = {}
