@@ -134,8 +134,6 @@ def get_route_set_instances(agent_type, scenario_agent_types_routes_dict, compat
     route_set_instances = []
     STOP = False
     uncovered_entries = compatible_universe
-    import pdb
-    pdb.set_trace()
     covered_entries = []
     while not STOP:
         
@@ -148,7 +146,6 @@ def get_route_set_instances(agent_type, scenario_agent_types_routes_dict, compat
         route_set_instance = RouteSet(agent_type, scenario_ix_route_tuples)
         route_set_instances.append(route_set_instance)
         covered_entries.extend(new_covered_entries)
-    import pdb
-    pdb.set_trace()
+
     return route_set_instances, covered_entries
  
