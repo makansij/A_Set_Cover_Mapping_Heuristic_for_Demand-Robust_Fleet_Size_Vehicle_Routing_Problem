@@ -6,6 +6,7 @@ import scipy.io as sp_io
 import networkx as nx
 import itertools
 import pandas as pd
+import functools
 
 #def setup_model_nominal():
 #  # transorm the graph
@@ -345,10 +346,16 @@ def setup_model_demand_robust_weighted_set_cover_2_2(S_sets, universe, time_tabl
   return m  
 
 
-def setup_model_weighted_set_cover(second_stage, model, k):
+def setup_model_weighted_set_cover(first_stage, second_stage, model, k):
+  import pdb
+  pdb.set_trace()
   m = pe.ConcreteModel()
-  universe = model.A[k]
   S_sets=[atuple[1] for atuple in second_stage]
+
+  A_set = set(model.A[k])
+  second_stage_elements_set = set(functools.reduce(lambda x,y: x+y, S_sets))
+  universe = list(second_stage_elements_set.difference(A_set))
+
   S_set_indices=[atuple[0] for atuple in second_stage]
   m.num_sets = len(S_sets)
 
@@ -377,7 +384,7 @@ def setup_model_weighted_set_cover(second_stage, model, k):
   m.del_component('x_index')
   m.add_component('x', pe.Var(range(m.num_sets), initialize=x_init, within=pe.Binary))
   
-  def c_0_init(s):
+  def c_0_init(m, s):
       # costs for each set in *second stage*
       original_model_s_index = S_set_indices[s]
       return model.c_0[original_model_s_index].value*model.sigma[original_model_s_index].value
@@ -402,20 +409,24 @@ def setup_model_weighted_set_cover(second_stage, model, k):
   def generate_constraint_coverage(m):
       m.del_component('coverage_constraint')
       m.del_component('coverage_constraint_index')
-      m.add_component('coverage_constraint', pe.Constraint(range(m.num_elements), rule = coverage_rule))
+      m.add_component('coverage_constraint', pe.Constraint(range(1, m.num_elements + 1), rule = coverage_rule))
       return m
+
+  m = generate_constraint_coverage(m)
 
   def generate_objective(m):
     sum_list = []
     for s in range(m.num_sets):
       original_model_s_index = S_set_indices[s]
-      weight = m.sigma[original_model_s_index].value
+      weight = model.sigma[original_model_s_index].value
       sum_list.append(weight*m.x[s])
 
     objective_fn_expression = pe.quicksum(sum_list)
     m.del_component('objective_fn_expression')
     m.add_component('objective_fn_expression', pe.Objective(expr = objective_fn_expression, sense = pe.minimize))
     return m
+
+  m = generate_objective(m)
 
   return m  
 
