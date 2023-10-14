@@ -59,7 +59,7 @@ def generate_U(time_tables, agent_type=None):
     return universe, entry_to_id_dict, id_to_entry_dict, scenario_ix_to_set_dict
 
 # create route set S_t_l for consumption by DRWSC.  Takes as input a RouteSet *object* and adds the attribute S_t_l, the set to be used in DRWSC.
-def create_route_set(route_set_instance, scenario_ix_to_set_dict, entry_to_id_dict, time_tables):
+def create_route_set(route_set_instance, entry_to_id_dict, time_tables):
     S_t_l = []
     scenario_ix_route_tuples_dict = route_set_instance.scenario_ix_route_tuples_dict
     for scenario_ix, tt in enumerate(time_tables):
@@ -67,8 +67,8 @@ def create_route_set(route_set_instance, scenario_ix_to_set_dict, entry_to_id_di
         for elm in curr_route:
             identifier = entry_to_id_dict[(scenario_ix, elm)]
             S_t_l.append(identifier)
-    # Remember this has duplicates for the depot (since we visit the depot twice in every route)
-    route_set_instance.S_t_l = S_t_l
+    # *Remove duplicates* for the depot (since we visit the depot twice in every route)
+    route_set_instance.S_t_l = list(set(S_t_l))
     return route_set_instance
             
 
@@ -123,13 +123,13 @@ def get_route_set_instances_for_all_types(time_tables, agent_types, scenario_age
        
         # some elements in the compatible universe might have been covered by other types, so we remove them since they need not get covered again. 
         compatible_universe = list(filter(lambda elm: elm not in all_covered_entries, compatible_universe))
-        route_set_instances_agent_type, covered_entries = get_route_set_instances(agent_type, scenario_agent_types_routes_dict, compatible_universe, entry_to_id_dict)
+        route_set_instances_agent_type, covered_entries = get_route_set_instances(agent_type, scenario_agent_types_routes_dict, compatible_universe, entry_to_id_dict, time_tables)
         route_set_instances_agent_type_dict[agent_type] = route_set_instances_agent_type
 
         all_covered_entries.extend(covered_entries)
     return route_set_instances_agent_type_dict
 
-def get_route_set_instances(agent_type, scenario_agent_types_routes_dict, compatible_universe, entry_to_id_dict):
+def get_route_set_instances(agent_type, scenario_agent_types_routes_dict, compatible_universe, entry_to_id_dict, time_tables):
     # generate_scenario_ix_route_tuples needs to know which entries haven't been covered yet.
     route_set_instances = []
     STOP = False
@@ -144,6 +144,7 @@ def get_route_set_instances(agent_type, scenario_agent_types_routes_dict, compat
 
         # create route set and add it to the list
         route_set_instance = RouteSet(agent_type, scenario_ix_route_tuples)
+        route_set_instance = create_route_set(route_set_instance, entry_to_id_dict, time_tables)
         route_set_instances.append(route_set_instance)
         covered_entries.extend(new_covered_entries)
 
