@@ -50,6 +50,13 @@ def get_time_table_from_model(model):
              's_i': [0.0]+[elm.value for elm in list(model.s_matrix.values())]})
     return time_table
 
+def get_time_table_from_model_scenario_2():
+    time_table = pd.DataFrame({'e_i': [0.0, 0.0, 1.0, 1.0, 2.0, 3.5],
+             'l_i': [np.inf]+[0.5, 1.5, 1.5, 2.5, 4.0],
+             'type': [[1.0, 1.0],[1.0, 0.0],[0.0, 1.0],[0.0, 1.0],[0.0, 1.0],[1.0, 0.0]],
+             's_i': [0.0, 1.0, 1.0, 1.0, 1.0, 1.0]})
+    return time_table
+
 
 def powerset(iterable):
     "powerset([1,2,3]) --> () (1,) (2,) (3,) (1,2) (1,3) (2,3) (1,2,3)"
