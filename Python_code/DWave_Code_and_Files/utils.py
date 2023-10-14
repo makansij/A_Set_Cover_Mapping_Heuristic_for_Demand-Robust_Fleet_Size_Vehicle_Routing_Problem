@@ -344,3 +344,78 @@ def setup_model_demand_robust_weighted_set_cover_2_2(S_sets, universe, time_tabl
   
   return m  
 
+
+def setup_model_weighted_set_cover(second_stage, model, k):
+  m = pe.ConcreteModel()
+  universe = model.A[k]
+  S_sets=[atuple[1] for atuple in second_stage]
+  S_set_indices=[atuple[0] for atuple in second_stage]
+  m.num_sets = len(S_sets)
+
+  m.num_elements = len(universe)
+  #m.S_sets = S_sets
+
+  def S_init(m, j):
+      # end of time window
+      return S_sets[j]
+  
+  m.del_component('S')
+  m.del_component('S_index')
+  m.add_component('S', pe.Param(range(m.num_sets), mutable=True, initialize=S_init))
+
+  
+  m.del_component('U')
+  m.del_component('U_index')
+  m.U = pe.Set(initialize=universe)
+  
+  
+  def x_init(m, s): 
+  #     x = np.zeros((range(1 + m.num_scenarios), range(m.num_sets)))
+      return 0
+  
+  m.del_component('x')
+  m.del_component('x_index')
+  m.add_component('x', pe.Var(range(m.num_sets), initialize=x_init, within=pe.Binary))
+  
+  def c_0_init(s):
+      # costs for each set in *second stage*
+      original_model_s_index = S_set_indices[s]
+      return model.c_0[original_model_s_index].value*model.sigma[original_model_s_index].value
+  
+  m.del_component('c_0')
+  m.del_component('c_0_index')
+  m.add_component('c_0', pe.Param(range(m.num_sets), mutable=True, initialize=c_0_init))
+  
+  # generate_constraints  
+  def coverage_rule(m, e): 
+      # The way to read this is:
+      # Every element must be covered at least once
+      # For each element in the universe, sum over the sets containing it and ensure >= 1.
+      elm = m.U.at(e)
+      sum_list = []
+      for s in range(m.num_sets):
+          S = m.S[s].value
+          if elm in S:
+              sum_list.append(m.x[s]) 
+      return pe.quicksum(sum_list) >= 1
+
+  def generate_constraint_coverage(m):
+      m.del_component('coverage_constraint')
+      m.del_component('coverage_constraint_index')
+      m.add_component('coverage_constraint', pe.Constraint(range(m.num_elements), rule = coverage_rule))
+      return m
+
+  def generate_objective(m):
+    sum_list = []
+    for s in range(m.num_sets):
+      original_model_s_index = S_set_indices[s]
+      weight = m.sigma[original_model_s_index].value
+      sum_list.append(weight*m.x[s])
+
+    objective_fn_expression = pe.quicksum(sum_list)
+    m.del_component('objective_fn_expression')
+    m.add_component('objective_fn_expression', pe.Objective(expr = objective_fn_expression, sense = pe.minimize))
+    return m
+
+  return m  
+
