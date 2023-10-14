@@ -18,4 +18,14 @@ def solve_demand_robust_weighted_set_cover(model):
     solver = pyomo.opt.SolverFactory('glpk')
     results = solver.solve(model)
     return results
-    
+   
+def convert_to_S_sets(route_set_instances_agent_type_dict):
+    S_sets = []
+    for agent_type in agent_types:
+        for route_set_instance in route_set_instances_agent_type_dict[agent_type]:
+            S_sets.append(route_set_instance.S_t_l)
+    return S_sets
+
+# def  brute_force_evaluation
+
+
