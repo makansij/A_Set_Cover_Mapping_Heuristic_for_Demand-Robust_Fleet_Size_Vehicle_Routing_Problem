@@ -115,28 +115,40 @@ def generate_scenario_ix_route_tuples(agent_type, scenario_agent_types_routes_di
     return scenario_ix_route_tuples, covered_entries
 
   
-def get_route_set_instances_for_all_types(time_tables, scenario_agent_types_routes_dict):
+def get_route_set_instances_for_all_types(time_tables, agent_types, scenario_agent_types_routes_dict):
     route_set_instances_agent_type_dict = {}
+    all_covered_entries = []
     for agent_type in agent_types:
-        compatible_universe, entry_to_id_dict, id_to_entry_dict, scenario_ix_to_set_dict = build_sets.generate_U([time_table], agent_type=agent_type)
-        route_set_instances_agent_type = get_route_set_instances(agent_type, scenario_agent_types_routes_dict, compatible_universe)
+        compatible_universe, entry_to_id_dict, id_to_entry_dict, scenario_ix_to_set_dict = generate_U(time_tables, agent_type=agent_type)
+       
+        # some elements in the compatible universe might have been covered by other types, so we remove them since they need not get covered again. 
+        compatible_universe = list(filter(lambda elm: elm not in all_covered_entries, compatible_universe))
+        route_set_instances_agent_type, covered_entries = get_route_set_instances(agent_type, scenario_agent_types_routes_dict, compatible_universe, entry_to_id_dict)
         route_set_instances_agent_type_dict[agent_type] = route_set_instances_agent_type
+
+        all_covered_entries.extend(covered_entries)
     return route_set_instances_agent_type_dict
 
-def get_route_set_instances(agent_type, scenario_agent_types_routes_dict, compatible_universe):
+def get_route_set_instances(agent_type, scenario_agent_types_routes_dict, compatible_universe, entry_to_id_dict):
     # generate_scenario_ix_route_tuples needs to know which entries haven't been covered yet.
     route_set_instances = []
     STOP = False
     uncovered_entries = compatible_universe
+    import pdb
+    pdb.set_trace()
+    covered_entries = []
     while not STOP:
         
-        scenario_ix_route_tuples, covered_entries = build_sets.generate_scenario_ix_route_tuples(agent_type, scenario_agent_types_routes_dict, entry_to_id_dict, uncovered_entries)
-        uncovered_entries = list(filter(lambda elm: elm not in covered_entries, uncovered_entries))
+        scenario_ix_route_tuples, new_covered_entries = generate_scenario_ix_route_tuples(agent_type, scenario_agent_types_routes_dict, entry_to_id_dict, uncovered_entries)
+        uncovered_entries = list(filter(lambda elm: elm not in new_covered_entries, uncovered_entries))
         if len(uncovered_entries)==0:
             STOP = True
-        
+
         # create route set and add it to the list
         route_set_instance = RouteSet(agent_type, scenario_ix_route_tuples)
         route_set_instances.append(route_set_instance)
-    return route_set_instances
+        covered_entries.extend(new_covered_entries)
+    import pdb
+    pdb.set_trace()
+    return route_set_instances, covered_entries
  
