@@ -208,10 +208,6 @@ def constraint_consistent_rule(m, t, p, i, j):
       to_ix = 0
     else:
       to_ix = j
-    #if i==0:
-    #   service_time = 0  
-    #else:
-    #   service_time = m.s_matrix[i] 
     return m.t[t,p,i] + m.s_matrix[i] + m.distance_matrix[i, to_ix] <= m.t[t,p,j] + m.M*(1 - m.x[t,p,i,j])
    
 def generate_constraint_consistent(m):
@@ -220,6 +216,28 @@ def generate_constraint_consistent(m):
     m.del_component('constraint_consistent')
     m.del_component('constraint_consistent_index')
     m.add_component('constraint_consistent', pe.Constraint(range(T), range(P), range(m.num_nodes + 2), range(m.num_nodes + 2), rule = constraint_consistent_rule))
+    return m
+
+def leave_original_depot_once_rule(m, t, p, j):
+    if j==0:
+      return pe.Constraint.Skip
+    else:
+      sum_list=[]
+      # do not check i == N (final depot) because m.x[t, p, N, j]==0 because nothing leaves final depot.
+      for i in range(m.num_nodes + 1):
+        if i==j:
+          continue
+        sum_list.append(m.x[t, p, i, j])
+      comp_arcs_sum = pe.quicksum(sum_list)
+      return comp_arcs_sum <= m.r_matrix[j,t]
+    return m.x[t, p, m.num_nodes+1, j] == 0
+   
+def generate_constraint_leave_original_depot_once(m):
+    T = pe.value(m.T)
+    P = pe.value(m.P)
+    m.del_component('constraint_leave_original_depot_once')
+    m.del_component('constraint_leave_original_depot_once_index')
+    m.add_component('constraint_leave_original_depot_once', pe.Constraint(range(T), range(P), range(m.num_nodes + 2), rule = no_leave_final_depot_rule))
     return m
 
 
