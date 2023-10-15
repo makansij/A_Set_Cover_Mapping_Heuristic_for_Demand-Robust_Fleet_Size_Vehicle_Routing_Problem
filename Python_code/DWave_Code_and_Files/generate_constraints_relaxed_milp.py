@@ -20,6 +20,7 @@ def generate_constraints(model):
     model = generate_constraint_no_self_loop(model)
     model = generate_constraint_subtour_elim(model)
     model = generate_constraint_no_leave_final_depot_rule(model)
+    model = generate_constraint_leave_original_depot_once(model)
     model = generate_constraint_no_enter_original_depot_rule(model)
     return model
    
@@ -218,26 +219,22 @@ def generate_constraint_consistent(m):
     m.add_component('constraint_consistent', pe.Constraint(range(T), range(P), range(m.num_nodes + 2), range(m.num_nodes + 2), rule = constraint_consistent_rule))
     return m
 
-def leave_original_depot_once_rule(m, t, p, j):
-    if j==0:
-      return pe.Constraint.Skip
-    else:
-      sum_list=[]
-      # do not check i == N (final depot) because m.x[t, p, N, j]==0 because nothing leaves final depot.
-      for i in range(m.num_nodes + 1):
-        if i==j:
-          continue
-        sum_list.append(m.x[t, p, i, j])
-      comp_arcs_sum = pe.quicksum(sum_list)
-      return comp_arcs_sum <= m.r_matrix[j,t]
-    return m.x[t, p, m.num_nodes+1, j] == 0
+def leave_original_depot_once_rule(m, t, p):
+    sum_list = []
+    # do not check j == 0 (final depot) because m.x[t, p, 0, 0]==0 because we already prevent self-loops in the constraint no_self_loops
+    for j in range(1, m.num_nodes + 2):
+      if j == 0:
+        continue
+      sum_list.append(m.x[t, p, 0, j])
+    leave_original_depot_sum = pe.quicksum(sum_list)
+    return leave_original_depot_sum <= 1
    
 def generate_constraint_leave_original_depot_once(m):
     T = pe.value(m.T)
     P = pe.value(m.P)
     m.del_component('constraint_leave_original_depot_once')
     m.del_component('constraint_leave_original_depot_once_index')
-    m.add_component('constraint_leave_original_depot_once', pe.Constraint(range(T), range(P), range(m.num_nodes + 2), rule = no_leave_final_depot_rule))
+    m.add_component('constraint_leave_original_depot_once', pe.Constraint(range(T), range(P), rule = leave_original_depot_once_rule))
     return m
 
 
