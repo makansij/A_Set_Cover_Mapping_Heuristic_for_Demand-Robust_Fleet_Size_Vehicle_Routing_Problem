@@ -8,40 +8,6 @@ import itertools
 import pandas as pd
 import functools
 
-#def setup_model_nominal():
-#  # transorm the graph
-#  # graph = transform_graph(graph)
-#  # num_nodes = len(graph.nodes)
-#  # num_edges = len(graph.edges)
-#
-#  m = pe.ConcreteModel()
-#  #m.graph = graph
-#  #m.num_nodes = num_nodes
-#  #m.num_edges = num_edges
-#
-#  m.del_component('P')
-#  m.add_component('P', pe.Param(mutable=True, within=pe.Reals, initialize=3))
-#  P = pe.value(m.P)
-#
-#  m.del_component('T')
-#  m.add_component('T', pe.Param(mutable=True, within=pe.Reals, initialize=3))
-#  T = pe.value(m.T)
-#
-#  def r_matrix_init(m, i, t):
-#    r_matrix = np.array([[1,1,1]]) # hard-coded for now for one vertex
-#    # r_matrix = np.repmat([[1,1,1]],num_nodes,axis=0) # hard-coded for now for one vertex
-#    return r_matrix[i, t]
-#
-#  m.del_component('r_matrix')
-#  m.add_component('r_matrix', pe.Param(range(num_nodes), range(T), mutable=True, initialize=r_matrix_init)) 
-#
-#  def d_matrix_init(m, i, j):
-#    d_matrix = np.array([[1,1,1], [1,1,1], [1,1,1]]) # hard-coded for now for one vertex
-#    return d_matrix[i, j]
-#
-#  m.del_component('d_matrix')
-#  m.add_component('d_matrix', pe.Param(range(num_nodes), range(num_nodes), mutable=True, initialize=d_matrix_init))
-
 def get_time_table_from_model(model):
     r_matrix = extract_values_into_matrix(model.r_matrix, model.num_nodes, model.num_types)
     m,n = np.shape(r_matrix)
@@ -51,12 +17,22 @@ def get_time_table_from_model(model):
              's_i': [0.0]+[elm.value for elm in list(model.s_matrix.values())]})
     return time_table
 
+def get_time_table_from_model_scenario_1():
+    time_table = pd.DataFrame({'e_i': [0, 0, 1, 4.5, 3.5, 0.0],
+             'l_i': [np.inf, 0.5, 1.5, 5, 4, np.inf],
+             'type': [[1,1], [1,1], [0,1], [1,0], [1,0], [1,1]],
+             's_i': [0, 1,1,1,1, 0]})
+
+    distance_matrix = np.array([[0,0,1,0,2,0], [1,1,0,1,2,1], [2,2,1,2,1,2], [1,1,2,1,1,1], [1,1,2,1,1,1], [0,0,1,0,2,0]]) 
+    return time_table, distance_matrix
+
 def get_time_table_from_model_scenario_2():
-    time_table = pd.DataFrame({'e_i': [0.0, 0.0, 1.0, 1.0, 2.0, 3.5],
-             'l_i': [np.inf]+[0.5, 1.5, 1.5, 2.5, 4.0],
-             'type': [[1.0, 1.0],[1.0, 0.0],[0.0, 1.0],[0.0, 1.0],[0.0, 1.0],[1.0, 0.0]],
-             's_i': [0.0, 1.0, 1.0, 1.0, 1.0, 1.0]})
-    return time_table
+    time_table = pd.DataFrame({'e_i': [0.0, 0.0, 1.0, 1.0, 2.0, 3.5, np.inf],
+             'l_i': [np.inf, 0.5, 1.5, 1.5, 2.5, 4.0, np.inf],
+             'type': [[1.0, 1.0],[1.0, 0.0],[0.0, 1.0],[0.0, 1.0],[0.0, 1.0],[1.0, 0.0], [1.0, 1.0]],
+             's_i': [0.0, 1.0, 1.0, 1.0, 1.0, 1.0, 0.0]})
+    distance_matrix = np.array([[0,0,0,1,1,2,0], [1,1,1,0,0,2,1], [1,1,1,0,0,2,1], [2,2,2,1,1,1,2], [2,2,2,1,1,1,2], [1,1,1,2,2,1,1], [0,0,0,1,1,2,0]]) 
+    return time_table, distance_matrix
 
 
 def powerset(iterable):
@@ -427,6 +403,120 @@ def setup_model_weighted_set_cover(first_stage, second_stage, model, k):
     return m
 
   m = generate_objective(m)
-
   return m  
+
+
+def setup_model_milp_DRFSMARPTWCC():
+  # transorm the graph
+  m = pe.ConcreteModel()
+  m.num_nodes = 4
+  m.num_types = 2
+  m.num_scenarios = 2
+  m.M = 1000
+
+  time_table_1, distance_matrix_1 = get_time_table_from_model_scenario_1()
+  time_table_2, distance_matrix_2 = get_time_table_from_model_scenario_2()
+  m.scenarios = {}
+  m.scenarios[1]['time_table'] = time_table_1
+  m.scenarios[1]['distance_matrix'] = distance_matrix_1
+
+  m.scenarios[2]['time_table'] = time_table_2
+  m.scenarios[2]['distance_matrix'] = distance_matrix_2
+
+
+  m.del_component('P')
+  m.del_component('P_index')
+  m.add_component('P', pe.Param(mutable=True, within=pe.Reals, initialize=3))
+  P = pe.value(m.P)
+
+  m.del_component('T_index')
+  m.add_component('T', pe.Param(mutable=True, within=pe.Reals, initialize=m.num_types))
+  T = pe.value(m.T)
+
+  def r_matrix_init(m, i, t):
+    # compatibility matrix
+    r_matrix = np.array([[1,1], [1,1], [0,1], [1,0], [1,0], [1,1]]) # hard-coded for now for one vertex
+    return r_matrix[i, t]
+
+  m.del_component('r_matrix')
+  m.del_component('r_matrix_index')
+  m.add_component('r_matrix', pe.Param(range(m.num_scenarios), range(m.num_nodes + 2), range(m.num_types), mutable=True, initialize=r_matrix_init))
+
+  def a_matrix_init(m, j):
+    # start of time window
+    a_matrix = np.array([[0, 0, 1, 4.5, 3.5, 0.0]]) # hard-coded for now for one vertex
+    return a_matrix[0, j]
+
+  m.del_component('a_matrix')
+  m.del_component('a_matrix_index')
+  m.add_component('a_matrix', pe.Param(range(m.num_nodes + 2), mutable=True, initialize=a_matrix_init))
+
+  def b_matrix_init(m, j):
+    # end of time window
+    b_matrix = np.array([[np.inf, 0.5, 1.5, 5, 4, np.inf]]) # hard-coded for now for one vertex
+    return b_matrix[0, j]
+
+  m.del_component('b_matrix')
+  m.del_component('b_matrix_index')
+  m.add_component('b_matrix', pe.Param(range(m.num_nodes + 2), mutable=True, initialize=b_matrix_init))
+
+  def d_matrix_init(m, i, j): 
+    # travel times in transformed graph
+    d_matrix = np.array([[1,0,1,2], [2,1,2,1], [1,2,1,1], [1,2,1,1]]) # hard-coded for now
+    return d_matrix[i, j]
+
+  m.del_component('d_matrix')
+  m.del_component('d_matrix_index')
+  m.add_component('d_matrix', pe.Param(range(m.num_nodes), range(m.num_nodes), mutable=True, initialize=d_matrix_init))
+
+  def distance_matrix_init(m, i, j): 
+    # travel times in transformed graph, plus depot and final depot
+    distance_matrix = np.array([[0,0,1,0,3], [1,1,0,1,2], [3,2,1,2,1], [1,1,2,1,1], [1,1,2,1,1]]) # hard-coded for now
+    return distance_matrix[i, j]
+
+  m.del_component('distance_matrix')
+  m.del_component('distance_matrix_index')
+  m.add_component('distance_matrix', pe.Param(range(m.num_nodes + 1), range(m.num_nodes + 1), mutable=True, initialize=distance_matrix_init))
+
+  m.S = list(powerset(list(range(1, m.num_nodes+1))))
+
+  def s_matrix_init(m, i):
+    # service times
+    s_matrix = np.array([[0, 1,1,1,1, 0]]) # hard-coded for now for one vertex
+    return s_matrix[0, i]
+
+  m.del_component('s_matrix')
+  m.del_component('s_matrix_index')
+  m.add_component('s_matrix', pe.Param(range(m.num_nodes + 2), mutable=True, initialize=s_matrix_init))
+
+  def c_matrix_init(m, t):
+    # costs
+    c_matrix = np.array([[1,1]]) # hard-coded for now for 2 types
+    return c_matrix[0, t]
+
+  m.del_component('c_matrix')
+  m.del_component('c_matrix_index')
+  m.add_component('c_matrix', pe.Param(range(m.num_types), mutable=True, initialize=c_matrix_init))
+
+  # add variables x and t
+  def x_init(m, t, p, i, j):
+    x = np.zeros((m.T.value, m.P.value, (m.num_nodes+2), (m.num_nodes+2)))
+    return x[t, p, i, j]
+
+  m.del_component('x')
+  m.del_component('x_index')
+  # add an index for the depot
+  m.add_component('x', pe.Var(range(m.T.value), range(m.P.value), range(m.num_nodes + 2), range(m.num_nodes + 2),  initialize=x_init, within=pe.Binary))
+
+  def t_init(m, t, p, i):
+      t_arr = np.zeros((m.T.value, m.P.value, m.num_nodes + 2))
+      return t_arr[t, p, i]
+
+  m.del_component('t')
+  m.del_component('t_index')
+  # add an index for the depot
+  m.add_component('t', pe.Var(range(m.T.value), range(m.P.value), range(m.num_nodes + 2), initialize=t_init, within=pe.NonNegativeReals))
+
+  return m
+
 
