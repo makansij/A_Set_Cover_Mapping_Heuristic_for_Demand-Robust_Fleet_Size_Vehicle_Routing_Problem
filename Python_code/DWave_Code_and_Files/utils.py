@@ -88,31 +88,31 @@ def setup_model_nominal():
 
   def r_matrix_init(m, i, t):
     # compatibility matrix
-    r_matrix = np.array([[1,1], [0,1], [1,0], [1,0]]) # hard-coded for now for one vertex
+    r_matrix = np.array([[1,1], [1,1], [0,1], [1,0], [1,0], [1,1]]) # hard-coded for now for one vertex
     # r_matrix = np.repmat([[1,1,1]],m.num_nodes,axis=0) # hard-coded for now for one vertex
     return r_matrix[i, t]
 
   m.del_component('r_matrix')
   m.del_component('r_matrix_index')
-  m.add_component('r_matrix', pe.Param(range(m.num_nodes), range(m.num_types), mutable=True, initialize=r_matrix_init))
+  m.add_component('r_matrix', pe.Param(range(m.num_nodes+2), range(m.num_types), mutable=True, initialize=r_matrix_init))
 
   def a_matrix_init(m, j):
     # start of time window
-    a_matrix = np.array([[0, 1, 4.5, 3.5]]) # hard-coded for now for one vertex
+    a_matrix = np.array([[0, 0, 1, 4.5, 3.5, 0.0]]) # hard-coded for now for one vertex
     return a_matrix[0, j]
 
   m.del_component('a_matrix')
   m.del_component('a_matrix_index')
-  m.add_component('a_matrix', pe.Param(range(m.num_nodes), mutable=True, initialize=a_matrix_init))
+  m.add_component('a_matrix', pe.Param(range(m.num_nodes + 2), mutable=True, initialize=a_matrix_init))
 
   def b_matrix_init(m, j):
     # end of time window
-    b_matrix = np.array([[0.5, 1.5, 5, 4]]) # hard-coded for now for one vertex
+    b_matrix = np.array([[np.inf, 0.5, 1.5, 5, 4, np.inf]]) # hard-coded for now for one vertex
     return b_matrix[0, j]
 
   m.del_component('b_matrix')
   m.del_component('b_matrix_index')
-  m.add_component('b_matrix', pe.Param(range(m.num_nodes), mutable=True, initialize=b_matrix_init))
+  m.add_component('b_matrix', pe.Param(range(m.num_nodes + 2), mutable=True, initialize=b_matrix_init))
 
   def d_matrix_init(m, i, j): 
     # travel times in transformed graph
@@ -136,12 +136,12 @@ def setup_model_nominal():
 
   def s_matrix_init(m, i):
     # service times
-    s_matrix = np.array([[1,1,1,1]]) # hard-coded for now for one vertex
+    s_matrix = np.array([[0, 1,1,1,1, 0]]) # hard-coded for now for one vertex
     return s_matrix[0, i]
 
   m.del_component('s_matrix')
   m.del_component('s_matrix_index')
-  m.add_component('s_matrix', pe.Param(range(m.num_nodes), mutable=True, initialize=s_matrix_init))
+  m.add_component('s_matrix', pe.Param(range(m.num_nodes + 2), mutable=True, initialize=s_matrix_init))
 
   def c_matrix_init(m, t):
     # costs
@@ -163,13 +163,13 @@ def setup_model_nominal():
   m.add_component('x', pe.Var(range(m.T.value), range(m.P.value), range(m.num_nodes + 2), range(m.num_nodes + 2),  initialize=x_init, within=pe.Binary))
 
   def t_init(m, t, p, i):
-      t_arr = np.zeros((m.T.value, m.P.value, m.num_nodes))
+      t_arr = np.zeros((m.T.value, m.P.value, m.num_nodes + 2))
       return t_arr[t, p, i]
 
   m.del_component('t')
   m.del_component('t_index')
   # add an index for the depot
-  m.add_component('t', pe.Var(range(m.T.value), range(m.P.value), range(m.num_nodes), initialize=t_init, within=pe.NonNegativeReals))
+  m.add_component('t', pe.Var(range(m.T.value), range(m.P.value), range(m.num_nodes + 2), initialize=t_init, within=pe.NonNegativeReals))
 
   return m
 

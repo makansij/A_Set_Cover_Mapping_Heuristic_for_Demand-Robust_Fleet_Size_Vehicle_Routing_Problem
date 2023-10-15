@@ -68,9 +68,10 @@ def compatibility_rule(m, t, p, j):
       return pe.Constraint.Skip
     else:
       sum_list=[]
-      for i in range(m.num_nodes):
+      # do not check i == N (final depot) because m.x[t, p, N, j]==0 because nothing leaves final depot.
+      for i in range(m.num_nodes + 1):
         if i==j:
-          return pe.Constraint.Skip
+          continue
         sum_list.append(m.x[t, p, i, j])
       comp_arcs_sum = pe.quicksum(sum_list)
       return comp_arcs_sum <= m.r_matrix[j,t]
@@ -80,29 +81,35 @@ def generate_constraint_compatibility(m):
     P = pe.value(m.P)
     m.del_component('compatibility')
     m.del_component('compatibility_index')
-    m.add_component('compatibility', pe.Constraint(range(T), range(P), range(m.num_nodes), rule = compatibility_rule))
+    m.add_component('compatibility', pe.Constraint(range(T), range(P), range(1, m.num_nodes + 1 ), rule = compatibility_rule))
     return m
 
 def time_window_a_rule(m, t, p, j):
-    return m.t[t, p, j] >= m.a_matrix[j]
+    if j == 0 or j==m.num_nodes+1:
+      return pe.Constraint.Skip
+    else:
+      return m.t[t, p, j] >= m.a_matrix[j]
    
 def generate_constraint_time_window_a(m):
     T = pe.value(m.T)
     P = pe.value(m.P)
     m.del_component('constraint_time_window_a')
     m.del_component('constraint_time_window_a_index')
-    m.add_component('constraint_time_window_a', pe.Constraint(range(T), range(P), range(m.num_nodes), rule = time_window_a_rule))
+    m.add_component('constraint_time_window_a', pe.Constraint(range(T), range(P), range(m.num_nodes + 2), rule = time_window_a_rule))
     return m
 
 def time_window_b_rule(m, t, p, j):
-    return m.t[t, p, j] <= m.b_matrix[j]
+    if j == 0 or j==m.num_nodes+1:
+      return pe.Constraint.Skip
+    else:
+      return m.t[t, p, j] <= m.b_matrix[j]
    
 def generate_constraint_time_window_b(m):
     T = pe.value(m.T)
     P = pe.value(m.P)
     m.del_component('constraint_time_window_b')
     m.del_component('constraint_time_window_b_index')
-    m.add_component('constraint_time_window_b', pe.Constraint(range(T), range(P), range(m.num_nodes), rule = time_window_b_rule))
+    m.add_component('constraint_time_window_b', pe.Constraint(range(T), range(P), range(m.num_nodes + 2), rule = time_window_b_rule))
     return m
 
 def flow_rule(m, t, p, j):
@@ -140,7 +147,7 @@ def generate_constraint_no_self_loop(m):
     P = pe.value(m.P)
     m.del_component('constraint_no_self_loop')
     m.del_component('constraint_no_self_loop_index')
-    m.add_component('constraint_no_self_loop', pe.Constraint(range(T), range(P), range(m.num_nodes), rule = no_self_loop_rule))
+    m.add_component('constraint_no_self_loop', pe.Constraint(range(T), range(P), range(m.num_nodes + 2), rule = no_self_loop_rule))
     return m
 
 def subtour_elim_rule(m, t, p, s):
@@ -198,15 +205,14 @@ def constraint_consistent_rule(m, t, p, i, j):
       return pe.Constraint.Skip
 
     if j == m.num_nodes+1:
-       to_ix = 0
+      to_ix = 0
     else:
-       to_ix = j
-
-    if i==0:
-       service_time = 0  
-    else:
-       service_time = m.s[i] 
-    return m.t[t,p,i] + service_time + m.distance_matrix[i, to_ix] <= m.t[t,p,j] + m.M*(1 - m.x[t,p,i,j])
+      to_ix = j
+    #if i==0:
+    #   service_time = 0  
+    #else:
+    #   service_time = m.s_matrix[i] 
+    return m.t[t,p,i] + m.s_matrix[i] + m.distance_matrix[i, to_ix] <= m.t[t,p,j] + m.M*(1 - m.x[t,p,i,j])
    
 def generate_constraint_consistent(m):
     T = pe.value(m.T)
