@@ -258,7 +258,7 @@ def setup_model_demand_robust_weighted_set_cover():
   A_2 = [5]
   A_3 = [4]
   A = [[1,2,3], [5], [4]]
-  m.A=A
+  m.A = A
   max_num_elements = max([len(A_set) for A_set in A])
   
   m.del_component('z')
@@ -306,7 +306,6 @@ def setup_model_demand_robust_weighted_set_cover_2_2(S_sets, universe, time_tabl
   m.del_component('S_index')
   m.add_component('S', pe.Param(range(m.num_sets), mutable=True, initialize=S_init))
 
-  
   m.del_component('U')
   m.del_component('U_index')
   m.U = pe.Set(initialize=universe)
@@ -347,14 +346,14 @@ def setup_model_demand_robust_weighted_set_cover_2_2(S_sets, universe, time_tabl
 
 
 def setup_model_weighted_set_cover(first_stage, second_stage, model, k):
-  import pdb
-  pdb.set_trace()
   m = pe.ConcreteModel()
-  S_sets=[atuple[1] for atuple in second_stage]
+  S_sets = [atuple[1] for atuple in second_stage]
+  first_stage_sets = [atuple[1] for atuple in first_stage]
 
   A_set = set(model.A[k])
   second_stage_elements_set = set(functools.reduce(lambda x,y: x+y, S_sets))
-  universe = list(second_stage_elements_set.difference(A_set))
+  first_stage_elements_set = set(functools.reduce(lambda x,y: x+y, first_stage_sets))
+  universe = list(A_set.difference(first_stage_elements_set))
 
   S_set_indices=[atuple[0] for atuple in second_stage]
   m.num_sets = len(S_sets)
