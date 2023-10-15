@@ -75,6 +75,7 @@ def setup_model_nominal():
   m.num_nodes = 4
   m.num_types = 2
   #m.num_edges = num_edges
+  m.M = 1000
 
   m.del_component('P')
   m.del_component('P_index')

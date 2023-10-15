@@ -14,7 +14,7 @@ def generate_constraints(model):
     model = generate_constraint_cover_req_arcs(model)
     model = generate_constraint_compatibility(model)
     model = generate_constraint_flow(model)
-    #model = generate_constraint_consistent(m)
+    model = generate_constraint_consistent(model)
     model = generate_constraint_time_window_a(model)
     model = generate_constraint_time_window_b(model)
     model = generate_constraint_no_self_loop(model)
@@ -187,6 +187,33 @@ def generate_constraint_no_leave_final_depot_rule(m):
     m.del_component('constraint_no_leave_final_depot')
     m.del_component('constraint_no_leave_final_depot_index')
     m.add_component('constraint_no_leave_final_depot', pe.Constraint(range(T), range(P), range(m.num_nodes + 2), rule = no_leave_final_depot_rule))
+    return m
+
+def constraint_consistent_rule(m, t, p, i, j):
+    if i == j:
+      return pe.Constraint.Skip
+    if i == m.num_nodes+1:
+      return pe.Constraint.Skip
+    if j == 0:
+      return pe.Constraint.Skip
+
+    if j == m.num_nodes+1:
+       to_ix = 0
+    else:
+       to_ix = j
+
+    if i==0:
+       service_time = 0  
+    else:
+       service_time = m.s[i] 
+    return m.t[t,p,i] + service_time + m.distance_matrix[i, to_ix] <= m.t[t,p,j] + m.M*(1 - m.x[t,p,i,j])
+   
+def generate_constraint_consistent(m):
+    T = pe.value(m.T)
+    P = pe.value(m.P)
+    m.del_component('constraint_consistent')
+    m.del_component('constraint_consistent_index')
+    m.add_component('constraint_consistent', pe.Constraint(range(T), range(P), range(m.num_nodes + 2), range(m.num_nodes + 2), rule = constraint_consistent_rule))
     return m
 
 
