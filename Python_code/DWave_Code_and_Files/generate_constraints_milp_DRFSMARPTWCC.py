@@ -16,7 +16,7 @@ def generate_constraints(model):
     model = generate_constraint_compatibility(model)
     model = generate_constraint_flow(model)
     model = generate_constraint_consistent(model)
-    #model = generate_constraint_time_window_a(model)
+    model = generate_constraint_time_window_a(model)
     #model = generate_constraint_time_window_b(model)
     #model = generate_constraint_no_self_loop(model)
     #model = generate_constraint_subtour_elim(model)
@@ -75,17 +75,21 @@ def generate_constraint_compatibility(m):
 def time_window_a_rule(m, s, k, t, p, i, j):
     time_table_k = m.scenarios[k]['time_table']
     num_nodes = len(time_table_k) - 2
-    if j == 0 or j>=num_nodes + 1:
+    if j == 0 or j >= num_nodes + 2:
       return pe.Constraint.Skip
     else:
-      return m.t[s,k,t, p, j] >= time_table_k.loc[j].e_i
+      if time_table_k.loc[j].e_i==np.inf:
+        e_i = 10000
+      else:
+        e_i = time_table_k.loc[j].e_i
+      return m.t[s, k, t, p, j] >= e_i
    
 def generate_constraint_time_window_a(m):
     T = pe.value(m.T)
     P = pe.value(m.P)
     m.del_component('constraint_time_window_a')
     m.del_component('constraint_time_window_a_index')
-    m.add_component('constraint_time_window_a', pe.Constraint(range(T), range(P), range(m.max_num_entries), rule = time_window_a_rule))
+    m.add_component('constraint_time_window_a', pe.Constraint(range(m.num_stages), range(m.num_scenarios), range(T), range(P), range(m.max_num_entries), range(m.max_num_entries), rule = time_window_a_rule))
     return m
 
 def time_window_b_rule(m, t, p, j):

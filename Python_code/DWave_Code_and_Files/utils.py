@@ -19,7 +19,7 @@ def get_time_table_from_model(model):
 
 def get_time_table_from_model_scenario_0():
     time_table = pd.DataFrame({'e_i': [0, 0, 1, 4.5, 3.5, 0.0],
-             'l_i': [np.inf, 0.5, 1.5, 5, 4, np.inf],
+             'l_i': [10000, 0.5, 1.5, 5, 4, np.inf],
              'type': [[1,1], [1,1], [0,1], [1,0], [1,0], [1,1]],
              's_i': [0, 1, 1, 1, 1, 0]})
 
