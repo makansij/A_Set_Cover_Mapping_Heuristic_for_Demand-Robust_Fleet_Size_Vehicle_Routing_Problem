@@ -424,7 +424,7 @@ def setup_model_milp_DRFSMARPTWCC():
   m.scenarios[0]['time_table'] = time_table_0
   m.scenarios[0]['distance_matrix'] = distance_matrix_0
 
-  m.max_num_nodes = max([len(m.scenarios[k]['time_table']) for k in range(m.num_scenarios)])
+  m.max_num_entries = max([len(m.scenarios[k]['time_table']) for k in range(m.num_scenarios)])
 
   m.del_component('P')
   m.del_component('P_index')
@@ -446,26 +446,30 @@ def setup_model_milp_DRFSMARPTWCC():
 
   m.del_component('r_matrix')
   m.del_component('r_matrix_index')
-  m.add_component('r_matrix', pe.Param(range(m.num_scenarios), range(m.max_num_nodes), range(m.num_types), mutable=True, initialize = r_matrix_init))
+  m.add_component('r_matrix', pe.Param(range(m.num_scenarios), range(m.max_num_entries), range(m.num_types), mutable=True, initialize = r_matrix_init))
 
 
   # add variables x and t
   def x_init(m, s, k, t, p, i, j):
-    x = np.zeros((m.num_stages, m.num_scenarios, m.T.value, m.P.value, (m.max_num_nodes), (m.max_num_nodes)))
+    x = np.zeros((m.num_stages, m.num_scenarios, m.T.value, m.P.value, (m.max_num_entries), (m.max_num_entries)))
     return x[s, k, t, p, i, j]
 
   m.del_component('x')
   m.del_component('x_index')
-  m.add_component('x', pe.Var(range(m.num_stages), range(m.num_scenarios),  range(m.T.value), range(m.P.value), range(m.max_num_nodes), range(m.max_num_nodes),  initialize=x_init, within=pe.Binary))
+  m.add_component('x', pe.Var(range(m.num_stages), range(m.num_scenarios),  range(m.T.value), range(m.P.value), range(m.max_num_entries), range(m.max_num_entries),  initialize=x_init, within=pe.Binary))
 
   def t_init(m, t, p, i):
-      t_arr = np.zeros((m.T.value, m.P.value, m.max_num_nodes))
+      t_arr = np.zeros((m.T.value, m.P.value, m.max_num_entries))
       return t_arr[t, p, i]
 
   m.del_component('t')
   m.del_component('t_index')
   # add an index for the depot
-  m.add_component('t', pe.Var(range(m.T.value), range(m.P.value), range(m.max_num_nodes), initialize=t_init, within=pe.NonNegativeReals))
+  m.add_component('t', pe.Var(range(m.T.value), range(m.P.value), range(m.max_num_entries), initialize=t_init, within=pe.NonNegativeReals))
+
+  m.del_component('z')
+  m.del_component('z_index')
+  m.add_component('z', pe.Var(initialize=2.0, within=pe.Reals))
 
   return m
 

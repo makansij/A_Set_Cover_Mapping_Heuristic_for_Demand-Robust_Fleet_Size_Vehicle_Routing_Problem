@@ -13,8 +13,8 @@ from itertools import chain, combinations
 def generate_constraints(model):
     model = generate_constraint_cover_req_arcs(model)
     model = generate_constraint_compatibility(model)
-    #model = generate_constraint_flow(model)
-    #model = generate_constraint_consistent(model)
+    model = generate_constraint_flow(model)
+    model = generate_constraint_consistent(model)
     #model = generate_constraint_time_window_a(model)
     #model = generate_constraint_time_window_b(model)
     #model = generate_constraint_no_self_loop(model)
@@ -24,25 +24,27 @@ def generate_constraints(model):
     #model = generate_constraint_no_enter_original_depot_rule(model)
     return model
    
-def cover_req_arcs_rule(m, s, k, p, j):
+def cover_req_arcs_rule(m, k, j):
     time_table_k = m.scenarios[k]['time_table']
-    if j in [0, m.num_nodes + 1]:
+    num_nodes = len(time_table_k) - 2
+    if any([j in [0, num_nodes + 1], j >= num_nodes + 1]):
       return pe.Constraint.Skip
     else:
-      sum_list=[]
+      sum_list = []
       T = pe.value(m.T)
       P = pe.value(m.P)
       for t in range(T):
         for p in range(P):
-          for i in range(m.num_nodes+2):
-            sum_list.append(m.x[t, p, i, j])
+          # do not include i=N in the summation
+          for i in range(num_nodes + 1):
+            sum_list.extend([m.x[0, k, t, p, i, j], m.x[1, k, t, p, i, j]])
       req_arcs_sum = pe.quicksum(sum_list)
-      return req_arcs_sum == 1
+      return req_arcs_sum >= 1
    
 def generate_constraint_cover_req_arcs(m):
     m.del_component('constraint_cover_req_arcs')
     m.del_component('constraint_cover_req_arcs_index')
-    m.add_component('constraint_cover_req_arcs', pe.Constraint(range(m.num_nodes+2), rule = cover_req_arcs_rule))
+    m.add_component('constraint_cover_req_arcs', pe.Constraint(range(m.num_scenarios), range(m.max_num_entries), rule = cover_req_arcs_rule))
     return m
 
 def compatibility_rule(m, s, k, t, p, j):
@@ -66,7 +68,7 @@ def generate_constraint_compatibility(m):
     P = pe.value(m.P)
     m.del_component('compatibility')
     m.del_component('compatibility_index')
-    m.add_component('compatibility', pe.Constraint(range(m.num_stages), range(m.num_scenarios), range(T), range(P), range(1, m.max_num_nodes-1), rule = compatibility_rule))
+    m.add_component('compatibility', pe.Constraint(range(m.num_stages), range(m.num_scenarios), range(T), range(P), range(1, m.max_num_entries-1), rule = compatibility_rule))
     return m
 
 def time_window_a_rule(m, t, p, j):
@@ -97,22 +99,22 @@ def generate_constraint_time_window_b(m):
     m.add_component('constraint_time_window_b', pe.Constraint(range(T), range(P), range(m.num_nodes + 2), rule = time_window_b_rule))
     return m
 
-def flow_rule(m, t, p, j):
-    if j==0:
+def flow_rule(m, s, k, t, p, j):
+    time_table_k = m.scenarios[k]['time_table']
+    num_nodes = len(time_table_k) - 2
+    if any([j in [0, num_nodes + 1], j >= num_nodes + 1]):
       return pe.Constraint.Skip
-    if j==m.num_nodes+1:
-      return pe.Constraint.Skip
-    LHS_sum_list=[]
-    for i in range(0, m.num_nodes + 1):
+    LHS_sum_list = []
+    for i in range(0, num_nodes + 1):
       if i==j:
         continue
-      LHS_sum_list.append(m.x[t, p, i, j])
+      LHS_sum_list.append(m.x[s, k, t, p, i, j])
     LHS_sum = pe.quicksum(LHS_sum_list)
-    RHS_sum_list=[]
-    for i in range(1, m.num_nodes + 2):
+    RHS_sum_list = []
+    for i in range(1, num_nodes + 2):
       if i==j:
         continue
-      RHS_sum_list.append(m.x[t, p, j, i])
+      RHS_sum_list.append(m.x[s, k, t, p, j, i])
     RHS_sum = pe.quicksum(RHS_sum_list)
     return LHS_sum == RHS_sum
    
@@ -121,7 +123,8 @@ def generate_constraint_flow(m):
     P = pe.value(m.P)
     m.del_component('constraint_flow')
     m.del_component('constraint_flow_index')
-    m.add_component('constraint_flow', pe.Constraint(range(T), range(P), range(m.num_nodes+2), rule = flow_rule))
+    #  use m.max_num_entries - 1 because we only generate this for customer nodes, even for the scenario with most entries
+    m.add_component('constraint_flow', pe.Constraint(range(m.num_stages), range(m.num_scenarios), range(T), range(P), range(1, m.max_num_entries - 1), rule = flow_rule))
     return m
 
 def no_self_loop_rule(m, t, p, j):
@@ -181,10 +184,12 @@ def generate_constraint_no_leave_final_depot_rule(m):
     m.add_component('constraint_no_leave_final_depot', pe.Constraint(range(T), range(P), range(m.num_nodes + 2), rule = no_leave_final_depot_rule))
     return m
 
-def constraint_consistent_rule(m, t, p, i, j):
+def constraint_consistent_rule(m, s, k, t, p, i, j):
+    time_table_k = m.scenarios[k]['time_table']
+    num_nodes = len(time_table_k) - 2
     if i == j:
       return pe.Constraint.Skip
-    if i == m.num_nodes+1:
+    if i == m.num_nodes + 1:
       return pe.Constraint.Skip
     if j == 0:
       return pe.Constraint.Skip
@@ -200,7 +205,7 @@ def generate_constraint_consistent(m):
     P = pe.value(m.P)
     m.del_component('constraint_consistent')
     m.del_component('constraint_consistent_index')
-    m.add_component('constraint_consistent', pe.Constraint(range(T), range(P), range(m.num_nodes + 2), range(m.num_nodes + 2), rule = constraint_consistent_rule))
+    m.add_component('constraint_consistent', pe.Constraint(range(m.num_stages), range(m.num_scenarios), range(T), range(P), range(1, m.max_num_entries - 1), range(1, m.max_num_entries - 1), rule = flow_rule))
     return m
 
 def leave_original_depot_once_rule(m, s, k, t, p):
