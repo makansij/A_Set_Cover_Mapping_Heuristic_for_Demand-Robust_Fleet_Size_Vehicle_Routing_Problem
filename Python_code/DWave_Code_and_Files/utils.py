@@ -458,14 +458,12 @@ def setup_model_milp_DRFSMARPTWCC():
   m.del_component('x_index')
   m.add_component('x', pe.Var(range(m.num_stages), range(m.num_scenarios),  range(m.T.value), range(m.P.value), range(m.max_num_entries), range(m.max_num_entries),  initialize=x_init, within=pe.Binary))
 
-  def t_init(m, t, p, i):
-      t_arr = np.zeros((m.T.value, m.P.value, m.max_num_entries))
-      return t_arr[t, p, i]
+  def t_init(m, s, k, t, p, i):
+    return 0.0
 
   m.del_component('t')
   m.del_component('t_index')
-  # add an index for the depot
-  m.add_component('t', pe.Var(range(m.T.value), range(m.P.value), range(m.max_num_entries), initialize=t_init, within=pe.NonNegativeReals))
+  m.add_component('t', pe.Var(range(m.num_stages), range(m.num_scenarios),  range(m.T.value), range(m.P.value), range(m.max_num_entries), initialize=t_init, within=pe.Binary))
 
   m.del_component('z')
   m.del_component('z_index')

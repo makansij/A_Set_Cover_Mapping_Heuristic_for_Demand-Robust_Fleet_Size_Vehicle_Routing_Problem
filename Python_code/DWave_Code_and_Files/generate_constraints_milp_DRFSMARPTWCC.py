@@ -186,26 +186,29 @@ def generate_constraint_no_leave_final_depot_rule(m):
 
 def constraint_consistent_rule(m, s, k, t, p, i, j):
     time_table_k = m.scenarios[k]['time_table']
+    distance_matrix_k = m.scenarios[k]['distance_matrix']
     num_nodes = len(time_table_k) - 2
     if i == j:
       return pe.Constraint.Skip
-    if i == m.num_nodes + 1:
+    if i == num_nodes + 1:
       return pe.Constraint.Skip
     if j == 0:
       return pe.Constraint.Skip
 
-    if j == m.num_nodes+1:
+    if j == num_nodes+1:
       to_ix = 0
     else:
       to_ix = j
-    return m.t[t,p,i] + m.s_matrix[i] + m.distance_matrix[i, to_ix] <= m.t[t,p,j] + m.M*(1 - m.x[t,p,i,j])
+    s_i = time_table_k.loc[i].s_i
+    d_ij = distance_matrix_k[i, to_ix]
+    return m.t[s, k, t, p, i] + s_i + d_ij <= m.t[s, k, t, p, j] + m.M*(1 - m.x[s, k, t, p, i, j])
    
 def generate_constraint_consistent(m):
     T = pe.value(m.T)
     P = pe.value(m.P)
     m.del_component('constraint_consistent')
     m.del_component('constraint_consistent_index')
-    m.add_component('constraint_consistent', pe.Constraint(range(m.num_stages), range(m.num_scenarios), range(T), range(P), range(1, m.max_num_entries - 1), range(1, m.max_num_entries - 1), rule = flow_rule))
+    m.add_component('constraint_consistent', pe.Constraint(range(m.num_stages), range(m.num_scenarios), range(T), range(P), range(1, m.max_num_entries - 1), range(1, m.max_num_entries - 1), rule = constraint_consistent_rule))
     return m
 
 def leave_original_depot_once_rule(m, s, k, t, p):
