@@ -11,18 +11,18 @@ import itertools
 from itertools import chain, combinations
 
 def generate_constraints(model):
-    #model = generate_constraint_min_max(model)
+    ##model = generate_constraint_min_max(model)
     model = generate_constraint_cover_req_arcs(model)
     model = generate_constraint_compatibility(model)
     model = generate_constraint_flow(model)
     model = generate_constraint_consistent(model)
     model = generate_constraint_time_window_a(model)
     #model = generate_constraint_time_window_b(model)
-    #model = generate_constraint_no_self_loop(model)
-    #model = generate_constraint_subtour_elim(model)
-    #model = generate_constraint_no_leave_final_depot_rule(model)
+    ##model = generate_constraint_no_self_loop(model)
+    ##model = generate_constraint_subtour_elim(model)
+    ##model = generate_constraint_no_leave_final_depot_rule(model)
     model = generate_constraint_leave_original_depot_once(model)
-    #model = generate_constraint_no_enter_original_depot_rule(model)
+    ##model = generate_constraint_no_enter_original_depot_rule(model)
     return model
    
 def cover_req_arcs_rule(m, k, j):
@@ -72,16 +72,13 @@ def generate_constraint_compatibility(m):
     m.add_component('compatibility', pe.Constraint(range(m.num_stages), range(m.num_scenarios), range(T), range(P), range(1, m.max_num_entries-1), rule = compatibility_rule))
     return m
 
-def time_window_a_rule(m, s, k, t, p, i, j):
+def time_window_a_rule(m, s, k, t, p, j):
     time_table_k = m.scenarios[k]['time_table']
     num_nodes = len(time_table_k) - 2
     if j == 0 or j >= num_nodes + 2:
       return pe.Constraint.Skip
     else:
-      if time_table_k.loc[j].e_i==np.inf:
-        e_i = 10000
-      else:
-        e_i = time_table_k.loc[j].e_i
+      e_i = time_table_k.loc[j].e_i
       return m.t[s, k, t, p, j] >= e_i
    
 def generate_constraint_time_window_a(m):
@@ -89,7 +86,7 @@ def generate_constraint_time_window_a(m):
     P = pe.value(m.P)
     m.del_component('constraint_time_window_a')
     m.del_component('constraint_time_window_a_index')
-    m.add_component('constraint_time_window_a', pe.Constraint(range(m.num_stages), range(m.num_scenarios), range(T), range(P), range(m.max_num_entries), range(m.max_num_entries), rule = time_window_a_rule))
+    m.add_component('constraint_time_window_a', pe.Constraint(range(m.num_stages), range(m.num_scenarios), range(T), range(P), range(m.max_num_entries), rule = time_window_a_rule))
     return m
 
 def time_window_b_rule(m, t, p, j):

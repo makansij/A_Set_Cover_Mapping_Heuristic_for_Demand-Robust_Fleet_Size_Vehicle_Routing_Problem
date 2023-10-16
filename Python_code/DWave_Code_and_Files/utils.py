@@ -19,7 +19,7 @@ def get_time_table_from_model(model):
 
 def get_time_table_from_model_scenario_0():
     time_table = pd.DataFrame({'e_i': [0, 0, 1, 4.5, 3.5, 0.0],
-             'l_i': [10000, 0.5, 1.5, 5, 4, np.inf],
+             'l_i': [np.inf, 0.5, 1.5, 5, 4, np.inf],
              'type': [[1,1], [1,1], [0,1], [1,0], [1,0], [1,1]],
              's_i': [0, 1, 1, 1, 1, 0]})
 
@@ -27,7 +27,7 @@ def get_time_table_from_model_scenario_0():
     return time_table, distance_matrix
 
 def get_time_table_from_model_scenario_1():
-    time_table = pd.DataFrame({'e_i': [0.0, 0.0, 1.0, 1.0, 2.0, 3.5, np.inf],
+    time_table = pd.DataFrame({'e_i': [0.0, 0.0, 1.0, 1.0, 2.0, 3.5, 0.0],
              'l_i': [np.inf, 0.5, 1.5, 1.5, 2.5, 4.0, np.inf],
              'type': [[1.0, 1.0],[1.0, 0.0],[0.0, 1.0],[0.0, 1.0],[0.0, 1.0],[1.0, 0.0], [1.0, 1.0]],
              's_i': [0.0, 1.0, 1.0, 1.0, 1.0, 1.0, 0.0]})
@@ -463,11 +463,11 @@ def setup_model_milp_DRFSMARPTWCC():
 
   m.del_component('t')
   m.del_component('t_index')
-  m.add_component('t', pe.Var(range(m.num_stages), range(m.num_scenarios),  range(m.T.value), range(m.P.value), range(m.max_num_entries), initialize=t_init, within=pe.Binary))
+  m.add_component('t', pe.Var(range(m.num_stages), range(m.num_scenarios),  range(m.T.value), range(m.P.value), range(m.max_num_entries), initialize=t_init, within=pe.NonNegativeReals))
 
   m.del_component('z')
   m.del_component('z_index')
-  m.add_component('z', pe.Var(initialize=2.0, within=pe.Reals))
+  m.add_component('z', pe.Var(initialize=2.0, within=pe.NonNegativeReals))
 
   return m
 
