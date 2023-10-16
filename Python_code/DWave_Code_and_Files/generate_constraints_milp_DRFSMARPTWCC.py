@@ -44,30 +44,31 @@ def generate_constraint_cover_req_arcs(m):
     m.add_component('constraint_cover_req_arcs', pe.Constraint(range(m.num_nodes+2), rule = cover_req_arcs_rule))
     return m
 
-def compatibility_rule(m, k, t, p, j):
-    # first, retrieve the compatibility parameter for scenario k
+def compatibility_rule(m, s, k, t, p, j):
+    # first, retrieve the number of nodes for scenario k
+    time_table_k = m.scenarios[k]['time_table']
     if j == 0:
       return pe.Constraint.Skip
     else:
       sum_list=[]
       # do not check i == N (final depot) because m.x[t, p, N, j]==0 because nothing leaves final depot.
-      for i in range(m.num_nodes + 1):
+      for i in range(len(time_table_k)-1):
         if i==j:
           continue
-        sum_list.append(m.x[k, t, p, i, j])
+        sum_list.append(m.x[s, k, t, p, i, j])
       comp_arcs_sum = pe.quicksum(sum_list)
-      return comp_arcs_sum <= m.r_matrix[k,j,t]
+      return comp_arcs_sum <= m.r_matrix[k, j, t]
 
 def generate_constraint_compatibility(m):
     T = pe.value(m.T)
     P = pe.value(m.P)
     m.del_component('compatibility')
     m.del_component('compatibility_index')
-    m.add_component('compatibility', pe.Constraint(range(m.num_scenarios), range(T), range(P), range(1, m.num_nodes + 1 ), rule = compatibility_rule))
+    m.add_component('compatibility', pe.Constraint(range(m.num_stages), range(m.num_scenarios), range(T), range(P), range(1, m.max_num_nodes-1), rule = compatibility_rule))
     return m
 
 def time_window_a_rule(m, t, p, j):
-    if j == 0 or j==m.num_nodes+1:
+    if j == 0 or j==m.num_nodes + 1:
       return pe.Constraint.Skip
     else:
       return m.t[t, p, j] >= m.a_matrix[j]
