@@ -17,8 +17,8 @@ def generate_constraints(model):
     model = generate_constraint_flow(model)
     model = generate_constraint_consistent(model)
     model = generate_constraint_time_window_a(model)
-    #model = generate_constraint_time_window_b(model)
-    ##model = generate_constraint_no_self_loop(model)
+    model = generate_constraint_time_window_b(model)
+    model = generate_constraint_no_self_loop(model)
     ##model = generate_constraint_subtour_elim(model)
     ##model = generate_constraint_no_leave_final_depot_rule(model)
     model = generate_constraint_leave_original_depot_once(model)
@@ -89,18 +89,21 @@ def generate_constraint_time_window_a(m):
     m.add_component('constraint_time_window_a', pe.Constraint(range(m.num_stages), range(m.num_scenarios), range(T), range(P), range(m.max_num_entries), rule = time_window_a_rule))
     return m
 
-def time_window_b_rule(m, t, p, j):
-    if j == 0 or j==m.num_nodes+1:
+def time_window_b_rule(m, s, k, t, p, j):
+    time_table_k = m.scenarios[k]['time_table']
+    num_nodes = len(time_table_k) - 2
+    if j == 0 or j >= num_nodes + 2:
       return pe.Constraint.Skip
     else:
-      return m.t[t, p, j] <= m.b_matrix[j]
+      l_i = time_table_k.loc[j].l_i
+      return m.t[s, k, t, p, j] <= l_i
    
 def generate_constraint_time_window_b(m):
     T = pe.value(m.T)
     P = pe.value(m.P)
     m.del_component('constraint_time_window_b')
     m.del_component('constraint_time_window_b_index')
-    m.add_component('constraint_time_window_b', pe.Constraint(range(T), range(P), range(m.num_nodes + 2), rule = time_window_b_rule))
+    m.add_component('constraint_time_window_b', pe.Constraint(range(m.num_stages), range(m.num_scenarios), range(T), range(P), range(m.max_num_entries), rule = time_window_b_rule))
     return m
 
 def flow_rule(m, s, k, t, p, j):
@@ -131,15 +134,15 @@ def generate_constraint_flow(m):
     m.add_component('constraint_flow', pe.Constraint(range(m.num_stages), range(m.num_scenarios), range(T), range(P), range(1, m.max_num_entries - 1), rule = flow_rule))
     return m
 
-def no_self_loop_rule(m, t, p, j):
-    return m.x[t, p, j, j] == 0
+def no_self_loop_rule(m, s, k, t, p, j):
+    return m.x[s, k, t, p, j, j] == 0
    
 def generate_constraint_no_self_loop(m):
     T = pe.value(m.T)
     P = pe.value(m.P)
     m.del_component('constraint_no_self_loop')
     m.del_component('constraint_no_self_loop_index')
-    m.add_component('constraint_no_self_loop', pe.Constraint(range(T), range(P), range(m.num_nodes + 2), rule = no_self_loop_rule))
+    m.add_component('constraint_no_self_loop', pe.Constraint(range(m.num_stages), range(m.num_scenarios), range(T), range(P), range(m.max_num_entries), rule = no_self_loop_rule))
     return m
 
 def subtour_elim_rule(m, t, p, s):
