@@ -282,9 +282,9 @@ In the \textit{Demand Robust} version, the decision-maker must make a decision b
 \begin{alignat}{2}
 & \min_{x^{t,p,0}_{i,j,k}, t^{t,p,0}_{i,k}, x^{t,p,1}_{i,j,k}, t^{t,p,1}_{i,k}}   && z   \label{eq:milp_obj_demand_robust}
 \\
-& &  & \text{s.t. } \sum^T_{t=1} c^t \sum^P_{p=1} \sum_{j \in W_k}  (x^{t,p,0}_{0, j, k} + \sigma_k x^{t,p,1}_{0, j, k}) \le z , \,\, \forall k ,  \forall p , \,\,\forall t  \label{eq:cover_req_arcs_demand_robust}
+& &  & \text{s.t. } \sum^T_{t=1} c^t \sum^P_{p=1} \sum_{j \in W_k}  (x^{t,p,0}_{0, j, k} + \sigma_k x^{t,p,1}_{0, j, k}) \le z , \,\, \forall k  \label{eq:min_max_demand_robust}
 \\
-& &  & \sum_t^T \sum_p^P \sum_{i \in \{0, W_k\}, i \neq j} ( x^{t,p,0}_{i,j,k} +  x^{t,p,1}_{i,j,k}) \ge 1, \,\, \forall j \in W_k,  \,\, \forall p , \,\, \forall k , \label{eq:cover_req_arcs_demand_robust}
+& &  & \sum_t^T \sum_p^P \sum_{i \in \{0, W_k\}, i \neq j} ( x^{t,p,0}_{i,j,k} +  x^{t,p,1}_{i,j,k}) \ge 1, \,\, \forall j \in W_k, \,\, \forall k , \label{eq:cover_req_arcs_demand_robust}
 \\
 & &  &   \sum_{j \in \{W_k, N\}} x^{t,p,s}_{0,j,k} \le 1, \,\,  \forall p , \,\, \forall t , \,\,\forall k ,\,\, s \in \{0,1\}  \label{eq:leave_original_depot_once_demand_robust}
 \\

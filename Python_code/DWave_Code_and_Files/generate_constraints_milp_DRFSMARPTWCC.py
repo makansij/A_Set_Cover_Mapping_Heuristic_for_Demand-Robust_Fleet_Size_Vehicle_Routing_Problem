@@ -11,7 +11,7 @@ import itertools
 from itertools import chain, combinations
 
 def generate_constraints(model):
-    #model = generate_constraint_cover_req_arcs(model)
+    model = generate_constraint_cover_req_arcs(model)
     model = generate_constraint_compatibility(model)
     #model = generate_constraint_flow(model)
     #model = generate_constraint_consistent(model)
@@ -24,8 +24,9 @@ def generate_constraints(model):
     #model = generate_constraint_no_enter_original_depot_rule(model)
     return model
    
-def cover_req_arcs_rule(m, j):
-    if j in [0, m.num_nodes+1]:
+def cover_req_arcs_rule(m, s, k, p, j):
+    time_table_k = m.scenarios[k]['time_table']
+    if j in [0, m.num_nodes + 1]:
       return pe.Constraint.Skip
     else:
       sum_list=[]
@@ -48,7 +49,7 @@ def compatibility_rule(m, s, k, t, p, j):
     # first, retrieve the number of nodes for scenario k
     time_table_k = m.scenarios[k]['time_table']
     # no need to check j==N because everthing is compatible with final depot
-    if j == 0 or j==len(time_table_k)-1:
+    if j == 0 or j == len(time_table_k)-1:
       return pe.Constraint.Skip
     else:
       sum_list=[]
