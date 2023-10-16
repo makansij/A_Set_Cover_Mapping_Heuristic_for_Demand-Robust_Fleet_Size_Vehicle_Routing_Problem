@@ -11,6 +11,7 @@ import itertools
 from itertools import chain, combinations
 
 def generate_constraints(model):
+    #model = generate_constraint_min_max(model)
     model = generate_constraint_cover_req_arcs(model)
     model = generate_constraint_compatibility(model)
     model = generate_constraint_flow(model)
@@ -71,18 +72,20 @@ def generate_constraint_compatibility(m):
     m.add_component('compatibility', pe.Constraint(range(m.num_stages), range(m.num_scenarios), range(T), range(P), range(1, m.max_num_entries-1), rule = compatibility_rule))
     return m
 
-def time_window_a_rule(m, t, p, j):
-    if j == 0 or j==m.num_nodes + 1:
+def time_window_a_rule(m, s, k, t, p, i, j):
+    time_table_k = m.scenarios[k]['time_table']
+    num_nodes = len(time_table_k) - 2
+    if j == 0 or j>=num_nodes + 1:
       return pe.Constraint.Skip
     else:
-      return m.t[t, p, j] >= m.a_matrix[j]
+      return m.t[s,k,t, p, j] >= time_table_k.loc[j].e_i
    
 def generate_constraint_time_window_a(m):
     T = pe.value(m.T)
     P = pe.value(m.P)
     m.del_component('constraint_time_window_a')
     m.del_component('constraint_time_window_a_index')
-    m.add_component('constraint_time_window_a', pe.Constraint(range(T), range(P), range(m.num_nodes + 2), rule = time_window_a_rule))
+    m.add_component('constraint_time_window_a', pe.Constraint(range(T), range(P), range(m.max_num_entries), rule = time_window_a_rule))
     return m
 
 def time_window_b_rule(m, t, p, j):
@@ -190,17 +193,11 @@ def constraint_consistent_rule(m, s, k, t, p, i, j):
     num_nodes = len(time_table_k) - 2
     if i == j:
       return pe.Constraint.Skip
-    if i == num_nodes + 1:
-      return pe.Constraint.Skip
-    if j == 0:
+    if i >= num_nodes + 2 or j >= num_nodes + 2:
       return pe.Constraint.Skip
 
-    if j == num_nodes+1:
-      to_ix = 0
-    else:
-      to_ix = j
     s_i = time_table_k.loc[i].s_i
-    d_ij = distance_matrix_k[i, to_ix]
+    d_ij = distance_matrix_k[i, j]
     return m.t[s, k, t, p, i] + s_i + d_ij <= m.t[s, k, t, p, j] + m.M*(1 - m.x[s, k, t, p, i, j])
    
 def generate_constraint_consistent(m):
@@ -208,7 +205,7 @@ def generate_constraint_consistent(m):
     P = pe.value(m.P)
     m.del_component('constraint_consistent')
     m.del_component('constraint_consistent_index')
-    m.add_component('constraint_consistent', pe.Constraint(range(m.num_stages), range(m.num_scenarios), range(T), range(P), range(1, m.max_num_entries - 1), range(1, m.max_num_entries - 1), rule = constraint_consistent_rule))
+    m.add_component('constraint_consistent', pe.Constraint(range(m.num_stages), range(m.num_scenarios), range(T), range(P), range(m.max_num_entries), range(m.max_num_entries), rule = constraint_consistent_rule))
     return m
 
 def leave_original_depot_once_rule(m, s, k, t, p):
