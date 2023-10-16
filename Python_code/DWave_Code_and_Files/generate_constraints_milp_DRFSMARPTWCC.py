@@ -11,17 +11,17 @@ import itertools
 from itertools import chain, combinations
 
 def generate_constraints(model):
-    model = generate_constraint_cover_req_arcs(model)
+    #model = generate_constraint_cover_req_arcs(model)
     model = generate_constraint_compatibility(model)
-    model = generate_constraint_flow(model)
-    model = generate_constraint_consistent(model)
-    model = generate_constraint_time_window_a(model)
-    model = generate_constraint_time_window_b(model)
-    model = generate_constraint_no_self_loop(model)
-    model = generate_constraint_subtour_elim(model)
-    model = generate_constraint_no_leave_final_depot_rule(model)
-    model = generate_constraint_leave_original_depot_once(model)
-    model = generate_constraint_no_enter_original_depot_rule(model)
+    #model = generate_constraint_flow(model)
+    #model = generate_constraint_consistent(model)
+    #model = generate_constraint_time_window_a(model)
+    #model = generate_constraint_time_window_b(model)
+    #model = generate_constraint_no_self_loop(model)
+    #model = generate_constraint_subtour_elim(model)
+    #model = generate_constraint_no_leave_final_depot_rule(model)
+    #model = generate_constraint_leave_original_depot_once(model)
+    #model = generate_constraint_no_enter_original_depot_rule(model)
     return model
    
 def cover_req_arcs_rule(m, j):
@@ -44,28 +44,9 @@ def generate_constraint_cover_req_arcs(m):
     m.add_component('constraint_cover_req_arcs', pe.Constraint(range(m.num_nodes+2), rule = cover_req_arcs_rule))
     return m
 
-def compatibility_rule(m, j, p, t):
-    if j==0:
-      return pe.Constraint.Skip
-    else:
-      sum_list=[]
-      for i in range(m.num_nodes):
-        if i==j:
-          return pe.Constraint.Skip
-        sum_list.append(m.x[t, p, i, j])
-      comp_arcs_sum = pe.quicksum(sum_list)
-      return comp_arcs_sum <= m.r_matrix[j,t]
-   
-def generate_constraint_compatibility(m):
-    T = pe.value(m.T)
-    P = pe.value(m.P)
-    m.del_component('compatibility')
-    m.del_component('compatibility_index')
-    m.add_component('compatibility', pe.Constraint(range(m.num_nodes), range(P), range(T), rule = compatibility_rule))
-    return m
-
-def compatibility_rule(m, t, p, j):
-    if j==0:
+def compatibility_rule(m, k, t, p, j):
+    # first, retrieve the compatibility parameter for scenario k
+    if j == 0:
       return pe.Constraint.Skip
     else:
       sum_list=[]
@@ -73,16 +54,16 @@ def compatibility_rule(m, t, p, j):
       for i in range(m.num_nodes + 1):
         if i==j:
           continue
-        sum_list.append(m.x[t, p, i, j])
+        sum_list.append(m.x[k, t, p, i, j])
       comp_arcs_sum = pe.quicksum(sum_list)
-      return comp_arcs_sum <= m.r_matrix[j,t]
-   
+      return comp_arcs_sum <= m.r_matrix[k,j,t]
+
 def generate_constraint_compatibility(m):
     T = pe.value(m.T)
     P = pe.value(m.P)
     m.del_component('compatibility')
     m.del_component('compatibility_index')
-    m.add_component('compatibility', pe.Constraint(range(T), range(P), range(1, m.num_nodes + 1 ), rule = compatibility_rule))
+    m.add_component('compatibility', pe.Constraint(range(m.num_scenarios), range(T), range(P), range(1, m.num_nodes + 1 ), rule = compatibility_rule))
     return m
 
 def time_window_a_rule(m, t, p, j):
