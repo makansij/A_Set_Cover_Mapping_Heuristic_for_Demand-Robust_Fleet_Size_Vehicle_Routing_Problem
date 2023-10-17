@@ -267,7 +267,7 @@ def robust_rule(m, k):
       for p in range(P):
         # do not include i=N in the summation.  We can include j=0, because it's constrained to be 0 anyway by the "no self loops" constraint.
         for j in range(num_nodes + 1):
-          sum_list.append(m.scenarios[k]['c_0']*(m.x[0, k, t, p, 0, j] + m.scenarios[k]['sigma']*m.x[1, k, t, p, 0, j]))
+          sum_list.append(m.scenarios[k]['c_0']*(m.y[t, p] + m.scenarios[k]['sigma']*m.x[1, k, t, p, 0, j]))
     return pe.quicksum(sum_list) <= m.z
   
 def generate_constraint_robust(m):
