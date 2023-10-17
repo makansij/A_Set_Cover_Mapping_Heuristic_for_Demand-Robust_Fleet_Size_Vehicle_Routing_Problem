@@ -458,7 +458,14 @@ def setup_model_milp_DRFSMARPTWCC():
   m.add_component('r_matrix', pe.Param(range(m.num_scenarios), range(m.max_num_entries), range(m.num_types), mutable=True, initialize = r_matrix_init))
 
 
-  # add variables x and t
+  # add variables x, y, and t
+  def y_init(m, t, p):
+    return 0.0
+
+  m.del_component('y')
+  m.del_component('y_index')
+  m.add_component('y', pe.Var(range(m.T.value), range(m.P.value), initialize=x_init, within=pe.Binary))
+
   def x_init(m, s, k, t, p, i, j):
     x = np.zeros((m.num_stages, m.num_scenarios, m.T.value, m.P.value, (m.max_num_entries), (m.max_num_entries)))
     return x[s, k, t, p, i, j]

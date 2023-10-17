@@ -19,6 +19,7 @@ def generate_constraints(model):
     model = generate_constraint_time_window_a(model)
     model = generate_constraint_time_window_b(model)
     model = generate_constraint_no_self_loop(model)
+    model = generate_constraint_first_stage_purchases(model)
     model = generate_constraint_subtour_elim(model)
     model = generate_constraint_no_leave_final_depot_rule(model)
     model = generate_constraint_leave_original_depot_once(model)
@@ -143,6 +144,17 @@ def generate_constraint_no_self_loop(m):
     m.del_component('constraint_no_self_loop')
     m.del_component('constraint_no_self_loop_index')
     m.add_component('constraint_no_self_loop', pe.Constraint(range(m.num_stages), range(m.num_scenarios), range(T), range(P), range(m.max_num_entries), rule = no_self_loop_rule))
+    return m
+
+def first_stage_purchases_rule(m, k, t, p, j):
+     return m.x[0, k, t, p, 0, j]*(1 - m.y[t,p]) == 0
+   
+def generate_constraint_first_stage_purchases(m):
+    T = pe.value(m.T)
+    P = pe.value(m.P)
+    m.del_component('constraint_first_stage_purchases')
+    m.del_component('constraint_first_stage_purchases_index')
+    m.add_component('constraint_first_stage_purchases', pe.Constraint(range(m.num_scenarios), range(T), range(P), range(m.max_num_entries), rule = first_stage_purchases_rule))
     return m
 
 def subtour_elim_rule(m, s, k, t, p, u):
