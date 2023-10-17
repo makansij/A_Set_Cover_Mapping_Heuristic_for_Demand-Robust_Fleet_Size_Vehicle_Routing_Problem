@@ -13,7 +13,7 @@ import generate_objective_relaxed_milp as gen_obj
 def solve_nominal_milp(model):
     model = gen_constr.generate_constraints(model)
     print('finished generating constraints')
-    model = generate_obj.generate_objective(model)
+    model = gen_obj.generate_objective(model)
     print('finished adding objective')
     solver = pyomo.opt.SolverFactory('glpk')
     results = solver.solve(model)

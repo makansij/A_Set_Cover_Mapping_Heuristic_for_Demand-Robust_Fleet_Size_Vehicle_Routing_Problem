@@ -409,7 +409,7 @@ def setup_model_milp_DRFSMARPTWCC():
   # transorm the graph
   m = pe.ConcreteModel()
   m.num_types = 2
-  m.num_scenarios = 2
+  m.num_scenarios = 1
   m.num_stages = 2
   m.M = 1000
 
