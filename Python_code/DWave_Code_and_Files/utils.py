@@ -421,10 +421,14 @@ def setup_model_milp_DRFSMARPTWCC():
   m.scenarios[1]['time_table'] = time_table_1
   m.scenarios[1]['distance_matrix'] = distance_matrix_1
   m.scenarios[1]['vertex_powerset'] = list(powerset(list(range(1, len(time_table_1) - 1))))
+  m.scenarios[1]['c_0'] = 1.0
+  m.scenarios[1]['sigma'] = 2.0
 
   m.scenarios[0]['time_table'] = time_table_0
   m.scenarios[0]['distance_matrix'] = distance_matrix_0
   m.scenarios[0]['vertex_powerset'] = list(powerset(list(range(1, len(time_table_0) - 1))))
+  m.scenarios[0]['c_0'] = 1.0
+  m.scenarios[0]['sigma'] = 2.0
 
   m.max_num_subsets = max([len(m.scenarios[k]['vertex_powerset']) for k in range(m.num_scenarios)])
   m.max_num_entries = max([len(m.scenarios[k]['time_table']) for k in range(m.num_scenarios)])

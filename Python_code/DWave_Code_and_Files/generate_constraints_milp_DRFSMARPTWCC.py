@@ -11,7 +11,7 @@ import itertools
 from itertools import chain, combinations
 
 def generate_constraints(model):
-    ##model = generate_constraint_min_max(model)
+    model = generate_constraint_robust(model)
     model = generate_constraint_cover_req_arcs(model)
     model = generate_constraint_compatibility(model)
     model = generate_constraint_flow(model)
@@ -22,7 +22,7 @@ def generate_constraints(model):
     model = generate_constraint_subtour_elim(model)
     model = generate_constraint_no_leave_final_depot_rule(model)
     model = generate_constraint_leave_original_depot_once(model)
-    ##model = generate_constraint_no_enter_original_depot_rule(model)
+    model = generate_constraint_no_enter_original_depot_rule(model)
     return model
    
 def cover_req_arcs_rule(m, k, j):
@@ -174,15 +174,20 @@ def generate_constraint_subtour_elim(m):
     m.add_component('constraint_subtour_elim', pe.Constraint(range(m.num_stages),range(m.num_scenarios), range(T), range(P), range(m.max_num_subsets), rule = subtour_elim_rule))
     return m
 
-def no_enter_original_depot_rule(m, t, p, i):
-    return m.x[t, p, i, 0] == 0
+def no_enter_original_depot_rule(m, s, k, t, p, j):
+    time_table_k = m.scenarios[k]['time_table']
+    num_nodes = len(time_table_k) - 2
+    if j >= num_nodes + 2:
+      return pe.Constraint.Skip
+    else:
+      return m.x[s, k, t, p, j, 0] == 0
    
 def generate_constraint_no_enter_original_depot_rule(m):
     T = pe.value(m.T)
     P = pe.value(m.P)
     m.del_component('constraint_no_enter_original_depot')
     m.del_component('constraint_no_enter_original_depot_index')
-    m.add_component('constraint_no_enter_original_depot', pe.Constraint(range(T), range(P), range(m.num_nodes + 2), rule = no_enter_original_depot_rule))
+    m.add_component('constraint_no_enter_original_depot', pe.Constraint(range(m.num_stages), range(m.num_scenarios), range(T), range(P), range(m.max_num_entries), rule = no_enter_original_depot_rule))
     return m
 
 def no_leave_final_depot_rule(m, s, k, t, p, j):
@@ -239,5 +244,30 @@ def generate_constraint_leave_original_depot_once(m):
     m.del_component('constraint_leave_original_depot_once_index')
     m.add_component('constraint_leave_original_depot_once', pe.Constraint(range(m.num_stages), range(m.num_scenarios), range(T), range(P), rule = leave_original_depot_once_rule))
     return m
+
+def robust_rule(m, k):
+    time_table_k = m.scenarios[k]['time_table']
+    num_nodes = len(time_table_k) - 2
+    sum_list = []
+    T = pe.value(m.T)
+    P = pe.value(m.P)
+    for t in range(T):
+      for p in range(P):
+        # do not include i=N in the summation.  We can include j=0, because it's constrained to be 0 anyway by the "no self loops" constraint.
+        for j in range(num_nodes + 1):
+          sum_list.append(m.scenarios[k]['c_0']*(m.x[0, k, t, p, 0, j] + m.scenarios[k]['sigma']*m.x[1, k, t, p, 0, j]))
+    return pe.quicksum(sum_list) <= m.z
+  
+def generate_constraint_robust(m):
+  m.del_component('robust')
+  m.del_component('robust_index')
+  m.add_component('robust', pe.Constraint(range(m.num_scenarios), rule = robust_rule))
+  return m 
+
+
+
+
+
+
 
 
