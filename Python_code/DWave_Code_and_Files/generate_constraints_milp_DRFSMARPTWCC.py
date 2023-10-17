@@ -185,15 +185,20 @@ def generate_constraint_no_enter_original_depot_rule(m):
     m.add_component('constraint_no_enter_original_depot', pe.Constraint(range(T), range(P), range(m.num_nodes + 2), rule = no_enter_original_depot_rule))
     return m
 
-def no_leave_final_depot_rule(m, t, p, j):
-    return m.x[t, p, m.num_nodes+1, j] == 0
+def no_leave_final_depot_rule(m, s, k, t, p, j):
+    time_table_k = m.scenarios[k]['time_table']
+    num_nodes = len(time_table_k) - 2
+    if j >= num_nodes + 2:
+      return pe.Constraint.Skip
+    else:
+      return m.x[s, k, t, p, num_nodes + 1, j] == 0
    
 def generate_constraint_no_leave_final_depot_rule(m):
     T = pe.value(m.T)
     P = pe.value(m.P)
     m.del_component('constraint_no_leave_final_depot')
     m.del_component('constraint_no_leave_final_depot_index')
-    m.add_component('constraint_no_leave_final_depot', pe.Constraint(range(T), range(P), range(m.num_nodes + 2), rule = no_leave_final_depot_rule))
+    m.add_component('constraint_no_leave_final_depot', pe.Constraint(range(m.num_stages), range(m.num_scenarios), range(T), range(P), range(m.max_num_entries), rule = no_leave_final_depot_rule))
     return m
 
 def constraint_consistent_rule(m, s, k, t, p, i, j):
