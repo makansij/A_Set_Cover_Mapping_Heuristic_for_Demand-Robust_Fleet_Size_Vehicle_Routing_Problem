@@ -147,7 +147,8 @@ def generate_constraint_no_self_loop(m):
     return m
 
 def first_stage_purchases_rule(m, k, t, p, j):
-     return m.x[0, k, t, p, 0, j]*(1 - m.y[t,p]) == 0
+     # return m.x[0, k, t, p, 0, j]*(1 - m.y[t,p]) == 0
+     return m.x[0, k, t, p, 0, j] - m.y[t,p] <= 0
    
 def generate_constraint_first_stage_purchases(m):
     T = pe.value(m.T)
