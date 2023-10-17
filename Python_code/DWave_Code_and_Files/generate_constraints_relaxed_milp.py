@@ -152,6 +152,7 @@ def generate_constraint_no_self_loop(m):
     return m
 
 def subtour_elim_rule(m, t, p, s):
+    # we don't care about subsets that do not include all of the customers
     if s <= m.num_nodes:
       return pe.Constraint.Skip
     else:

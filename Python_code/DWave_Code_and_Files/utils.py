@@ -420,11 +420,16 @@ def setup_model_milp_DRFSMARPTWCC():
   m.scenarios[0]={}
   m.scenarios[1]['time_table'] = time_table_1
   m.scenarios[1]['distance_matrix'] = distance_matrix_1
+  m.scenarios[1]['vertex_powerset'] = list(powerset(list(range(1, len(time_table_1) - 1))))
 
   m.scenarios[0]['time_table'] = time_table_0
   m.scenarios[0]['distance_matrix'] = distance_matrix_0
+  m.scenarios[0]['vertex_powerset'] = list(powerset(list(range(1, len(time_table_0) - 1))))
 
+  m.max_num_subsets = max([len(m.scenarios[k]['vertex_powerset']) for k in range(m.num_scenarios)])
   m.max_num_entries = max([len(m.scenarios[k]['time_table']) for k in range(m.num_scenarios)])
+  
+  # generate vertex subsets of the customer vertices for each scenario
 
   m.del_component('P')
   m.del_component('P_index')

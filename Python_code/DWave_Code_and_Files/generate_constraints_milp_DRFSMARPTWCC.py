@@ -19,8 +19,8 @@ def generate_constraints(model):
     model = generate_constraint_time_window_a(model)
     model = generate_constraint_time_window_b(model)
     model = generate_constraint_no_self_loop(model)
-    ##model = generate_constraint_subtour_elim(model)
-    ##model = generate_constraint_no_leave_final_depot_rule(model)
+    model = generate_constraint_subtour_elim(model)
+    model = generate_constraint_no_leave_final_depot_rule(model)
     model = generate_constraint_leave_original_depot_once(model)
     ##model = generate_constraint_no_enter_original_depot_rule(model)
     return model
@@ -145,11 +145,16 @@ def generate_constraint_no_self_loop(m):
     m.add_component('constraint_no_self_loop', pe.Constraint(range(m.num_stages), range(m.num_scenarios), range(T), range(P), range(m.max_num_entries), rule = no_self_loop_rule))
     return m
 
-def subtour_elim_rule(m, t, p, s):
-    if s <= m.num_nodes:
+def subtour_elim_rule(m, s, k, t, p, u):
+    time_table_k = m.scenarios[k]['time_table']
+    num_nodes = len(time_table_k) - 2
+    vertex_powerset = m.scenarios[k]['vertex_powerset']
+    if u <= num_nodes:
+      return pe.Constraint.Skip
+    if u >= len(vertex_powerset):
       return pe.Constraint.Skip
     else:
-      vertex_subset = m.S[s]
+      vertex_subset = vertex_powerset[u]
       sum_list = []
       for atuple in itertools.permutations(vertex_subset):
         i = atuple[0]
@@ -157,7 +162,7 @@ def subtour_elim_rule(m, t, p, s):
         if i==j:
           continue
         else:
-          sum_list.append(m.x[t, p, i, j])
+          sum_list.append(m.x[s, k, t, p, i, j])
       subtour_sum = pe.quicksum(sum_list)
       return subtour_sum <= len(vertex_subset) - 1
    
@@ -166,7 +171,7 @@ def generate_constraint_subtour_elim(m):
     P = pe.value(m.P)
     m.del_component('constraint_subtour_elim')
     m.del_component('constraint_subtour_elim_index')
-    m.add_component('constraint_subtour_elim', pe.Constraint(range(T), range(P), range(len(m.S)), rule = subtour_elim_rule))
+    m.add_component('constraint_subtour_elim', pe.Constraint(range(m.num_stages),range(m.num_scenarios), range(T), range(P), range(m.max_num_subsets), rule = subtour_elim_rule))
     return m
 
 def no_enter_original_depot_rule(m, t, p, i):
