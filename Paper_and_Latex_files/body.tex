@@ -280,7 +280,7 @@ In the demand robust version, the existence of an entry in the time table is unc
 In the \textit{Demand Robust} version, the decision-maker must make a decision before the true values of the uncertainty are realized.  In this case, this corresponds to an objective that minimizes with regards to the worst-case scenario.
 \begin{subequations} \label{eq:milp_demand_robust}
 \begin{alignat}{2}
-& \min_{x^{t,p,0}_{i,j,k}, t^{t,p,0}_{i,k}, x^{t,p,1}_{i,j,k}, t^{t,p,1}_{i,k}, x^{t,p,0}_{0,j}}   && z   \label{eq:milp_obj_demand_robust}
+& \min_{x^{t,p,0}_{i,j,k}, t^{t,p,0}_{i,k}, x^{t,p,1}_{i,j,k}, t^{t,p,1}_{i,k}, y^{t,p,0}}   && z   \label{eq:milp_obj_demand_robust}
 \\
 & &  & \text{s.t. } \sum^T_{t=1} c^t \sum^P_{p=1} \sum_{j \in W_k}  (x^{t,p,0}_{0, j} + \sigma_k x^{t,p,1}_{0, j, k}) \le z , \,\, \forall k  \label{eq:min_max_demand_robust}
 \\
@@ -300,7 +300,7 @@ In the \textit{Demand Robust} version, the decision-maker must make a decision b
 \\
 & &  &  (t^{t,p,s}_{i,k} -  b_{i,k}) \leq 0 \,\, \forall i \in W_k, \forall p , \forall t , \forall k ,\,\,s\in\{0,1\} \label{eq:time_window_b_demand_robust}
 \\
-& &  &  x^{t,p,0}_{0,j,k}( 1 -   x^{t,p,0}_{0,j}) =0, \,\, \forall j \in W_k, \,\, \forall p , \forall t , \forall k  \label{eq:first_stage_purchases_demand_robust}
+& &  &  x^{t,p,0}_{0,j,k}( 1 -   y^{t,p,0}) =0, \,\, \forall j \in W_k, \,\, \forall p , \forall t , \forall k  \label{eq:first_stage_purchases_demand_robust}
 \\
 & &  &  x^{t,p,s}_{i,j,k} =0 \,\, \forall i,j \in W_k, \, i=j, \,  \forall p , \forall t  \label{eq:no_self_loop_demand_robust}
 \\
@@ -308,7 +308,7 @@ In the \textit{Demand Robust} version, the decision-maker must make a decision b
 \\
 & &  &  x^{t,p,s}_{N,j,k} =0 \,\, \forall j \in W_k, \, j, \,  \forall p , \forall t  \label{eq:no_leave_final_depot_demand_robust}
 \\
-& &  &  x^{t,p,s}_{i,j,k}, x^{t,p,0}_{0,j} \in \{0,1\}, \,\, \,\, \forall i,j \in W_k, \,  \forall p , \forall k ,\,\,s\in\{0,1\} \forall t 
+& &  &  x^{t,p,s}_{i,j,k}, y^{t,p,0} \in \{0,1\}, \,\, \,\, \forall i,j \in W_k, \,  \forall p , \forall k ,\,\,s\in\{0,1\} \forall t 
 \\
 & &  &  t^{t,p,s}_{i,k} \in \mathbb{R^+}, \,\, \forall i \in W_k, \, \forall p , \forall k ,\,\,s\in\{0,1\} \forall t 
 \end{alignat}
