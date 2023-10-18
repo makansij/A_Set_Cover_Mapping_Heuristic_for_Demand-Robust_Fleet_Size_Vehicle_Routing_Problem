@@ -109,7 +109,7 @@ def generate_scenario_ix_route_tuples(agent_type, scenario_agent_types_routes_di
     # we update "uncovered_entries" later after we return from this method 
     return scenario_ix_route_tuples, covered_entries
 
-  
+# entry point for BuildSets module  
 def get_route_set_instances_for_all_types(time_tables, agent_types, scenario_agent_types_routes_dict):
     route_set_instances_agent_type_dict = {}
     all_covered_entries = []
