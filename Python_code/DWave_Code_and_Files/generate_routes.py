@@ -33,7 +33,7 @@ def get_distance_matrix_from_model(model):
     distance_matrix = pd.DataFrame(utils.extract_values_into_matrix(model.distance_matrix, model.num_nodes + 1, model.num_nodes + 1))
     return distance_matrix
 
-def get_initial_feasible_route(compatible_time_table, routed_compatible_customers):
+def get_initial_feasible_route(compatible_time_table, routed_compatible_customers, num_entries):
     assert(0 not in routed_compatible_customers)
     # pick entry with earliest deadline 
     # recall that the contents of a "route" are the unique identifiers (indices) from the compatible_time_table.  They don't refer to vertices/nodes in transformed graph.  This is because there may be multiple entries for the same arc in the time table.
@@ -43,11 +43,13 @@ def get_initial_feasible_route(compatible_time_table, routed_compatible_customer
         raise ValueError('Something is wrong - length of filtered_no_depot_time_table is 0')
     ix_first_deadline = filtered_no_depot_time_table['l_i'].idxmin()
     # return the route, and also the customer we just inserted most recently
-    return [0,ix_first_deadline,0], ix_first_deadline
+    return [0, ix_first_deadline, num_entries-1], ix_first_deadline
 
 
 def generate_route(agent_type, routed_compatible_customers, compatible_time_table, distance_matrix):
-    initial_feasible_route, ix_first_deadline = get_initial_feasible_route(compatible_time_table, routed_compatible_customers)
+    # we rely on dimensions of "distance_matrix" to be same as num_nodes + 2
+    num_entries, num_entries = np.shape(distance_matrix)
+    initial_feasible_route, ix_first_deadline = get_initial_feasible_route(compatible_time_table, routed_compatible_customers, num_entries)
     service_start_times = get_initial_service_start_times(initial_feasible_route, compatible_time_table, distance_matrix)
     curr_route = initial_feasible_route
     STOP = False
