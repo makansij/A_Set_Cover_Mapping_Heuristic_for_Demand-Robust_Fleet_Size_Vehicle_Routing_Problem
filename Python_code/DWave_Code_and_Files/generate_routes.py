@@ -8,10 +8,10 @@ import pandas as pd
 # my files
 import utils
 
-def compute_wait_time(prev_loc, loc, b_new_ir, b_new_ir_next, compatible_time_table, distance_df):
+def compute_wait_time(prev_loc, loc, b_new_ir, b_new_ir_next, compatible_time_table, distance_matrix):
 
     s_ir = compatible_time_table.loc[prev_loc].s_i
-    d_ij = distance_df.loc[prev_loc, loc]
+    d_ij = distance_matrix[prev_loc, loc]
     
     second_arg =  b_new_ir + s_ir + d_ij
     
@@ -29,9 +29,9 @@ def get_compatible_time_table(agent_type, time_table):
     compatible_time_table = df.filter(items = indices_to_keep, axis=0)
     return compatible_time_table
 
-def get_distance_df_from_model(model):
-    distance_df = pd.DataFrame(utils.extract_values_into_matrix(model.distance_matrix, model.num_nodes + 1, model.num_nodes + 1))
-    return distance_df
+def get_distance_matrix_from_model(model):
+    distance_matrix = pd.DataFrame(utils.extract_values_into_matrix(model.distance_matrix, model.num_nodes + 1, model.num_nodes + 1))
+    return distance_matrix
 
 def get_initial_feasible_route(compatible_time_table, routed_compatible_customers):
     assert(0 not in routed_compatible_customers)
@@ -46,15 +46,15 @@ def get_initial_feasible_route(compatible_time_table, routed_compatible_customer
     return [0,ix_first_deadline,0], ix_first_deadline
 
 
-def generate_route(agent_type, routed_compatible_customers, compatible_time_table, distance_df):
+def generate_route(agent_type, routed_compatible_customers, compatible_time_table, distance_matrix):
     initial_feasible_route, ix_first_deadline = get_initial_feasible_route(compatible_time_table, routed_compatible_customers)
-    service_start_times = get_initial_service_start_times(initial_feasible_route, compatible_time_table, distance_df)
+    service_start_times = get_initial_service_start_times(initial_feasible_route, compatible_time_table, distance_matrix)
     curr_route = initial_feasible_route
     STOP = False
     no_feasible_insertion = True
     while not STOP:
-        curr_route, min_objective, no_feasible_insertion = get_best_insertion(curr_route, service_start_times, compatible_time_table, distance_df, routed_compatible_customers)
-        service_start_times = get_initial_service_start_times(curr_route, compatible_time_table, distance_df)
+        curr_route, min_objective, no_feasible_insertion = get_best_insertion(curr_route, service_start_times, compatible_time_table, distance_matrix, routed_compatible_customers)
+        service_start_times = get_initial_service_start_times(curr_route, compatible_time_table, distance_matrix)
         
         curr_customers = list(filter(lambda a: a != 0, curr_route))
         compatible_customers = list(filter(lambda a: a != 0, list(compatible_time_table.index)))
@@ -70,40 +70,42 @@ def generate_route(agent_type, routed_compatible_customers, compatible_time_tabl
     return agent_type, curr_route, routed_compatible_customers
 
 
-def get_best_insertion(curr_route, service_start_times, compatible_time_table, distance_df, routed_compatible_customers):
+def get_best_insertion(curr_route, service_start_times, compatible_time_table, distance_matrix, routed_compatible_customers):
     route = curr_route
     routed_customers = list(set(routed_compatible_customers + curr_route))
     min_customer_obj = np.inf 
     min_customer_and_objective_val_dict = {}
     # for each unrouted, compatible customer, find best insertion location in curr_route
     no_feasible_insertion = True
-    for loc in compatible_time_table.index:
+    for b,loc in enumerate(compatible_time_table.index):
         if loc in routed_customers:
             continue
-
-        new_route_and_objective_val_dict, min_key, min_objective = find_best_insertion_location(loc, route, service_start_times, compatible_time_table, distance_df)
+        # The key in the dictionary is (customer,ix): e.g. (3,2) means inserting customer 3 before ix=2
+        new_route_and_objective_val_dict, min_key, min_objective = find_best_insertion_location(loc, route, service_start_times, compatible_time_table, distance_matrix)
+        # This is so that we at least have a placeholder for min_obj_key
+        if b==0:
+          min_obj_key=min_key
         if len(new_route_and_objective_val_dict)!=0:
             no_feasible_insertion = False
             # min_key is a tuple of (loc, ix)
             (new_route, min_objective) = new_route_and_objective_val_dict[min_key]
             min_customer_and_objective_val_dict[min_key] = (new_route, min_objective)
             
-            if min_objective < min_customer_obj:
+            if min_objective <= min_customer_obj:
                 min_customer = loc
-                min_obj_key=min_key
+                min_obj_key = min_key
                 min_customer_obj = min_objective
                 
     if no_feasible_insertion:
         print('No feasible insertions left to be made! Returning current route')
         new_route = curr_route
         return new_route, min_customer_obj, no_feasible_insertion    
-    
     (new_route, min_objective) = min_customer_and_objective_val_dict[min_obj_key]
 
     return new_route, min_objective, no_feasible_insertion
   
 
-def get_initial_service_start_times(route, compatible_time_table, distance_df, ix=None):
+def get_initial_service_start_times(route, compatible_time_table, distance_matrix, ix=None):
     # *This assumes that the route is time-feasible*
     # (i.e. we don't check for feasibility here)
     service_start_times = []
@@ -116,14 +118,14 @@ def get_initial_service_start_times(route, compatible_time_table, distance_df, i
             prev_loc = route[ix - 1]
             b_i = service_start_times[ix - 1]
             s_i = compatible_time_table.loc[prev_loc].s_i
-            d_ij = distance_df.loc[prev_loc, loc]
+            d_ij = distance_matrix[prev_loc, loc]
 
             second_arg = b_i + s_i + d_ij
             service_start_times.append(max(first_arg, second_arg))
 
     return service_start_times
 
-def compute_b_i(prev_loc, loc, ix, service_start_times, compatible_time_table, distance_df, b_u=None):
+def compute_b_i(prev_loc, loc, ix, service_start_times, compatible_time_table, distance_matrix, b_u=None):
     # b_i is when we start service time at entry "loc"
     # ix is the index in the route (of original route before inserting the proposed customer)
     # prev_loc is the entry corresponding to the previous customer in the route
@@ -138,11 +140,11 @@ def compute_b_i(prev_loc, loc, ix, service_start_times, compatible_time_table, d
         # here we use the service_start_times
         b_i = service_start_times[ix - 1]
         s_i = compatible_time_table.loc[prev_loc].s_i
-    d_ij = distance_df.loc[prev_loc, loc]
+    d_ij = distance_matrix[prev_loc, loc]
     second_arg =  b_i + s_i + d_ij
     return max(first_arg, second_arg)
 
-def find_best_insertion_location(loc, route, service_start_times, compatible_time_table, distance_df): 
+def find_best_insertion_location(loc, route, service_start_times, compatible_time_table, distance_matrix): 
     # this algorithm is from: http://www-labs.iro.umontreal.ca/~dift6751/paper_solomon.pdf 
     # loc is the *label* of the customer we are inserting 
     # we are finding the best location in "route" to insert "loc" given the current "service_times"
@@ -158,8 +160,8 @@ def find_best_insertion_location(loc, route, service_start_times, compatible_tim
         # we insert customer "loc" BEFORE "ix".
         # In the paper above, "p-1" is analogous to "loc", and "ix" is analogous to "p"
         # compute b_u for new entry
-        prev_loc = route[ix-1]
-        b_u = compute_b_i(prev_loc, loc, ix, service_start_times, compatible_time_table, distance_df)
+        prev_loc = route[ix - 1]
+        b_u = compute_b_i(prev_loc, loc, ix, service_start_times, compatible_time_table, distance_matrix)
 
         if b_u > compatible_time_table.loc[loc].l_i:
             print('service start time is infeasible.  cannot insert customer ', loc, ' before customer ', route[ix], ' at ix ', ix, ' in route ', route)
@@ -167,7 +169,7 @@ def find_best_insertion_location(loc, route, service_start_times, compatible_tim
             continue
 
         # compute PF for "ix", (i.e. "p" in the paper referenced above)
-        b_new_ip = compute_b_i(loc, route[ix], ix, service_start_times, compatible_time_table, distance_df, b_u=b_u)
+        b_new_ip = compute_b_i(loc, route[ix], ix, service_start_times, compatible_time_table, distance_matrix, b_u=b_u)
         # b_old_ip is the old service start time, before insertion
         b_old_ip = service_start_times[ix]
 
@@ -181,7 +183,7 @@ def find_best_insertion_location(loc, route, service_start_times, compatible_tim
             no_feasible_insertions = False
         else:
             # check lemma 1.1 in paper referenced above.
-            is_time_feasible = is_feasible_for_remaining_route(loc, ix, route, service_start_times, compatible_time_table, distance_df, b_new_ip, PF_ip)
+            is_time_feasible = is_feasible_for_remaining_route(loc, ix, route, service_start_times, compatible_time_table, distance_matrix, b_new_ip, PF_ip)
             if is_time_feasible:
                 print(' This insertion is feasible!  Inserting customer ', loc, ' before customer ', route[ix], ' at ix ', ix ,' in route ', route)
                 new_route = route[:ix] + [loc] + route[ix:]
@@ -201,7 +203,7 @@ def find_best_insertion_location(loc, route, service_start_times, compatible_tim
 
     return new_route_and_objective_val_dict, min_key, min_objective
 
-def is_feasible_for_remaining_route(loc, ix, route, service_start_times, compatible_time_table, distance_df, b_new_ip, PF_ip):
+def is_feasible_for_remaining_route(loc, ix, route, service_start_times, compatible_time_table, distance_matrix, b_new_ip, PF_ip):
     route_length = len(route)
     b_new_ir = b_new_ip
     PF_ir = PF_ip
@@ -219,10 +221,10 @@ def is_feasible_for_remaining_route(loc, ix, route, service_start_times, compati
         
         prev_loc = route[r]
         loc = route[r+1]
-        b_new_ir_next = compute_b_i(prev_loc, loc, r, service_start_times, compatible_time_table, distance_df, b_u=b_new_ir)
+        b_new_ir_next = compute_b_i(prev_loc, loc, r, service_start_times, compatible_time_table, distance_matrix, b_u=b_new_ir)
         
         b_ir = b_new_ip
-        w_ir_next = compute_wait_time(prev_loc, loc, b_new_ir, b_new_ir_next, compatible_time_table, distance_df)
+        w_ir_next = compute_wait_time(prev_loc, loc, b_new_ir, b_new_ir_next, compatible_time_table, distance_matrix)
         PF_ir_next = max(0, PF_ir - w_ir_next)
         
         l_ir_next = compatible_time_table.loc[loc].l_i
@@ -262,13 +264,13 @@ def get_routed_compatible_customers(agent_type, routed_customers, compatible_tim
     routed_compatible_customers = list(routed_compatible_customers_df.index)
     return routed_compatible_customers
 
-def generate_all_routes_agent_type(agent_type, time_table, distance_df, routed_customers):
+def generate_all_routes_agent_type(agent_type, time_table, distance_matrix, routed_customers):
     all_routes = []
     compatible_time_table = get_compatible_time_table(agent_type, time_table)
     routed_compatible_customers = get_routed_compatible_customers(agent_type, routed_customers, compatible_time_table)
     STOP = False
     while not STOP:
-        agent_type, curr_route, routed_compatible_customers = generate_route(agent_type, routed_compatible_customers, compatible_time_table, distance_df)
+        agent_type, curr_route, routed_compatible_customers = generate_route(agent_type, routed_compatible_customers, compatible_time_table, distance_matrix)
         # this is the ONLY place where we should update routed_compatible_customers
         curr_customers = list(filter(lambda a: a != 0, curr_route)) 
         routed_compatible_customers = routed_compatible_customers + curr_customers
@@ -283,14 +285,15 @@ def generate_all_routes_agent_type(agent_type, time_table, distance_df, routed_c
                 
     return all_routes, routed_compatible_customers
     
-def generate_routes_for_all_agent_types():
-    model = utils.setup_model_nominal()
-    time_table = utils.get_time_table_from_model(model)
+def generate_routes_for_all_agent_types(all_types):
+    # e.g. all_types = [0,1]
+    # model = utils.setup_model_nominal()
+    # time_table = utils.get_time_table_from_model(model)
+    time_table, distance_matrix = utils.get_time_table_from_model_scenario_1()
     routed_customers = []
-    all_types = [0,1]
     agent_types_routes_dict = {}
     for agent_type in all_types:
-        all_routes, routed_compatible_customers = generate_all_routes_agent_type(agent_type, time_table, distance_df, routed_customers)
+        all_routes, routed_compatible_customers = generate_all_routes_agent_type(agent_type, time_table, distance_matrix, routed_customers)
 
         routed_customers.extend(routed_compatible_customers)
         routed_customers=list(set(routed_customers))
