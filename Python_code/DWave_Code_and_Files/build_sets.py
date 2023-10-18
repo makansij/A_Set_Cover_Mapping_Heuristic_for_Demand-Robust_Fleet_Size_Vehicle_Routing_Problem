@@ -96,8 +96,7 @@ def generate_scenario_ix_route_tuples(agent_type, scenario_agent_types_routes_di
     scenario_ix_route_tuples = []
     route_id_list = []
     covered_entries = []  # entries covered in *this* set of scenario_ix_route_tuples
-    num_scenarios = len(scenario_agent_types_routes_dict)
-    for scenario_ix in range(num_scenarios):
+    for scenario_ix in scenario_agent_types_routes_dict.keys():
         agent_types_routes_dict = scenario_agent_types_routes_dict[scenario_ix]
 
         route_max_coverage,  max_coverage = get_route(agent_type, scenario_ix, agent_types_routes_dict, route_id_list, uncovered_entries, entry_to_id_dict)
@@ -108,21 +107,6 @@ def generate_scenario_ix_route_tuples(agent_type, scenario_agent_types_routes_di
    
     # we update "uncovered_entries" later after we return from this method 
     return scenario_ix_route_tuples, covered_entries
-
-# entry point for BuildSets module  
-def get_route_set_instances_for_all_types(time_tables, agent_types, scenario_agent_types_routes_dict):
-    route_set_instances_agent_type_dict = {}
-    all_covered_entries = []
-    for agent_type in agent_types:
-        compatible_universe, entry_to_id_dict, id_to_entry_dict, scenario_ix_to_set_dict = generate_U(time_tables, agent_type=agent_type)
-       
-        # some elements in the compatible universe might have been covered by other types, so we remove them since they need not get covered again. 
-        compatible_universe = list(filter(lambda elm: elm not in all_covered_entries, compatible_universe))
-        route_set_instances_agent_type, covered_entries = get_route_set_instances(agent_type, scenario_agent_types_routes_dict, compatible_universe, entry_to_id_dict, time_tables)
-        route_set_instances_agent_type_dict[agent_type] = route_set_instances_agent_type
-
-        all_covered_entries.extend(covered_entries)
-    return route_set_instances_agent_type_dict
 
 def get_route_set_instances(agent_type, scenario_agent_types_routes_dict, compatible_universe, entry_to_id_dict, time_tables):
     # generate_scenario_ix_route_tuples needs to know which entries haven't been covered yet.
@@ -144,5 +128,20 @@ def get_route_set_instances(agent_type, scenario_agent_types_routes_dict, compat
         covered_entries.extend(new_covered_entries)
 
     return route_set_instances, covered_entries
+
+# Entry point for BuildSets module  
+def get_route_set_instances_for_all_types(time_tables, agent_types, scenario_agent_types_routes_dict):
+    route_set_instances_agent_type_dict = {}
+    all_covered_entries = []
+    for agent_type in agent_types:
+        compatible_universe, entry_to_id_dict, id_to_entry_dict, scenario_ix_to_set_dict = generate_U(time_tables, agent_type=agent_type)
+       
+        # some elements in the compatible universe might have been covered by other types, so we remove them since they need not get covered again. 
+        compatible_universe = list(filter(lambda elm: elm not in all_covered_entries, compatible_universe))
+        route_set_instances_agent_type, covered_entries = get_route_set_instances(agent_type, scenario_agent_types_routes_dict, compatible_universe, entry_to_id_dict, time_tables)
+        route_set_instances_agent_type_dict[agent_type] = route_set_instances_agent_type
+
+        all_covered_entries.extend(covered_entries)
+    return route_set_instances_agent_type_dict
 
 

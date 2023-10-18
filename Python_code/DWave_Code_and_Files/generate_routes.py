@@ -56,6 +56,8 @@ def generate_route(agent_type, routed_compatible_customers, compatible_time_tabl
     no_feasible_insertion = True
     while not STOP:
         curr_route, min_objective, no_feasible_insertion = get_best_insertion(curr_route, service_start_times, compatible_time_table, distance_matrix, routed_compatible_customers)
+        import pdb
+        pdb.set_trace()
         service_start_times = get_initial_service_start_times(curr_route, compatible_time_table, distance_matrix)
         
         curr_customers = list(filter(lambda a: a != 0, curr_route))
@@ -69,7 +71,7 @@ def generate_route(agent_type, routed_compatible_customers, compatible_time_tabl
         else:
             print('\n Best feasible insertion made, and new route is ', curr_route)
         
-    return agent_type, curr_route, routed_compatible_customers
+    return agent_type, curr_route, service_start_times, routed_compatible_customers
 
 
 def get_best_insertion(curr_route, service_start_times, compatible_time_table, distance_matrix, routed_compatible_customers):
@@ -267,16 +269,16 @@ def get_routed_compatible_customers(agent_type, routed_customers, compatible_tim
     return routed_compatible_customers
 
 def generate_all_routes_agent_type(agent_type, time_table, distance_matrix, routed_customers):
-    all_routes = []
+    all_routes_service_times_tuples = []
     compatible_time_table = get_compatible_time_table(agent_type, time_table)
     routed_compatible_customers = get_routed_compatible_customers(agent_type, routed_customers, compatible_time_table)
     STOP = False
     while not STOP:
-        agent_type, curr_route, routed_compatible_customers = generate_route(agent_type, routed_compatible_customers, compatible_time_table, distance_matrix)
+        agent_type, curr_route, service_start_times, routed_compatible_customers = generate_route(agent_type, routed_compatible_customers, compatible_time_table, distance_matrix)
         # this is the ONLY place where we should update routed_compatible_customers
         curr_customers = list(filter(lambda a: a != 0, curr_route)) 
         routed_compatible_customers = routed_compatible_customers + curr_customers
-        all_routes.append(curr_route)
+        all_routes_service_times_tuples.append((curr_route, service_start_times))
         
         curr_customers = list(filter(lambda a: a != 0, curr_route))
         compatible_customers = list(filter(lambda a: a != 0, list(compatible_time_table.index)))
@@ -285,8 +287,9 @@ def generate_all_routes_agent_type(agent_type, time_table, distance_matrix, rout
         if len(curr_routed_compatible_customers) == len(compatible_customers):
             STOP = True
                 
-    return all_routes, routed_compatible_customers
-    
+    return all_routes_service_times_tuples, routed_compatible_customers
+
+# Entry point for GenerateRoutes Module    
 def generate_routes_for_all_agent_types(all_types, time_table, distance_matrix):
     # e.g. all_types = [0,1]
     # model = utils.setup_model_nominal()
@@ -294,10 +297,11 @@ def generate_routes_for_all_agent_types(all_types, time_table, distance_matrix):
     routed_customers = []
     agent_types_routes_dict = {}
     for agent_type in all_types:
-        all_routes, routed_compatible_customers = generate_all_routes_agent_type(agent_type, time_table, distance_matrix, routed_customers)
-
+        all_routes_service_times_tuples, routed_compatible_customers = generate_all_routes_agent_type(agent_type, time_table, distance_matrix, routed_customers)
         routed_customers.extend(routed_compatible_customers)
         routed_customers=list(set(routed_customers))
+        all_routes = [atuple[0] for atuple in all_routes_service_times_tuples]
+        service_times = [atuple[1] for atuple in all_routes_service_times_tuples]
         print('for agent_type = ', agent_type, ' all_routes=',all_routes)
-        agent_types_routes_dict[agent_type] = all_routes
+        agent_types_routes_dict[agent_type] = all_routes_service_times_tuples
     return agent_types_routes_dict

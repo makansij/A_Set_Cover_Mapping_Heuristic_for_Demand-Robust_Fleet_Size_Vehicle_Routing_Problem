@@ -15,7 +15,7 @@ def generate_constraints(model):
     model = generate_constraint_robust(model)
     return model
 
-def coverage_rule(m, a_ix, e): 
+def coverage_rule(m, a_ix, e):
     # The way to read this is:  
     # For scenario a_ix (whose indexing starts at 0), examine all of its elements.  
     # For each of the sets S containing those elements (indexed starting at 0), sum over the ones containing element "e".  
