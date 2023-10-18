@@ -57,7 +57,7 @@ def robust_rule(m, a_ix):
   sum_list = []
   for s in range(m.num_sets):
     S = m.S[s].value
-    sum_list.append(m.c_0[s]*(m.x[0, s] + m.sigma[a_ix].value*m.x[a_ix, s]))
+    sum_list.append(m.c_0[s]*(m.x[0, s] + m.sigma[a_ix].value*m.x[a_ix + 1, s]))
   return pe.quicksum(sum_list) <= m.z
   
 def generate_constraint_robust(m):
