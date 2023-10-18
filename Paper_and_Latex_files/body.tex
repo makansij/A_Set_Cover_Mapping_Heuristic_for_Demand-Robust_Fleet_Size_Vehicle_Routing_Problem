@@ -319,7 +319,8 @@ Constraint \ref{eq:flow_conservation_demand_robust} ensures flow conservation. \
 Constraint \ref{eq:consistent_demand_robust} ensures consistency between service times and travel times.\\
 Constraint \ref{eq:time_window_a_demand_robust}, and \ref{eq:time_window_b_demand_robust} ensures arcs serviced within the time window.\\
 \\
-\section{Demand Robust - Solution Methods}
+\section{Demand Robust FSMARPTWCC - Proposed Solution Method}
+The solution method has 3 phases:First, we solve the Fleet Size and Mix problem (FSMARPTWCC) separately for each scenario. Then, we construct "route sets" by selecting, for a particular agent type, a route generated from solving FSMARPTWCCfor each scenario. Finally these "route sets" become the sets available for purchase in solving the Demand-Robust Weighted Set Cover problem.
 \begin{itemize}
 \item Solve using customer insertion heuristic similar to \cite{solomon1987algorithms}.
 \item Solve using QC-MILP decomposition similar to  \cite{ajagekar2020quantum}. It out-performs classical MILP approaches for the job shop scheduling problem.
