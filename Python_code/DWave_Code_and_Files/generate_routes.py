@@ -287,11 +287,10 @@ def generate_all_routes_agent_type(agent_type, time_table, distance_matrix, rout
                 
     return all_routes, routed_compatible_customers
     
-def generate_routes_for_all_agent_types(all_types):
+def generate_routes_for_all_agent_types(all_types, time_table, distance_matrix):
     # e.g. all_types = [0,1]
     # model = utils.setup_model_nominal()
     # time_table = utils.get_time_table_from_model(model)
-    time_table, distance_matrix = utils.get_time_table_from_model_scenario_1()
     routed_customers = []
     agent_types_routes_dict = {}
     for agent_type in all_types:
