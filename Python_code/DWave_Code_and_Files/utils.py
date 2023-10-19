@@ -434,30 +434,23 @@ def setup_model_weighted_set_cover(first_stage, second_stage, model, k):
   return m  
 
 
-def setup_model_milp_DRFSMARPTWCC():
+def setup_model_milp_DRFSMARPTWCC(time_tables, distance_matrices, T, P):
+  assert(len(time_tables)==len(distance_matrices))
   # transorm the graph
   m = pe.ConcreteModel()
-  m.num_types = 2
-  m.num_scenarios = 2
+  m.num_types = T
+  m.num_scenarios = len(time_tables)
   m.num_stages = 2
   m.M = 1000
 
-  time_table_1, distance_matrix_1 = get_time_table_from_model_scenario_1()
-  time_table_0, distance_matrix_0 = get_time_table_from_model_scenario_0()
   m.scenarios = {}
-  m.scenarios[1]={}
-  m.scenarios[0]={}
-  m.scenarios[1]['time_table'] = time_table_1
-  m.scenarios[1]['distance_matrix'] = distance_matrix_1
-  m.scenarios[1]['vertex_powerset'] = list(powerset(list(range(1, len(time_table_1) - 1))))
-  m.scenarios[1]['c_0'] = 1.0
-  m.scenarios[1]['sigma'] = 2.0
-
-  m.scenarios[0]['time_table'] = time_table_0
-  m.scenarios[0]['distance_matrix'] = distance_matrix_0
-  m.scenarios[0]['vertex_powerset'] = list(powerset(list(range(1, len(time_table_0) - 1))))
-  m.scenarios[0]['c_0'] = 1.0
-  m.scenarios[0]['sigma'] = 2.0
+  for scenario_ix in range(m.num_scenarios):
+    m.scenarios[scenario_ix] = {}
+    m.scenarios[scenario_ix]['time_table'] = time_tables[scenario_ix] 
+    m.scenarios[scenario_ix]['distance_matrix'] = distance_matrices[scenario_ix] 
+    m.scenarios[scenario_ix]['vertex_powerset'] = list(powerset(list(range(1, len(m.scenarios[scenario_ix]['time_table']) - 1))))
+    m.scenarios[scenario_ix]['c_0'] = 1.0
+    m.scenarios[scenario_ix]['sigma'] = 2.0
 
   m.max_num_subsets = max([len(m.scenarios[k]['vertex_powerset']) for k in range(m.num_scenarios)])
   m.max_num_entries = max([len(m.scenarios[k]['time_table']) for k in range(m.num_scenarios)])
@@ -466,7 +459,7 @@ def setup_model_milp_DRFSMARPTWCC():
 
   m.del_component('P')
   m.del_component('P_index')
-  m.add_component('P', pe.Param(mutable=True, within=pe.Reals, initialize=3))
+  m.add_component('P', pe.Param(mutable=True, within=pe.Reals, initialize=P))
   P = pe.value(m.P)
 
   m.del_component('T_index')
