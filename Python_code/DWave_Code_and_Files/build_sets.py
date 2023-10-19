@@ -74,13 +74,17 @@ def create_route_set(route_set_instance, entry_to_id_dict, time_tables):
 
 def get_route(agent_type, scenario_ix, agent_types_routes_dict, route_id_list, uncovered_entries, entry_to_id_dict):
     # pick one of the routes that is NOT in the route_id_list, unless all routes are already in route_id_list
-    routes = agent_types_routes_dict[agent_type]
+    routes = [elm[0] for elm in agent_types_routes_dict[agent_type]]
     route_max_coverage = routes[0]
     max_coverage_len = 0
     max_coverage = {}
     # find which route maximizes coverage.
     for route_ix, route in enumerate(routes):
-        covered_entries = set([entry_to_id_dict[(scenario_ix, elm)] for elm in route])
+        try:
+          covered_entries = set([entry_to_id_dict[(scenario_ix, elm)] for elm in route])
+        except:
+          import pdb
+          pdb.set_trace()
         coverage = set(uncovered_entries).intersection(covered_entries)
         if len(coverage) > max_coverage_len:
             route_max_coverage = route
