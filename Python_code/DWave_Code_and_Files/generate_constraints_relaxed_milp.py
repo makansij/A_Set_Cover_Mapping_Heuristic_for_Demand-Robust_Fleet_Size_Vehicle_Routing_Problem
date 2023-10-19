@@ -158,7 +158,7 @@ def subtour_elim_rule(m, t, p, s):
     else:
       vertex_subset = m.S[s]
       sum_list = []
-      for atuple in itertools.permutations(vertex_subset,2):
+      for atuple in itertools.permutations(vertex_subset, 2):
         i = atuple[0]
         j = atuple[1]
         if i==j:

@@ -34,6 +34,23 @@ def get_time_table_from_model_scenario_1():
     distance_matrix = np.array([[0,0,0,1,1,2,0], [1,1,1,0,0,2,1], [1,1,1,0,0,2,1], [2,2,2,1,1,1,2], [2,2,2,1,1,1,2], [1,1,1,2,2,1,1], [0,0,0,1,1,2,0]]) 
     return time_table, distance_matrix
 
+def get_time_table_example_2_4_scenario_0():
+    time_table = pd.DataFrame({'e_i': [0, 0, 1, 4.5, 3.5, 0.0],
+             'l_i': [np.inf, 0.5, 1.5, 5, 4, np.inf],
+             'type': [[1.0, 1.0, 1.0, 1.0],[1.0, 1.0, 1.0, 0.0],[0.0, 0.0, 1.0, 1.0],[0.0, 1.0,  0.0, 0.0],[1.0, 0.0, 0.0, 1.0], [1.0, 1.0, 1.0, 1.0]],
+             's_i': [0, 1, 1, 1, 1, 0]})
+
+    distance_matrix = np.array([[0,0,1,0,2,0], [1,1,0,1,2,1], [2,2,1,2,1,2], [1,1,2,1,1,1], [1,1,2,1,1,1], [0,0,1,0,2,0]])
+    return time_table, distance_matrix
+
+def get_time_table_example_2_4_scenario_1():
+    time_table = pd.DataFrame({'e_i': [0.0, 0.0, 1.0, 1.0, 2.0, 3.5, 0.0],
+             'l_i': [np.inf, 0.5, 1.5, 1.5, 2.5, 4.0, np.inf],
+             'type': [[1.0, 1.0, 1.0, 1.0],[1.0, 1.0, 1.0, 0.0],[0.0, 1.0, 1.0, 1.0],[1.0, 1.0,  0.0, 1.0],[1.0, 0.0, 0.0, 1.0], [1.0, 1.0, 1.0, 1.0]],
+             's_i': [0.0, 1.0, 1.0, 1.0, 1.0, 1.0, 0.0]})
+    distance_matrix = np.array([[0,0,0,1,1,2,0], [1,1,1,0,0,2,1], [1,1,1,0,0,2,1], [2,2,2,1,1,1,2], [2,2,2,1,1,1,2], [1,1,1,2,2,1,1], [0,0,0,1,1,2,0]]) 
+    return time_table, distance_matrix
+
 
 def powerset(iterable):
     "powerset([1,2,3]) --> () (1,) (2,) (3,) (1,2) (1,3) (2,3) (1,2,3)"
@@ -269,9 +286,21 @@ def setup_model_demand_robust_weighted_set_cover():
 
 def setup_model_demand_robust_weighted_set_cover_2_2(S_sets, universe, time_tables, entry_to_id_dict):
   # 2_2 means 2-scenarios and 2-types
+  # sanity check that all time_tables have the same length in "types" column
+  lengths = []
+  for time_table in time_tables:
+    if len(set([len(time_table.type[x]) for x in range(len(time_table))]))!=1:
+      print('number of types in all columns should be the same')
+      assert False
+    else:
+      length = list(set([len(time_table.type[x]) for x in range(len(time_table))]))[0]
+      lengths.append(length)
+  if len(set(lengths))!=1:
+    print('number of types in all time_tables should be the same')
+    assert False
   m = pe.ConcreteModel()
   m.num_sets = len(S_sets)
-  m.num_types = 2
+  m.num_types = len(time_tables[0].type[0])
   m.num_scenarios = len(time_tables)
   m.num_elements = len(universe)
 

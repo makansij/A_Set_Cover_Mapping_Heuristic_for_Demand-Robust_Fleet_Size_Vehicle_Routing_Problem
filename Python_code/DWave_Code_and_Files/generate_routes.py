@@ -34,6 +34,9 @@ def get_distance_matrix_from_model(model):
     return distance_matrix
 
 def get_initial_feasible_route(compatible_time_table, routed_compatible_customers, num_entries):
+    #if routed_compatible_customers==[1,2,5]:
+    #  import pdb
+    #  pdb.set_trace()    
     assert(0 not in routed_compatible_customers)
     # pick entry with earliest deadline 
     # recall that the contents of a "route" are the unique identifiers (indices) from the compatible_time_table.  They don't refer to vertices/nodes in transformed graph.  This is because there may be multiple entries for the same arc in the time table.
@@ -56,12 +59,10 @@ def generate_route(agent_type, routed_compatible_customers, compatible_time_tabl
     no_feasible_insertion = True
     while not STOP:
         curr_route, min_objective, no_feasible_insertion = get_best_insertion(curr_route, service_start_times, compatible_time_table, distance_matrix, routed_compatible_customers)
-        import pdb
-        pdb.set_trace()
         service_start_times = get_initial_service_start_times(curr_route, compatible_time_table, distance_matrix)
-        
-        curr_customers = list(filter(lambda a: a != 0, curr_route))
-        compatible_customers = list(filter(lambda a: a != 0, list(compatible_time_table.index)))
+
+        curr_customers = list(filter(lambda a: a != 0 and a!= num_entries-1, curr_route))
+        compatible_customers = list(filter(lambda a: a != 0 and a!= num_entries-1, list(compatible_time_table.index)))
         curr_routed_compatible_customers = list(set(routed_compatible_customers + curr_customers))
     
         if len(curr_routed_compatible_customers) == len(compatible_customers):
@@ -276,12 +277,12 @@ def generate_all_routes_agent_type(agent_type, time_table, distance_matrix, rout
     while not STOP:
         agent_type, curr_route, service_start_times, routed_compatible_customers = generate_route(agent_type, routed_compatible_customers, compatible_time_table, distance_matrix)
         # this is the ONLY place where we should update routed_compatible_customers
-        curr_customers = list(filter(lambda a: a != 0, curr_route)) 
+        curr_customers = list(filter(lambda a: a != 0 and a!= len(time_table)-1, curr_route)) 
         routed_compatible_customers = routed_compatible_customers + curr_customers
         all_routes_service_times_tuples.append((curr_route, service_start_times))
         
-        curr_customers = list(filter(lambda a: a != 0, curr_route))
-        compatible_customers = list(filter(lambda a: a != 0, list(compatible_time_table.index)))
+        curr_customers = list(filter(lambda a: a != 0 and a!= len(time_table)-1, curr_route))
+        compatible_customers = list(filter(lambda a: a != 0 and a!= len(time_table)-1, list(compatible_time_table.index)))
         curr_routed_compatible_customers = list(set(routed_compatible_customers + curr_customers))
 
         if len(curr_routed_compatible_customers) == len(compatible_customers):
@@ -299,9 +300,14 @@ def generate_routes_for_all_agent_types(all_types, time_table, distance_matrix):
     for agent_type in all_types:
         all_routes_service_times_tuples, routed_compatible_customers = generate_all_routes_agent_type(agent_type, time_table, distance_matrix, routed_customers)
         routed_customers.extend(routed_compatible_customers)
-        routed_customers=list(set(routed_customers))
+        routed_customers = list(set(routed_customers))
         all_routes = [atuple[0] for atuple in all_routes_service_times_tuples]
         service_times = [atuple[1] for atuple in all_routes_service_times_tuples]
-        print('for agent_type = ', agent_type, ' all_routes=',all_routes)
+        #if all_routes==[[0,2,5]]:
+        #  import pdb
+        #  pdb.set_trace()
+        print('for agent_type = ', agent_type, ' all_routes=', all_routes)
         agent_types_routes_dict[agent_type] = all_routes_service_times_tuples
+        if len(routed_customers)==len(time_table)-2:
+          break
     return agent_types_routes_dict
