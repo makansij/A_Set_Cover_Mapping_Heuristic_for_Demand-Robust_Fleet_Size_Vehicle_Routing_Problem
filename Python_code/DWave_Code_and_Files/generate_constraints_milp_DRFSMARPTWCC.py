@@ -169,7 +169,7 @@ def subtour_elim_rule(m, s, k, t, p, u):
     else:
       vertex_subset = vertex_powerset[u]
       sum_list = []
-      for atuple in itertools.permutations(vertex_subset):
+      for atuple in itertools.permutations(vertex_subset, 2):
         i = atuple[0]
         j = atuple[1]
         if i==j:
