@@ -74,7 +74,10 @@ def create_route_set(route_set_instance, entry_to_id_dict, time_tables):
 
 def get_route(agent_type, scenario_ix, agent_types_routes_dict, route_id_list, uncovered_entries, entry_to_id_dict):
     # pick one of the routes that is NOT in the route_id_list, unless all routes are already in route_id_list
-    routes = [elm[0] for elm in agent_types_routes_dict[agent_type]]
+    if agent_type in agent_types_routes_dict.keys():
+      routes = agent_types_routes_dict[agent_type]
+    else:
+      return [], {}
     route_max_coverage = routes[0]
     max_coverage_len = 0
     max_coverage = {}
@@ -119,17 +122,22 @@ def get_route_set_instances(agent_type, scenario_agent_types_routes_dict, compat
     uncovered_entries = compatible_universe
     covered_entries = []
     while not STOP:
-
+        #if agent_type==3:
+        #  import pdb
+        #  pdb.set_trace()
         scenario_ix_route_tuples, new_covered_entries = generate_scenario_ix_route_tuples(agent_type, scenario_agent_types_routes_dict, entry_to_id_dict, uncovered_entries)
         uncovered_entries = list(filter(lambda elm: elm not in new_covered_entries, uncovered_entries))
         if len(uncovered_entries)==0:
             STOP = True
-
-        # create route set and add it to the list
-        route_set_instance = RouteSet(agent_type, scenario_ix_route_tuples)
-        route_set_instance = create_route_set(route_set_instance, entry_to_id_dict, time_tables)
-        route_set_instances.append(route_set_instance)
-        covered_entries.extend(new_covered_entries)
+        # No need to create route_set_instance if no new routes were generated.
+        if new_covered_entries == []:
+          break
+        else: 
+          # create route set and add it to the list
+          route_set_instance = RouteSet(agent_type, scenario_ix_route_tuples)
+          route_set_instance = create_route_set(route_set_instance, entry_to_id_dict, time_tables)
+          route_set_instances.append(route_set_instance)
+          covered_entries.extend(new_covered_entries)
 
     return route_set_instances, covered_entries
 

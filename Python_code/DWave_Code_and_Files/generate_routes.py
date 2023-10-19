@@ -260,7 +260,6 @@ def compute_urgency_objective(loc, ix, new_route, service_start_times, compatibl
     
     objective = 0.5*c_12 + 0.5*c_13
     
-    # for now, hack this
     return objective
 
 def get_routed_compatible_customers(agent_type, routed_customers, compatible_time_table):
@@ -289,6 +288,14 @@ def generate_all_routes_agent_type(agent_type, time_table, distance_matrix, rout
             STOP = True
                 
     return all_routes_service_times_tuples, routed_compatible_customers
+
+def extract_routes_only(agent_types_routes_service_times_dict):
+    agent_types_routes_dict = {}
+    for key in agent_types_routes_service_times_dict.keys():
+        routes_service_times_tuples = agent_types_routes_service_times_dict[key]
+        routes_only = [atuple[0] for atuple in routes_service_times_tuples]
+        agent_types_routes_dict[key] = routes_only 
+    return agent_types_routes_dict
 
 # Entry point for GenerateRoutes Module    
 def generate_routes_for_all_agent_types(all_types, time_table, distance_matrix):
