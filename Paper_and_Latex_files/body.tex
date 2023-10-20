@@ -380,12 +380,41 @@ The routes are constructed using a customer insertion heuristic, where we start 
 \begin{itemize}
 \item Similar to \cite{solomon1987algorithms}, we use an iterative, greedy procedure which finds the best location to insert a required arc, and also finds the best arc to insert based on an objective that measures how close an arc is to the end of its service time window (essentially how urgent it is to service an arc).  Arcs are inserted in an initial feasible route this way until no more feasible insertions can be made.
 \end{itemize}
-\subsubsection{Construct Route Sets}
-We generate the sets $S^t_p$ in the following way:
+\subsubsection{Build Route Sets}
+We generate the sets $S^t_l$ in the following way:
 \begin{itemize}
-\item The fleet size tells us the minimum number of supersets $|S^t|$ we need for each type, for scenario $k$.  Since the sets $S^t_l$ span all of the scenarios, then we need to generate at least $m^{t^*}=\max_k \sum_p x^{t,p}*_{0,k}$ sets $S^t_p$ for type $t$.
+\item The fleet size tells us the minimum number of collections $|S^t|$ we need for each type, for scenario $k$.  Since the sets $S^t_l$ span all of the scenarios, then we need to generate at least $m^{t^*}=\max_k \sum_p x^{t,p}*_{0,k}$ sets $S^t_p$ for type $t$.
 \item Furthermore, for each type, the union of those sets $S^t_p$, must cover all of the routes for type $t$ and scenario $k$.
 \end{itemize}
+\begin{algorithm}
+\caption{BuildRouteSets}\label{alg:build_route_sets}
+\begin{algorithmic}[1]
+\Require $r^{t,p}_{l,k} = (\{x^{t,p}_{i,j}\}_{i,j},\{t^{t,p}_i\}_i)\,\, \forall t,p,k$ 
+\Ensure $S^t_l, \,\, \forall t,l$ 
+\For {$t \in 1....T$} 
+  \While {No more routes, OR All entries covered}
+    \For {$k \in 1....m$} 
+        \State Greedily pick a route $r^{t,p}_{l,k}$for agent type $t$ that covers the maximum number of entries in the time table $G_k$ and add it to the RouteSet $S^t_l$.
+    \EndFor
+  \EndWhile
+\EndFor
+\end{algorithmic}
+\end{algorithm}
+%\begin{wrapfigure}[H]{R}{0.6\textwidth}
+%\centering
+%\vspace{0.2in}
+%    \includegraphics[width =0.875\textwidth]{Figures/example_2_2_5.png}
+%    \caption{Example with 2 scenarios, 2 agent types, and maximum of 5 entries in a time table}
+%\label{fig:example_2_2_5}
+%\end{wrapfigure}
+\begin{wrapfigure}[H]{R}{0.6\textwidth}
+\centering
+\vspace{0.2in}
+    \includegraphics[width =0.875\textwidth]{Figures/example_2_2_5.png}
+    \caption{Example with 2 scenarios 2 agent types and maximum of 5 entries in a time table}
+\label{fig:example_2_2_5}
+\end{wrapfigure}
+\clearpage
 \subsubsection{Set Cover}
 There are two cases for the demand robust weighted set cover:
 \begin{enumerate}
