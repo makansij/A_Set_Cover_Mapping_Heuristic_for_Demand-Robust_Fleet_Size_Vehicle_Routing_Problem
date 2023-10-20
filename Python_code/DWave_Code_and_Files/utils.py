@@ -51,7 +51,6 @@ def get_time_table_example_2_4_scenario_1():
     distance_matrix = np.array([[0,0,0,1,1,2,0], [1,1,1,0,0,2,1], [1,1,1,0,0,2,1], [2,2,2,1,1,1,2], [2,2,2,1,1,1,2], [1,1,1,2,2,1,1], [0,0,0,1,1,2,0]]) 
     return time_table, distance_matrix
 
-
 def get_time_table_example_5_2_scenario_0():
     time_table = pd.DataFrame({'e_i': [0, 0, 1, 4.5, 3.5, 0.0],
              'l_i': [np.inf, 0.5, 1.5, 5, 4, np.inf],
@@ -117,6 +116,23 @@ def get_time_table_example_2_3_5_exclusive_scenario_1():
     time_table = pd.DataFrame({'e_i': [0.0, 0.0, 1.0, 1.0, 1.0, 2.0, 0.0],
              'l_i': [np.inf, 0.5, 1.5, 1.5, 1.5, 3.0, np.inf],
              'type': [[1,1,1], [1,0,0], [0,0,1], [1,0,0], [0,1,0], [1,0,0], [1,1,1]],
+             's_i': [0.0, 1.0, 1.0, 1.0, 1.0, 1.0, 0.0]})
+    distance_matrix = np.array([[0,0,0,1,1,2,0], [1,1,1,0,0,2,1], [1,1,1,0,0,2,1], [2,2,2,1,1,1,2], [2,2,2,1,1,1,2], [1,1,1,2,2,1,1], [0,0,0,1,1,2,0]]) 
+    return time_table, distance_matrix
+
+def get_time_table_example_2_2_5_mixed_scenario_0():
+    time_table = pd.DataFrame({'e_i': [0, 0, 1, 4.5, 3.5, 0.0],
+             'l_i': [np.inf, 0.5, 1.5, 5, 4, np.inf],
+             'type': [[1,1], [1,1], [0,1], [1,0], [1,1], [1,1]],
+             's_i': [0, 1, 1, 1, 1, 0]})
+
+    distance_matrix = np.array([[0,0,1,0,2,0], [1,1,0,1,2,1], [2,2,1,2,1,2], [1,1,2,1,1,1], [1,1,2,1,1,1], [0,0,1,0,2,0]])
+    return time_table, distance_matrix
+
+def get_time_table_example_2_2_5_mixed_scenario_1():
+    time_table = pd.DataFrame({'e_i': [0.0, 0.0, 1.0, 1.0, 2.0, 3.5, 0.0],
+             'l_i': [np.inf, 0.5, 1.5, 1.5, 2.5, 4.0, np.inf],
+             'type': [[1.0, 1.0],[1.0, 0.0],[1.0, 1.0],[1.0, 1.0],[1.0, 1.0],[1.0, 0.0], [1.0, 1.0]],
              's_i': [0.0, 1.0, 1.0, 1.0, 1.0, 1.0, 0.0]})
     distance_matrix = np.array([[0,0,0,1,1,2,0], [1,1,1,0,0,2,1], [1,1,1,0,0,2,1], [2,2,2,1,1,1,2], [2,2,2,1,1,1,2], [1,1,1,2,2,1,1], [0,0,0,1,1,2,0]]) 
     return time_table, distance_matrix
