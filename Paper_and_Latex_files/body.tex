@@ -441,6 +441,16 @@ We compare our algorithm with MILP solver GLPK, implemented in pyomo. The exampl
  \hline
 \end{tabular}
 \end{center}
+We also notice that when all compatibility is exclusive, DRWSC achieves optimal solution.
+\begin{center}  \label{tab:objective_exclusive}
+\begin{tabular}{||c c c c c ||}
+ \hline
+ Example & DRWSC-Obj& DRWSC-1st Stage Fleet & MILP-Obj & MILP-1st Stage Fleet \\ [0.95ex] 
+ \hline\hline
+ 2-2-5-Exclusive & $5$ & $A-1,B-2$ & $5$ & $A-2, B-3$\\
+ \hline
+\end{tabular}
+\end{center}
 %\subsubsection{MILP_assignment_and_sequencing_variables}
 %We attempt to  map the nominal problem to MILP-CP by doing the following:
 %\begin{itemize}
