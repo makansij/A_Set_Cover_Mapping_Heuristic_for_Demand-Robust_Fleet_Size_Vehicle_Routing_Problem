@@ -386,6 +386,23 @@ We generate the sets $S^t_l$ in the following way:
 \item The fleet size tells us the minimum number of collections $|S^t|$ we need for each type, for scenario $k$.  Since the sets $S^t_l$ span all of the scenarios, then we need to generate at least $m^{t^*}=\max_k \sum_p x^{t,p}*_{0,k}$ sets $S^t_p$ for type $t$.
 \item Furthermore, for each type, the union of those sets $S^t_p$, must cover all of the routes for type $t$ and scenario $k$.
 \end{itemize}
+\newpage
+\begin{algorithm}
+\caption{GenerateRoutes}\label{alg:generate_routes}
+\begin{algorithmic}[1]
+\Require $r^{t,p}_{l,k} = (\{x^{t,p}_{i,j}\}_{i,j},\{t^{t,p}_i\}_i)\,\, \forall t,p,k$ 
+\Ensure $S^t_l, \,\, \forall t,l$ 
+\For {$k \in 1....m$} 
+  \For {$t \in 1....T$} 
+    \While {there exist unrouted, customers compatible with type $t$}
+      \While {there exists feasible insertion} \Comment{Generate new route for agent type $t$}
+        \State Insert customer into route by minimizing $t_i - l_i$. (Minimize the difference between service time $t_i$, and end of time window $l_i$). \Comment{Prioritizing customers with earliest deadline}
+      \EndWhile
+    \EndWhile
+  \EndFor
+\EndFor
+\end{algorithmic}
+\end{algorithm}
 \begin{algorithm}
 \caption{BuildRouteSets}\label{alg:build_route_sets}
 \begin{algorithmic}[1]
