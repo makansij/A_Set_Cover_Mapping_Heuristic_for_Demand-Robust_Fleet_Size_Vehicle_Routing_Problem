@@ -297,7 +297,7 @@ def extract_routes_only(agent_types_routes_service_times_dict):
         agent_types_routes_dict[key] = routes_only 
     return agent_types_routes_dict
 
-# Entry point for GenerateRoutes Module    
+# Entry point for GenerateRoutes Module
 def generate_routes_for_all_agent_types(all_types, time_table, distance_matrix):
     # e.g. all_types = [0,1]
     # model = utils.setup_model_nominal()
@@ -318,3 +318,32 @@ def generate_routes_for_all_agent_types(all_types, time_table, distance_matrix):
         if len(routed_customers)==len(time_table)-2:
           break
     return agent_types_routes_dict
+
+def generate_routes_enumerate_compatibility(all_types, time_table, distance_matrix):
+    # e.g. all_types = [0,1]
+    # model = utils.setup_model_nominal()
+    # time_table = utils.get_time_table_from_model(model)
+    routed_customers = []
+    agent_types_routes_dict = {}
+    # enumerate all possible exclusive compatibilities returned as a trie:  agent_type --> [excl_time_table_1, excl_time_table_2]
+    agent_type_excl_time_tables_dict = get_all_compatibilities(time_table)
+    excl_ix_obj_val_dict = {}
+    for ix,agent_type in enumerate(agent_type_excl_time_tables_dict.keys()):
+        excl_time_tables = agent_type_excl_time_tables_dict[]
+        for excl_time_table in excl_time_tables:
+          time_table = excl_time_table
+          all_routes_service_times_tuples, routed_compatible_customers = generate_all_routes_agent_type(agent_type, time_table, distance_matrix, routed_customers)
+          routed_customers.extend(routed_compatible_customers)
+          routed_customers = list(set(routed_customers))
+          all_routes = [atuple[0] for atuple in all_routes_service_times_tuples]
+          service_times = [atuple[1] for atuple in all_routes_service_times_tuples]
+          print('for agent_type = ', agent_type, ' all_routes=', all_routes)
+          agent_types_routes_dict[agent_type] = all_routes_service_times_tuples
+          if len(routed_customers)==len(time_table)-2:
+            break
+
+      excl_obj_val = compute_excl_obj_val(agent_types_routes_dict)
+      excl_ix_obj_val_dict[ix] = excl_obj_val
+    return agent_types_routes_dict
+
+
