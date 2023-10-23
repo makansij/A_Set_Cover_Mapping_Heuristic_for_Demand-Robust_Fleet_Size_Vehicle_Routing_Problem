@@ -273,6 +273,9 @@ def generate_all_routes_agent_type(agent_type, time_table, distance_matrix, rout
     compatible_time_table = get_compatible_time_table(agent_type, time_table)
     routed_compatible_customers = get_routed_compatible_customers(agent_type, routed_customers, compatible_time_table)
     STOP = False
+    if agent_type==0:
+        import pdb
+        pdb.set_trace()
     while not STOP:
         agent_type, curr_route, service_start_times, routed_compatible_customers = generate_route(agent_type, routed_compatible_customers, compatible_time_table, distance_matrix)
         # this is the ONLY place where we should update routed_compatible_customers

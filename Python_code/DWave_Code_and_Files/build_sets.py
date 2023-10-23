@@ -122,9 +122,6 @@ def get_route_set_instances(agent_type, scenario_agent_types_routes_dict, compat
     uncovered_entries = compatible_universe
     covered_entries = []
     while not STOP:
-        #if agent_type==3:
-        #  import pdb
-        #  pdb.set_trace()
         scenario_ix_route_tuples, new_covered_entries = generate_scenario_ix_route_tuples(agent_type, scenario_agent_types_routes_dict, entry_to_id_dict, uncovered_entries)
         uncovered_entries = list(filter(lambda elm: elm not in new_covered_entries, uncovered_entries))
         if len(uncovered_entries)==0:
