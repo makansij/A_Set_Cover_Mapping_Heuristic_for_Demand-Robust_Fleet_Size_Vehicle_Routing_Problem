@@ -262,6 +262,12 @@ def compute_urgency_objective(loc, ix, new_route, service_start_times, compatibl
     
     return objective
 
+def detect_no_compatibilities(agent_type, time_table):
+    if any([time_table.loc[ix].type[agent_type] for ix in range(len(time_table)) if ix not in [0,len(time_table)-1]]):
+        return False
+    else:
+        return True
+
 def get_routed_compatible_customers(agent_type, routed_customers, compatible_time_table):
     # out of the routed_customers, find which ones are compatible
     routed_compatible_customers_df = compatible_time_table.loc[[elm for elm in routed_customers if elm in list(compatible_time_table.index)]]
@@ -269,14 +275,14 @@ def get_routed_compatible_customers(agent_type, routed_customers, compatible_tim
     return routed_compatible_customers
 
 def generate_all_routes_agent_type(agent_type, time_table, distance_matrix, routed_customers):
+    if detect_no_compatibilities(agent_type, time_table):
+        all_routes_service_times_tuples = [([], [])]
+        return all_routes_service_times_tuples, []
     all_routes_service_times_tuples = []
     compatible_time_table = get_compatible_time_table(agent_type, time_table)
     routed_compatible_customers = get_routed_compatible_customers(agent_type, routed_customers, compatible_time_table)
     STOP = False
     # check if this agent type isn't compatible with any of the customers, in which case, return empty route and empty service times.
-    if detect_no_compatibilities(agent_type, time_table):
-        all_routes_service_times_tuples = [([], [])]
-        return all_routes_service_times_tuples, routed_compatible_customers
     while not STOP:
         agent_type, curr_route, service_start_times, routed_compatible_customers = generate_route(agent_type, routed_compatible_customers, compatible_time_table, distance_matrix)
         # this is the ONLY place where we should update routed_compatible_customers
@@ -320,34 +326,4 @@ def generate_routes_for_all_agent_types(all_types, time_table, distance_matrix):
           break
     return agent_types_routes_dict
 
-#def generate_routes_excl_compat_all_agent_types(all_types, time_table, distance_matrix):
-#    # e.g. all_types = [0,1]
-#    # model = utils.setup_model_nominal()
-#    # time_table = utils.get_time_table_from_model(model)
-#    routed_customers = []
-#    agent_types_routes_dict = {}
-#    # enumerate all possible exclusive compatibilities returned as a trie:  agent_type --> [excl_time_table_1, excl_time_table_2]
-#    compat_ix_agent_type_excl_time_tables_dict = get_all_compatibilities(time_table)
-#    excl_ix_obj_val_dict = {}
-#    # routed_customers isn't used here because all types are exclusive
-#    routed_customers = []
-#    for ix in enumerate(compat_ix_agent_type_excl_time_tables_dict.keys()):
-#        agent_type_excl_time_tables_dict = compat_ix_agent_type_excl_time_tables_dict[ix]
-#        for agent_type in all_types:
-#          excl_time_table = agent_type_excl_time_tables_dict[agent_type]
-#          all_routes_service_times_tuples, routed_compatible_customers = generate_all_routes_agent_type(agent_type, excl_time_table, distance_matrix, routed_customers)
-#          # As a sanity check routed_compatible_customers should contain all of the customers in the time_table!
-#          if len(routed_customers)!=len(excl_time_table)-2:
-#            print('Something is wrong.  All customers should have been routed')
-#          routed_customers.extend(routed_compatible_customers)
-#          routed_customers = list(set(routed_customers))
-#          all_routes = [atuple[0] for atuple in all_routes_service_times_tuples]
-#          service_times = [atuple[1] for atuple in all_routes_service_times_tuples]
-#          print('for agent_type = ', agent_type, ' all_routes=', all_routes)
-#          agent_types_routes_dict[agent_type] = all_routes_service_times_tuples
-#
-#      excl_obj_val = compute_excl_obj_val(agent_types_routes_dict)
-#      excl_ix_obj_val_dict[ix] = excl_obj_val
-#    return agent_types_routes_dict
-#
-#
+
