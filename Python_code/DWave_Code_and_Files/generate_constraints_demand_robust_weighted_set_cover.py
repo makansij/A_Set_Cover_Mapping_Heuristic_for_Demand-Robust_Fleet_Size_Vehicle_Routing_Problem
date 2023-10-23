@@ -21,6 +21,9 @@ def coverage_rule(m, a_ix, e):
     # For each of the sets S containing those elements (indexed starting at 0), sum over the ones containing element "e".  
     # Do that sum for first stage, as well as scenario a_ix.  Set >= 1.
     # get element from universe
+    if a_ix==1 and e==9:
+      import pdb
+      pdb.set_trace()
     A_curr = m.A[a_ix]
     elm = m.U.at(e)
     if elm not in A_curr:
