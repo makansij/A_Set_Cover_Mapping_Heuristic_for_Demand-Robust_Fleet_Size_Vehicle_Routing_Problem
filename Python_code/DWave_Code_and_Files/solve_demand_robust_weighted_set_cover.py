@@ -98,5 +98,4 @@ def brute_force_evaluation(model):
 
     return solutions_dict
             
-            
 

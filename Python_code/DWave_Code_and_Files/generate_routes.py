@@ -8,6 +8,7 @@ import pandas as pd
 # my files
 import utils
 
+printing_flag=False
 def compute_wait_time(prev_loc, loc, b_new_ir, b_new_ir_next, compatible_time_table, distance_matrix):
 
     s_ir = compatible_time_table.loc[prev_loc].s_i
@@ -70,7 +71,8 @@ def generate_route(agent_type, routed_compatible_customers, compatible_time_tabl
         if no_feasible_insertion:
             STOP = True
         else:
-            print('\n Best feasible insertion made, and new route is ', curr_route)
+            if printing_flag:
+                print('\n Best feasible insertion made, and new route is ', curr_route)
         
     return agent_type, curr_route, service_start_times, routed_compatible_customers
 
@@ -102,7 +104,8 @@ def get_best_insertion(curr_route, service_start_times, compatible_time_table, d
                 min_customer_obj = min_objective
                 
     if no_feasible_insertion:
-        print('No feasible insertions left to be made! Returning current route')
+        if printing_flag:
+            print('No feasible insertions left to be made! Returning current route')
         new_route = curr_route
         return new_route, min_customer_obj, no_feasible_insertion    
     (new_route, min_objective) = min_customer_and_objective_val_dict[min_obj_key]
@@ -169,7 +172,8 @@ def find_best_insertion_location(loc, route, service_start_times, compatible_tim
         b_u = compute_b_i(prev_loc, loc, ix, service_start_times, compatible_time_table, distance_matrix)
 
         if b_u > compatible_time_table.loc[loc].l_i:
-            print('service start time is infeasible.  cannot insert customer ', loc, ' before customer ', route[ix], ' at ix ', ix, ' in route ', route)
+            if printing_flag:
+                print('service start time is infeasible.  cannot insert customer ', loc, ' before customer ', route[ix], ' at ix ', ix, ' in route ', route)
             # service start time is infeasible
             continue
 
@@ -180,7 +184,8 @@ def find_best_insertion_location(loc, route, service_start_times, compatible_tim
 
         PF_ip = b_new_ip - b_old_ip
         if PF_ip < 0:
-            print('feasible - NO need to check Lemma 1.1')
+            if printing_flag:
+                print('feasible - NO need to check Lemma 1.1')
             # compute objective for inserting loc before ix
             new_route = route[:ix] + [loc] + route[ix:]
             objective = compute_urgency_objective(loc, ix, new_route)
@@ -190,7 +195,8 @@ def find_best_insertion_location(loc, route, service_start_times, compatible_tim
             # check lemma 1.1 in paper referenced above.
             is_time_feasible = is_feasible_for_remaining_route(loc, ix, route, service_start_times, compatible_time_table, distance_matrix, b_new_ip, PF_ip)
             if is_time_feasible:
-                print(' This insertion is feasible!  Inserting customer ', loc, ' before customer ', route[ix], ' at ix ', ix ,' in route ', route)
+                if printing_flag:
+                    print(' This insertion is feasible!  Inserting customer ', loc, ' before customer ', route[ix], ' at ix ', ix ,' in route ', route)
                 new_route = route[:ix] + [loc] + route[ix:]
                 objective = compute_urgency_objective(loc, ix, new_route, service_start_times, compatible_time_table, b_u, b_new_ip, b_old_ip)
                 if objective <= min_objective:
@@ -200,10 +206,12 @@ def find_best_insertion_location(loc, route, service_start_times, compatible_tim
                 no_feasible_insertions = False
                 new_route_and_objective_val_dict[(loc, ix)] = (new_route, objective)
             else:
-                print('Inserting customer ', loc, ' before customer ', route[ix], ' at ix ', ix ,' in route ', route, ' is INFEASIBLE.')
+                if printing_flag:
+                    print('Inserting customer ', loc, ' before customer ', route[ix], ' at ix ', ix ,' in route ', route, ' is INFEASIBLE.')
 
     if no_feasible_insertions:
-        print('No feasible insertions found.')
+        if printing_flag:
+            print('No feasible insertions found.')
         min_key=() 
 
     return new_route_and_objective_val_dict, min_key, min_objective
@@ -286,10 +294,10 @@ def generate_all_routes_agent_type(agent_type, time_table, distance_matrix, rout
     while not STOP:
         agent_type, curr_route, service_start_times, routed_compatible_customers = generate_route(agent_type, routed_compatible_customers, compatible_time_table, distance_matrix)
         # this is the ONLY place where we should update routed_compatible_customers
-        curr_customers = list(filter(lambda a: a != 0 and a!= len(time_table)-1, curr_route)) 
+        curr_customers = list(filter(lambda a: a != 0 and a!= len(time_table)-1, curr_route))
         routed_compatible_customers = routed_compatible_customers + curr_customers
         all_routes_service_times_tuples.append((curr_route, service_start_times))
-        
+
         curr_customers = list(filter(lambda a: a != 0 and a!= len(time_table)-1, curr_route))
         compatible_customers = list(filter(lambda a: a != 0 and a!= len(time_table)-1, list(compatible_time_table.index)))
         curr_routed_compatible_customers = list(set(routed_compatible_customers + curr_customers))
@@ -320,7 +328,8 @@ def generate_routes_for_all_agent_types(all_types, time_table, distance_matrix):
         routed_customers = list(set(routed_customers))
         all_routes = [atuple[0] for atuple in all_routes_service_times_tuples]
         service_times = [atuple[1] for atuple in all_routes_service_times_tuples]
-        print('for agent_type = ', agent_type, ' all_routes=', all_routes)
+        if printing_flag:
+            print('for agent_type = ', agent_type, ' all_routes=', all_routes)
         agent_types_routes_dict[agent_type] = all_routes_service_times_tuples
         if len(routed_customers)==len(time_table)-2:
           break
