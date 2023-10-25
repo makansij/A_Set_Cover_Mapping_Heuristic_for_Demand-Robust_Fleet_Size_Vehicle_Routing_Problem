@@ -8,6 +8,13 @@ import itertools
 import pandas as pd
 import functools
 
+def get_distance_matrix(time_table, distance_matrix_graph):
+    distance_matrix = np.zeros((len(time_table['id'].values), len(time_table['id'].values)))
+    for i,val1 in enumerate(time_table['id'].values):
+        for j,val2 in enumerate(time_table['id'].values):
+            distance_matrix[i,j] = distance_matrix_graph[val1,val2]
+    return distance_matrix
+
 def get_time_table_from_model(model):
     r_matrix = extract_values_into_matrix(model.r_matrix, model.num_nodes, model.num_types)
     m,n = np.shape(r_matrix)
@@ -103,7 +110,6 @@ def get_time_table_example_2_2_5_exclusive_scenario_1():
     distance_matrix = np.array([[0,0,0,1,1,2,0], [1,1,1,0,0,2,1], [1,1,1,0,0,2,1], [2,2,2,1,1,1,2], [2,2,2,1,1,1,2], [1,1,1,2,2,1,1], [0,0,0,1,1,2,0]]) 
     return time_table, distance_matrix
 
-
 def get_time_table_example_2_3_5_exclusive_scenario_0():
     time_table = pd.DataFrame({'e_i': [0, 0, 1, 2.5, 3.5, 0.0],
              'l_i': [np.inf, 0.5, 1.5, 3.0, 4, np.inf],
@@ -121,6 +127,33 @@ def get_time_table_example_2_3_5_exclusive_scenario_1():
     distance_matrix = np.array([[0,0,0,1,1,2,0], [1,1,1,0,0,2,1], [1,1,1,0,0,2,1], [2,2,2,1,1,1,2], [2,2,2,1,1,1,2], [1,1,1,2,2,1,1], [0,0,0,1,1,2,0]]) 
     return time_table, distance_matrix
 
+# ======= Example 2_2_10_exclusive
+distance_matrix_2_2_10_exclusive = np.array([[0,1,3,2,1,0],
+                           [1,0,1,2,3,1],
+                           [3,1,0,1,1,3],
+                           [2,2,1,0,2,2],
+                           [2,3,1,2,0,2],
+                           [0,1,3,2,1,0]])
+
+def get_time_table_example_2_2_10_exclusive_scenario_0():
+    time_table = pd.DataFrame({'id': [0, 1,1,2,2,2,2,3,3,4,4,5],
+                       'e_i': [0, 0, 1, 3, 1, 2, 3, 4.5, 3.5, 5.0, 1.0, 0.0],
+     'l_i': [np.inf, 0.5, 1.5, 4.5, 1.5, 2.5, 6.0, 5.0, 4.0, 6.0, 2.0, np.inf],
+     'type': [[1,1], [1,0], [0,1], [0,1], [0,1], [0,1], [0,1], [1,0], [1,0], [0,1], [0,1], [1,1]],
+     's_i': [0, 1, 1, 2,2,2,2,2,2, 3, 3,0]})
+    distance_matrix = get_distance_matrix(time_table, distance_matrix_2_2_10_exclusive)
+    return time_table, distance_matrix
+
+#def get_time_table_example_2_2_10_exclusive_scenario_1():
+#    time_table = pd.DataFrame({'e_i': [0, 0, 1, 2.5, 3.5, 0.0],
+#             'l_i': [np.inf, 0.5, 1.5, 3.0, 4, np.inf],
+#             'type': [[1,1], [1,0], [0,1], [1,0,0], [0,1,0], [1,1,1]],
+#             's_i': [0, 1, 1, 1, 1, 0]})
+#
+#    distance_matrix = np.array([[0,0,1,0,2,0], [1,1,0,1,2,1], [2,2,1,2,1,2], [1,1,2,1,1,1], [1,1,2,1,1,1], [0,0,1,0,2,0]])
+#    return time_table, distance_matrix
+
+# ======= Example 2_2_5
 def get_time_table_example_2_2_5_mixed_scenario_0():
     time_table = pd.DataFrame({'e_i': [0, 0, 1, 4.5, 3.5, 0.0],
              'l_i': [np.inf, 0.5, 1.5, 5, 4, np.inf],
