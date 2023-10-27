@@ -26,10 +26,29 @@ In terms of the theory of robust optimization, uncertainty in the existence of a
 % What are your three novel contributions
 In this paper we make the following contributions:
 \begin{itemize}
-\item We present an MILP formulation for DR-FSM-ARP-TW-CC.
-\item We suggest a way to map DR-FSM-ARP-TW-CC to set cover problem.
+\item We present an MILP formulation for the nominal problem, FSM-ARP-TW-CC, as well as for the demand robust problem, DR-FSM-ARP-TW-CC.
+\item We suggest a way to map DR-FSM-ARP-TW-CC to set cover problem using a greedy approach.
 \item We present a heuristic based on this mapping, and show computational results.
 \end{itemize}
+\subsection{Notation}
+\begin{table}[htbp]\caption{Table of Notation My Research}
+\centering % to have the caption near the table
+\begin{tabular}{r c p{10cm} }
+\toprule
+$R_{i}$ & $\triangleq$ & Revenue at store $i$\\
+$i$ & $\triangleq$ & index value for store locations\\
+${T}_{c}$ & $\triangleq$ & A very long description of this specific variable and is needed in the research and looks good when wrapped and aligned to the left.\\
+$TC$ & $\triangleq$ & Total overall cost(\$)\\  
+\multicolumn{3}{c}{}\\
+\multicolumn{3}{c}{\underline{Decision Variables}}\\
+\multicolumn{3}{c}{}\\
+$y_f$ & $=$ & \(\begin{cases}
+1,  & \text{if Supplier located at site $f$ is open} \\
+0,  & \text{otherwise} \end{cases}\)\\
+\bottomrule
+\end{tabular}
+\label{tab:TableOfNotationForMyResearch}
+\end{table}
 \subsection{MILP - Transformed graph - Nominal Problem}
 In this formulation, we first use a graph transformation to convert the required arcs into required vertices.
 \begin{itemize}
