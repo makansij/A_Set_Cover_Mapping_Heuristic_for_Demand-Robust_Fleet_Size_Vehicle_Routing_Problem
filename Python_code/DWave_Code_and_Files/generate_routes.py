@@ -282,7 +282,7 @@ def get_routed_compatible_customers(agent_type, routed_customers, compatible_tim
     routed_compatible_customers = list(routed_compatible_customers_df.index)
     return routed_compatible_customers
 
-def generate_all_routes_agent_type(agent_type, time_table, distance_matrix, routed_customers):
+def generate_all_routes_agent_type(agent_type, time_table, distance_matrix, routed_customers, compatibility_heuristic=False):
     if detect_no_compatibilities(agent_type, time_table):
         all_routes_service_times_tuples = [([], [])]
         return all_routes_service_times_tuples, []
@@ -291,6 +291,8 @@ def generate_all_routes_agent_type(agent_type, time_table, distance_matrix, rout
     routed_compatible_customers = get_routed_compatible_customers(agent_type, routed_customers, compatible_time_table)
     STOP = False
     # check if this agent type isn't compatible with any of the customers, in which case, return empty route and empty service times.
+    if compatibility_heuristic:
+        print('compatibility savings should be used in selecting customers to insert')
     while not STOP:
         agent_type, curr_route, service_start_times, routed_compatible_customers = generate_route(agent_type, routed_compatible_customers, compatible_time_table, distance_matrix)
         # this is the ONLY place where we should update routed_compatible_customers
@@ -333,6 +335,28 @@ def generate_routes_for_all_agent_types(all_types, time_table, distance_matrix):
         agent_types_routes_dict[agent_type] = all_routes_service_times_tuples
         if len(routed_customers)==len(time_table)-2:
           break
+    return agent_types_routes_dict
+
+# Compatibility Savings Heuristic
+def generate_routes_for_all_agent_types_compatibility_heuristic(all_types, time_table, distance_matrix):
+    # e.g. all_types = [0,1]
+    # similar to generate_routes_for_all_agent_types, except instead of stopping after cover customers only once, we generate enough routes to cover all customers compatible with each type.
+    agent_types_routes_dict = {}
+    import pdb
+    pdb.set_trace()
+    for agent_type in all_types:
+        routed_customers = []
+        all_routes_service_times_tuples, routed_compatible_customers = generate_all_routes_agent_type(agent_type, time_table, distance_matrix, routed_customers, compatibility_heuristic=True)
+        routed_customers.extend(routed_compatible_customers)
+        routed_customers = list(set(routed_customers))
+        all_routes = [atuple[0] for atuple in all_routes_service_times_tuples]
+        service_times = [atuple[1] for atuple in all_routes_service_times_tuples]
+        if printing_flag:
+            print('for agent_type = ', agent_type, ' all_routes=', all_routes)
+        agent_types_routes_dict[agent_type] = all_routes_service_times_tuples
+        if len(routed_customers)==len(time_table)-2:
+          break
+        # routed_customers should be reset only after each agent_type.
     return agent_types_routes_dict
 
 
