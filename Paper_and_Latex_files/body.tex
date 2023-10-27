@@ -35,12 +35,13 @@ In this paper we make the following contributions:
 \centering % to have the caption near the table
 \begin{tabular}{r c p{10cm} }
 \toprule
-$R_{i}$ & $\triangleq$ & Revenue at store $i$\\
+\multicolumn{3}{c}{\underline{MILP Notation}}\\
+$x^{s,k,t,p}_{i,j}$ & $=$ & Binary variable representing arc $i,j$ was serviced by agent $p$ of type $t$ in stage $s$ of scenario $k$.\\
 $i$ & $\triangleq$ & index value for store locations\\
 ${T}_{c}$ & $\triangleq$ & A very long description of this specific variable and is needed in the research and looks good when wrapped and aligned to the left.\\
 $TC$ & $\triangleq$ & Total overall cost(\$)\\  
 \multicolumn{3}{c}{}\\
-\multicolumn{3}{c}{\underline{Decision Variables}}\\
+\multicolumn{3}{c}{\underline{MILP Notation}}\\
 \multicolumn{3}{c}{}\\
 $y_f$ & $=$ & \(\begin{cases}
 1,  & \text{if Supplier located at site $f$ is open} \\
@@ -134,6 +135,7 @@ This approach uses column generation.
 \subsection{MILP - Graph Transformation - Demand Robust}
 \subsubsection{Demand Robust - Notation}
 \begin{itemize}
+    \item $T_i$ = set of agents compatible with arc $i$.
     \item $T_i$ = set of agents compatible with arc $i$.
     \item $W_k$ = Set of required arcs for scenario $k$.
     \item $t^{t,p}_{i,k}$ = Real-valued decision variable representing time for agent $p$ of type $t$ to start serving vertex $i$ in scenario $k$.
