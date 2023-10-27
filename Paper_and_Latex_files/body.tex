@@ -31,15 +31,19 @@ In this paper we make the following contributions:
 \item We present a heuristic based on this mapping, and show computational results.
 \end{itemize}
 \subsection{Notation}
-\begin{table}[htbp]\caption{Table of Notation My Research}
+\begin{table}[htbp]\caption{Notation}
 \centering % to have the caption near the table
 \begin{tabular}{r c p{10cm} }
 \toprule
 \multicolumn{3}{c}{\underline{MILP Notation}}\\
-$x^{s,k,t,p}_{i,j}$ & $=$ & Binary variable representing arc $i,j$ was serviced by agent $p$ of type $t$ in stage $s$ of scenario $k$.\\
-$i$ & $\triangleq$ & index value for store locations\\
-${T}_{c}$ & $\triangleq$ & A very long description of this specific variable and is needed in the research and looks good when wrapped and aligned to the left.\\
-$TC$ & $\triangleq$ & Total overall cost(\$)\\  
+$x^{s,k,t,p}_{i,j} \in \{0,1\}$ & $=$ & Binary variable representing arc $i,j$ was serviced by agent $p$ of type $t$ in stage $s$ of scenario $k$.\\
+$t^{s,k,t,p}_{i} \in \mathcal{R^+}$ & $=$ & Real-valued variable representing the time when vertex $i$ is serviced by agent $p$ of type $t$ in stage $s$ of scenario $k$.\\
+$y^{t,p} \in \{0,1\} $ & $=$ & binary variable representing agent $p$ of type $t$ was purchased in the first stage.\\
+$T_i$ & $=$ & set of agents compatible with arc $i$.\\
+$R^t_i$ & $=$ & Binary parameter representing if vertex $i$ may be served by agent type $t$.\\
+$P$ & $=$ & maximum number of agents.\\
+$s_i$ & $=$ & service time required to service vertex $i$.\\
+$d_{i,j}$ & $=$ & travel time from vertex $i$ to vertex $j$.\\
 \multicolumn{3}{c}{}\\
 \multicolumn{3}{c}{\underline{MILP Notation}}\\
 \multicolumn{3}{c}{}\\
@@ -48,7 +52,7 @@ $y_f$ & $=$ & \(\begin{cases}
 0,  & \text{otherwise} \end{cases}\)\\
 \bottomrule
 \end{tabular}
-\label{tab:TableOfNotationForMyResearch}
+\label{tab:notation}
 \end{table}
 \subsection{MILP - Transformed graph - Nominal Problem}
 In this formulation, we first use a graph transformation to convert the required arcs into required vertices.
@@ -62,16 +66,7 @@ In this formulation, we first use a graph transformation to convert the required
 \end{itemize}
 \subsubsection{MILP - Transformed graph - Nominal Problem - Notation}
 \begin{itemize}
-    \item $H=(W, B)$= Complete graph on the vertices  $W$.
-    \item $T_i$ = set of agents compatible with arc $i$.
-    \item $x^{t,p}_{ij}$ = Binary decision variable representing if arc $i,j$ is traversed by agent $p$ of type $t$.
-    \item $t^{t,p}_{i}$ = Real-valued decision variable representing time for agent $p$ of type $t$ to start serving vertex $i$.
-    \item $P$ = total number of agents.
     \item $\delta^+(i), \delta^-(i)$ = set of vertices outgoing/incoming from/to arc $i$.
-    \item $R^t_i$ = Binary parameter representing if vertex $i$ may be served by agent type $t$.
-    \item $M \ge \max_{i \in B} d_{ij}$, used for logical constraints regarding consistency between time windows and service times.
-    \item $s_i$ = Time to service vertex $i$.
-    \item $d_{i,j}$ = travel time from vertex $i$ to vertex $j$.
 \end{itemize}
 \begin{subequations} \label{eq:milp_nominal_nodes}
 \begin{alignat}{2}
