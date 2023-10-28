@@ -40,9 +40,9 @@ def get_distance_matrix_from_model(model):
     return distance_matrix
 
 def get_initial_feasible_route(compatible_time_table, routed_compatible_customers, num_entries, compatibility_heuristic=False):
-    if compatibility_heuristic:
-      import pdb
-      pdb.set_trace()
+    #if compatibility_heuristic:
+    #  import pdb
+    #  pdb.set_trace()
     assert(0 not in routed_compatible_customers)
     if compatibility_heuristic:
       # check for entries in compatible_time_table with least compatibility
@@ -289,7 +289,9 @@ def compute_objective(loc, ix, new_route, service_start_times, compatible_time_t
         compatibility_objective = compute_compatibility_objective(loc, ix, new_route, service_start_times, compatible_time_table, b_u, b_new_ip, b_old_ip)  
     else:
         compatibility_objective = 0
-    objective = urgency_objective + compatibility_objective
+    # introducing rho to compute tradeoff between time windows and compatibility 
+    rho = 1
+    objective = urgency_objective + rho*compatibility_objective
     return objective
 
 def detect_no_compatibilities(agent_type, time_table):
@@ -369,7 +371,7 @@ def generate_routes_for_all_agent_types_compatibility_heuristic(all_types, time_
     pdb.set_trace()
     for agent_type in all_types:
         routed_customers = []
-        all_routes_service_times_tuples, routed_compatible_customers = generate_all_routes_agent_type(agent_type, time_table, distance_matrix, routed_customers, compatibility_heuristic=True)
+        all_routes_service_times_tuples, routed_compatible_customers = generate_all_routes_agent_type(agent_type, time_table, distance_matrix, routed_customers, num_entries, compatibility_heuristic=False)
         routed_customers.extend(routed_compatible_customers)
         routed_customers = list(set(routed_customers))
         all_routes = [atuple[0] for atuple in all_routes_service_times_tuples]
