@@ -141,7 +141,7 @@ def get_route_set_instances(agent_type, scenario_agent_types_routes_dict, compat
     return route_set_instances, covered_entries
 
 # Entry point for BuildSets module
-def get_route_set_instances_for_all_types(time_tables, agent_types, scenario_agent_types_routes_dict):
+def get_route_set_instances_for_all_types(time_tables, agent_types, scenario_agent_types_routes_dict, compatibility_heuristic=False):
     route_set_instances_agent_type_dict = {}
     all_covered_entries = []
     for agent_type in agent_types:
@@ -150,7 +150,8 @@ def get_route_set_instances_for_all_types(time_tables, agent_types, scenario_age
         compatible_universe, entry_to_id_dict, id_to_entry_dict, scenario_ix_to_set_dict = generate_U(time_tables, agent_type=agent_type)
        
         # some elements in the compatible universe might have been covered by other types, so we remove them since they need not get covered again. 
-        compatible_universe = list(filter(lambda elm: elm not in all_covered_entries, compatible_universe))
+        if not compatibility_heuristic:
+            compatible_universe = list(filter(lambda elm: elm not in all_covered_entries, compatible_universe))
         route_set_instances_agent_type, covered_entries = get_route_set_instances(agent_type, scenario_agent_types_routes_dict, compatible_universe, entry_to_id_dict, time_tables)
         route_set_instances_agent_type_dict[agent_type] = route_set_instances_agent_type
 
