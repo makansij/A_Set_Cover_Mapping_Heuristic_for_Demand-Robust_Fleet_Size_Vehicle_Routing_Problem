@@ -289,7 +289,7 @@ def compute_objective(loc, ix, new_route, service_start_times, compatible_time_t
         compatibility_objective = 0
     # introducing rho to compute tradeoff between time windows and compatibility 
     rho = 0.5
-    objective = (1-rho)urgency_objective + rho*compatibility_objective
+    objective = (1-rho)*urgency_objective + rho*compatibility_objective
     return objective
 
 def detect_no_compatibilities(agent_type, time_table):
