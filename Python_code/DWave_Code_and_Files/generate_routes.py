@@ -40,9 +40,6 @@ def get_distance_matrix_from_model(model):
     return distance_matrix
 
 def get_initial_feasible_route(compatible_time_table, routed_compatible_customers, num_entries, compatibility_heuristic=False):
-    #if compatibility_heuristic:
-    #  import pdb
-    #  pdb.set_trace()
     assert(0 not in routed_compatible_customers)
     # pick entry with earliest deadline 
     # recall that the contents of a "route" are the unique identifiers (indices) from the compatible_time_table.  They don't refer to vertices/nodes in transformed graph.  This is because there may be multiple entries for the same arc in the time table.
@@ -62,8 +59,6 @@ def get_initial_feasible_route(compatible_time_table, routed_compatible_customer
 
 
 def generate_route(agent_type, routed_compatible_customers, compatible_time_table, distance_matrix, num_entries, compatibility_heuristic=False):
-    #import pdb
-    #pdb.set_trace()
     initial_feasible_route, ix_first_deadline = get_initial_feasible_route(compatible_time_table, routed_compatible_customers, num_entries, compatibility_heuristic)
     service_start_times = get_initial_service_start_times(initial_feasible_route, compatible_time_table, distance_matrix)
     curr_route = initial_feasible_route
@@ -199,7 +194,7 @@ def find_best_insertion_location(loc, route, service_start_times, compatible_tim
                 print('feasible - NO need to check Lemma 1.1')
             # compute objective for inserting loc before ix
             new_route = route[:ix] + [loc] + route[ix:]
-            objective = compute_urgency_objective(loc, ix, new_route)
+            objective = compute_objective(loc, ix, new_route, service_start_times, compatible_time_table, b_u, b_new_ip, b_old_ip, compatibility_heuristic)
             new_route_and_objective_val.append((loc, ix, new_route),objective)
             no_feasible_insertions = False
         else:
@@ -281,14 +276,12 @@ def compute_urgency_objective(loc, ix, new_route, service_start_times, compatibl
     # old service time for customer at "ix" before "loc" was inserted
     service_start_time_of_inserted_customer = b_u
     c_13 = end_of_window_for_inserted_customer - service_start_time_of_inserted_customer
-    
-    objective = 0.5*c_12 + 0.5*c_13
+    phi=1
+    objective = (1-phi)*c_12 + phi*c_13
     
     return objective
 
 def compute_objective(loc, ix, new_route, service_start_times, compatible_time_table, b_u, b_new_ip, b_old_ip, compatibility_heuristic=False):
-    #import pdb
-    #pdb.set_trace()
     urgency_objective = compute_urgency_objective(loc, ix, new_route, service_start_times, compatible_time_table, b_u, b_new_ip, b_old_ip)  
     if compatibility_heuristic:
         compatibility_objective = compute_compatibility_objective(loc, ix, new_route, service_start_times, compatible_time_table, b_u, b_new_ip, b_old_ip)  
@@ -321,8 +314,6 @@ def generate_all_routes_agent_type(agent_type, time_table, distance_matrix, rout
     STOP = False
     # check if this agent type isn't compatible with any of the customers, in which case, return empty route and empty service times.
     while not STOP:
-        #import pdb
-        #pdb.set_trace()
         agent_type, curr_route, service_start_times, routed_compatible_customers = generate_route(agent_type, routed_compatible_customers, compatible_time_table, distance_matrix, num_entries, compatibility_heuristic)
         # this is the ONLY place where we should update routed_compatible_customers
         curr_customers = list(filter(lambda a: a != 0 and a!= len(time_table)-1, curr_route))
@@ -355,12 +346,7 @@ def generate_routes_for_all_agent_types(all_types, time_table, distance_matrix, 
     num_entries = len(time_table) 
     routed_customers = []
     agent_types_routes_dict = {}
-    #import pdb
-    #pdb.set_trace()
     for agent_type in all_types:
-        #if agent_type==1:
-        #    import pdb
-        #    pdb.set_trace()
         if compatibility_heuristic:
             routed_customers = []
         all_routes_service_times_tuples, routed_compatible_customers = generate_all_routes_agent_type(agent_type, time_table, distance_matrix, routed_customers, num_entries, compatibility_heuristic)
@@ -373,26 +359,6 @@ def generate_routes_for_all_agent_types(all_types, time_table, distance_matrix, 
         agent_types_routes_dict[agent_type] = all_routes_service_times_tuples
         if len(routed_customers)==len(time_table)-2 and not compatibility_heuristic:
           break
-    return agent_types_routes_dict
-
-# Compatibility Savings Heuristic
-def generate_routes_for_all_agent_types_compatibility_heuristic(all_types, time_table, distance_matrix):
-    # e.g. all_types = [0,1]
-    # similar to generate_routes_for_all_agent_types, except instead of stopping after cover customers only once, we generate enough routes to cover all customers compatible with each type.
-    agent_types_routes_dict = {}
-    for agent_type in all_types:
-        routed_customers = []
-        all_routes_service_times_tuples, routed_compatible_customers = generate_all_routes_agent_type(agent_type, time_table, distance_matrix, routed_customers, num_entries, compatibility_heuristic)
-        routed_customers.extend(routed_compatible_customers)
-        routed_customers = list(set(routed_customers))
-        all_routes = [atuple[0] for atuple in all_routes_service_times_tuples]
-        service_times = [atuple[1] for atuple in all_routes_service_times_tuples]
-        if printing_flag:
-            print('for agent_type = ', agent_type, ' all_routes=', all_routes)
-        agent_types_routes_dict[agent_type] = all_routes_service_times_tuples
-        if len(routed_customers)==len(time_table)-2:
-          break
-        # routed_customers should be reset only after each agent_type.
     return agent_types_routes_dict
 
 
