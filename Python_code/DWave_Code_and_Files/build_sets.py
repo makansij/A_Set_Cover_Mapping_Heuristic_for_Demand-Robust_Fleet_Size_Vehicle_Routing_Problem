@@ -83,11 +83,7 @@ def get_route(agent_type, scenario_ix, agent_types_routes_dict, route_id_list, u
     max_coverage = {}
     # find which route maximizes coverage.
     for route_ix, route in enumerate(routes):
-        try:
-          covered_entries = set([entry_to_id_dict[(scenario_ix, elm)] for elm in route])
-        except:
-          import pdb
-          pdb.set_trace()
+        covered_entries = set([entry_to_id_dict[(scenario_ix, elm)] for elm in route])
         coverage = set(uncovered_entries).intersection(covered_entries)
         if len(coverage) > max_coverage_len:
             route_max_coverage = route
@@ -121,8 +117,6 @@ def get_route_set_instances(agent_type, scenario_agent_types_routes_dict, compat
     STOP = False
     uncovered_entries = compatible_universe
     covered_entries = []
-    #import pdb
-    #pdb.set_trace()
     while not STOP:
         scenario_ix_route_tuples, new_covered_entries = generate_scenario_ix_route_tuples(agent_type, scenario_agent_types_routes_dict, entry_to_id_dict, uncovered_entries)
         uncovered_entries = list(filter(lambda elm: elm not in new_covered_entries, uncovered_entries))
@@ -145,8 +139,6 @@ def get_route_set_instances_for_all_types(time_tables, agent_types, scenario_age
     route_set_instances_agent_type_dict = {}
     all_covered_entries = []
     for agent_type in agent_types:
-        #import pdb
-        #pdb.set_trace()
         compatible_universe, entry_to_id_dict, id_to_entry_dict, scenario_ix_to_set_dict = generate_U(time_tables, agent_type=agent_type)
        
         # some elements in the compatible universe might have been covered by other types, so we remove them since they need not get covered again. 
