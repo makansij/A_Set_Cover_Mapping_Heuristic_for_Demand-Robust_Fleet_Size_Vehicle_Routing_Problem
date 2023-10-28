@@ -11,12 +11,38 @@ import generate_routes as gen_routes
 import build_sets
 import solve_demand_robust_weighted_set_cover as solve_drwsc
 
+class Example:
+    
+    def __init__(self, time_tables, full_distance_matrix, T):
+        self.full_distance_matrix = full_distance_matrix
+        self.time_tables = time_tables
+        self.T = T
+        self.num_scenarios = len(time_tables)
+        self.scenarios_dict = get_scenarios(time_tables, full_distance_matrix)
+    
+class Scenario:
+    
+    def __init__(self, time_table, distance_matrix):
+        self.time_table = time_table
+        self.distance_matrix = distance_matrix
+        
+def get_scenarios(time_tables, full_distance_matrix):
+    scenarios_dict = {}
+    for sc_ix, time_table in enumerate(time_tables):
+        distance_matrix = extract_distance_matrix(time_table, full_distance_matrix)
+        scenarios_dict[sc_ix] = Scenario(time_table, distance_matrix)
+    return scenarios_dict
+        
+def extract_distance_matrix(time_table, full_distance_matrix):
+    distance_matrix = np.zeros((len(time_table), len(time_table)))
+    for i, customer_id_1 in enumerate(time_table.customer_id):
+        for j, customer_id_2 in enumerate(time_table.customer_id):
+            distance_matrix[i,j] = full_distance_matrix[customer_id_1, customer_id_2]
+    return distance_matrix
 
-def solve_example(example):
-    all_types = [0,1]                                                                                          
+def solve_example(example):                                                                                     
     time_tables = []
     distance_matrices = []
-    scenarios = [0,1]
     scenario_agent_types_routes_dict={}
 
     # GenerateRoutes 
@@ -26,7 +52,7 @@ def solve_example(example):
 
         time_tables.append(time_table)
         distance_matrices.append(distance_matrix)
-
+        all_types = range(example.T)
         agent_types_routes_service_times_dict = gen_routes.generate_routes_for_all_agent_types(all_types, time_table, distance_matrix)
         agent_types_routes_dict = gen_routes.extract_routes_only(agent_types_routes_service_times_dict)
         scenario_agent_types_routes_dict[scenario_ix] = agent_types_routes_dict
@@ -57,4 +83,4 @@ def solve_example(example):
                 else:
                     print(' set s=',s, ' was purchased for scenario k=',k, ' agent type', agent_type_s)
     #                 print('\t set s=', s, ' corresponds to ')
-    return result
+    return model, result
