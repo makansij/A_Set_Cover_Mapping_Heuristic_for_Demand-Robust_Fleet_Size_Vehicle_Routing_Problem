@@ -160,7 +160,7 @@ def compute_b_i(prev_loc, loc, ix, service_start_times, compatible_time_table, d
     second_arg =  b_i + s_i + d_ij
     return max(first_arg, second_arg)
 
-def find_best_insertion_location(loc, route, service_start_times, compatible_time_table, distance_matrix): 
+def find_best_insertion_location(loc, route, service_start_times, compatible_time_table, distance_matrix, compatibility_heuristic=False): 
     # this algorithm is from: http://www-labs.iro.umontreal.ca/~dift6751/paper_solomon.pdf 
     # loc is the *label* of the customer we are inserting 
     # we are finding the best location in "route" to insert "loc" given the current "service_times"
@@ -206,7 +206,7 @@ def find_best_insertion_location(loc, route, service_start_times, compatible_tim
                 if printing_flag:
                     print(' This insertion is feasible!  Inserting customer ', loc, ' before customer ', route[ix], ' at ix ', ix ,' in route ', route)
                 new_route = route[:ix] + [loc] + route[ix:]
-                objective = compute_urgency_objective(loc, ix, new_route, service_start_times, compatible_time_table, b_u, b_new_ip, b_old_ip)
+                objective = compute_objective(loc, ix, new_route, service_start_times, compatible_time_table, b_u, b_new_ip, b_old_ip, compatibility_heuristic)
                 if objective <= min_objective:
                     min_objective = objective
                     min_key = (loc, ix)
@@ -259,15 +259,20 @@ def is_feasible_for_remaining_route(loc, ix, route, service_start_times, compati
         
     return True
 
+def compute_compatibility_objective(loc, ix, new_route, service_start_times, compatible_time_table, b_u, b_new_ip, b_old_ip):
+    # How many types is customer "ix" compatible with?
+    num_compatible_types = sum(compatible_time_table.loc[loc].type)
+    return -1*(1/num_compatible_types)
+
 def compute_urgency_objective(loc, ix, new_route, service_start_times, compatible_time_table, b_u, b_new_ip, b_old_ip):
-    # c_12
+    # c_12:  How much was customer following inserted customer, delayed?
     # new service time for customer at "ix" now that "loc" was inserted
     new_service_start_time = b_new_ip
     # old service time for customer at "ix" before "loc" was inserted
     old_service_start_time = b_old_ip
     c_12 = new_service_start_time - old_service_start_time
 
-    # c_13
+    # c_13: By inserting customer here, how close are we to the end of the inserted customer's time window?
     # end of time window for inserted customer
     end_of_window_for_inserted_customer = compatible_time_table.loc[loc].l_i
     # old service time for customer at "ix" before "loc" was inserted
@@ -276,6 +281,15 @@ def compute_urgency_objective(loc, ix, new_route, service_start_times, compatibl
     
     objective = 0.5*c_12 + 0.5*c_13
     
+    return objective
+
+def compute_objective(loc, ix, new_route, service_start_times, compatible_time_table, b_u, b_new_ip, b_old_ip, compatibility_heuristic=False):
+    urgency_objective = compute_urgency_objective(loc, ix, new_route, service_start_times, compatible_time_table, b_u, b_new_ip, b_old_ip)  
+    if compatibility_heuristic:
+        compatibility_objective = compute_compatibility_objective(loc, ix, new_route, service_start_times, compatible_time_table, b_u, b_new_ip, b_old_ip)  
+    else:
+        compatibility_objective = 0
+    objective = urgency_objective + compatibility_objective
     return objective
 
 def detect_no_compatibilities(agent_type, time_table):
