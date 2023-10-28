@@ -44,23 +44,26 @@ def get_initial_feasible_route(compatible_time_table, routed_compatible_customer
     #  import pdb
     #  pdb.set_trace()
     assert(0 not in routed_compatible_customers)
-    if compatibility_heuristic:
-      # check for entries in compatible_time_table with least compatibility
-      least_compatibility_customers = get_least_compatibility_customers(compatible_time_table)
-      # filter the time_table in place to get ONLY least_compatibility_customers, before we pick earliest deadline
-      compatible_time_table = compatible_time_table.loc[least_compatibility_customers]
     # pick entry with earliest deadline 
     # recall that the contents of a "route" are the unique identifiers (indices) from the compatible_time_table.  They don't refer to vertices/nodes in transformed graph.  This is because there may be multiple entries for the same arc in the time table.
     filtered_time_table = compatible_time_table.loc[~compatible_time_table.index.isin(routed_compatible_customers)]
     filtered_no_depot_time_table = filtered_time_table.loc[~filtered_time_table.index.isin([0])]
     if len(filtered_no_depot_time_table)==0:
         raise ValueError('Something is wrong - length of filtered_no_depot_time_table is 0')
+    # if using compatibility heuristic, then get least_compatibility customers, and then pick the one with earliest deadline.
+    if compatibility_heuristic:
+      # check for entries in compatible_time_table with least compatibility
+      least_compatibility_customers = get_least_compatibility_customers(filtered_no_depot_time_table)
+      # filter the time_table in place to get ONLY least_compatibility_customers, before we pick earliest deadline
+      filtered_no_depot_time_table = filtered_no_depot_time_table.loc[least_compatibility_customers]
     ix_first_deadline = filtered_no_depot_time_table['l_i'].idxmin()
     # return the route, and also the customer we just inserted most recently
     return [0, ix_first_deadline, num_entries-1], ix_first_deadline
 
 
 def generate_route(agent_type, routed_compatible_customers, compatible_time_table, distance_matrix, num_entries, compatibility_heuristic=False):
+    import pdb
+    pdb.set_trace()
     initial_feasible_route, ix_first_deadline = get_initial_feasible_route(compatible_time_table, routed_compatible_customers, num_entries, compatibility_heuristic)
     service_start_times = get_initial_service_start_times(initial_feasible_route, compatible_time_table, distance_matrix)
     curr_route = initial_feasible_route
@@ -318,6 +321,8 @@ def generate_all_routes_agent_type(agent_type, time_table, distance_matrix, rout
     if compatibility_heuristic:
         print('compatibility savings should be used in selecting customers to insert')
     while not STOP:
+        import pdb
+        pdb.set_trace()
         agent_type, curr_route, service_start_times, routed_compatible_customers = generate_route(agent_type, routed_compatible_customers, compatible_time_table, distance_matrix, num_entries, compatibility_heuristic)
         # this is the ONLY place where we should update routed_compatible_customers
         curr_customers = list(filter(lambda a: a != 0 and a!= len(time_table)-1, curr_route))
@@ -342,15 +347,18 @@ def extract_routes_only(agent_types_routes_service_times_dict):
     return agent_types_routes_dict
 
 # Entry point for GenerateRoutes Module
-def generate_routes_for_all_agent_types(all_types, time_table, distance_matrix):
+def generate_routes_for_all_agent_types(all_types, time_table, distance_matrix, compatibility_heuristic=False):
     # e.g. all_types = [0,1]
     # model = utils.setup_model_nominal()
     # time_table = utils.get_time_table_from_model(model)
-    num_entries = len(time_table) + 2
+    # time_table contains original and final depot, so total number of entries is number of customers + 2
+    num_entries = len(time_table) 
     routed_customers = []
     agent_types_routes_dict = {}
     for agent_type in all_types:
-        all_routes_service_times_tuples, routed_compatible_customers = generate_all_routes_agent_type(agent_type, time_table, distance_matrix, routed_customers, num_entries)
+        if compatibility_heuristic:
+            routed_customers = []
+        all_routes_service_times_tuples, routed_compatible_customers = generate_all_routes_agent_type(agent_type, time_table, distance_matrix, routed_customers, num_entries, compatibility_heuristic)
         routed_customers.extend(routed_compatible_customers)
         routed_customers = list(set(routed_customers))
         all_routes = [atuple[0] for atuple in all_routes_service_times_tuples]
@@ -367,8 +375,6 @@ def generate_routes_for_all_agent_types_compatibility_heuristic(all_types, time_
     # e.g. all_types = [0,1]
     # similar to generate_routes_for_all_agent_types, except instead of stopping after cover customers only once, we generate enough routes to cover all customers compatible with each type.
     agent_types_routes_dict = {}
-    import pdb
-    pdb.set_trace()
     for agent_type in all_types:
         routed_customers = []
         all_routes_service_times_tuples, routed_compatible_customers = generate_all_routes_agent_type(agent_type, time_table, distance_matrix, routed_customers, num_entries, compatibility_heuristic=False)
