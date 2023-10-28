@@ -70,7 +70,7 @@ def generate_route(agent_type, routed_compatible_customers, compatible_time_tabl
     STOP = False
     no_feasible_insertion = True
     while not STOP:
-        curr_route, min_objective, no_feasible_insertion = get_best_insertion(curr_route, service_start_times, compatible_time_table, distance_matrix, routed_compatible_customers)
+        curr_route, min_objective, no_feasible_insertion = get_best_insertion(curr_route, service_start_times, compatible_time_table, distance_matrix, routed_compatible_customers, compatibility_heuristic)
         service_start_times = get_initial_service_start_times(curr_route, compatible_time_table, distance_matrix)
 
         curr_customers = list(filter(lambda a: a != 0 and a!= num_entries-1, curr_route))
@@ -88,7 +88,7 @@ def generate_route(agent_type, routed_compatible_customers, compatible_time_tabl
     return agent_type, curr_route, service_start_times, routed_compatible_customers
 
 
-def get_best_insertion(curr_route, service_start_times, compatible_time_table, distance_matrix, routed_compatible_customers):
+def get_best_insertion(curr_route, service_start_times, compatible_time_table, distance_matrix, routed_compatible_customers, compatibility_heuristic=False):
     route = curr_route
     routed_customers = list(set(routed_compatible_customers + curr_route))
     min_customer_obj = np.inf 
@@ -99,7 +99,7 @@ def get_best_insertion(curr_route, service_start_times, compatible_time_table, d
         if loc in routed_customers:
             continue
         # The key in the dictionary is (customer,ix): e.g. (3,2) means inserting customer 3 before ix=2
-        new_route_and_objective_val_dict, min_key, min_objective = find_best_insertion_location(loc, route, service_start_times, compatible_time_table, distance_matrix)
+        new_route_and_objective_val_dict, min_key, min_objective = find_best_insertion_location(loc, route, service_start_times, compatible_time_table, distance_matrix, compatibility_heuristic)
         # This is so that we at least have a placeholder for min_obj_key
         if b==0:
           min_obj_key=min_key
@@ -163,7 +163,7 @@ def compute_b_i(prev_loc, loc, ix, service_start_times, compatible_time_table, d
     second_arg =  b_i + s_i + d_ij
     return max(first_arg, second_arg)
 
-def find_best_insertion_location(loc, route, service_start_times, compatible_time_table, distance_matrix, compatibility_heuristic=False): 
+def find_best_insertion_location(loc, route, service_start_times, compatible_time_table, distance_matrix, compatibility_heuristic=False):
     # this algorithm is from: http://www-labs.iro.umontreal.ca/~dift6751/paper_solomon.pdf 
     # loc is the *label* of the customer we are inserting 
     # we are finding the best location in "route" to insert "loc" given the current "service_times"
@@ -287,6 +287,8 @@ def compute_urgency_objective(loc, ix, new_route, service_start_times, compatibl
     return objective
 
 def compute_objective(loc, ix, new_route, service_start_times, compatible_time_table, b_u, b_new_ip, b_old_ip, compatibility_heuristic=False):
+    import pdb
+    pdb.set_trace()
     urgency_objective = compute_urgency_objective(loc, ix, new_route, service_start_times, compatible_time_table, b_u, b_new_ip, b_old_ip)  
     if compatibility_heuristic:
         compatibility_objective = compute_compatibility_objective(loc, ix, new_route, service_start_times, compatible_time_table, b_u, b_new_ip, b_old_ip)  
@@ -377,7 +379,7 @@ def generate_routes_for_all_agent_types_compatibility_heuristic(all_types, time_
     agent_types_routes_dict = {}
     for agent_type in all_types:
         routed_customers = []
-        all_routes_service_times_tuples, routed_compatible_customers = generate_all_routes_agent_type(agent_type, time_table, distance_matrix, routed_customers, num_entries, compatibility_heuristic=False)
+        all_routes_service_times_tuples, routed_compatible_customers = generate_all_routes_agent_type(agent_type, time_table, distance_matrix, routed_customers, num_entries, compatibility_heuristic)
         routed_customers.extend(routed_compatible_customers)
         routed_customers = list(set(routed_customers))
         all_routes = [atuple[0] for atuple in all_routes_service_times_tuples]
