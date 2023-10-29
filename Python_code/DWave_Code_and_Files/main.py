@@ -3,11 +3,15 @@ import pyomo.environ as pe
 import scipy.io as sp_io
 import networkx as nx
 import itertools
+import pyomo
 import pandas as pd
 
 # my files
 import utils
+import generate_constraints_milp_DRFSMARPTWCC as gen_constr
+import generate_objective_milp_DRFSMARPTWCC as gen_obj
 import generate_routes as gen_routes
+import solve_milp
 import build_sets
 import solve_demand_robust_weighted_set_cover as solve_drwsc
 
@@ -85,3 +89,52 @@ def solve_example_drwsc(example):
                     print(' set s=',s, ' was purchased for scenario k=',k, ' agent type', agent_type_s)
     #                 print('\t set s=', s, ' corresponds to ')
     return model, result
+
+def solve_example_MILP(example):
+    time_tables = []
+    distance_matrices = []
+    
+    # GenerateRoutes
+    for scenario_ix, scenario in example.scenarios_dict.items():                                                      
+        time_table = scenario.time_table                                                                              
+        distance_matrix = scenario.distance_matrix                                                                    
+                                                                                                                      
+        time_tables.append(time_table)                                                                                
+        distance_matrices.append(distance_matrix)
+        
+    T = example.T
+    P = example.P
+    
+    model = utils.setup_model_milp_DRFSMARPTWCC(time_tables, distance_matrices, T, P)
+    model = gen_constr.generate_constraints(model)
+    model = gen_obj.generate_objective(model)
+    print('finished generating constraints')
+    # solver = pyomo.opt.SolverFactory('cbc')
+    # solver = pyomo.opt.SolverFactory('gurobi')
+    solver = pyomo.opt.SolverFactory('glpk')
+    result = solver.solve(model)
+    print(result)
+    # Interpret solution
+
+    # set the values for t:
+    for t in range(model.T.value):
+        for p in range(model.P.value):
+            if model.y[t,p].value==1:
+                print('t=',t,'p=',p,' was purchased in first stage')
+
+    # Interpret solution
+
+    for s in range(model.num_stages):
+        for k in range(model.num_scenarios):
+            time_table_k = model.scenarios[k]['time_table']
+            num_nodes = len(time_table_k) - 2
+            for t in range(model.T.value):
+                for p in range(model.P.value):
+                    for i in range(num_nodes + 2):
+                        for j in range(num_nodes + 2):
+                            if model.x[s,k,t,p,i,j].value==1.0:
+                                print('in stage s=', s, ' and scenario k=', k, ' agent p=', p , ' of type t=', t, ' goes from i=', i, ' to customer j=', j)
+    return model, result
+
+
+
