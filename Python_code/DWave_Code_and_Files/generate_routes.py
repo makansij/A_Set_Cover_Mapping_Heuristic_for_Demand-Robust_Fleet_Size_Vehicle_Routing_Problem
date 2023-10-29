@@ -276,7 +276,9 @@ def compute_urgency_objective(loc, ix, new_route, service_start_times, compatibl
     # old service time for customer at "ix" before "loc" was inserted
     service_start_time_of_inserted_customer = b_u
     c_13 = end_of_window_for_inserted_customer - service_start_time_of_inserted_customer
-    phi=1
+    # when phi=1.0 Example 2-2-5-Mixed does not achieve optimal objective value of 2.0 but when phi=0.5 it does.
+    # when phi=0.5 Example 2-4-5-Mixed does not achieve optimal objective value of 2.0 but when phi=1.0 it does.
+    phi=1.0
     objective = (1-phi)*c_12 + phi*c_13
     
     return objective
