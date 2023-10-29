@@ -13,10 +13,11 @@ import solve_demand_robust_weighted_set_cover as solve_drwsc
 
 class Example:
     
-    def __init__(self, time_tables, full_distance_matrix, T):
+    def __init__(self, time_tables, full_distance_matrix, T, P):
         self.full_distance_matrix = full_distance_matrix
         self.time_tables = time_tables
         self.T = T
+        self.P = P
         self.num_scenarios = len(time_tables)
         self.scenarios_dict = get_scenarios(time_tables, full_distance_matrix)
     
@@ -40,7 +41,7 @@ def extract_distance_matrix(time_table, full_distance_matrix):
             distance_matrix[i,j] = full_distance_matrix[customer_id_1, customer_id_2]
     return distance_matrix
 
-def solve_example(example):                                                                                     
+def solve_example_drwsc(example):                                                                                     
     time_tables = []
     distance_matrices = []
     scenario_agent_types_routes_dict={}
