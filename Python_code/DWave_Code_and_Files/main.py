@@ -46,7 +46,6 @@ def extract_distance_matrix(time_table, full_distance_matrix):
         for j, customer_id_2 in enumerate(time_table.customer_id):
             distance_matrix[i,j] = full_distance_matrix[customer_id_1, customer_id_2]
     return distance_matrix
-np.random.seed(4)
 
 def get_service_times(num_customers, a, b):
     service_times = np.random.randint(a, b, size=(num_customers))
@@ -219,26 +218,20 @@ def solve_example_MILP(example):
 a = 1
 b = 20
 # num_customers = number of customers in universe
-num_customers = 10
-num_types = 4
-num_scenarios = 6
+num_customers = 4
 np.random.seed(4)
 # max_wait_time is the maximum amount of time that, after leaving the depot at time 0, and traveling directly to a customer, an agent can wait before servicing that customer.
 min_wait_time = 10
 max_wait_time = 13
-
 min_window_duration = 2
-
-max_num_entries = 10
+max_num_entries = 4
 prob_compat = 0.2
 num_types = 2
-num_scenarios = 4
+num_scenarios = 1
 num_agents = 6
 
 
 example = get_example(a, b, num_customers, min_wait_time, max_wait_time, max_num_entries, prob_compat, num_types, num_scenarios, min_window_duration, num_agents)
-
-
 params = [str(item) for item in [a, b, num_customers, max_wait_time, max_num_entries, prob_compat, num_types, num_scenarios]]
 param_string = '_'.join(params)
 file_name = 'example_' + param_string + '.pickle'
