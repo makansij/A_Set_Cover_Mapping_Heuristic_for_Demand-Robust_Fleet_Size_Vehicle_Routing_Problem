@@ -60,7 +60,7 @@ def get_distance_matrix(num_customers, a, b):
 
 def get_time_window(customer_id, distance_matrix, max_wait_time):
     d = distance_matrix[0, customer_id]
-    wait_time_depot = np.random.randint(2, max_wait_time)
+    wait_time_depot = np.random.randint(10, max_wait_time)
     window_duration = np.random.randint(1, wait_time_depot)
     l_i = d + wait_time_depot
     e_i = l_i - window_duration
