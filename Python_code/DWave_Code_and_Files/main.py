@@ -1,3 +1,5 @@
+import cloudpickle
+import time
 import numpy as np
 import pyomo.environ as pe
 import scipy.io as sp_io
@@ -105,8 +107,6 @@ def get_time_table(max_num_entries, prob_compat, num_types, service_times, dista
     return time_table
 
 def get_example(a, b, num_customers, min_wait_time, max_wait_time, max_num_entries, prob_compat, num_types, num_scenarios, min_window_duration, num_agents):
-    #import pdb
-    #pdb.set_trace()
     if min_wait_time <= min_window_duration:
         print('min_window_duration must be < min_wait_time')
     if min_wait_time >= max_wait_time:
@@ -216,4 +216,63 @@ def solve_example_MILP(example):
     return model, result
 
 
+a = 1
+b = 20
+# num_customers = number of customers in universe
+num_customers = 10
+num_types = 4
+num_scenarios = 6
+np.random.seed(4)
+# max_wait_time is the maximum amount of time that, after leaving the depot at time 0, and traveling directly to a customer, an agent can wait before servicing that customer.
+min_wait_time = 10
+max_wait_time = 13
+
+min_window_duration = 2
+
+max_num_entries = 10
+prob_compat = 0.2
+num_types = 2
+num_scenarios = 4
+num_agents = 6
+
+
+example = get_example(a, b, num_customers, min_wait_time, max_wait_time, max_num_entries, prob_compat, num_types, num_scenarios, min_window_duration, num_agents)
+
+
+params = [str(item) for item in [a, b, num_customers, max_wait_time, max_num_entries, prob_compat, num_types, num_scenarios]]
+param_string = '_'.join(params)
+file_name = 'example_' + param_string + '.pickle'
+
+with open(file_name, 'wb') as f:
+    cloudpickle.dump(example, f)
+    
+with open(file_name, 'rb') as f:
+    loaded_example = cloudpickle.load(f)
+
+# MILP
+start_milp = time.time()
+model_milp, result_milp = solve_example_MILP(loaded_example)
+end_milp = time.time()
+
+model_milp_file_name = 'model_milp_'+param_string
+with open(model_milp_file_name, 'wb') as f:
+    cloudpickle.dump(model_milp, f)
+
+result_milp_file_name = 'result_milp_'+param_string
+with open(result_milp_file_name, 'wb') as f:
+    cloudpickle.dump(result_milp, f)
+    
+
+# DRWSC
+start_drwsc = time.time()
+model_drwsc, result_drwsc = solve_example_drwsc(loaded_example)
+end_drwsc = time.time()
+
+model_drwsc_file_name = 'model_drwsc_'+param_string
+with open(model_drwsc_file_name, 'wb') as f:
+    cloudpickle.dump(model_drwsc, f)
+
+result_drwsc_file_name = 'result_drwsc_'+param_string
+with open(result_drwsc_file_name, 'wb') as f:
+    cloudpickle.dump(result_drwsc, f)
 
