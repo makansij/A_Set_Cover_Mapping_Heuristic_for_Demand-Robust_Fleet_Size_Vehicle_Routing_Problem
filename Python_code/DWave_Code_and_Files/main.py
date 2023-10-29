@@ -58,10 +58,11 @@ def get_distance_matrix(num_customers, a, b):
     np.fill_diagonal(full_distance_matrix, 0)
     return full_distance_matrix
 
-def get_time_window(customer_id, distance_matrix, max_wait_time):
+def get_time_window(customer_id, distance_matrix, min_wait_time, max_wait_time, min_window_duration):
     d = distance_matrix[0, customer_id]
-    wait_time_depot = np.random.randint(10, max_wait_time)
-    window_duration = np.random.randint(1, wait_time_depot)
+    wait_time_depot = np.random.randint(min_wait_time, max_wait_time)
+    # min_wait_time must be greater than min_window_duration, to ensure that wait_time_depot is greater than min_window_duration
+    window_duration = np.random.randint(min_window_duration, wait_time_depot)
     l_i = d + wait_time_depot
     e_i = l_i - window_duration
     return e_i, l_i
@@ -77,7 +78,7 @@ def get_type_list(prob_compat, num_types):
             type_list[type_ix] = np.random.choice([0,1], p=[1-prob_compat, prob_compat])
     return type_list
 
-def get_time_table(max_num_entries, prob_compat, num_types, service_times, distance_matrix, num_customers, max_wait_time):
+def get_time_table(max_num_entries, prob_compat, num_types, service_times, distance_matrix, num_customers, min_wait_time, max_wait_time, min_window_duration):
     # for each customer entry, chose random customer_id, find its distance from depot d_i, choose random e_i < d_i. and choose from uniformly distributed average duration to get l_i.
     # randomly choose one type and insert 1.0.  For all other types, place 1.0 with probability prob_compat.
     # insert service time for randomly chosen customer_id.
@@ -92,27 +93,33 @@ def get_time_table(max_num_entries, prob_compat, num_types, service_times, dista
     new_entry = []
     for ix in range(1, max_num_entries + 1):
         customer_id = np.random.randint(1, num_customers)
-        e_i, l_i = get_time_window(customer_id, distance_matrix, max_wait_time)
+        e_i, l_i = get_time_window(customer_id, distance_matrix, min_wait_time, max_wait_time, min_window_duration)
         type_list = get_type_list(prob_compat, num_types)
         s_i = service_times[customer_id]
         new_entry = [customer_id, e_i, l_i, type_list, s_i]
         time_table.loc[ix] = new_entry
     
     # At the end, add entry for final depot
-    time_table.loc[max_num_entries + 1] = [num_customers+1, 0, np.inf, [1]*num_types, 0]
+    time_table.loc[max_num_entries + 1] = [num_customers + 1, 0, np.inf, [1]*num_types, 0]
     
     return time_table
 
-def get_example(a, b, num_customers, max_wait_time, max_num_entries, prob_compat, num_types, num_scenarios):
+def get_example(a, b, num_customers, min_wait_time, max_wait_time, max_num_entries, prob_compat, num_types, num_scenarios, min_window_duration, num_agents):
+    #import pdb
+    #pdb.set_trace()
+    if min_wait_time <= min_window_duration:
+        print('min_window_duration must be < min_wait_time')
+    if min_wait_time >= max_wait_time:
+        print('min_wait_time must be  < max_wait_time, duh.')
     service_times = get_service_times(num_customers, a, b)
     full_distance_matrix = get_distance_matrix(num_customers, a, b)
     time_tables = []
     for tt_ix in range(num_scenarios):
-        time_table = get_time_table(max_num_entries, prob_compat, num_types, service_times, full_distance_matrix, num_customers, max_wait_time)
+        time_table = get_time_table(max_num_entries, prob_compat, num_types, service_times, full_distance_matrix, num_customers, min_wait_time, max_wait_time, min_window_duration)
         time_tables.append(time_table)
 
     T = num_types
-    P = 10
+    P = num_agents
     example = Example(time_tables, full_distance_matrix, T, P)
     return example
 
