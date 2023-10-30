@@ -4,7 +4,7 @@
 #SBATCH --cpus-per-task=1
 #SBATCH --time=6:00:00
 #SBATCH --partition=epyc-64 
-#SBATCH --job-name="example=$EXAMPLE and solution method=$SOLUTION_METHOD"
+#SBATCH --job-name=example=$EXAMPLE,solution_method=$SOLUTION_METHOD
 module purge
 eval "$(conda shell.bash hook)"
 conda activate first_mamba_session
