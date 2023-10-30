@@ -252,13 +252,21 @@ if __name__ == "__main__":
     # solve milp or drwsc depending on argument
     print('solving example   ', example_string, ' using solution_method = ', solution_method)
     if solution_method == 'milp':
+        start_time = time.time()
         model, result = solve_example_MILP(example)
+        end_time = time.time()
+        model.time = end_time-start_time
+        print('total time was ', model.time)
     elif solution_method == 'drwsc' :
         # for loop over phi and rho (these are input parameters of the *solution method* - not part of the example) 
         
         #for phi in phi_vals:
         #  for rho in rho_vals:
+        start_time = time.time()
         model, result = solve_example_drwsc(example)
+        end_time = time.time()
+        model.time = end_time - start_time
+        print('total time was ', model.time)
     else:
         raise ValueError('solution method must be milp or drwsc')
 
