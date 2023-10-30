@@ -253,7 +253,7 @@ if __name__ == "__main__":
     print('solving example   ', example_string, ' using solution_method = ', solution_method)
     if solution_method == 'milp':
         model, result = solve_example_MILP(example)
-    elif solution_methd == 'drwsc' :
+    elif solution_method == 'drwsc' :
         # for loop over phi and rho (these are input parameters of the *solution method* - not part of the example) 
         
         #for phi in phi_vals:
