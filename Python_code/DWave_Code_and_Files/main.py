@@ -220,6 +220,22 @@ def load_example(example_string):
         loaded_example = cloudpickle.load(f)
     return loaded_example
 
+def load_model_and_results(example_string, solution_method, phi=None, rho=None):
+    if solution_method=='milp':
+      with open(example_string + '_' + solution_method + '_model' + '.pickle', 'rb') as f:
+          loaded_model = cloudpickle.load(f)
+      with open(example_string + '_' + solution_method + '_result' + '.pickle', 'rb') as f:
+          loaded_result = cloudpickle.load(f)
+
+    elif solution_method=='drwsc':
+      with open(example_string + '_' + solution_method + '_model' + '_phi='+str(phi)+'_rho='+str(rho)+ '.pickle', 'rb') as f:
+          loaded_model = cloudpickle.load(f)
+      with open(example_string + '_' + solution_method + '_result' + '_phi='+str(phi)+'_rho='+str(rho)+'.pickle', 'rb') as f:
+          loaded_result = cloudpickle.load(f)
+    else:
+      print('solution method must be either milp or drwsc')
+    return loaded_model, loaded_result
+
 def save_model_and_results(example_string, solution_method, model, result, phi=None, rho=None):
     # default values are phi=1.0, rho = 0.5
     if solution_method=='milp':
