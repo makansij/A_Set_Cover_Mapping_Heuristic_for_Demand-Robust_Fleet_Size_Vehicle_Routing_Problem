@@ -3,6 +3,7 @@ import time
 import numpy as np
 import pyomo.environ as pe
 import scipy.io as sp_io
+import argparse
 import networkx as nx
 import itertools
 import pyomo
@@ -220,10 +221,18 @@ def load_example(example_string):
     return loaded_example
 
 def save_model_and_results(example_string, solution_method, model, result, phi=None, rho=None):
-    with open(example_string + '_' + solution_method + '_model' + '.pickle', 'wb') as f:
-        cloudpickle.dump(model, f)
-    with open(example_string + '_' + solution_method + '_result' + '.pickle', 'wb') as f:
-        cloudpickle.dump(result, f)
+    # default values are phi=1.0, rho = 0.5
+    if solution_method=='milp':
+      with open(example_string + '_' + solution_method + '_model' + '.pickle', 'wb') as f:
+          cloudpickle.dump(model, f)
+      with open(example_string + '_' + solution_method + '_result' + '.pickle', 'wb') as f:
+          cloudpickle.dump(result, f)
+
+    elif solution_method=='drwsc':
+      with open(example_string + '_' + solution_method + '_model' + '_phi='+str(phi)+'_rho='+str(rho)+ '.pickle', 'wb') as f:
+          cloudpickle.dump(model, f)
+      with open(example_string + '_' + solution_method + '_result' + '_phi='+str(phi)+'_rho='+str(rho)+'.pickle', 'wb') as f:
+          cloudpickle.dump(result, f)
 
 if __name__ == "__main__":
     # stuff only to run when not called via 'import' here
@@ -231,79 +240,83 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description='solve example given')
     parser.add_argument('--example', type=str, default='', help='which example? ')
     parser.add_argument('--solution_method', type=str, default='milp', help='which solution method: milp?  or DRWSC? ')
-   
+
     args = parser.parse_args()
     example_string = args.example
     solution_method = args.solution_method
 
     # arguments are:  --example <example_name>
     # load example
+    print('loading example   ', example_string)
     example = load_example(example_string)
     # solve milp or drwsc depending on argument
+    print('solving example   ', example_string, ' using solution_method = ', solution_method)
     if solution_method == 'milp':
-        model, results = solve_milp(example)
+        model, result = solve_example_MILP(example)
     elif solution_methd == 'drwsc' :
         # for loop over phi and rho (these are input parameters of the *solution method* - not part of the example) 
         
         #for phi in phi_vals:
         #  for rho in rho_vals:
-        model, results = solve_drwsc(example)
+        model, result = solve_example_drwsc(example)
     else:
         raise ValueError('solution method must be milp or drwsc')
 
     # pickle the model and results
-
-a = 1
-b = 20
-# num_customers = number of customers in universe
-num_customers = 4
-np.random.seed(4)
-# max_wait_time is the maximum amount of time that, after leaving the depot at time 0, and traveling directly to a customer, an agent can wait before servicing that customer.
-min_wait_time = 10
-max_wait_time = 13
-min_window_duration = 2
-max_num_entries = 4
-prob_compat = 0.2
-num_types = 2
-num_scenarios = 1
-num_agents = 6
+    save_model_and_results(example_string, solution_method, model, result)
 
 
-example = get_example(a, b, num_customers, min_wait_time, max_wait_time, max_num_entries, prob_compat, num_types, num_scenarios, min_window_duration, num_agents)
-params = [str(item) for item in [a, b, num_customers, max_wait_time, max_num_entries, prob_compat, num_types, num_scenarios]]
-param_string = '_'.join(params)
-file_name = 'example_' + param_string + '.pickle'
-
-with open(file_name, 'wb') as f:
-    cloudpickle.dump(example, f)
-    
-with open(file_name, 'rb') as f:
-    loaded_example = cloudpickle.load(f)
-
-# MILP
-start_milp = time.time()
-model_milp, result_milp = solve_example_MILP(loaded_example)
-end_milp = time.time()
-
-model_milp_file_name = 'model_milp_'+param_string
-with open(model_milp_file_name, 'wb') as f:
-    cloudpickle.dump(model_milp, f)
-
-result_milp_file_name = 'result_milp_'+param_string
-with open(result_milp_file_name, 'wb') as f:
-    cloudpickle.dump(result_milp, f)
-    
-
-# DRWSC
-start_drwsc = time.time()
-model_drwsc, result_drwsc = solve_example_drwsc(loaded_example)
-end_drwsc = time.time()
-
-model_drwsc_file_name = 'model_drwsc_'+param_string
-with open(model_drwsc_file_name, 'wb') as f:
-    cloudpickle.dump(model_drwsc, f)
-
-result_drwsc_file_name = 'result_drwsc_'+param_string
-with open(result_drwsc_file_name, 'wb') as f:
-    cloudpickle.dump(result_drwsc, f)
-
+#a = 1
+#b = 20
+## num_customers = number of customers in universe
+#num_customers = 4
+#np.random.seed(4)
+## max_wait_time is the maximum amount of time that, after leaving the depot at time 0, and traveling directly to a customer, an agent can wait before servicing that customer.
+#min_wait_time = 10
+#max_wait_time = 13
+#min_window_duration = 2
+#max_num_entries = 4
+#prob_compat = 0.2
+#num_types = 2
+#num_scenarios = 1
+#num_agents = 6
+#
+#
+#example = get_example(a, b, num_customers, min_wait_time, max_wait_time, max_num_entries, prob_compat, num_types, num_scenarios, min_window_duration, num_agents)
+#params = [str(item) for item in [a, b, num_customers, max_wait_time, max_num_entries, prob_compat, num_types, num_scenarios]]
+#param_string = '_'.join(params)
+#file_name = 'example_' + param_string + '.pickle'
+#
+#with open(file_name, 'wb') as f:
+#    cloudpickle.dump(example, f)
+#    
+#with open(file_name, 'rb') as f:
+#    loaded_example = cloudpickle.load(f)
+#
+## MILP
+#start_milp = time.time()
+#model_milp, result_milp = solve_example_MILP(loaded_example)
+#end_milp = time.time()
+#
+#model_milp_file_name = 'model_milp_'+param_string
+#with open(model_milp_file_name, 'wb') as f:
+#    cloudpickle.dump(model_milp, f)
+#
+#result_milp_file_name = 'result_milp_'+param_string
+#with open(result_milp_file_name, 'wb') as f:
+#    cloudpickle.dump(result_milp, f)
+#    
+#
+## DRWSC
+#start_drwsc = time.time()
+#model_drwsc, result_drwsc = solve_example_drwsc(loaded_example)
+#end_drwsc = time.time()
+#
+#model_drwsc_file_name = 'model_drwsc_'+param_string
+#with open(model_drwsc_file_name, 'wb') as f:
+#    cloudpickle.dump(model_drwsc, f)
+#
+#result_drwsc_file_name = 'result_drwsc_'+param_string
+#with open(result_drwsc_file_name, 'wb') as f:
+#    cloudpickle.dump(result_drwsc, f)
+#
