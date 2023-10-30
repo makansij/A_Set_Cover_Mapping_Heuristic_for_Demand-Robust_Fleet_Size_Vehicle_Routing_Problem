@@ -214,6 +214,44 @@ def solve_example_MILP(example):
                                 print('in stage s=', s, ' and scenario k=', k, ' agent p=', p , ' of type t=', t, ' goes from i=', i, ' to customer j=', j)
     return model, result
 
+def load_example(example_string):
+    with open(example_string+'.pickle', 'rb') as f:
+        loaded_example = cloudpickle.load(f)
+    return loaded_example
+
+def save_model_and_results(example_string, solution_method, model, result, phi=None, rho=None):
+    with open(example_string + '_' + solution_method + '_model' + '.pickle', 'wb') as f:
+        cloudpickle.dump(model, f)
+    with open(example_string + '_' + solution_method + '_result' + '.pickle', 'wb') as f:
+        cloudpickle.dump(result, f)
+
+if __name__ == "__main__":
+    # stuff only to run when not called via 'import' here
+    ##'python3 main.py  --example example_1_20_15_15_5_8_8_0.8_50_40_5 --solution_method milp'
+    parser = argparse.ArgumentParser(description='solve example given')
+    parser.add_argument('--example', type=str, default='', help='which example? ')
+    parser.add_argument('--solution_method', type=str, default='milp', help='which solution method: milp?  or DRWSC? ')
+   
+    args = parser.parse_args()
+    example_string = args.example
+    solution_method = args.solution_method
+
+    # arguments are:  --example <example_name>
+    # load example
+    example = load_example(example_string)
+    # solve milp or drwsc depending on argument
+    if solution_method == 'milp':
+        model, results = solve_milp(example)
+    elif solution_methd == 'drwsc' :
+        # for loop over phi and rho (these are input parameters of the *solution method* - not part of the example) 
+        
+        #for phi in phi_vals:
+        #  for rho in rho_vals:
+        model, results = solve_drwsc(example)
+    else:
+        raise ValueError('solution method must be milp or drwsc')
+
+    # pickle the model and results
 
 a = 1
 b = 20
