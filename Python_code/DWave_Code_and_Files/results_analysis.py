@@ -48,7 +48,9 @@ b = 20
 # num_customers = number of customers in universe
 np.random.seed(0)
 # max_wait_time is the maximum amount of time that, after leaving the depot at time 0, and traveling directly to a customer, an agent can wait before servicing that customer.
-
+results_milp_dict = {}
+results_drwsc_dict = {}
+results_lines = []
 for size_of_problem in size_of_problem_tuples:
     for compat_tuple in compatibility_tuples:
         for time_window_tuple in time_window_tuples:
@@ -62,6 +64,8 @@ for size_of_problem in size_of_problem_tuples:
             param_settings = map(lambda atuple: atuple[0]+'='+atuple[1], zip(string_list, params))
             param_string = '_'.join(param_settings)
             example_string = 'example_' + param_string
+            results_milp_dict[param_string] = {}
+            results_drwsc_dict[param_string] = {}
 
 
             ### check MILP first
@@ -79,8 +83,17 @@ for size_of_problem in size_of_problem_tuples:
             if not os.path.isfile(example_result_file_name):
                 print('file ', example_result_file_name, ' does not exist, continuing....')
                 continue
-       
-            model_milp, result_milp = main.load_model_and_results(example_string, solution_method, phi=None, rho=None)
+            try: 
+              model_milp, result_milp = main.load_model_and_results(example_string, solution_method, phi=None, rho=None)
+              print('loading model and result for example ', example_string, ' for solution method ', solution_method, ' SUCCEEDED!')
+              milp_objective_val = model_milp.objective_fn_expression.expr()
+              milp_time = model_milp.time
+              print('objective is ', milp_objective_val)
+              print('time is ', milp_time)
+              results_milp_dict[param_string]['time'] = milp_time
+              results_milp_dict[param_string]['milp_objective_val'] = milp_objective_val
+            except:
+              print('loading model and result for example ', example_string, ' for solution method ', solution_method, ' failed.')
 
             ### check drwsc 
             solution_method = 'drwsc' 
@@ -99,7 +112,27 @@ for size_of_problem in size_of_problem_tuples:
             if not os.path.isfile(example_result_file_name):
                 print('file ', example_result_file_name, ' does not exist, continuing...')
                 continue
-
-            model_drwsc, result_drwsc = main.load_model_and_results(example_string, solution_method, phi=None, rho=None)
-
+             
+            try:
+              model_drwsc, result_drwsc = main.load_model_and_results(example_string, solution_method, phi=None, rho=None)
+              print('loading model and result for example ', example_string, ' for solution method ', solution_method, ' SUCCEEDED!')
+              drwsc_objective_val = model_drwsc.objective_fn_expression.expr()
+              drwsc_time = model_drwsc.time
+              print('objective is ', drwsc_objective_val)
+              print('time is ', drwsc_time)
+              results_drwsc_dict[param_string]['time'] = drwsc_time
+              results_drwsc_dict[param_string]['drwsc_objective_val'] = drwsc_objective_val
+            except:
+              print('loading model and result for example ', example_string, ' for solution method ', solution_method, ' failed.')
+            TW_tightness = min_wait_time - min_window_duration
             # report the objective values, and solution times.
+            results_line = [num_customers, max_num_entries, num_scenarios, num_types, prob_compat, TW_tightness, milp_objective_val, drwsc_objective_val, milp_time, drwsc_time]
+            results_lines.append(results_line)
+
+with open('results_milp_dict.pickle', 'wb') as f:
+    cloudpickle.dump(results_milp_dict, f)
+with open('results_drwsc_dict.pickle', 'wb') as f:
+    cloudpickle.dump(results_drwsc_dict, f)
+with open('results_lines.pickle', 'wb') as f:
+    cloudpickle.dump(results_lines, f)
+

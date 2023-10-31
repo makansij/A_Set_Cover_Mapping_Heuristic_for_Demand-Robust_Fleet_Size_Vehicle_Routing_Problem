@@ -3,12 +3,8 @@
 
 
 # libraries
-from dwave.cloud import Client
-import dimod
 import networkx as nx
 import random
-import dwave_networkx as dnx
-from dwave.system import LeapHybridCQMSampler
 import numpy as np
 import itertools
 import pyomo.environ as pe
