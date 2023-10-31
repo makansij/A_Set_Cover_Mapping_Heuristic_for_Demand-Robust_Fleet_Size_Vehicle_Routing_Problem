@@ -1,0 +1,105 @@
+import cloudpickle
+import time
+import numpy as np
+import pyomo.environ as pe
+import scipy.io as sp_io
+import argparse
+import networkx as nx
+import itertools
+import pyomo
+import pandas as pd
+import os
+
+# my files
+import utils
+import generate_constraints_milp_DRFSMARPTWCC as gen_constr
+import generate_objective_milp_DRFSMARPTWCC as gen_obj
+import generate_routes as gen_routes
+import solve_milp
+import build_sets
+import solve_demand_robust_weighted_set_cover as solve_drwsc
+import main
+
+# Size of Problem
+num_customers_vals = [5, 10, 15] 
+max_num_entries_vals = [5, 10, 15] 
+num_scenarios_vals = [1, 3, 5]
+# we guess what the maximum number of agents will be for solving MILP
+max_num_agents = [5, 6, 8]
+
+size_of_problem_tuples = list(zip(num_customers_vals, max_num_entries_vals, num_scenarios_vals, max_num_agents))
+
+# Compatibility
+num_types_vals = [2, 4, 8]
+prob_compat_vals = [0.1, 0.4, 0.8]
+
+compatibility_tuples = list(zip(num_types_vals, prob_compat_vals))
+
+# Tightness of Time Windows =  (min_wait_time - min_window_duration)
+max_wait_time_vals = [10, 15, 50] 
+min_wait_time_vals = [2, 10, 40] 
+min_window_duration_vals = [1, 3, 5]
+
+# zip them
+time_window_tuples = list(zip(max_wait_time_vals, min_wait_time_vals, min_window_duration_vals))
+
+a = 1 
+b = 20
+# num_customers = number of customers in universe
+np.random.seed(0)
+# max_wait_time is the maximum amount of time that, after leaving the depot at time 0, and traveling directly to a customer, an agent can wait before servicing that customer.
+
+for size_of_problem in size_of_problem_tuples:
+    for compat_tuple in compatibility_tuples:
+        for time_window_tuple in time_window_tuples:
+            num_customers, max_num_entries, num_scenarios, num_agents = size_of_problem
+            num_types, prob_compat = compat_tuple
+            max_wait_time, min_wait_time, min_window_duration = time_window_tuple
+
+            # check if model and results for example exist:
+            params = [str(item) for item in [a, b, num_customers, max_num_entries, num_scenarios, num_agents, num_types, prob_compat, max_wait_time, min_wait_time, min_window_duration]]
+            string_list = ['a', 'b', 'num_customers', 'max_num_entries', 'num_scenarios', 'num_agents', 'num_types', 'prob_compat', 'max_wait_time', 'min_wait_time', 'min_window_duration']
+            param_settings = map(lambda atuple: atuple[0]+'='+atuple[1], zip(string_list, params))
+            param_string = '_'.join(param_settings)
+            example_string = 'example_' + param_string
+
+
+            ### check MILP first
+            solution_method = 'milp' 
+            # model file name
+            example_model_file_name = example_string +  '_' + solution_method + '_model.pickle'
+
+            if not os.path.isfile(example_model_file_name):
+                print('file ', example_model_file_name, ' does not exist, continuing...')
+                continue
+
+            # result file name
+            example_result_file_name = example_string + '_' + solution_method + '_result.pickle'
+
+            if not os.path.isfile(example_result_file_name):
+                print('file ', example_result_file_name, ' does not exist, continuing....')
+                continue
+       
+            model_milp, result_milp = main.load_model_and_results(example_string, solution_method, phi=None, rho=None)
+
+            ### check drwsc 
+            solution_method = 'drwsc' 
+            phi = None
+            rho = None
+            # model file name
+            example_model_file_name = example_string + '_' + solution_method + '_model' + '_phi='+str(phi)+'_rho='+str(rho)+ '.pickle'
+
+            if not os.path.isfile(example_model_file_name):
+                print('file ', example_model_file_name, ' does not exist, continuing...')
+                continue
+
+            # result file name
+            example_result_file_name = example_string + '_' + solution_method + '_result' + '_phi='+str(phi)+'_rho='+str(rho)+ '.pickle'
+
+            if not os.path.isfile(example_result_file_name):
+                print('file ', example_result_file_name, ' does not exist, continuing...')
+                continue
+
+            model_drwsc, result_drwsc = main.load_model_and_results(example_string, solution_method, phi=None, rho=None)
+
+            # report the objective values, and solution times.

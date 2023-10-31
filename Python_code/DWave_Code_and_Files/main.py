@@ -221,6 +221,7 @@ def load_example(example_string):
     return loaded_example
 
 def load_model_and_results(example_string, solution_method, phi=None, rho=None):
+    print(' loading model and results for example ', example_string, ' and solution_method ', solution_method)
     if solution_method=='milp':
       with open(example_string + '_' + solution_method + '_model' + '.pickle', 'rb') as f:
           loaded_model = cloudpickle.load(f)
