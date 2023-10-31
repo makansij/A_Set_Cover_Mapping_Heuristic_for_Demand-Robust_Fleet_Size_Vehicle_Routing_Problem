@@ -18,4 +18,3 @@ def solve_milp_DRFSMARPTWCC(model):
     solver = pyomo.opt.SolverFactory('glpk')
     results = solver.solve(model)
     return results
-    

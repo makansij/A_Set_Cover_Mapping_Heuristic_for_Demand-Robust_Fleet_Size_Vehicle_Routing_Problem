@@ -189,8 +189,8 @@ def solve_example_MILP(example):
     model = gen_obj.generate_objective(model)
     print('finished generating constraints')
     # solver = pyomo.opt.SolverFactory('cbc')
-    # solver = pyomo.opt.SolverFactory('gurobi')
-    solver = pyomo.opt.SolverFactory('glpk')
+    solver = pyomo.opt.SolverFactory('gurobi')
+    # solver = pyomo.opt.SolverFactory('glpk')
     result = solver.solve(model)
     print(result)
     # Interpret solution
