@@ -68,6 +68,12 @@ for size_of_problem in size_of_problem_tuples:
 
             if os.path.isfile(example_file_name):
                 print('pickle file already exists, continuing')
+                #if num_customers==10 and num_scenarios==3:
+                #    import pdb
+                #    pdb.set_trace()
+                #    new_example = get_example(a, b, num_customers, min_wait_time, max_wait_time, max_num_entries, prob_compat, num_types, num_scenarios, min_window_duration, num_agents)
+                #    with open('new_example.pickle', 'wb') as f:
+                #        cloudpickle.dump(new_example, f)
                 continue
 
             # If not, then create example, and pickle it 
