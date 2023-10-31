@@ -68,34 +68,40 @@ for size_of_problem in size_of_problem_tuples:
             results_drwsc_dict[param_string] = {}
 
 
-            ### check MILP first
+            ### check MILP 
             solution_method = 'milp' 
             # model file name
             example_model_file_name = example_string +  '_' + solution_method + '_model.pickle'
 
             if not os.path.isfile(example_model_file_name):
-                print('file ', example_model_file_name, ' does not exist, continuing...')
-                continue
+                print('file ', example_model_file_name, ' does not exist, inserting "None" for objective and time....')
+                results_milp_dict[param_string]['time'] = 'None'
+                results_milp_dict[param_string]['milp_objective_val'] = 'None'
 
-            # result file name
-            example_result_file_name = example_string + '_' + solution_method + '_result.pickle'
+            else:
+              try: 
+                model_milp, result_milp = main.load_model_and_results(example_string, solution_method, phi=None, rho=None)
+                print('loading model and result for example ', example_string, ' for solution method ', solution_method, ' SUCCEEDED!')
+                milp_objective_val = model_milp.objective_fn_expression.expr()
+                milp_time = model_milp.time
+                print('objective is ', milp_objective_val)
+                print('time is ', milp_time)
+                results_milp_dict[param_string]['time'] = milp_time
+                results_milp_dict[param_string]['milp_objective_val'] = milp_objective_val
+              except:
+                print('loading model and result for example ', example_string, ' for solution method ', solution_method, ' failed, inserting None')
+                results_milp_dict[param_string]['time'] = 'None'
+                results_milp_dict[param_string]['milp_objective_val'] = 'None'
 
-            if not os.path.isfile(example_result_file_name):
-                print('file ', example_result_file_name, ' does not exist, continuing....')
-                continue
-            try: 
-              model_milp, result_milp = main.load_model_and_results(example_string, solution_method, phi=None, rho=None)
-              print('loading model and result for example ', example_string, ' for solution method ', solution_method, ' SUCCEEDED!')
-              milp_objective_val = model_milp.objective_fn_expression.expr()
-              milp_time = model_milp.time
-              print('objective is ', milp_objective_val)
-              print('time is ', milp_time)
-              results_milp_dict[param_string]['time'] = milp_time
-              results_milp_dict[param_string]['milp_objective_val'] = milp_objective_val
-            except:
-              print('loading model and result for example ', example_string, ' for solution method ', solution_method, ' failed.')
 
-            ### check drwsc 
+            ## result file name
+            #example_result_file_name = example_string + '_' + solution_method + '_result.pickle'
+            #if not os.path.isfile(example_result_file_name):
+            #    print('file ', example_result_file_name, ' does not exist, inserting "None" for objective and time....')
+            #    results_milp_dict[param_string]['time'] = 'None'
+            #    results_milp_dict[param_string]['milp_objective_val'] = 'None'
+
+            ### check DRWSC 
             solution_method = 'drwsc' 
             phi = None
             rho = None
@@ -103,30 +109,37 @@ for size_of_problem in size_of_problem_tuples:
             example_model_file_name = example_string + '_' + solution_method + '_model' + '_phi='+str(phi)+'_rho='+str(rho)+ '.pickle'
 
             if not os.path.isfile(example_model_file_name):
-                print('file ', example_model_file_name, ' does not exist, continuing...')
-                continue
+                print('file ', example_model_file_name, ' does not exist, inserting "None" for objective and time...')
+                results_drwsc_dict[param_string]['time'] = 'None'
+                results_drwsc_dict[param_string]['drwsc_objective_val'] = 'None'
 
-            # result file name
-            example_result_file_name = example_string + '_' + solution_method + '_result' + '_phi='+str(phi)+'_rho='+str(rho)+ '.pickle'
+            else:
+              try:
+                model_drwsc, result_drwsc = main.load_model_and_results(example_string, solution_method, phi=None, rho=None)
+                print('loading model and result for example ', example_string, ' for solution method ', solution_method, ' SUCCEEDED!')
+                drwsc_objective_val = model_drwsc.objective_fn_expression.expr()
+                drwsc_time = model_drwsc.time
+                print('objective is ', drwsc_objective_val)
+                print('time is ', drwsc_time)
+                results_drwsc_dict[param_string]['time'] = drwsc_time
+                results_drwsc_dict[param_string]['drwsc_objective_val'] = drwsc_objective_val
+              except:
+                print('loading model and result for example ', example_string, ' for solution method ', solution_method, ' failed, inserting None')
+                results_drwsc_dict[param_string]['time'] = 'None'
+                results_drwsc_dict[param_string]['drwsc_objective_val'] = 'None'
 
-            if not os.path.isfile(example_result_file_name):
-                print('file ', example_result_file_name, ' does not exist, continuing...')
-                continue
-             
-            try:
-              model_drwsc, result_drwsc = main.load_model_and_results(example_string, solution_method, phi=None, rho=None)
-              print('loading model and result for example ', example_string, ' for solution method ', solution_method, ' SUCCEEDED!')
-              drwsc_objective_val = model_drwsc.objective_fn_expression.expr()
-              drwsc_time = model_drwsc.time
-              print('objective is ', drwsc_objective_val)
-              print('time is ', drwsc_time)
-              results_drwsc_dict[param_string]['time'] = drwsc_time
-              results_drwsc_dict[param_string]['drwsc_objective_val'] = drwsc_objective_val
-            except:
-              print('loading model and result for example ', example_string, ' for solution method ', solution_method, ' failed.')
+
+            ## result file name
+            #example_result_file_name = example_string + '_' + solution_method + '_result' + '_phi='+str(phi)+'_rho='+str(rho)+ '.pickle'
+            #if not os.path.isfile(example_result_file_name):
+            #    print('file ', example_result_file_name, ' does not exist, inserting "None" for objective and time...')
+            #    results_drwsc_dict[param_string]['time'] = 'None'
+            #    results_drwsc_dict[param_string]['drwsc_objective_val'] = 'None'
+
+            ### create lines of results
             TW_tightness = min_wait_time - min_window_duration
             # report the objective values, and solution times.
-            results_line = [num_customers, max_num_entries, num_scenarios, num_types, prob_compat, TW_tightness, milp_objective_val, drwsc_objective_val, milp_time, drwsc_time]
+            results_line = [str(item) for item in [num_customers, max_num_entries, num_scenarios, num_types, prob_compat, TW_tightness, milp_objective_val, drwsc_objective_val, milp_time, drwsc_time]]
             results_lines.append(results_line)
 
 with open('results_milp_dict.pickle', 'wb') as f:
