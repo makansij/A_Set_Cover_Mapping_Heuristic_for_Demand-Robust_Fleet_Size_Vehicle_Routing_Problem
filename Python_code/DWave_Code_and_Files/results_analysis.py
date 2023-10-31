@@ -75,8 +75,10 @@ for size_of_problem in size_of_problem_tuples:
 
             if not os.path.isfile(example_model_file_name):
                 print('file ', example_model_file_name, ' does not exist, inserting "None" for objective and time....')
-                results_milp_dict[param_string]['time'] = 'None'
-                results_milp_dict[param_string]['milp_objective_val'] = 'None'
+                milp_time = 'None'
+                milp_objective_val = 'None'
+                results_milp_dict[param_string]['time'] = milp_time
+                results_milp_dict[param_string]['milp_objective_val'] = milp_objective_val
 
             else:
               try: 
@@ -90,8 +92,10 @@ for size_of_problem in size_of_problem_tuples:
                 results_milp_dict[param_string]['milp_objective_val'] = milp_objective_val
               except:
                 print('loading model and result for example ', example_string, ' for solution method ', solution_method, ' failed, inserting None')
-                results_milp_dict[param_string]['time'] = 'None'
-                results_milp_dict[param_string]['milp_objective_val'] = 'None'
+                milp_time = 'None'
+                milp_objective_val = 'None'
+                results_milp_dict[param_string]['time'] = milp_time
+                results_milp_dict[param_string]['milp_objective_val'] = milp_objective_val
 
 
             ## result file name
@@ -110,6 +114,8 @@ for size_of_problem in size_of_problem_tuples:
 
             if not os.path.isfile(example_model_file_name):
                 print('file ', example_model_file_name, ' does not exist, inserting "None" for objective and time...')
+                drwsc_time = 'None'
+                drwsc_objective_val = 'None'
                 results_drwsc_dict[param_string]['time'] = 'None'
                 results_drwsc_dict[param_string]['drwsc_objective_val'] = 'None'
 
@@ -125,6 +131,8 @@ for size_of_problem in size_of_problem_tuples:
                 results_drwsc_dict[param_string]['drwsc_objective_val'] = drwsc_objective_val
               except:
                 print('loading model and result for example ', example_string, ' for solution method ', solution_method, ' failed, inserting None')
+                drwsc_time = 'None'
+                drwsc_objective_val = 'None'
                 results_drwsc_dict[param_string]['time'] = 'None'
                 results_drwsc_dict[param_string]['drwsc_objective_val'] = 'None'
 
