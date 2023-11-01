@@ -30,11 +30,11 @@ from main import *
 ## we guess what the maximum number of agents will be for solving MILP
 #max_num_agents = [5, 5, 6, 8]
 
-num_customers_vals = [5]
-max_num_entries_vals = [5]
-num_scenarios_vals = [2]
-# we guess what the maximum number of agents will be for solving MILP
-max_num_agents = [5]
+num_customers_vals = [5,7]
+max_num_entries_vals = [5,7]
+num_scenarios_vals = [2,3]
+# we guess what the maximum number of agents per type will be for solving MILP
+max_num_agents = [5,8]
 
 size_of_problem_tuples = list(zip(num_customers_vals, max_num_entries_vals, num_scenarios_vals, max_num_agents))
 
