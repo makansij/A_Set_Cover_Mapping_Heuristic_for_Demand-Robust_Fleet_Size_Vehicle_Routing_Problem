@@ -169,9 +169,29 @@ In this formulation, we first use a graph transformation to convert the required
 \end{subequations}
 Constraint \ref{eq:cover_req_arcs_demand_robust} ensures that exactly one agent visits each required arc $i \in W$, constraint \ref{eq:compatibility_first_stage_demand_robust} ensures compatibility, constraint \ref{eq:flow_conservation_demand_robust} ensures flow conservation, constraint \ref{eq:consistent_demand_robust} ensures consistency between service times and travel times, constraint \ref{eq:time_window_a_demand_robust}, and \ref{eq:time_window_b_demand_robust} ensure arcs serviced within the time window, and the remaining constraints are to ensure each used agent leaves the original depot $0$ and arrives at the final depot, $N$.
 \section{Compatibility Savings Heuristic and Set Cover}
-The proposed solution method has 3 phases:First, we solve the Fleet Size and Mix Routing Problem with Time Windows and Compatibility Constraints (FSMRPTWCC) separately for each scenario, using a compatibility savings heuristic. The routes given as output from FSMRPTWCC are used to construct "route sets".  These "route sets" become an input to solve a demand robust weighted set cover problem to obtain the desired solution.  We refer to these three phases as \textit{Generate Routes}, \textit{Construct Route Sets}, and \textit{Solve Demand Robust Weighted Set Cover}, respectively.  We remind the reader to review the notation in \ref{tab:notation}.
+The proposed solution method has 3 phases:First, we solve the Fleet Size and Mix Routing Problem with Time Windows and Compatibility Constraints (FSMRPTWCC) separately for each scenario, using a compatibility savings heuristic. The routes given as output from FSMRPTWCC are used to construct "route sets".  These "route sets" become an input to solve a demand robust weighted set cover problem to obtain the desired solution.  We refer to these three phases as \textit{Generate Routes}, \textit{Construct Route Sets}, and \textit{Solve Demand Robust Weighted Set Cover}, respectively.  We remind the reader to review the notation in Table \ref{tab:notation}.
 \newpage
-\subsection{Map to Demand-Robust Weighted Set Cover}
+\subsection{Generate Routes}
+Since the Fleet Size and Mix Vehicle Routing Problem is NP-Hard \cite{golden1984fleet}.  Several heuristics have been proposed to solve.  In our problem, the additional constraints of Time Windows and Compatibility Constraints, requires us to create new heuristics for solving. Similar to \cite{solomon1987algorithms}, we use an iterative, greedy procedure which finds the best location to insert a required arc, and also finds the best arc to insert based on an objective that measures how close an arc is to the end of its service time window (essentially how urgent it is to service an arc).  Arcs are inserted in an initial feasible route this way until no more feasible insertions can be made.
+\newpage
+\begin{algorithm}
+\caption{GenerateRoutes}\label{alg:generate_routes}
+\begin{algorithmic}[1]
+\Require $r^{t,p}_{l,k} = (\{x^{t,p}_{i,j}\}_{i,j},\{t^{t,p}_i\}_i)\,\, \forall t,p,k$ 
+\Ensure $S^t_l, \,\, \forall t,l$ 
+\For {$k \in 1....m$} 
+  \For {$t \in 1....T$} 
+    \While {there exist unrouted, customers compatible with type $t$}
+      \While {there exists feasible insertion} \Comment{Generate new route for agent type $t$}
+        \State Insert customer into route by minimizing $t_i - l_i$. (Minimize the difference between service time $t_i$, and end of time window $l_i$). \Comment{Prioritizing customers with earliest deadline}
+      \EndWhile
+    \EndWhile
+  \EndFor
+\EndFor
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Demand-Robust Weighted Set Cover}
 Demand-Robust Weighted Set Cover is the following:
 \begin{subequations} \label{eq:demand_robust_weighted_set_cover}
 \begin{alignat}{2}
@@ -225,33 +245,12 @@ The routes are constructed using a customer insertion heuristic, where we start 
 \item The set realized in the second stage $A$ is one of $G_k$'s.
 \item The sets available for purchase are $S_1,...S_m$ and costs as defined above.
 \end{itemize}
-\subsection{Generate Routes}
-\begin{itemize}
-\item Similar to \cite{solomon1987algorithms}, we use an iterative, greedy procedure which finds the best location to insert a required arc, and also finds the best arc to insert based on an objective that measures how close an arc is to the end of its service time window (essentially how urgent it is to service an arc).  Arcs are inserted in an initial feasible route this way until no more feasible insertions can be made.
-\end{itemize}
 \subsubsection{Build Route Sets}
 We generate the sets $S^t_l$ in the following way:
 \begin{itemize}
 \item The fleet size tells us the minimum number of collections $|S^t|$ we need for each type, for scenario $k$.  Since the sets $S^t_l$ span all of the scenarios, then we need to generate at least $m^{t^*}=\max_k \sum_p x^{t,p}*_{0,k}$ sets $S^t_p$ for type $t$.
 \item Furthermore, for each type, the union of those sets $S^t_p$, must cover all of the routes for type $t$ and scenario $k$.
 \end{itemize}
-\newpage
-\begin{algorithm}
-\caption{GenerateRoutes}\label{alg:generate_routes}
-\begin{algorithmic}[1]
-\Require $r^{t,p}_{l,k} = (\{x^{t,p}_{i,j}\}_{i,j},\{t^{t,p}_i\}_i)\,\, \forall t,p,k$ 
-\Ensure $S^t_l, \,\, \forall t,l$ 
-\For {$k \in 1....m$} 
-  \For {$t \in 1....T$} 
-    \While {there exist unrouted, customers compatible with type $t$}
-      \While {there exists feasible insertion} \Comment{Generate new route for agent type $t$}
-        \State Insert customer into route by minimizing $t_i - l_i$. (Minimize the difference between service time $t_i$, and end of time window $l_i$). \Comment{Prioritizing customers with earliest deadline}
-      \EndWhile
-    \EndWhile
-  \EndFor
-\EndFor
-\end{algorithmic}
-\end{algorithm}
 \begin{algorithm}
 \caption{BuildRouteSets}\label{alg:build_route_sets}
 \begin{algorithmic}[1]
