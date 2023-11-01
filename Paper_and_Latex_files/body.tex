@@ -172,7 +172,7 @@ Constraint \ref{eq:cover_req_arcs_demand_robust} ensures that exactly one agent 
 The proposed solution method has 3 phases:First, we solve the Fleet Size and Mix Routing Problem with Time Windows and Compatibility Constraints (FSMRPTWCC) separately for each scenario, using a compatibility savings heuristic. The routes given as output from FSMRPTWCC are used to construct "route sets".  These "route sets" become an input to solve a demand robust weighted set cover problem to obtain the desired solution.  We refer to these three phases as \textit{Generate Routes}, \textit{Construct Route Sets}, and \textit{Solve Demand Robust Weighted Set Cover}, respectively.  We remind the reader to review the notation in Table \ref{tab:notation}.
 \newpage
 \subsection{Generate Routes}
-Since the fleet size and mix problem is NP-Hard \cite{golden1984fleet}, several heuristics have been proposed to solve.  They include giant tour partitioning, savings algorithms, and combining routes in a parallel way \cite{desrochers1991new},\cite{gheysens1986new}.  In our problem, the additional constraints of Time Windows and Compatibility Constraints, requires us to create new heuristics for solving.  Similar to \cite{solomon1987algorithms}, we use an iterative, greedy procedure which finds the best location to insert a required arc, and also finds the best arc to insert based on an objective that measures how close an arc is to the end of its service time window (essentially how urgent it is to service an arc).  Arcs are inserted in an initial feasible route this way until no more feasible insertions can be made.
+Since the fleet size and mix problem is NP-Hard \cite{golden1984fleet}, several heuristics have been proposed to solve.  They include giant tour partitioning, savings algorithms, and combining routes in a parallel way \cite{desrochers1991new},\cite{gheysens1986new}.  In our problem, the additional constraints of Time Windows and Compatibility Constraints, requires us to create new heuristics for solving.  While some heuristics exist. Similar to \cite{solomon1987algorithms}, we use an iterative, greedy procedure which finds the best location to insert a required arc, and also finds the best arc to insert based on an objective that measures how close an arc is to the end of its service time window (essentially how urgent it is to service an arc).  Arcs are inserted in an initial feasible route this way until no more feasible insertions can be made. 
 \newpage
 \begin{algorithm}
 \caption{GenerateRoutes}\label{alg:generate_routes}
@@ -190,7 +190,33 @@ Since the fleet size and mix problem is NP-Hard \cite{golden1984fleet}, several 
 \EndFor
 \end{algorithmic}
 \end{algorithm}
-
+\subsection{Greedy Route Set Construction}
+The routes are generated using the compatibility heuristic independently for each scenario.  To minimize the maximum fleet size across all scenarios, We introduce a greedy heuristic which constructs sets of routes for a single agent type, by maximizing its coverage of the compatible customers for each scenario.  These \textit{route sets} become inputs to the demand robust weighted set cover problem.\\
+\begin{definition}[route]
+A \textit{route} $r^{t,p}_k$ for agent $p$ of type $t$ for scenario $k$ is a realization of $\{x^{t,p}_{i,j}\}_{i,j}$ and $\{t^{t,p}_i\}_i$ variables which satisfy the time windows and compatibility constraints for a subset of entries in time table $G_{t,p,l,k} \subseteq G_k$.
+\end{definition}
+\begin{definition}[route set]
+A \textit{route set} $S^t$ for agent of type $t$ is a set of $m$ routes $\{r^{t,p}_1,...r^{t,p}_k,...r^{t,p}_m\}$ one for each scenario $k$.
+\end{definition}
+We generate the route sets $S^t$ in a greedy fashion, while ensuring that for each entry in all time tables $G_k$, there exists a route set containing it.  This ensures that the resulting set cover problem is well-posed. The algorithm is described in \ref{alg:build_route_sets}.
+%\begin{itemize}
+%\item The fleet size tells us the minimum number of collections $|S^t|$ we need for each type, for scenario $k$.  Since the sets $S^t_l$ span all of the scenarios, then we need to generate at least $m^{t^*}=\max_k \sum_p x^{t,p}*_{0,k}$ sets $S^t_p$ for type $t$.
+%\item Furthermore, for each type, the union of those sets $S^t_p$, must cover all of the routes for type $t$ and scenario $k$.
+%\end{itemize}
+\begin{algorithm}
+\caption{BuildRouteSets}\label{alg:build_route_sets}
+\begin{algorithmic}[1]
+\Require $r^{t,p}_{l,k} = (\{x^{t,p}_{i,j}\}_{i,j},\{t^{t,p}_i\}_i)\,\, \forall t,p,k$ 
+\Ensure $S^t_l, \,\, \forall t,l$ 
+\For {$t \in 1....T$} 
+  \While {There exists entry $\{i, (a_i, b_i), T_i \}_i$ compatible with type $t$ not covered by any route sets $S^t$ for type $t$}
+    \For {$k \in 1....m$} 
+        \State Greedily pick a route $r^{t,p}_{k}$for agent type $t$ that covers the maximum number of uncovered entries in the time table $G_k$ compatible with type $t$ and add it to the RouteSet $S^t_l$.
+    \EndFor
+  \EndWhile
+\EndFor
+\end{algorithmic}
+\end{algorithm}
 \subsection{Demand-Robust Weighted Set Cover}
 Demand-Robust Weighted Set Cover is the following:
 \begin{subequations} \label{eq:demand_robust_weighted_set_cover}
@@ -216,9 +242,6 @@ Using our notation:
 & &  &  x^{0}_{S}, x^{k}_{S} \in \{0,1\}, \,\, \forall k=1....m, S
 \end{alignat}
 \end{subequations}
-\begin{definition}[route]
-A \textit{route} $r^{t,p}_k$ for agent $p$ of type $t$ for scenario $k$ is a realization of $\{x^{t,p}_{i,j}\}_{i,j}$ and $\{t^{t,p}_i\}_i$ variables which satisfy the time windows and compatibility constraints for a subset of entries in time table $G_{t,p,l,k} \subseteq G_k$.
-\end{definition}
 %\begin{itemize}
 %\item There may be more than one feasible "route" that agent $p$ of type $t$ may traverse.
 %\item However, agent $p$ of type $t$ may only traverse one of those routes per scenario.
@@ -237,7 +260,7 @@ A \textit{route} $r^{t,p}_k$ for agent $p$ of type $t$ for scenario $k$ is a rea
     \item $m^{t^*}=\max_k \sum_p {x^{t,p}_{0,k}}^*$, the minimum size of "collection" $S^t$. $L^t \geq m^{t^*}, \,\, \forall t$.
     \item $e$ = single entry in time table $G_k$ of scenario $k$.
 \end{itemize}
-The result in \cite{shmoys2004stochastic} states that \textit{if there exists a $\rho$-approximate algorithm for the nominal problem, then there exists a $2\rho$-approximation for the 2-stage demand-robust problem}. This comes from observing the fact that the in solution to the natural linear programming relaxation each element of the realized scenario $A$ will be either "half-covered" in the first or second stage by all sets containing it.  This is evident in constraint \ref{eq:coverage_demand_robust_weighted_set_cover}.\\
+%The result in \cite{shmoys2004stochastic} states that \textit{if there exists a $\rho$-approximate algorithm for the nominal problem, then there exists a $2\rho$-approximation for the 2-stage demand-robust problem}. This comes from observing the fact that the in solution to the natural linear programming relaxation each element of the realized scenario $A$ will be either "half-covered" in the first or second stage by all sets containing it.  This is evident in constraint \ref{eq:coverage_demand_robust_weighted_set_cover}.\\
 We can map to demand-robust weighted set cover by noticing that we only need to select a collection of routes $S^t$ for each type $t$, such that all entries in $G_k$ for all scenarios are serviced.  Each of these sets $S^t_l$ are available for purchase at a cost of $c_0(S^t_l)$ for first stage, and $\sigma_k c_0(S^t_l)$ for second stage.
 .\\
 The routes are constructed using a customer insertion heuristic, where we start with a simple feasible route from depot to any required arc, and then insert required arcs until either 1) no more required arcs may be added without violating the time windows, or 2) no more required arcs for the current scenario that are compatible with the selected agent type exist.
@@ -245,26 +268,6 @@ The routes are constructed using a customer insertion heuristic, where we start 
 \item The set realized in the second stage $A$ is one of $G_k$'s.
 \item The sets available for purchase are $S_1,...S_m$ and costs as defined above.
 \end{itemize}
-\subsubsection{Build Route Sets}
-We generate the sets $S^t_l$ in the following way:
-\begin{itemize}
-\item The fleet size tells us the minimum number of collections $|S^t|$ we need for each type, for scenario $k$.  Since the sets $S^t_l$ span all of the scenarios, then we need to generate at least $m^{t^*}=\max_k \sum_p x^{t,p}*_{0,k}$ sets $S^t_p$ for type $t$.
-\item Furthermore, for each type, the union of those sets $S^t_p$, must cover all of the routes for type $t$ and scenario $k$.
-\end{itemize}
-\begin{algorithm}
-\caption{BuildRouteSets}\label{alg:build_route_sets}
-\begin{algorithmic}[1]
-\Require $r^{t,p}_{l,k} = (\{x^{t,p}_{i,j}\}_{i,j},\{t^{t,p}_i\}_i)\,\, \forall t,p,k$ 
-\Ensure $S^t_l, \,\, \forall t,l$ 
-\For {$t \in 1....T$} 
-  \While {No more routes, OR All entries covered}
-    \For {$k \in 1....m$} 
-        \State Greedily pick a route $r^{t,p}_{l,k}$for agent type $t$ that covers the maximum number of entries in the time table $G_k$ and add it to the RouteSet $S^t_l$.
-    \EndFor
-  \EndWhile
-\EndFor
-\end{algorithmic}
-\end{algorithm}
 %\begin{wrapfigure}[H]{R}{0.6\textwidth}
 %\centering
 %\vspace{0.2in}
