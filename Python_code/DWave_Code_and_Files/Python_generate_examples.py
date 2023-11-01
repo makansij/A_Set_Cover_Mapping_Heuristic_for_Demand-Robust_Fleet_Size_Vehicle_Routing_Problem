@@ -77,6 +77,7 @@ for size_of_problem in size_of_problem_tuples:
                 continue
 
             # If not, then create example, and pickle it 
+            print('creating new example example_file_name')
 
             example = get_example(a, b, num_customers, min_wait_time, max_wait_time, max_num_entries, prob_compat, num_types, num_scenarios, min_window_duration, num_agents)
 

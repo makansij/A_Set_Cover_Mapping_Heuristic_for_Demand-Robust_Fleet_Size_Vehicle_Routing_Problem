@@ -15,7 +15,7 @@ def solve_demand_robust_weighted_set_cover(model):
     print('finished generating constraints for demand_robust_weighted_set_cover')
     model = gen_obj.generate_objective(model)
     print('finished adding objective for demand_robust_weighted_set_cover')
-    solver = pyomo.opt.SolverFactory('glpk')
+    solver = pyomo.opt.SolverFactory('gurobi')
     results = solver.solve(model)
     return results
    
