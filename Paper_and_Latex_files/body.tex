@@ -173,7 +173,8 @@ Constraint \ref{eq:cover_req_arcs_demand_robust} ensures that exactly one agent 
 \section{Compatibility Savings Heuristic and Set Cover}
 The proposed solution method has 3 phases:First, we solve the Fleet Size and Mix Routing Problem with Time Windows and Compatibility Constraints (FSMRPTWCC) separately for each scenario, using a compatibility savings heuristic. The routes given as output from FSMRPTWCC are used to construct "route sets".  These "route sets" become an input to solve a demand robust weighted set cover problem to obtain the desired solution.  We refer to these three phases as \textit{Generate Routes}, \textit{Construct Route Sets}, and \textit{Solve Demand Robust Weighted Set Cover}, respectively.  We remind the reader to review the notation in Table \ref{tab:notation}.
 \subsection{Generate Routes}
-Since the fleet size and mix problem is NP-Hard \cite{golden1984fleet}, several heuristics have been proposed to solve.  They include giant tour partitioning, savings algorithms, and combining routes in a parallel way \cite{desrochers1991new},\cite{gheysens1986new}.  In our problem, the additional constraints of Time Windows and Compatibility Constraints, requires us to create new heuristics for solving.  While some heuristics exist. Similar to \cite{solomon1987algorithms}, we use an iterative, greedy procedure which finds the best location to insert a required arc, and also finds the best arc to insert based on an objective that measures how close an arc is to the end of its service time window (essentially how urgent it is to service an arc).  Arcs are inserted in an initial feasible route this way until no more feasible insertions can be made. 
+Since the fleet size and mix problem is NP-Hard \cite{golden1984fleet}, several heuristics have been proposed to solve.  They include giant tour partitioning, savings algorithms, and combining routes in a parallel way \cite{desrochers1991new},\cite{gheysens1986new}.  In our problem, the additional constraints of Time Windows and Compatibility Constraints, requires us to create new heuristics for solving.  While some heuristics exist. Similar to \cite{solomon1987algorithms}, we use an iterative, greedy procedure which finds the best location to insert a required arc, and also finds the best arc to insert based on an objective that measures how close an arc is to the end of its service time window (essentially how urgent it is to service an arc).  Arcs are inserted in an initial feasible route this way until no more feasible insertions can be made. \\
+The routes are constructed using a customer insertion heuristic, where we start with a simple feasible route from depot to any required arc, and then insert required arcs until either 1) no more required arcs may be added without violating the time windows, or 2) no more required arcs for the current scenario that are compatible with the selected agent type exist.
 \begin{algorithm}
 \caption{GenerateRoutes}\label{alg:generate_routes}
 \begin{algorithmic}[1]
@@ -227,10 +228,11 @@ Demand-Robust Weighted Set Cover is the following:
 \\
 & &  & \sum_{S:e\in S} x^{0}_{S} + \sum_{S:e\in S} x^k_{S} \ge 1 , \,\, \forall k, \,\, \forall e \in A_k  \label{eq:coverage_demand_robust_weighted_set_cover}
 \\
-& &  &  x^{0}_{S}, x^k_{S} \in \{0,1\}, \,\, \forall k, S
+& &  &  x^{0}_{S}, x^k_{S} \in \{0,1\}, \,\, \forall k, S \label{eq:domain}
 \end{alignat}
 \end{subequations}
-We map to demand-robust weighted set cover using the \textit{route sets} introduced earlier:  The  union of the entries in all of the time tables $\cup_{k=1} G_k$ becomes the universe, the route sets $S^t_l$ become the sets $S$ available for purchase, and the scenarios $A_k$ are the entries in the time table $G_k$. The costs $c_0(S), \sigma_k c_0(S)$ for first and second stage, respectively are given by the cost of the agent type $t$ corresponding to the route set $S^t$.  \\
+Constraint \ref{eq:coverage_demand_robust_weighted_set_cover} ensures that all entries in all elements in all scenarios are covered either in first stage or second stage purchases, constraint \ref{eq:obj_demand_robust_weighted_set_cover} minimizes the maximum over all scenarios, and \ref{eq:domain} is the constraint on the domains of the decision variables.\\
+We map to demand-robust weighted set cover above using the \textit{route sets} introduced earlier:  The  union of the entries in all of the time tables $\cup_{k=1} G_k$ becomes the universe, the route sets $S^t_l$ become the sets $S$ available for purchase, and the scenarios $A_k$ are the entries in the time table $G_k$. The costs $c_0(S), \sigma_k c_0(S)$ for first and second stage, respectively are given by the cost of the agent type $t$ corresponding to the route set $S^t$.  \\
 %\begin{itemize}
 %\item There may be more than one feasible "route" that agent $p$ of type $t$ may traverse.
 %\item However, agent $p$ of type $t$ may only traverse one of those routes per scenario.
@@ -250,23 +252,18 @@ We map to demand-robust weighted set cover using the \textit{route sets} introdu
 %    \item $e$ = single entry in time table $G_k$ of scenario $k$.
 %\end{itemize}
 %The result in \cite{shmoys2004stochastic} states that \textit{if there exists a $\rho$-approximate algorithm for the nominal problem, then there exists a $2\rho$-approximation for the 2-stage demand-robust problem}. This comes from observing the fact that the in solution to the natural linear programming relaxation each element of the realized scenario $A$ will be either "half-covered" in the first or second stage by all sets containing it.  This is evident in constraint \ref{eq:coverage_demand_robust_weighted_set_cover}.\\
-Using our notation:
-\begin{subequations} \label{eq:demand_robust_weighted_set_cover_our_notation}
-\begin{alignat}{2}
-& \min_{x^{0}_{S}, x^{k}_{S}}   && z   \label{eq:obj_demand_robust_weighted_set_cover_our_notation}
-\\
-& &  & \text{s.t. } \sum_{S} c_0(S) (x^{0}_{S} + \sigma_k x^{k}_{S}) \le z , \,\, \forall k=1....m  \label{eq:min_max_demand_robust_weighted_set_cover_our_notation}
-\\
-& &  & \sum_{S:e\in S} x^{0}_{S} + \sum_{S:e\in S} x^{k}_{S} \ge 1 , \,\,  \forall e \in G_k,\,\, \forall k=1....m  \label{eq:coverage_demand_robust_weighted_set_cover_our_notation}
-\\
-& &  &  x^{0}_{S}, x^{k}_{S} \in \{0,1\}, \,\, \forall k=1....m, S
-\end{alignat}
-\end{subequations}
-The routes are constructed using a customer insertion heuristic, where we start with a simple feasible route from depot to any required arc, and then insert required arcs until either 1) no more required arcs may be added without violating the time windows, or 2) no more required arcs for the current scenario that are compatible with the selected agent type exist.
-\begin{itemize}
-\item The set realized in the second stage $A$ is one of $G_k$'s.
-\item The sets available for purchase are $S_1,...S_m$ and costs as defined above.
-\end{itemize}
+%Using our notation:
+%\begin{subequations} \label{eq:demand_robust_weighted_set_cover_our_notation}
+%\begin{alignat}{2}
+%& \min_{x^{0}_{S}, x^{k}_{S}}   && z   \label{eq:obj_demand_robust_weighted_set_cover_our_notation}
+%\\
+%& &  & \text{s.t. } \sum_{S} c_0(S) (x^{0}_{S} + \sigma_k x^{k}_{S}) \le z , \,\, \forall k=1....m  \label{eq:min_max_demand_robust_weighted_set_cover_our_notation}
+%\\
+%& &  & \sum_{S:e\in S} x^{0}_{S} + \sum_{S:e\in S} x^{k}_{S} \ge 1 , \,\,  \forall e \in G_k,\,\, \forall k=1....m  \label{eq:coverage_demand_robust_weighted_set_cover_our_notation}
+%\\
+%& &  &  x^{0}_{S}, x^{k}_{S} \in \{0,1\}, \,\, \forall k=1....m, S
+%\end{alignat}
+%\end{subequations}
 %\begin{wrapfigure}[H]{R}{0.6\textwidth}
 %\centering
 %\vspace{0.2in}
@@ -274,13 +271,13 @@ The routes are constructed using a customer insertion heuristic, where we start 
 %    \caption{Example with 2 scenarios, 2 agent types, and maximum of 5 entries in a time table}
 %\label{fig:example_2_2_5}
 %\end{wrapfigure}
-\begin{wrapfigure}[H]{R}{0.6\textwidth}
-\centering
-\vspace{0.2in}
-    \includegraphics[width =0.875\textwidth]{Figures/example_2_2_5.png}
-    \caption{Example with 2 scenarios 2 agent types and maximum of 5 entries in a time table}
-\label{fig:example_2_2_5}
-\end{wrapfigure}
+%\begin{wrapfigure}[H]{R}{0.6\textwidth}
+%\centering
+%\vspace{0.2in}
+%    \includegraphics[width =0.875\textwidth]{Figures/example_2_2_5.png}
+%    \caption{Example with 2 scenarios 2 agent types and maximum of 5 entries in a time table}
+%\label{fig:example_2_2_5}
+%\end{wrapfigure}
 \clearpage
 \subsubsection{Set Cover}
 There are two cases for the demand robust weighted set cover:
