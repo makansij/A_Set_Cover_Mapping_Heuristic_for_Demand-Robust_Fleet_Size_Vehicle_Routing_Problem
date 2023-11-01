@@ -57,10 +57,20 @@ $x^{k}_{S}$ & $=$ & Binary variable indicating set $S$ was purchased in second s
 $A_k$ & $=$ & set of elements that must be covered in scenario $k$.\\
 $e$ & $=$ & element that must be covered in scenario $A$.\\
 $\mathcal{U}$ & $= \cup_{k} A_k $ & universe of all elements in all scenarios.\\
+\multicolumn{3}{c}{\underline{Mapping to Demand Robust Weighted Set Cover}}\\
+\multicolumn{3}{c}{}\\
+$G_k$ & $=\{i, (a_i, b_i), T_i \}_i$ & Set of entries in time table $G_k$\\
+$G_{t,p,l,k}$ & $=$ & subset of entries in time table $G_k$ covered by route $r^{t,p}_{k,l}$\\
+$r^{t,p}_{l,k}$ & $=(\{x^{t,p}_{i,j}\}_{i,j},\{t^{t,p}_i\}_i)$ & variable realizations for route $l$.  Note that if agent $p$ of type $t$ isn't used in scenario $k$, then $r^{t,p}_{l,k}=\emptyset$.\\
 \bottomrule
 \end{tabular}
 \label{tab:notation}
 \end{table}
+%    \item $W_k$ = Set of required arcs for scenario $k$.
+%    \item $G_k = \{i, (a_i, b_i), T_i \}_i$ "time table" for scenario $k$.
+%    \item $G_{t,p,l,k}$ = subset of entries in $G_k$ covered by route $r^{t,p}_{k,l}$.
+%    \item $\mathcal{U} = \cup_{k=1} G_k$ = universe of all elements that may appear in realized scenario $G_k$.
+%    \item $r^{t,p}_{l,k} = (\{x^{t,p}_{i,j}\}_{i,j},\{t^{t,p}_i\}_i)$ = variable realizations for route $l$.  Note that if agent $p$ of type $t$ isn't used in scenario $k$, then $r^{t,p}_{l,k}=\emptyset$.
 \section{Problem Formulation}
 % What EXACT problem we are solving - formal description
 We are given a set of customers $V$, a finite number of scenarios $k=1...m$, and for each scenario a "time table", denoted $G_k$.  Each entry in the time table contains a customer $i$ and a time window $[e_i, l_i]$ within which that arc must start being serviced, and the set of types of agents $T_i$ which are allowed to service that arc.  Note that not all vertices need appear as endpoints of the arcs in the time table, and also note that an arc may appear more than once in a time table, with a different time window or a different set of agent types $T_i$.  Each arc also has an associated service time  $s_i$, which is how long it takes to service arc $i$.  There are 2 stages of decision-making in demand-robust optimization.  We are given the cost of agents in the first stage $c^t_0$, and the cost of agents in the second stage $c^t_k \geq c^t_0$ for each scenario $k$.  In the first stage, the decision-maker does not know which scenario will be realized, and purchases some initial number of agents at price $c^t_0$.  In the second stage, the scenario $s$ is realized, and the decision-maker purchases the remaining agents at a cost of $c^t_s$ required to service all of the arcs in the time table.  The objective is to determine the number and type of agents to purchase in the first stage at a cost of $c^t_0$, to minimize the maximum cost required over all of the scenarios.   Each agents' path must start and end at a distinguished depot denoted vertex $0$. \\
@@ -232,7 +242,7 @@ Demand-Robust Weighted Set Cover is the following:
 \end{alignat}
 \end{subequations}
 Constraint \ref{eq:coverage_demand_robust_weighted_set_cover} ensures that all entries in all elements in all scenarios are covered either in first stage or second stage purchases, constraint \ref{eq:obj_demand_robust_weighted_set_cover} minimizes the maximum over all scenarios, and \ref{eq:domain} is the constraint on the domains of the decision variables.\\
-We map to demand-robust weighted set cover above using the \textit{route sets} introduced earlier:  The  union of the entries in all of the time tables $\cup_{k=1} G_k$ becomes the universe, the route sets $S^t_l$ become the sets $S$ available for purchase, and the scenarios $A_k$ are the entries in the time table $G_k$. The costs $c_0(S), \sigma_k c_0(S)$ for first and second stage, respectively are given by the cost of the agent type $t$ corresponding to the route set $S^t$.  \\
+We map to demand-robust weighted set cover above using the \textit{route sets} introduced earlier:  The  union of the entries in all of the time tables $\cup_{k=1} G_k$ becomes the universe $\mathcal{U}$, the route sets $S^t_l$ become the sets $S$ available for purchase, and the scenarios $A_k$ are the entries in the time table $G_k$. The costs $c_0(S), \sigma_k c_0(S)$ for first and second stage, respectively are given by the cost of the agent type $t$ corresponding to the route set $S^t$.  \\
 %\begin{itemize}
 %\item There may be more than one feasible "route" that agent $p$ of type $t$ may traverse.
 %\item However, agent $p$ of type $t$ may only traverse one of those routes per scenario.
