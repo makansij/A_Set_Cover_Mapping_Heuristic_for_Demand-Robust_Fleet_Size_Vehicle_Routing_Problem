@@ -232,22 +232,42 @@ Demand-Robust Weighted Set Cover is the following:
 & &  &  x^{0}_{S}, x^k_{S} \in \{0,1\}, \,\, \forall k, S
 \end{alignat}
 \end{subequations}
-Using our notation:
-\begin{subequations} \label{eq:demand_robust_weighted_set_cover_our_notation}
-\begin{alignat}{2}
-& \min_{x^{0}_{S}, x^{k}_{S}}   && z   \label{eq:obj_demand_robust_weighted_set_cover_our_notation}
-\\
-& &  & \text{s.t. } \sum_{S} c_0(S) (x^{0}_{S} + \sigma_k x^{k}_{S}) \le z , \,\, \forall k=1....m  \label{eq:min_max_demand_robust_weighted_set_cover_our_notation}
-\\
-& &  & \sum_{S:e\in S} x^{0}_{S} + \sum_{S:e\in S} x^{k}_{S} \ge 1 , \,\,  \forall e \in G_k,\,\, \forall k=1....m  \label{eq:coverage_demand_robust_weighted_set_cover_our_notation}
-\\
-& &  &  x^{0}_{S}, x^{k}_{S} \in \{0,1\}, \,\, \forall k=1....m, S
-\end{alignat}
-\end{subequations}
+We map to demand-robust weighted set cover using the \textit{route sets} introduced earlier:  The  union of the entries in all of the time tables $\cup_{k=1} G_k$ becomes the universe, the route sets $S^t_l$ become the sets $S$ available for purchase, and the scenarios $A_k$ are the entries in the time table $G_k$. The costs $c_0(S), \sigma_k c_0(S)$ for first and second stage, respectively are given by the cost of the agent type $t$ corresponding to the route set $S^t$.  \\
 %\begin{itemize}
 %\item There may be more than one feasible "route" that agent $p$ of type $t$ may traverse.
 %\item However, agent $p$ of type $t$ may only traverse one of those routes per scenario.
 %\end{itemize}
+\section{Notation}
+\begin{table}[htbp]\caption{Notation}
+\centering % to have the caption near the table
+\begin{tabular}{r c p{10cm} }
+\toprule
+\multicolumn{3}{c}{\underline{Set Cover Mapping}}\\
+$\mathcal{U} \in \{0,1\}$ & $=$ & Binary variable representing customer $i$ was serviced immediately before customer $j$ by agent $p$ of type $t$ in stage $s$ of scenario $k$.\\
+$t^{s,k,t,p}_{i} \in \mathcal{R^+}$ & $=$ & Real-valued variable representing the time when customer $i$ is serviced by agent $p$ of type $t$ in stage $s$ of scenario $k$.\\
+$y^{t,p} \in \{0,1\} $ & $=$ & Binary variable representing agent $p$ of type $t$ was purchased in the first stage.\\
+$T_i$ & $=$ & set of agents compatible with customer $i$.\\
+$R^t_i$ & $=$ & Binary parameter representing if customer $i$ may be served by agent type $t$.\\
+$P$ & $=$ & maximum number of agents for all types $t$.\\
+$s_i$ & $=$ & service time required to service customer $i$.\\
+$d_{i,j}$ & $=$ & travel time from customer $i$ to customer $j$.\\
+$[e_i, l_i]$ & $=$ & lower and upper bounds on the time window within which customer $i$ must be serviced.\\
+$W_k$ & $=$ & set of customers that must be serviced for scenario $k$.\\
+$c^t$ & $=$ & first stage cost of agent of type $t$.\\
+$\sigma_k$ & $=$ & inflation factor for scenario $k$.\\
+$M$ & $\ge  \max_{i,j \in W_k} d_{ij}$ & large constant used to ensure consistency between time windows and service times.\\
+\multicolumn{3}{c}{}\\
+\multicolumn{3}{c}{\underline{Demand Robust Weighted Set Cover}}\\
+\multicolumn{3}{c}{}\\
+$x^{0}_{S}$ & $=$ & Binary variable indicating set $S$ was purchased in first stage.\\
+$x^{k}_{S}$ & $=$ & Binary variable indicating set $S$ was purchased in second stage for scenario $k$.\\
+$A_k$ & $=$ & set of elements that must be covered in scenario $k$.\\
+$e$ & $=$ & element that must be covered in scenario $A$.\\
+$\mathcal{U}$ & $= \cup_{k} A_k $ & universe of all elements in all scenarios.\\
+\bottomrule
+\end{tabular}
+\label{tab:notation}
+\end{table}
 \begin{itemize}
     \item $W_k$ = Set of required arcs for scenario $k$.
     \item $G_k = \{i, (a_i, b_i), T_i \}_i$ "time table" for scenario $k$.
@@ -263,8 +283,18 @@ Using our notation:
     \item $e$ = single entry in time table $G_k$ of scenario $k$.
 \end{itemize}
 %The result in \cite{shmoys2004stochastic} states that \textit{if there exists a $\rho$-approximate algorithm for the nominal problem, then there exists a $2\rho$-approximation for the 2-stage demand-robust problem}. This comes from observing the fact that the in solution to the natural linear programming relaxation each element of the realized scenario $A$ will be either "half-covered" in the first or second stage by all sets containing it.  This is evident in constraint \ref{eq:coverage_demand_robust_weighted_set_cover}.\\
-We can map to demand-robust weighted set cover by noticing that we only need to select a collection of routes $S^t$ for each type $t$, such that all entries in $G_k$ for all scenarios are serviced.  Each of these sets $S^t_l$ are available for purchase at a cost of $c_0(S^t_l)$ for first stage, and $\sigma_k c_0(S^t_l)$ for second stage.
-.\\
+Using our notation:
+\begin{subequations} \label{eq:demand_robust_weighted_set_cover_our_notation}
+\begin{alignat}{2}
+& \min_{x^{0}_{S}, x^{k}_{S}}   && z   \label{eq:obj_demand_robust_weighted_set_cover_our_notation}
+\\
+& &  & \text{s.t. } \sum_{S} c_0(S) (x^{0}_{S} + \sigma_k x^{k}_{S}) \le z , \,\, \forall k=1....m  \label{eq:min_max_demand_robust_weighted_set_cover_our_notation}
+\\
+& &  & \sum_{S:e\in S} x^{0}_{S} + \sum_{S:e\in S} x^{k}_{S} \ge 1 , \,\,  \forall e \in G_k,\,\, \forall k=1....m  \label{eq:coverage_demand_robust_weighted_set_cover_our_notation}
+\\
+& &  &  x^{0}_{S}, x^{k}_{S} \in \{0,1\}, \,\, \forall k=1....m, S
+\end{alignat}
+\end{subequations}
 The routes are constructed using a customer insertion heuristic, where we start with a simple feasible route from depot to any required arc, and then insert required arcs until either 1) no more required arcs may be added without violating the time windows, or 2) no more required arcs for the current scenario that are compatible with the selected agent type exist.
 \begin{itemize}
 \item The set realized in the second stage $A$ is one of $G_k$'s.
