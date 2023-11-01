@@ -50,11 +50,13 @@ $c^t$ & $=$ & first stage cost of agent of type $t$.\\
 $\sigma_k$ & $=$ & inflation factor for scenario $k$.\\
 $M$ & $\ge  \max_{i,j \in W_k} d_{ij}$ & large constant used to ensure consistency between time windows and service times.\\
 \multicolumn{3}{c}{}\\
-\multicolumn{3}{c}{\underline{Set Cover}}\\
+\multicolumn{3}{c}{\underline{Demand Robust Weighted Set Cover}}\\
 \multicolumn{3}{c}{}\\
-$y_f$ & $=$ & \(\begin{cases}
-1,  & \text{if Supplier located at site $f$ is open} \\
-0,  & \text{otherwise} \end{cases}\)\\
+$x^{0}_{S}$ & $=$ & Binary variable indicating set $S$ was purchased in first stage.\\
+$x^{k}_{S}$ & $=$ & Binary variable indicating set $S$ was purchased in second stage for scenario $k$.\\
+$A_k$ & $=$ & set of elements that must be covered in scenario $k$.\\
+$e$ & $=$ & element that must be covered in scenario $A$.\\
+$\mathcal{U}$ & $= \cup_{k} A_k $ & universe of all elements in all scenarios.\\
 \bottomrule
 \end{tabular}
 \label{tab:notation}
@@ -140,11 +142,11 @@ In this formulation, we first use a graph transformation to convert the required
 \\
 & &  & \sum_t^T \sum_p^P \sum_{i \in \{0, W_k\}, i \neq j} ( x^{0,k,t,p}_{i,j} +  x^{1,k,t,p}_{i,j}) \ge 1, \,\, \forall j \in W_k, \,\, \forall k , \label{eq:cover_req_arcs_demand_robust}
 \\
-& &  &   \sum_{j \in \{W_k, N\}} x^{t,p,s}_{0,j,k} \le 1, \,\,  \forall p , \,\, \forall t , \,\,\forall k ,\,\, s \in \{0,1\}  \label{eq:leave_original_depot_once_demand_robust}
+& &  &   \sum_{j \in \{W_k, N\}} x^{s,k,t,p}_{0,j,k} \le 1, \,\,  \forall p , \,\, \forall t , \,\,\forall k ,\,\, s \in \{0,1\}  \label{eq:leave_original_depot_once_demand_robust}
 \\
 & &  &   \sum_{i \in \{0, W_k\}, i \neq j} x^{s,k,t,p}_{i,j} \le R^t_{j,k} \,\,  \forall j \in W_k, \,\forall p , \,\, \forall t ,\,\, \forall k ,\,\, s \in \{0,1\}  \label{eq:compatibility_first_stage_demand_robust}
 \\
-& &  &  \sum_{i \in \{0, W_k\}, i \neq j} x^{s,k,t,p}_{i,j}= \sum_{i \in \{W_k, N\}, i \neq j} x^{t,p,s}_{j,i,k}, \, \forall j \in \{W_k\} \, \, \forall p , \,\,  \forall t , \forall k , ,\,\, s \in \{0,1\} \label{eq:flow_conservation_demand_robust}
+& &  &  \sum_{i \in \{0, W_k\}, i \neq j} x^{s,k,t,p}_{i,j}= \sum_{i \in \{W_k, N\}, i \neq j} x^{s,k,t,p}_{j,i,k}, \, \forall j \in \{W_k\} \, \, \forall p , \,\,  \forall t , \forall k , ,\,\, s \in \{0,1\} \label{eq:flow_conservation_demand_robust}
 \\
 & &  &  \sum_{i,j \in \{S\}, i \neq j} x^{s,k,t,p}_{i,j} \le |S| - 1,  \,\,\,\, \forall S \subseteq W_k,\, \forall p , \, \forall t , \,\, \forall k, \,\,s\in\{0,1\}  \label{eq:subtour_elim_demand_robust}
 \\
@@ -209,9 +211,9 @@ We generate the route sets $S^t$ in a greedy fashion, while ensuring that for ea
 \Require $r^{t,p}_{l,k} = (\{x^{t,p}_{i,j}\}_{i,j},\{t^{t,p}_i\}_i)\,\, \forall t,p,k$ 
 \Ensure $S^t_l, \,\, \forall t,l$ 
 \For {$t \in 1....T$} 
-  \While {There exists entry $\{i, (a_i, b_i), T_i \}_i$ compatible with type $t$ not covered by any route sets $S^t$ for type $t$}
+  \While {There exists entry $\{i, (a_i, b_i), T_i \}_i$ for some scenario $k$, compatible with type $t$ not covered by any route sets $S^t$ for type $t$}
     \For {$k \in 1....m$} 
-        \State Greedily pick a route $r^{t,p}_{k}$for agent type $t$ that covers the maximum number of uncovered entries in the time table $G_k$ compatible with type $t$ and add it to the RouteSet $S^t_l$.
+        \State Greedily pick a route $r^{t,p}_{k}$ for agent type $t$ that covers the maximum number of uncovered entries in the time table $G_k$ compatible with type $t$ and add it to the RouteSet $S^t_l$.  If there are no more uncovered entries in time table $G_k$, then select a route $r^{t,p}_{k}$ which covers the maximum number of uncovered entries. 
     \EndFor
   \EndWhile
 \EndFor
@@ -221,13 +223,13 @@ We generate the route sets $S^t$ in a greedy fashion, while ensuring that for ea
 Demand-Robust Weighted Set Cover is the following:
 \begin{subequations} \label{eq:demand_robust_weighted_set_cover}
 \begin{alignat}{2}
-& \min_{x^{0}_{S}, x^{A}_{S}}   && z   \label{eq:obj_demand_robust_weighted_set_cover}
+& \min_{x^{0}_{S}, x^k_{S}}   && z   \label{eq:obj_demand_robust_weighted_set_cover}
 \\
-& &  & \text{s.t. } \sum_{S} c_0(S) (x^{0}_{S} + \sigma_A x^{A}_{S}) \le z , \,\, \forall A  \label{eq:min_max_demand_robust_weighted_set_cover}
+& &  & \text{s.t. } \sum_{S} c_0(S) (x^{0}_{S} + \sigma_k x^k_{S}) \le z , \,\, \forall k  \label{eq:min_max_demand_robust_weighted_set_cover}
 \\
-& &  & \sum_{S:e\in S} x^{0}_{S} + \sum_{S:e\in S} x^{A}_{S} \ge 1 , \,\, \forall A, \,\, \forall e \in A  \label{eq:coverage_demand_robust_weighted_set_cover}
+& &  & \sum_{S:e\in S} x^{0}_{S} + \sum_{S:e\in S} x^k_{S} \ge 1 , \,\, \forall k, \,\, \forall e \in A_k  \label{eq:coverage_demand_robust_weighted_set_cover}
 \\
-& &  &  x^{0}_{S}, x^{A}_{S} \in \{0,1\}, \,\, \forall A, S
+& &  &  x^{0}_{S}, x^k_{S} \in \{0,1\}, \,\, \forall k, S
 \end{alignat}
 \end{subequations}
 Using our notation:
