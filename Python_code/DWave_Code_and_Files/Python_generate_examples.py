@@ -24,11 +24,17 @@ import solve_demand_robust_weighted_set_cover as solve_drwsc
 from main import *
 
 # Size of Problem
-num_customers_vals = [5, 10, 15] 
-max_num_entries_vals = [5, 10, 15] 
-num_scenarios_vals = [1, 3, 5]
+#num_customers_vals = [5, 5, 10, 15]
+#max_num_entries_vals = [5, 5, 10, 15]
+#num_scenarios_vals = [1,2, 3, 5]
+## we guess what the maximum number of agents will be for solving MILP
+#max_num_agents = [5, 5, 6, 8]
+
+num_customers_vals = [5]
+max_num_entries_vals = [5]
+num_scenarios_vals = [2]
 # we guess what the maximum number of agents will be for solving MILP
-max_num_agents = [5, 6, 8]
+max_num_agents = [5]
 
 size_of_problem_tuples = list(zip(num_customers_vals, max_num_entries_vals, num_scenarios_vals, max_num_agents))
 
@@ -77,7 +83,7 @@ for size_of_problem in size_of_problem_tuples:
                 continue
 
             # If not, then create example, and pickle it 
-            print('creating new example example_file_name')
+            print('creating new example ', example_file_name)
 
             example = get_example(a, b, num_customers, min_wait_time, max_wait_time, max_num_entries, prob_compat, num_types, num_scenarios, min_window_duration, num_agents)
 

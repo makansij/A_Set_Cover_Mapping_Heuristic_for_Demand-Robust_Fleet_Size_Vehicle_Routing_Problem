@@ -1,7 +1,8 @@
 while read p; do
-  echo "running example $p"
+  echo "running command python3 main.py --example $p --solution_method milp"
   python3 main.py --example $p --solution_method milp
-done < examples_list.txt
+#done < examples_list.txt
+done < examples_num_scenarios_2.txt
 
 #while IFS="" read -r p || [ -n "$example" ]
 #do

@@ -1,27 +1,11 @@
-EXAMPLE="example_a=1_b=20_num_customers=5_max_num_entries=5_num_scenarios=1_num_agents=5_num_types=2_prob_compat=0.1_max_wait_time=10_min_wait_time=2_min_window_duration=1" SOLUTION_METHOD=drwsc sbatch test_script.slurm
-EXAMPLE="example_a=1_b=20_num_customers=5_max_num_entries=5_num_scenarios=1_num_agents=5_num_types=2_prob_compat=0.1_max_wait_time=15_min_wait_time=10_min_window_duration=3" SOLUTION_METHOD=drwsc sbatch test_script.slurm
-EXAMPLE="example_a=1_b=20_num_customers=5_max_num_entries=5_num_scenarios=1_num_agents=5_num_types=2_prob_compat=0.1_max_wait_time=50_min_wait_time=40_min_window_duration=5" SOLUTION_METHOD=drwsc sbatch test_script.slurm
-EXAMPLE="example_a=1_b=20_num_customers=5_max_num_entries=5_num_scenarios=1_num_agents=5_num_types=4_prob_compat=0.4_max_wait_time=10_min_wait_time=2_min_window_duration=1" SOLUTION_METHOD=drwsc sbatch test_script.slurm
-EXAMPLE="example_a=1_b=20_num_customers=5_max_num_entries=5_num_scenarios=1_num_agents=5_num_types=4_prob_compat=0.4_max_wait_time=15_min_wait_time=10_min_window_duration=3" SOLUTION_METHOD=drwsc sbatch test_script.slurm
-EXAMPLE="example_a=1_b=20_num_customers=5_max_num_entries=5_num_scenarios=1_num_agents=5_num_types=4_prob_compat=0.4_max_wait_time=50_min_wait_time=40_min_window_duration=5" SOLUTION_METHOD=drwsc sbatch test_script.slurm
-EXAMPLE="example_a=1_b=20_num_customers=5_max_num_entries=5_num_scenarios=1_num_agents=5_num_types=8_prob_compat=0.8_max_wait_time=10_min_wait_time=2_min_window_duration=1" SOLUTION_METHOD=drwsc sbatch test_script.slurm
-EXAMPLE="example_a=1_b=20_num_customers=5_max_num_entries=5_num_scenarios=1_num_agents=5_num_types=8_prob_compat=0.8_max_wait_time=15_min_wait_time=10_min_window_duration=3" SOLUTION_METHOD=drwsc sbatch test_script.slurm
-EXAMPLE="example_a=1_b=20_num_customers=5_max_num_entries=5_num_scenarios=1_num_agents=5_num_types=8_prob_compat=0.8_max_wait_time=50_min_wait_time=40_min_window_duration=5" SOLUTION_METHOD=drwsc sbatch test_script.slurm
-EXAMPLE="example_a=1_b=20_num_customers=10_max_num_entries=10_num_scenarios=3_num_agents=6_num_types=2_prob_compat=0.1_max_wait_time=10_min_wait_time=2_min_window_duration=1" SOLUTION_METHOD=drwsc sbatch test_script.slurm
-EXAMPLE="example_a=1_b=20_num_customers=10_max_num_entries=10_num_scenarios=3_num_agents=6_num_types=2_prob_compat=0.1_max_wait_time=15_min_wait_time=10_min_window_duration=3" SOLUTION_METHOD=drwsc sbatch test_script.slurm
-EXAMPLE="example_a=1_b=20_num_customers=10_max_num_entries=10_num_scenarios=3_num_agents=6_num_types=2_prob_compat=0.1_max_wait_time=50_min_wait_time=40_min_window_duration=5" SOLUTION_METHOD=drwsc sbatch test_script.slurm
-EXAMPLE="example_a=1_b=20_num_customers=10_max_num_entries=10_num_scenarios=3_num_agents=6_num_types=4_prob_compat=0.4_max_wait_time=10_min_wait_time=2_min_window_duration=1" SOLUTION_METHOD=drwsc sbatch test_script.slurm
-EXAMPLE="example_a=1_b=20_num_customers=10_max_num_entries=10_num_scenarios=3_num_agents=6_num_types=4_prob_compat=0.4_max_wait_time=15_min_wait_time=10_min_window_duration=3" SOLUTION_METHOD=drwsc sbatch test_script.slurm
-EXAMPLE="example_a=1_b=20_num_customers=10_max_num_entries=10_num_scenarios=3_num_agents=6_num_types=4_prob_compat=0.4_max_wait_time=50_min_wait_time=40_min_window_duration=5" SOLUTION_METHOD=drwsc sbatch test_script.slurm
-EXAMPLE="example_a=1_b=20_num_customers=10_max_num_entries=10_num_scenarios=3_num_agents=6_num_types=8_prob_compat=0.8_max_wait_time=10_min_wait_time=2_min_window_duration=1" SOLUTION_METHOD=drwsc sbatch test_script.slurm
-EXAMPLE="example_a=1_b=20_num_customers=10_max_num_entries=10_num_scenarios=3_num_agents=6_num_types=8_prob_compat=0.8_max_wait_time=15_min_wait_time=10_min_window_duration=3" SOLUTION_METHOD=drwsc sbatch test_script.slurm
-EXAMPLE="example_a=1_b=20_num_customers=10_max_num_entries=10_num_scenarios=3_num_agents=6_num_types=8_prob_compat=0.8_max_wait_time=50_min_wait_time=40_min_window_duration=5" SOLUTION_METHOD=drwsc sbatch test_script.slurm
-EXAMPLE="example_a=1_b=20_num_customers=15_max_num_entries=15_num_scenarios=5_num_agents=8_num_types=2_prob_compat=0.1_max_wait_time=10_min_wait_time=2_min_window_duration=1" SOLUTION_METHOD=drwsc sbatch test_script.slurm
-EXAMPLE="example_a=1_b=20_num_customers=15_max_num_entries=15_num_scenarios=5_num_agents=8_num_types=2_prob_compat=0.1_max_wait_time=15_min_wait_time=10_min_window_duration=3" SOLUTION_METHOD=drwsc sbatch test_script.slurm
-EXAMPLE="example_a=1_b=20_num_customers=15_max_num_entries=15_num_scenarios=5_num_agents=8_num_types=2_prob_compat=0.1_max_wait_time=50_min_wait_time=40_min_window_duration=5" SOLUTION_METHOD=drwsc sbatch test_script.slurm
-EXAMPLE="example_a=1_b=20_num_customers=15_max_num_entries=15_num_scenarios=5_num_agents=8_num_types=4_prob_compat=0.4_max_wait_time=10_min_wait_time=2_min_window_duration=1" SOLUTION_METHOD=drwsc sbatch test_script.slurm
-EXAMPLE="example_a=1_b=20_num_customers=15_max_num_entries=15_num_scenarios=5_num_agents=8_num_types=4_prob_compat=0.4_max_wait_time=15_min_wait_time=10_min_window_duration=3" SOLUTION_METHOD=drwsc sbatch test_script.slurm
-EXAMPLE="example_a=1_b=20_num_customers=15_max_num_entries=15_num_scenarios=5_num_agents=8_num_types=4_prob_compat=0.4_max_wait_time=50_min_wait_time=40_min_window_duration=5" SOLUTION_METHOD=drwsc sbatch test_script.slurm
-EXAMPLE="example_a=1_b=20_num_customers=15_max_num_entries=15_num_scenarios=5_num_agents=8_num_types=8_prob_compat=0.8_max_wait_time=10_min_wait_time=2_min_window_duration=1" SOLUTION_METHOD=drwsc sbatch test_script.slurm
-EXAMPLE="example_a=1_b=20_num_customers=15_max_num_entries=15_num_scenarios=5_num_agents=8_num_types=8_prob_compat=0.8_max_wait_time=15_min_wait_time=10_min_window_duration=3" SOLUTION_METHOD=drwsc sbatch test_script.slurm
-EXAMPLE="example_a=1_b=20_num_customers=15_max_num_entries=15_num_scenarios=5_num_agents=8_num_types=8_prob_compat=0.8_max_wait_time=50_min_wait_time=40_min_window_duration=5" SOLUTION_METHOD=drwsc sbatch test_script.slurm
+while read p; do
+  echo "running command python3 main.py --example $p --solution_method drwsc"
+  python3 main.py --example $p --solution_method drwsc
+#done < examples_list.txt
+done < examples_num_scenarios_2.txt
+
+#while IFS="" read -r p || [ -n "$example" ]
+#do
+#  printf ' running example %s\n' "$example"
+#  #python3 main.py --example $example --solution_method drwsc
+#done < examples_list.txt
