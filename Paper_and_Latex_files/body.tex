@@ -363,6 +363,8 @@ NumCust & MaxEntries & m & T & p[Compat] & $\lambda$ & Gurobi obj & DRWSC obj & 
 7              & 7                 & 3              & 8          & 0.8          & 35            & 4.0                  & 6.0                   & 10.15      & 0.383       \\ \bottomrule
 \end{tabular}
 \end{table}
+\section{Conclusions and Future Work}
+This paper presents a framework for solving demand robust fleet size and mix routing problems with time windows and compatibility constraints.  The proposed heuristic performs comparably to Gurobi and GLPK while the computation time remains a fraction of the other solvers.  Future work will involve investigating a "dynamic" set cover approach, that will introduce new route sets, after the current solution and objective value is observed for the 3 phase approach described in this paper.  This might improve upon the objective value with nominal increase in computation time.
 %\subsubsection{MILP_assignment_and_sequencing_variables}
 %We attempt to  map the nominal problem to MILP-CP by doing the following:
 %\begin{itemize}

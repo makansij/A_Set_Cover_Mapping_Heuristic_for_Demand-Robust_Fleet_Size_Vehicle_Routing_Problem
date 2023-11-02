@@ -189,14 +189,19 @@ def find_best_insertion_location(loc, route, service_start_times, compatible_tim
         b_old_ip = service_start_times[ix]
 
         PF_ip = b_new_ip - b_old_ip
+        # check if insertion is feasible - if so, no need to check Lemma 1.1
         if PF_ip < 0:
             if printing_flag:
                 print('feasible - NO need to check Lemma 1.1')
             # compute objective for inserting loc before ix
             new_route = route[:ix] + [loc] + route[ix:]
             objective = compute_objective(loc, ix, new_route, service_start_times, compatible_time_table, b_u, b_new_ip, b_old_ip, compatibility_heuristic)
-            new_route_and_objective_val.append((loc, ix, new_route),objective)
+            new_route_and_objective_val_dict[(loc, ix)] = (new_route, objective)
             no_feasible_insertions = False
+            if objective <= min_objective:
+                min_objective = objective
+                min_key = (loc, ix)
+
         else:
             # check lemma 1.1 in paper referenced above.
             is_time_feasible = is_feasible_for_remaining_route(loc, ix, route, service_start_times, compatible_time_table, distance_matrix, b_new_ip, PF_ip)
@@ -208,7 +213,7 @@ def find_best_insertion_location(loc, route, service_start_times, compatible_tim
                 if objective <= min_objective:
                     min_objective = objective
                     min_key = (loc, ix)
-                    
+
                 no_feasible_insertions = False
                 new_route_and_objective_val_dict[(loc, ix)] = (new_route, objective)
             else:
