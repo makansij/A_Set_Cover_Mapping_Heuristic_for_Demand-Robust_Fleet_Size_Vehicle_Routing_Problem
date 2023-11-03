@@ -8,5 +8,6 @@
 module purge
 eval "$(conda shell.bash hook)"
 conda activate first_mamba_session
+module load gurobi/10.0.0
 echo "example used with $EXAMPLE"
 python3 main.py --example $EXAMPLE --solution_method $SOLUTION_METHOD
