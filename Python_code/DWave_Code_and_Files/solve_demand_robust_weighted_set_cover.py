@@ -49,7 +49,7 @@ def compute_first_stage_cost(first_stage, model):
 
 def compute_second_stage_cost(first_stage, second_stage, model, k):
     m = utils.setup_model_weighted_set_cover(first_stage, second_stage, model, k)
-    solver = pyomo.opt.SolverFactory('glpk')
+    solver = pyomo.opt.SolverFactory('gurobi')
     results = solver.solve(m)
     
     # extract results from the model and compute cost
