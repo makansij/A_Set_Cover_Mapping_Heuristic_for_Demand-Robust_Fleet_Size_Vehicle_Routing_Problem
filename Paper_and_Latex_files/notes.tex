@@ -1,0 +1,440 @@
+\vspace{-0.2in}
+\section{Introduction}
+Arc routing problems have been some of the most relevant optimization topics since the Chinese postman problem (CPP) was introduced in 1959 \cite{mei1962graphic}.   Traditionally, the objective in these routing problems is to minimize the total cost.  While minimizing the cost is practical, the number of agents (fleet size) is assumed to be given during the routing phase.  A lesser-studied but perhaps more practical problem for long-term planning is the problem of determining the fleet size and mix of agents to purchase by stakeholders, so that they are available to service any routing problems that may arise \cite{corberan2021arc}.  \\
+Existing solutions to the fleet size problem still have practical limitations.  They consider the problem as only being about determining the fleet size for a single set of routing constraints.  However, in any practical routing problem, requirements change frequently:  time-windows change, connections in a network become unavailable, new ones appear, etc.  Motivated by this need to address uncertainty in routing requirements when determining a fleet size and mix, we solving the fleet size and mix problem by considering a finite number of scenarios, and determining fleet size by minimizing the maximum fleet cost over all scenarios.\\
+In this paper, we present and solve the Demand-Robust Fleet Size and Mix Arc Routing Problem with Time Windows and Compatibility Constraints (DR-FSM-ARP-TW-CC).  We present the MILP formulation for this problem, and a heuristic to solve that has a fraction of the computation time as compared to Branch-and-Bound, and Gurobi, with little loss in optimality.
+% What problem we are solving (NOT the problem formulation yet - just informal description)
+\subsection{Demand-Robust Fleet Size and Mix Arc Routing Problem with Time Windows and Compatibility Constraints (DR-FSM-ARP-TW-CC)}
+In the DR-FSM-RP-TW-CC we are given a finite number of scenarios, and a set of customers which can be serviced. For each scenario the set of customers to be serviced has an associated time window in which the service must begin.  There may be several types of agents, and Only certain agents may service certain customers for each scenario.  If agents of a particular type may service a particular customer, the agent type and customer are "compatible".  There are 2 stages of decision-making in this problem; purchases may be made in the first stage for a particular cost, or in the second stage at an inflated cost, specific to the agent type and the scenario. Each agents' path must start and end at a distinguished depot denoted $0$. The objective is to determine the number and type of agents to purchase in each stage, for each scenario, while minimizing the maximum cost required over all of the scenarios.\\
+\begin{remark}
+If the problem had only time windows, and no compatibility constraints, then given the set of scenarios $S$, one could find the fleet size simply by solving for each scenario, the number of agents required.  Since agents are always cheaper in the first round, and the objective is to minimize the maximum cost over all scenarios, then the solution would just be the maximum number of agents required over all scenarios, and they would all be purchased in the first round.  This is because the solution to the most expensive scenario in the first round can always be used to cover any other scenario since more agents will always be able to cover a scenario requiring fewer agents.  In which case, we would just purchase as many agents as possible in the first round.\\
+However, if we introduce a heterogeneous fleet, and compatibility constraints for each customer, then the problem requires Demand-Robust Optimization, because the fleet mix required to service one scenario, even if it costs more in the first round, may not necessarily be a feasible solution for all other scenarios, due to incompatibility..\\
+Notice, however, if we only had compatibility constraints, and no time windows, then only one of each type of agent would be required and the problem would become trivial.
+\end{remark}
+\begin{remark}The "nominal" version of this problem, will refer to the above problem with only a single scenario, and no second-stage costs, and will be denoted FSM-ARP-TW-CC. 
+\end{remark}
+\section{Literature Review}
+% Problem context 
+There are primarily three areas of the literature that pertain to this problem, fleet-sizing problems with time windows, routing problems with compatibility constraints, and demand-robust optimization.  We review them briefly here, and consider both routing problems and node routing problems, since many of the techniques apply to both by a graph transformation.  For a fixed fleet size, any routing problem with time window constraints may make the problem not well-posed, thus making it a candidate for a fleet sizing problem.  \cite{liu1999fleet} initially proposed savings heuristics inspired by those for the fleet size and mix vehicle routing problem, and later \cite{dell2007heuristic} improved upon these results using a multi-start algorithm.\\
+In contrast to time windows, compatibility constraints are comparatively less common in the routing literature.  In routing papers that solve the problem using the original graph, only one has treated the case of both time windows and compatibility constraints \cite{ghiani2005waste}, which solves using the typical method for capacitated routing problems, a cluster-first-route-second algorithm, and incorporates the compatibility constraints simply by adding a penalty to the cost for when compatibility is violated. Considering node-routing problems there are more studies combining time windows and compatibility constraints. \cite{bustos2022drayage} solves a similar problem using a space-time network and branch-and-cut algorithm.  Another example is \cite{saksuriya2022hybrid}, which solves using a simple particle swarm optimization, and incorporates the compatibility constraints by rejecting infeasible solutions in the population which don't satisfy it. Others have suggested greedy algorithms  with provable approximation guarantees, by relating the problem to set cover \cite{yu2018approximation}.  \\
+More broadly, the nominal version of this problem can be considered a type of job shop scheduling problem under the following mapping:  The agents become machines, the required customers become jobs, the time windows and travel times can be used to compute release dates and due dates, and the compatibility constraints are equivalent to the "partial flexibility" property of job shop problems.  Because this problem is strongly NP-Hard, only heuristic methods have been successfully used to solve it, e.g. \cite{pezzella2008genetic} uses a genetic algorithm.\\
+Robust optimization is used for preparing for the worst-case scenario, making it appropriate for long-term planning.  Since fleet-sizing is a capital cost, robust optimization is more appropriate for such problems.  The arc routing literature has had limited exposure to robust optimization. \cite{shen2022robust} solves a robust vehicle routing problem with time windows, but the uncertainty is on the quantity serviced, rather than the existence of a required arc.  \cite{zhang2023robust} also solves a robust arc routing problem, but the uncertainty is in the travel time, and it doesn't have compatibility constraints.  All of the existing formulations, including those just mentioned, consider uncertainty in the problem data:  travel times, demand serviced, etc.  However, in long-term planning the topology and the required arcs may change, which corresponds to a change in the existence of a constraint that must be satisfied.   In this work, we consider the latter, less-studied problem.
+\\
+This work is motivatd by the aircraft routing literature, which contains some examples in which robust optimization has been applied to scheduling, but in most cases the uncertainty is on the delay of an aircraft and the objective is to minimize the maximum propagated delay \cite{yan2018robust}, \cite{marla2018robust}.  Others model uncertainty using stochastic programming, which minimizes expected value rather than considering the worst case scenario \cite{hu2015optimization}, but still does not consider uncertainty in constraints required to satisfy.
+\\
+In terms of the theory of robust optimization, uncertainty in the existence of a constraint has only recently been theoretically developed \cite{dhamdhere2005pay} in the form of \textit{demand-robust} optimization. It has mostly been applied to canonical problems such as shortest path, set covering etc., with the exception of \cite{el2021power} which applies it to the facility location problem (written by the same authors), it has not been applied to any practical optimization problems of scale.  Our work is the first to address this gap in the literature, and apply demand-robust optimization to a problem motivated by the fleet sizing problem for aircraft routing.\\
+% What are your three novel contributions
+In this paper we make the following contributions:
+\begin{itemize}
+\item We present an MILP formulation for the nominal problem, FSM-ARP-TW-CC, as well as for the demand robust problem, DR-FSM-ARP-TW-CC.
+\item We suggest a way to map DR-FSM-ARP-TW-CC to set cover problem using a greedy approach.
+\item We present a heuristic based on this mapping, and show computational results.
+\end{itemize}
+\section{Notation}
+\begin{table}[htbp]\caption{Notation}
+\centering % to have the caption near the table
+\begin{tabular}{r c p{10cm} }
+\toprule
+\multicolumn{3}{c}{\underline{MILP}}\\
+$x^{s,k,t,p}_{i,j} \in \{0,1\}$ & $=$ & Binary variable representing customer $i$ was serviced immediately before customer $j$ by agent $p$ of type $t$ in stage $s$ of scenario $k$.\\
+$t^{s,k,t,p}_{i} \in \mathcal{R^+}$ & $=$ & Real-valued variable representing the time when customer $i$ is serviced by agent $p$ of type $t$ in stage $s$ of scenario $k$.\\
+$y^{t,p} \in \{0,1\} $ & $=$ & Binary variable representing agent $p$ of type $t$ was purchased in the first stage.\\
+$T_i$ & $=$ & set of agents compatible with customer $i$.\\
+$R^t_i$ & $=$ & Binary parameter representing if customer $i$ may be served by agent type $t$.\\
+$P$ & $=$ & maximum number of agents for all types $t$.\\
+$s_i$ & $=$ & service time required to service customer $i$.\\
+$d_{i,j}$ & $=$ & travel time from customer $i$ to customer $j$.\\
+$[e_i, l_i]$ & $=$ & lower and upper bounds on the time window within which customer $i$ must be serviced.\\
+$W_k$ & $=$ & set of customers that must be serviced for scenario $k$.\\
+$c^t$ & $=$ & first stage cost of agent of type $t$.\\
+$\sigma_k$ & $=$ & inflation factor for scenario $k$.\\
+$M$ & $\ge  \max_{i,j \in W_k} d_{ij}$ & large constant used to ensure consistency between time windows and service times.\\
+\multicolumn{3}{c}{}\\
+\multicolumn{3}{c}{\underline{Generate Routes}}\\
+\multicolumn{3}{c}{}\\
+$t_i$ & $=$ & Start of service time of customer $i$\\
+$t'_i$ & $=$ & New start of service time of customer $i$ after inserting customer immediately before\\
+$\phi, \rho$ & $\in [0,1]$ & Hyperparameters used for computing compatibility heuristic and time savings.\\
+\multicolumn{3}{c}{\underline{Demand Robust Weighted Set Cover}}\\
+\multicolumn{3}{c}{}\\
+$x^{0}_{S}$ & $=$ & Binary variable indicating set $S$ was purchased in first stage.\\
+$x^{k}_{S}$ & $=$ & Binary variable indicating set $S$ was purchased in second stage for scenario $k$.\\
+$A_k$ & $=$ & set of elements that must be covered in scenario $k$.\\
+$e$ & $=$ & element that must be covered in scenario $A$.\\
+$\mathcal{U}$ & $= \cup_{k} A_k $ & universe of all elements in all scenarios.\\
+\multicolumn{3}{c}{\underline{Mapping to Demand Robust Weighted Set Cover}}\\
+\multicolumn{3}{c}{}\\
+$G_k$ & $=\{i, (a_i, b_i), T_i \}_i$ & Set of entries in time table $G_k$\\
+$G_{t,p,l,k}$ & $=$ & subset of entries in time table $G_k$ covered by route $r^{t,p}_{k,l}$\\
+$r^{t,p}_{l,k}$ & $=(\{x^{t,p}_{i,j}\}_{i,j},\{t^{t,p}_i\}_i)$ & variable realizations for route $l$.  Note that if agent $p$ of type $t$ isn't used in scenario $k$, then $r^{t,p}_{l,k}=\emptyset$. $l$ refers to the index of the route for a particular $t,p,k$.\\
+\bottomrule
+\end{tabular}
+\label{tab:notation}
+\end{table}
+%    \item $W_k$ = Set of required arcs for scenario $k$.
+%    \item $G_k = \{i, (a_i, b_i), T_i \}_i$ "time table" for scenario $k$.
+%    \item $G_{t,p,l,k}$ = subset of entries in $G_k$ covered by route $r^{t,p}_{k,l}$.
+%    \item $\mathcal{U} = \cup_{k=1} G_k$ = universe of all elements that may appear in realized scenario $G_k$.
+%    \item $r^{t,p}_{l,k} = (\{x^{t,p}_{i,j}\}_{i,j},\{t^{t,p}_i\}_i)$ = variable realizations for route $l$.  Note that if agent $p$ of type $t$ isn't used in scenario $k$, then $r^{t,p}_{l,k}=\emptyset$.
+\section{Problem Formulation}
+% What EXACT problem we are solving - formal description
+We are given a set of customers $V$, a finite number of scenarios $k=1...m$, and for each scenario a "time table", denoted $G_k$.  Each entry in the time table contains a customer $i$ and a time window $[e_i, l_i]$ within which that arc must start being serviced, and the set of types of agents $T_i$ which are allowed to service that arc.  Note that not all vertices need appear as endpoints of the arcs in the time table, and also note that an arc may appear more than once in a time table, with a different time window or a different set of agent types $T_i$.  Each arc also has an associated service time  $s_i$, which is how long it takes to service arc $i$.  There are 2 stages of decision-making in demand-robust optimization.  We are given the cost of agents in the first stage $c^t_0$, and the cost of agents in the second stage $c^t_k \geq c^t_0$ for each scenario $k$.  In the first stage, the decision-maker does not know which scenario will be realized, and purchases some initial number of agents at price $c^t_0$.  In the second stage, the scenario $s$ is realized, and the decision-maker purchases the remaining agents at a cost of $c^t_s$ required to service all of the arcs in the time table.  The objective is to determine the number and type of agents to purchase in the first stage at a cost of $c^t_0$, to minimize the maximum cost required over all of the scenarios.   Each agents' path must start and end at a distinguished depot denoted vertex $0$. \\
+%In this formulation, we first use a graph transformation to convert the required arcs into required vertices.
+%\begin{itemize}
+%\item The transformation precomputes the shortest path between terminal and source vertices of required arcs. 
+%\item The new graph $H$ we denote $(W,B)$ for the vertices and arcs, respectively.
+%\item Since shortest paths are pre-computed, then there is no reason not to have all agents traverse elementary paths.
+%\item Following the point above, each vertex in the transformed graph will be visited exactly once by an agent.
+%\item From the given time table, we may construct a compatibility matrix $r$:  $R^t_i=1$ if and only if vertex $i$ may be serviced by agent type $t$.
+%\item Each node $i \in W$ has a service time $s_i$ equal to the travel time of the corresponding required arc in the time table.
+%\end{itemize}
+%\subsubsection{MILP -  Nominal Problem}
+%\begin{subequations} \label{eq:milp_nominal_nodes}
+%\begin{alignat}{2}
+%& \min_{x^{t,p}_{ij}, t^{t,p}_{i}}   && \sum^T_{t=1} c^t  \sum^P_{p=1} \sum_{j \in W}  x^{t,p}_{0,j}   \label{eq:milp_obj_nominal_nodes}
+%\\
+%& &  & \text{s.t. } \sum_t^T \sum_p^P \sum_{i \in \{0, W\}, i \neq j} x^{t,p}_{i,j} = 1, \,\, \forall j \in W  \,\,  \label{eq:cover_req_arcs_nominal_nodes}
+%%\\
+%%& &  &   \sum_{j \in \delta^+(i)} x^{t,p}_{0j} = 1, \,\,  \forall i \in W,\,\forall p \in 1...P, \,\, \forall t \in 1...T\label{eq:depot_nominal_nodes}
+%\\
+%& &  &   \sum_{j \in \{W, N\}} x^{t,p}_{0,j} \le 1, \,\,  \forall p \in 1...P, \,\, \forall t \in 1...T  \label{eq:leave_original_depot_once_nominal_nodes}
+%\\
+%& &  &   \sum_{i \in \{0, W\}, i \neq j} x^{t,p}_{i,j} \le R^t_j, \,\,  \forall j \in W, \,\forall p \in 1...P, \,\, \forall t \in 1...T  \label{eq:compatibility_nominal_nodes}
+%\\
+%& &  &  \sum_{i \in \{0, W\}, i \neq j} x^{t,p}_{i,j}= \sum_{i \in \{W, N\}, i \neq j} x^{t,p}_{j,i}, \, \forall j \in \{W\} \, \, \forall p \in 1...P, \,\,  \forall t \in 1...T \label{eq:flow_conservation_nominal_nodes}
+%\\
+%& &  &  \sum_{i,j \in \{S\}, i \neq j} x^{t,p}_{i,j} \le |S| - 1   \,\, \forall S \subseteq W,\, \forall p \in 1...P, \, \forall t \in 1...T \label{eq:subtour_elim_nominal_nodes}
+%\\
+%& &  &   (t^{t,p}_{i} + s_i + d_{i,j}) \le t^{t,p}_j + M(1- x^{t,p}_{ij}),  \,\, \forall i,j \in W,\, i \neq j, \,\, \forall p \in 1...P, \, \forall t \in 1...T \label{eq:consistent_nominal_nodes}
+%\\
+%& &  &  (t^{t,p}_{j} - a_j) \geq 0 \,\, \forall j \in W,  \forall p \in 1...P, \forall t \in 1...T \label{eq:time_window_a_nominal_nodes}
+%\\
+%& &  &  (t^{t,p}_{j} -  b_j) \leq 0 \,\, \forall j \in W, \forall p \in 1...P, \forall t \in 1...T \label{eq:time_window_b_nominal_nodes}
+%\\
+%& &  &  x^{t,p}_{i,j} \in \{0,1\}, \,\, \,\, \forall i,j \in W, \,  \forall p \in 1...P, \forall t \in 1...T
+%\\
+%& &  &  x^{t,p}_{i,j} =0 \,\, \forall i,j \in W, \, i=j, \,  \forall p \in 1...P, \forall t \in 1...T \label{eq:no_self_loop_nominal_nodes}
+%\\
+%& &  &  x^{t,p}_{i,0} =0 \,\, \forall i \in W, \, \,  \forall p \in 1...P, \forall t \in 1...T \label{eq:no_enter_original_depot_nominal_nodes}
+%\\
+%& &  &  x^{t,p}_{N,j} =0 \,\, \forall j \in W, \, j, \,  \forall p \in 1...P, \forall t \in 1...T \label{eq:no_leave_final_depot_nominal_nodes}
+%\\
+%& &  &  t^{t,p}_{j} \in \mathbb{R^+}, \,\, \forall j \in W, \, \forall p \in 1...P, \forall t \in 1...T
+%\end{alignat}
+%\end{subequations}
+%Constraint \ref{eq:cover_req_arcs_nominal_nodes} ensures that exactly one agent visits each required arc $i \in W$. \\
+%Constraint \ref{eq:compatibility_nominal_nodes} ensures compatibility. \\
+%Constraint \ref{eq:flow_conservation_nominal_nodes} ensures flow conservation. \\
+%Constraint \ref{eq:consistent_nominal_nodes} ensures consistency between service times and travel times.\\
+%Constraint \ref{eq:time_window_a_nominal_nodes}, and \ref{eq:time_window_b_nominal_nodes} ensures arcs serviced within the time window.\\
+%Constraint \ref{eq:leave_original_depot_once_nominal_nodes}, ensures each agent leaves the depot no more than once.\\
+%\vspace{-0.1in}
+%\subsection{Nominal Problem - Solution Approaches}
+%\subsubsection{MILP-CP Decomposition}
+%We can decompose the problem into an MILP and a Constraint Program (CP).  Our nominal problem is of a class of problems in \cite{jain2001algorithms}, which means we may solve an MILP with a subset of the constraints, and then use a CP to determine if there exists a feasible solution for those variables. More specifically:
+%\begin{itemize}
+%\item Constraints and \label{eq:flow_conservation_nominal_nodes}, and \label{eq:consistent_nominal_nodes} become part of the CP, and the remaining constraints are solved by an MILP.
+%\end{itemize}
+%\subsubsection{Customer Insertion Heuristic}
+%There are two phases to this approach:
+%\begin{itemize}
+%\item First, assign each required vertex to a type of agent that it is compatible with.
+%\item Second, for each agent, solve the FSM-VRP-TW.
+%\end{itemize}
+%In solving FSM-VRP-TW, there are parameters which we can tune based on the assignment of required arcs to agents.  These parameters are used in a customer insertion heuristic \cite{solomon1987algorithms}. 
+%\subsubsection{Set Cover}
+%This approach uses column generation. 
+%\begin{itemize}
+%\item Generate routes for a single agent which satisfy the feasibility constraints. 
+%\item Routes are generated by solving a pricing sub-problem which is elementary shortest path problem.
+%\end{itemize}
+\subsection{MILP Formulation - Demand Robust Fleet Size and Mix Routing Problem with Time Windows and Compatibility Constraints}
+\begin{subequations} \label{eq:milp_demand_robust}
+\begin{alignat}{2}
+& \min_{x^{s,k,t,p}_{i,j}, t^{s,k,t,p}_{i}, y^{t,p}}   && z   \label{eq:milp_obj_demand_robust}
+\\
+& &  & \text{s.t. } \sum^T_{t=1} c^t \sum^P_{p=1}  (y^{t,p} + \sigma_k \sum_{j \in W_k} x^{s,k,t,p}_{i,j}) \le z , \,\, \forall k  \label{eq:min_max_demand_robust}
+\\
+& &  & \sum_t^T \sum_p^P \sum_{i \in \{0, W_k\}, i \neq j} ( x^{0,k,t,p}_{i,j} +  x^{1,k,t,p}_{i,j}) \ge 1, \,\, \forall j \in W_k, \,\, \forall k , \label{eq:cover_req_arcs_demand_robust}
+\\
+& &  &   \sum_{j \in \{W_k, N\}} x^{s,k,t,p}_{0,j,k} \le 1, \,\,  \forall p , \,\, \forall t , \,\,\forall k ,\,\, s \in \{0,1\}  \label{eq:leave_original_depot_once_demand_robust}
+\\
+& &  &   \sum_{i \in \{0, W_k\}, i \neq j} x^{s,k,t,p}_{i,j} \le R^t_{j,k} \,\,  \forall j \in W_k, \,\forall p , \,\, \forall t ,\,\, \forall k ,\,\, s \in \{0,1\}  \label{eq:compatibility_first_stage_demand_robust}
+\\
+& &  &  \sum_{i \in \{0, W_k\}, i \neq j} x^{s,k,t,p}_{i,j}= \sum_{i \in \{W_k, N\}, i \neq j} x^{s,k,t,p}_{j,i,k}, \, \forall j \in \{W_k\} \, \, \forall p , \,\,  \forall t , \forall k , ,\,\, s \in \{0,1\} \label{eq:flow_conservation_demand_robust}
+\\
+& &  &  \sum_{i,j \in \{S\}, i \neq j} x^{s,k,t,p}_{i,j} \le |S| - 1,  \,\,\,\, \forall S \subseteq W_k,\, \forall p , \, \forall t , \,\, \forall k, \,\,s\in\{0,1\}  \label{eq:subtour_elim_demand_robust}
+\\
+& &  &   (t^{s,k,t,p}_{i} + s_i + d_{i,j,k}) \le t^{s,k,t,p}_{j} + M(1- x^{s,k,t,p}_{i,j}),  \,\,\, \forall i,j \in W_k,\, \forall p , \, \forall t ,  \forall k ,\,\,s\in\{0,1\} \label{eq:consistent_demand_robust}
+\\
+& &  &  (t^{s,k,t,p}_{i} - e_{i,k}) \geq 0 \,\, \forall i \in W_k,  \forall p , \forall t , \forall k ,\,\,s\in\{0,1\} \label{eq:time_window_a_demand_robust}
+\\
+& &  &  (t^{s,k,t,p}_{i} -  l_{i,k}) \leq 0 \,\, \forall i \in W_k, \forall p , \forall t , \forall k ,\,\,s\in\{0,1\} \label{eq:time_window_b_demand_robust}
+\\
+& &  &  x^{0,k,t,p}_{0,j} -   y^{t,p} \leq 0, \,\, \forall j \in W_k, \,\, \forall p , \forall t , \forall k  \label{eq:first_stage_purchases_demand_robust}
+\\
+& &  &  x^{s,k,t,p}_{i,j} =0 \,\, \forall i,j \in W_k, \, i=j, \,  \forall p , \forall t  \label{eq:no_self_loop_demand_robust}
+\\
+& &  &  x^{s,k,t,p}_{i,0} =0 \,\, \forall i \in W_k, \, \,  \forall p , \forall t, \forall k  \label{eq:no_enter_original_depot_demand_robust}
+\\
+& &  &  x^{s,k,t,p}_{N,j} =0 \,\, \forall j \in W_k, \, j, \,  \forall p , \forall t  \label{eq:no_leave_final_depot_demand_robust}
+\\
+& &  &  x^{s,k,t,p}_{i,j}, y^{t,p} \in \{0,1\}, \,\, \,\, \forall i,j \in W_k, \,  \forall p , \forall k ,\,\,s\in\{0,1\} \forall t 
+\\
+& &  &  t^{s,k,t,p}_{i} \in \mathbb{R^+}, \,\, \forall i \in W_k, \, \forall p , \forall k ,\,\,s\in\{0,1\} \forall t 
+\end{alignat}
+\end{subequations}
+Constraint \ref{eq:cover_req_arcs_demand_robust} ensures that exactly one agent visits each required arc $i \in W$, constraint \ref{eq:compatibility_first_stage_demand_robust} ensures compatibility, constraint \ref{eq:flow_conservation_demand_robust} ensures flow conservation, constraint \ref{eq:consistent_demand_robust} ensures consistency between service times and travel times, constraint \ref{eq:time_window_a_demand_robust}, and \ref{eq:time_window_b_demand_robust} ensure arcs serviced within the time window, and the remaining constraints are to ensure each used agent leaves the original depot $0$ and arrives at the final depot, $N$.
+\section{Compatibility Savings Heuristic and Set Cover}
+The proposed solution method has 3 phases:First, we solve the Fleet Size and Mix Routing Problem with Time Windows and Compatibility Constraints (FSMRPTWCC) separately for each scenario, using a compatibility savings heuristic. The routes given as output from FSMRPTWCC are used to construct "route sets".  These "route sets" become an input to solve a demand robust weighted set cover problem to obtain the desired solution.  We refer to these three phases as \textit{Generate Routes}, \textit{Construct Route Sets}, and \textit{Solve Demand Robust Weighted Set Cover}, respectively.  We remind the reader to review the notation in Table \ref{tab:notation}.
+\subsection{Generate Routes}
+Since the fleet size and mix problem is NP-Hard \cite{golden1984fleet}, several heuristics have been proposed to solve.  They include giant tour partitioning, savings algorithms, and combining routes in a parallel way \cite{desrochers1991new},\cite{gheysens1986new}.  In our problem, the additional constraints of Time Windows and Compatibility Constraints, requires us to create new heuristics for solving.  We integrate a compatibility savings heuristic to address the compatibility constrints, while simultaneously ensuring time-feasibility using approaches in \cite{solomon1987algorithms}.\\
+The formal description is as follows: For a given agent type $t$ for a single scenario, we start with an initial feasible route with a single customer (in our computational results, we chose the customer with $\min l_i$).  We then iterate over compatible customers, and all possible insertion locations.  For each possible customer/location, we compute the an objective that measures the time disruption to the current route, and how compatible the newly inserted customer is with other agent types. Customers are inserted in this manner until either no more customers may be added without violating the time window constraints, or all customers for the current scenario that are compatible with the selected agent type have been serviced.\\
+The objective described is 
+\begin{subequations} \label{eq:savings_objective}
+\begin{alignat}{2}
+& \min_{i,l}   && \qquad f(r^{t,p}_{k,l}, i)   \label{eq:savings_objective}
+\end{alignat}
+\end{subequations}
+where $f= (1-\rho)f_1+\rho f_2$.  $f_1=(1-\phi)(t_j-t'_j)+\phi(l_i-t_i)$ is the time window objective which measures how urgent it is to service the inserted customer $i$, and the delay in the customer $j$ immediately before $i$ in current route. $\phi$ is the parameter to control the tradeoff between these two. The compatibility savings $f_2=\frac{-1}{|T_i|}$, which measures how difficult it might be to insert customer $i$ into a different route.
+\begin{algorithm}
+\caption{GenerateRoutes}\label{alg:generate_routes}
+\begin{algorithmic}[1]
+\Require $G_k,\,\forall k$ 
+\Ensure $r^{t,p}_{k},\,\, \forall t,p,k$ 
+\For {$k \in 1....m$} 
+  \For {$t \in 1....T$} 
+    \While {there exist customers compatible with type $t$ in scenario $k$ not assigned to any route}
+      \While {there exists feasible insertion for customer $i$} 
+        \State Insert customer $i$ into route $l$ that minimizes \ref{eq:savings_objective}
+      \EndWhile
+    \EndWhile
+  \EndFor
+\EndFor
+\end{algorithmic}
+\end{algorithm}
+\subsection{Greedy Route Set Construction}
+The routes are generated using the compatibility heuristic independently for each scenario.  To minimize the maximum fleet size across all scenarios, We introduce a greedy heuristic which constructs sets of routes for a single agent type, by maximizing its coverage of the compatible customers for each scenario.  These \textit{route sets} become inputs to the demand robust weighted set cover problem.\\
+\begin{definition}[route]
+A \textit{route} $r^{t,p}_k$ for agent $p$ of type $t$ for scenario $k$ is a realization of $\{x^{t,p}_{i,j}\}_{i,j}$ and $\{t^{t,p}_i\}_i$ variables which satisfy the time windows and compatibility constraints for a subset of entries in time table $G_{t,p,l,k} \subseteq G_k$.
+\end{definition}
+\begin{definition}[route set]
+A \textit{route set} $S^t$ for agent of type $t$ is a set of $m$ routes $\{r^{t,p}_1,...r^{t,p}_k,...r^{t,p}_m\}$ one for each scenario $k$.
+\end{definition}
+We generate the route sets $S^t$ in a greedy fashion, while ensuring that for each entry in all time tables $G_k$, there exists a route set containing it.  This ensures that the resulting set cover problem is well-posed. The algorithm is described in \ref{alg:build_route_sets}.
+%\begin{itemize}
+%\item The fleet size tells us the minimum number of collections $|S^t|$ we need for each type, for scenario $k$.  Since the sets $S^t_l$ span all of the scenarios, then we need to generate at least $m^{t^*}=\max_k \sum_p x^{t,p}*_{0,k}$ sets $S^t_p$ for type $t$.
+%\item Furthermore, for each type, the union of those sets $S^t_p$, must cover all of the routes for type $t$ and scenario $k$.
+%\end{itemize}
+\begin{algorithm}
+\caption{ConstructRouteSets}\label{alg:build_route_sets}
+\begin{algorithmic}[1]
+\Require $r^{t,p}_{l,k} = (\{x^{t,p}_{i,j}\}_{i,j},\{t^{t,p}_i\}_i)\,\, \forall t,p,k$ 
+\Ensure $S^t_l, \,\, \forall t,l$ 
+\For {$t \in 1....T$} 
+  \While {There exists entry $\{i, (a_i, b_i), T_i \}_i$ for some scenario $k$, compatible with type $t$ not covered by any route sets $S^t$ for type $t$}
+    \For {$k \in 1....m$} 
+        \State Greedily pick a route $r^{t,p}_{k}$ for agent type $t$ that covers the maximum number of uncovered entries in the time table $G_k$ compatible with type $t$ and add it to the RouteSet $S^t_l$.  If there are no more uncovered entries in time table $G_k$, then select a route $r^{t,p}_{k}$ which covers the maximum number of uncovered entries. 
+    \EndFor
+  \EndWhile
+\EndFor
+\end{algorithmic}
+\end{algorithm}
+\subsection{Demand-Robust Weighted Set Cover}
+Demand-Robust Weighted Set Cover is the following:
+\begin{subequations} \label{eq:demand_robust_weighted_set_cover}
+\begin{alignat}{2}
+& \min_{x^{0}_{S}, x^k_{S}}   && z   \label{eq:obj_demand_robust_weighted_set_cover}
+\\
+& &  & \text{s.t. } \sum_{S} c_0(S) (x^{0}_{S} + \sigma_k x^k_{S}) \le z , \,\, \forall k  \label{eq:min_max_demand_robust_weighted_set_cover}
+\\
+& &  & \sum_{S:e\in S} x^{0}_{S} + \sum_{S:e\in S} x^k_{S} \ge 1 , \,\, \forall k, \,\, \forall e \in A_k  \label{eq:coverage_demand_robust_weighted_set_cover}
+\\
+& &  &  x^{0}_{S}, x^k_{S} \in \{0,1\}, \,\, \forall k, S \label{eq:domain}
+\end{alignat}
+\end{subequations}
+Constraint \ref{eq:coverage_demand_robust_weighted_set_cover} ensures that all entries in all elements in all scenarios are covered either in first stage or second stage purchases, constraint \ref{eq:obj_demand_robust_weighted_set_cover} minimizes the maximum over all scenarios, and \ref{eq:domain} is the constraint on the domains of the decision variables.\\
+We map to demand-robust weighted set cover above using the \textit{route sets} introduced earlier:  The  union of the entries in all of the time tables $\cup_{k=1} G_k$ becomes the universe $\mathcal{U}$, the route sets $S^t_l$ become the sets $S$ available for purchase, and the scenarios $A_k$ are the entries in the time table $G_k$. The costs $c_0(S), \sigma_k c_0(S)$ for first and second stage, respectively are given by the cost of the agent type $t$ corresponding to the route set $S^t$.  \\
+%\begin{itemize}
+%\item There may be more than one feasible "route" that agent $p$ of type $t$ may traverse.
+%\item However, agent $p$ of type $t$ may only traverse one of those routes per scenario.
+%\end{itemize}
+%\begin{itemize}
+%    \item $W_k$ = Set of required arcs for scenario $k$.
+%    \item $G_k = \{i, (a_i, b_i), T_i \}_i$ "time table" for scenario $k$.
+%    \item $G_{t,p,l,k}$ = subset of entries in $G_k$ covered by route $r^{t,p}_{k,l}$.
+%    \item $\mathcal{U} = \cup_{k=1} G_k$ = universe of all elements that may appear in realized scenario $G_k$.
+%    \item $r^{t,p}_{l,k} = (\{x^{t,p}_{i,j}\}_{i,j},\{t^{t,p}_i\}_i)$ = variable realizations for route $l$.  Note that if agent $p$ of type $t$ isn't used in scenario $k$, then $r^{t,p}_{l,k}=\emptyset$.
+%    \item $\{{x^{t,p}_{0,k}}^*\}$ = solution to nominal problem for scenario $k$.
+%    \item $S^t$ = "collection" of sets of routes for type $t$ each indexed by $l$, containing one for each scenario $k$, i.e. $|S^t_l|=m, \,\, \forall l=1....L^t$, where $m$ is the number of scenarios.  E.g. $S^t_l = \{ r^{t,p}_{l,1},...,r^{t,p}_{l,k},...,r^{t,p}_{l,m}\}$.
+%    \item $S^t_l$ = "set" $l$ of routes for type $t$.
+%    \item $y^{t,p}_{l,k}$ = indicates route $r^{t,p}_{l,k}$ in scenario $k$ is in set $S^t_l$. $y^{t,p}_{l,k}$ are not variables, but rather a description of sets $S^t_l$. For each agent $p$ of type $t$, for each scenario $k$ we may select only one of the routes: $\sum_l  y^{t,p}_{l,k} = 1 , \,\, \forall k,t,p$.
+%    \item $L^t$ = number of sets of routes for type $t$.
+%    \item $m^{t^*}=\max_k \sum_p {x^{t,p}_{0,k}}^*$, the minimum size of "collection" $S^t$. $L^t \geq m^{t^*}, \,\, \forall t$.
+%    \item $e$ = single entry in time table $G_k$ of scenario $k$.
+%\end{itemize}
+%The result in \cite{shmoys2004stochastic} states that \textit{if there exists a $\rho$-approximate algorithm for the nominal problem, then there exists a $2\rho$-approximation for the 2-stage demand-robust problem}. This comes from observing the fact that the in solution to the natural linear programming relaxation each element of the realized scenario $A$ will be either "half-covered" in the first or second stage by all sets containing it.  This is evident in constraint \ref{eq:coverage_demand_robust_weighted_set_cover}.\\
+%Using our notation:
+%\begin{subequations} \label{eq:demand_robust_weighted_set_cover_our_notation}
+%\begin{alignat}{2}
+%& \min_{x^{0}_{S}, x^{k}_{S}}   && z   \label{eq:obj_demand_robust_weighted_set_cover_our_notation}
+%\\
+%& &  & \text{s.t. } \sum_{S} c_0(S) (x^{0}_{S} + \sigma_k x^{k}_{S}) \le z , \,\, \forall k=1....m  \label{eq:min_max_demand_robust_weighted_set_cover_our_notation}
+%\\
+%& &  & \sum_{S:e\in S} x^{0}_{S} + \sum_{S:e\in S} x^{k}_{S} \ge 1 , \,\,  \forall e \in G_k,\,\, \forall k=1....m  \label{eq:coverage_demand_robust_weighted_set_cover_our_notation}
+%\\
+%& &  &  x^{0}_{S}, x^{k}_{S} \in \{0,1\}, \,\, \forall k=1....m, S
+%\end{alignat}
+%\end{subequations}
+%\begin{wrapfigure}[H]{R}{0.6\textwidth}
+%\centering
+%\vspace{0.2in}
+%    \includegraphics[width =0.875\textwidth]{Figures/example_2_2_5.png}
+%    \caption{Example with 2 scenarios, 2 agent types, and maximum of 5 entries in a time table}
+%\label{fig:example_2_2_5}
+%\end{wrapfigure}
+%\begin{wrapfigure}[H]{R}{0.6\textwidth}
+%\centering
+%\vspace{0.2in}
+%    \includegraphics[width =0.875\textwidth]{Figures/example_2_2_5.png}
+%    \caption{Example with 2 scenarios 2 agent types and maximum of 5 entries in a time table}
+%\label{fig:example_2_2_5}
+%\end{wrapfigure}
+%\begin{remark}
+%For case \ref{item:case_1} above:  The optimal solution FSMVRPTW for each scenario:  1) are the only routes necessary to be generated in order to solve DRWSC. 2) are sufficient to cover all of the elements in all timetables $\forall e, \,\, \in G_k, \,\, \forall k$.  3) And hence the only decision to be made is which ones are included in first stage, and which ones are included in second stage.\\
+%For case \ref{item:case_2} The the routes generated by the optimal solution to FSMVRPTW may not be sufficient ot find optimal solution to DRWSC.  \\
+%\textit{....Insert example here...}
+%\end{remark}
+\section{Computational Results}
+We compare our algorithm with MILP solver GLPK, implemented in pyomo. The examples are denoted $m$-$T$-$N$, $m$= number of scenarios, $T$ is the number of different types of agents, $N$ is the maximum number of entries in a time table. The table \ref{tab:objective} shows how the objective function values compare for several different scenarios.
+\begin{table}[]
+\caption{}
+\label{tab:comp_results}
+\begin{tabular}{@{}llllllllll@{}}
+\toprule
+NumCust & MaxEntries & m & T & p[Compat] & $\lambda$ & GLPK obj & DRWSC obj & GLPK time & DRWSC time \\ \midrule
+5              & 5                 & 1              & 2          & 0.1          & 1             & 4.0                  & 4.0                   & 0.252      & 0.153       \\
+5              & 5                 & 1              & 2          & 0.1          & 7             & 5.0                  & 5.0                   & 0.269      & 0.153       \\
+5              & 5                 & 1              & 2          & 0.1          & 35            & 3.0                  & 3.0                   & 0.731      & 0.206       \\
+5              & 5                 & 1              & 4          & 0.4          & 1             & 3.0                  & 3.0                   & 0.339      & 0.206       \\
+5              & 5                 & 1              & 4          & 0.4          & 7             & 3.0                  & 4.0                   & 0.341      & 0.206       \\
+5              & 5                 & 1              & 4          & 0.4          & 35            & 2.0                  & 3.0                   & 0.700      & 0.207       \\
+5              & 5                 & 1              & 8          & 0.8          & 1             & 5.0                  & 5.0                   & 657.7      & 0.207       \\
+5              & 5                 & 1              & 8          & 0.8          & 7             & 4.0                  & 4.0                   & 85.52      & 0.206       \\
+5              & 5                 & 1              & 8          & 0.8          & 35            & 2.0                  & 3.0                   & 31.24      & 0.176       \\
+10             & 10                & 3              & 2          & 0.1          & 1             & None                 & 10.0                  & None       & 0.183       \\
+10             & 10                & 3              & 2          & 0.1          & 7             & None                 & 10.0                  & None       & 0.182       \\
+10             & 10                & 3              & 2          & 0.1          & 35            & None                 & 8.0                   & None       & 0.182       \\
+10             & 10                & 3              & 4          & 0.4          & 1             & None                 & 12.0                  & None       & 0.186       \\
+10             & 10                & 3              & 4          & 0.4          & 7             & None                 & 14.0                  & None       & 0.210       \\
+10             & 10                & 3              & 4          & 0.4          & 35            & None                 & 6.0                   & None       & 0.195       \\
+10             & 10                & 3              & 8          & 0.8          & 1             & None                 & 10.0                  & None       & 0.200       \\
+10             & 10                & 3              & 8          & 0.8          & 7             & None                 & 9.0                   & None       & 0.193       \\
+10             & 10                & 3              & 8          & 0.8          & 35            & None                 & None                  & None       & None        \\
+15             & 15                & 5              & 2          & 0.1          & 1             & None                 & 18.0                  & None       & 0.306       \\
+15             & 15                & 5              & 2          & 0.1          & 7             & None                 & 14.0                  & None       & 0.306       \\
+15             & 15                & 5              & 2          & 0.1          & 35            & None                 & 9.0                   & None       & 0.349       \\
+15             & 15                & 5              & 4          & 0.4          & 1             & None                 & 17.0                  & None       & 0.311       \\
+15             & 15                & 5              & 4          & 0.4          & 7             & None                 & 18.0                  & None       & 0.305       \\
+15             & 15                & 5              & 4          & 0.4          & 35            & None                 & 11.0                  & None       & 0.340       \\
+15             & 15                & 5              & 8          & 0.8          & 1             & None                 & 16.0                  & None       & 0.408       
+\end{tabular}
+\end{table}
+% Please add the following required packages to your document preamble:
+% \usepackage{booktabs}
+% Please add the following required packages to your document preamble:
+% \usepackage{booktabs}
+\begin{table}[]
+\caption{}
+\label{tab:comp_results_gurobi}
+\begin{tabular}{@{}llllllllll@{}}
+\toprule
+NumCust & MaxEntries & m & T & p[Compat] & $\lambda$ & Gurobi obj & DRWSC obj & Gurobi time & DRWSC time \\ \midrule
+5              & 5                 & 2              & 2          & 0.1          & 7             & 4.0                  & 5.0                   & 0.468      & 0.332       \\
+5              & 5                 & 2              & 2          & 0.1          & 35            & 4.0                  & 4.0                   & 0.619      & 0.326       \\
+5              & 5                 & 2              & 4          & 0.4          & 7             & 6.0                  & 7.0                   & 0.857      & 0.329       \\
+5              & 5                 & 2              & 4          & 0.4          & 35            & 3.0                  & 5.0                   & 0.945      & 0.338       \\
+5              & 5                 & 2              & 8          & 0.8          & 7             & 3.0                  & 5.0                   & 1.707      & 0.354       \\
+7              & 7                 & 3              & 2          & 0.1          & 7             & 8.0                  & 8.0                   & 2.367      & 0.535       \\
+7              & 7                 & 3              & 2          & 0.1          & 35            & 5.0                  & 5.0                   & 3.051      & 0.393       \\
+7              & 7                 & 3              & 4          & 0.4          & 7             & 6.0                  & 8.0                   & 4.633      & 0.377       \\
+7              & 7                 & 3              & 4          & 0.4          & 35            & 4.0                  & 5.0                   & 4.973      & 0.394       \\
+7              & 7                 & 3              & 8          & 0.8          & 7             & 7.0                  & 9.0                   & 9.428      & 0.385       \\
+7              & 7                 & 3              & 8          & 0.8          & 35            & 4.0                  & 6.0                   & 10.15      & 0.383       \\ \bottomrule
+\end{tabular}
+\end{table}
+\section{Conclusions and Future Work}
+This paper presents a framework for solving demand robust fleet size and mix routing problems with time windows and compatibility constraints.  The proposed heuristic performs comparably to Gurobi and GLPK while the computation time remains a fraction of the other solvers.  Future work will involve investigating a "dynamic" set cover approach, that will introduce new route sets, after the current solution and objective value is observed for the 3 phase approach described in this paper.  This might improve upon the objective value with nominal increase in computation time.
+%\subsubsection{MILP_assignment_and_sequencing_variables}
+%We attempt to  map the nominal problem to MILP-CP by doing the following:
+%\begin{itemize}
+%\item Introduce two types of variables:  assignment variables, and sequencing variables
+%\item assignment variable $x^{t,p}_i=1$ IFF vertex $i$ is assigned to agent $p$ of type $t$
+%\item sequencing variables $y_{i,j}=1$ IFF vertex $i$ is serviced \textit{immediately before} $j$ by the same agent. 
+%\end{itemize}
+%\textit{Tried to apply the decomposition by introducing new variables, assignment, sequencing, etc.  However it quickly gets out of hand.  In particular, we have sequence-dependent travel times, so we need the logic $x_i$ and $x_j$ and "i immediately before j". implies that $t_i + s_i + d_ij <= t_j$}
+%\begin{subequations} \label{eq:milp_milp_cp}
+%\begin{alignat}{2}
+%& \min_{y_{i,j}, x^{t,p}_{i}, z^{tp}, t_i}   && \sum^T_{t=1} c^t \sum^P_{p=1}  z^{t,p}   \label{eq:milp_obj_milp_cp}
+%\\
+%& &  & \text{s.t. } (x^{t,p}_i-1) + z^{t,p} \le 0, \, \forall p \in 1...P, \,\, \forall i \in W,\,\,  \forall t \in 1...T,  \label{eq:AND_1_milp_cp}
+%\\
+%& &  &  \sum_i (1-x^{t,p}_i) - z^{t,p} \le |W| -1, \, \forall p \in 1...P, \,\, \forall i \in W,\,\,  \forall t \in 1...T,  \label{eq:AND_2_milp_cp}
+%\\
+%& &  &  \sum^T_{t=1} \sum^P_{p=1}  x^{t,p}_{i} =1 , \,\, \forall i \in W, \,\,  \forall p \in 1...P, \,\,\forall t \in 1...T \label{eq:cover_req_arcs_milp_cp}
+%\\
+%& &  &  (t_i - a_i) \geq 0 \,\, \forall i \in W \label{eq:time_window_a_milp_cp}
+%\\
+%& &  &  (t_i - b_i) \leq 0 \,\, \forall i \in W \label{eq:time_window_b_milp_cp}
+%\\
+%& &  &    x^{t,p}_{i} \le r^t_i, \,\,  \forall i \in W, \,\,\forall p \in 1...P, \,\, \forall t \in 1...T,   \label{eq:compatibility_milp_cp}
+%\\
+%& &  &    \sum_{i \in W} y_{0,i} =1, \,\, \sum_{i \in W} y_{i,0} =1, \,\,  \label{eq:depot_milp_cp}
+%\\
+%& &  &  y_{i,j} + y_{j,i} \ge x^{t,p}_i + x^{t,p}_j - 1, \, \forall p \in 1...P, \,\, \forall i,j \in W, \, \, \forall t \in 1...T,  \label{eq:flow_conservation_milp_cp}
+%\\
+%& &  &   t_i + \sum_{t} \sum_{p}  (s_i + d_{i,j}) \le t_j + M(1- y_{ij})  \,\, \forall i,j \in \{W, 0\},\, \forall p \in 1...P, \, \forall t \in 1...T \label{eq:consistent_milp_cp}
+%\\
+%& &  &  y_{i,j} + y_{j,i} \le  1, \,  \forall i,j \in \{W, 0\}, \, \,  \label{eq:sequence_constraints_milp_cp}
+%\\
+%& &  &  y_{i,j} + y_{j,i} + x^{t,p}_i + x^{t,q}_j \le 2, \, \forall p,q \in 1...P, \,\, \forall i,j \in W,\,\, i<j,  \, \, \forall t \in 1...T,  \label{eq:flow_conservation_milp_cp}
+%\\
+%& &  &  y_{i,j}, x^{t,p}_{i}, z^{t,p} \in \{0,1\}, \,\, \,\, \forall i,j \in W, \,  \forall p \in 1...P, \forall t \in 1...T
+%\\
+%& &  &  t_i \in \mathbb{R^+}, \,\, \forall i \in W
+%\end{alignat}
+%\end{subequations}
+%Constraint \ref{eq:cover_req_arcs_milp_cp} ensures that exactly one agent visits each required arc $i \in W$. \\
+%Constraint \ref{eq:compatibility_milp_cp} ensures compatibility. \\
+%Constraint \ref{eq:flow_conservation_milp_cp} ensures flow conservation. \\
+%Constraint \ref{eq:consistent_milp_cp} ensures consistency between service times and travel times.\\
+%Constraint \ref{eq:time_window_a_milp_cp}, and \ref{eq:time_window_b_milp_cp} ensures arcs serviced within the time window.\\
+%\\
+%\section{Questions}
+%\begin{enumerate}
+%  \item Why does Adjustable Robust Optimization, and Robust Optimization not apply?  \textit{They assume uncertainty in the data.  We have uncertainty in whether or not a constraint exists, which cannot be solved using either technique}.
+%  \item What aspects of Demand-Robust Optimization DO apply? \textit{If the problem had only time windows, and no compatibility constraints, then given the set of scenarios $S$, one could find the fleet size simply by solving for each scenario, the number of agents required.  Since agents are always cheaper in the first round, and the objective is to minimize the maximum cost over all scenarios, then the solution would just be the maximum number of agents required over all scenarios, and they would all be purchased in the first round.  This is because the solution to the most expensive scenario in the first round can always be used to cover any other scenario since more agents will always be able to cover a scenario requiring fewer agents.  This is equivalent to the Demand-Robust set cover problem having only one set in $S$ available to cover all elements in the universe $U$, e.g. if $U=(1,1,2,2,3,3)$ and $S=(1,2,3)$, then we would just purchase as many sets $S$ as possible in the first round.}\\
+%\textit{However, if we introduce a heterogeneous fleet, and compatibility constraints for each arc, then the problem requires Demand-Robust Optimization, because the fleet mix required to service one scenario, even if it costs more in the first round, may not necessarily be a feasible solution for all other scenarios, due to incompatibility.}.\\
+%\textit{Notice, however, if we only had compatibility constraints, and no time windows, then only one of each type of agent would be required and the problem would become trivial}.
+%  \item What aspects of Demand-Robust Optimization DO NOT apply? \textit{In Robust Min-Cut etc., in Dhamdhere's paper, first stages purchases/decisions are used the same way in all scenarios, e.g. an edge that is purchased always connects the same 2 vertices in all of the scenarios in Demand Robust Min-Cut.  HOwever, in DRFSMARPTWCC an agent purchased in the first stage can be used to cover a different route depending on the scenario realized in the second stage. For the problems Nominal, Static Robust, and 2-stage robust, it does apply.  However, Demand-Robust Optimization would not apply if we were to additionally include uncertainty in the data.  Demand-Robust Optimization is only designed to handle uncertainty in which customers/what demand needs to be served. }
+%  \item Why does this problem require a new solution method?  \textit{Demand-Robust Optimization currently only exists in theory and has only been applied to canonical problems like set cover, shortest path, vertex cover, etc.  Here, we plan to apply it to  a practical problem of scale.}
+%  \item Do any papers apply Demand-Robust Optimization to a practical problem of our scale? \textit{No. None.}
+%  \item Why do we need to duplicate the depot node with $N$? \textit{Duplicating it allows us to express the flow constraints, while also allowing for a vehicle to not leave the depot at all if it is unused (i.e. $x^{t,p}_{0,j}=0$)}
+%  \item Why no elementary paths constraint? \textit{Elementary paths constraint does not eliminate subtours unless you have a constraint that all vehicles leave the depot.  For a fleet size/mix problem where the objective is incentivized to set $x^{t,p}_{0,j}=0$, it doesn't make sense to have a constraint that forces all agents to leave the depot, since some agents may not be used.  To prevent isolated cycles you either:
+%  \item How is our problem DRFSMARPTWCC different from the problems in \cite{dhamdhere2005pay}?  \textit{In Robust Min-Cut etc., in Dhamdhere's paper, first stages purchases/decisions are used the same way in all scenarios, e.g. an edge that is purchased always connects the same 2 vertices in all of the scenarios in Demand Robust Min-Cut.  HOwever, in DRFSMARPTWCC an agent purchased in the first stage can be used to cover a different route depending on the scenario realized in the second stage}.
+%\begin{enumerate}
+%\item Force all vehicles to leave the depot, and traverse elementary paths.  OR
+%\item Use subtour elimination constraints.
+%\end{enumerate}}
+%  \item Why is the subtour elimination constraint $\forall S \subset W$ instead of  $\forall S \subseteq W$? \textit{We already have flow constraints to say "if agent leaves depot then it must go all the way to N", so there's no need to include $0$ or $N$ in subtour elimination.  It would be redundant.}
+%\end{enumerate}
+%\section{Updates}
+%\begin{enumerate}
+%\item I have an algorithm for solving the MILP on the nodes.
+%\end{enumerate}
+%\section{Conventions}
+%\begin{enumerate}
+%\item Use "customer" instead of node/arc wherever possible.
+%\item Use "RP" instead of ARP/VRP since the solution methods can easily be used for either, so we generalize to "routing problem".
+%\item Use $j \in \delta^+(i)$ for constraints regarding paths wherever possible.
+%\end{enumerate}
