@@ -252,7 +252,7 @@ def save_model_and_results(example_string, solution_method, model, result, phi=N
 
 if __name__ == "__main__":
     # stuff only to run when not called via 'import' here
-    ##'python3 main.py  --example example_1_20_15_15_5_8_8_0.8_50_40_5 --solution_method milp'
+    ##'python3 main.py  --example example_1_20_15_15_5_8_8_0.8_50_40_5 --solution_method milp --phi --rho'
     parser = argparse.ArgumentParser(description='solve example given')
     parser.add_argument('--example', type=str, default='', help='which example? ')
     parser.add_argument('--phi', type=float, default=None, help='what value for phi?')
@@ -270,10 +270,12 @@ if __name__ == "__main__":
     # solve using drwsc 
     print('solving example   ', example_string, ' using drwsc ')
     start_time = time.time()
-    model, result = solve_example_drwsc(example)
+    model, result = solve_example_drwsc(example, phi, rho)
     end_time = time.time()
     model.time = end_time - start_time
     print('total time was ', model.time)
+
+    P = model.P
 
     # get "P" from drwsc solution, and feed as input to MILP
     start_time = time.time()
