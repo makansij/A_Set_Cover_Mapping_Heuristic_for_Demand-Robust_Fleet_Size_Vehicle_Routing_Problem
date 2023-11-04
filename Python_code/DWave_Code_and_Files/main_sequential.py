@@ -169,7 +169,7 @@ def solve_example_drwsc(example):
     #                 print('\t set s=', s, ' corresponds to ')
     return model, result
 
-def solve_example_MILP(example):
+def solve_example_MILP(example, P):
     time_tables = []
     distance_matrices = []
     
@@ -182,7 +182,6 @@ def solve_example_MILP(example):
         distance_matrices.append(distance_matrix)
         
     T = example.T
-    P = example.P
     
     model = utils.setup_model_milp_DRFSMARPTWCC(time_tables, distance_matrices, T, P)
     model = gen_constr.generate_constraints(model)
@@ -256,24 +255,32 @@ if __name__ == "__main__":
     ##'python3 main.py  --example example_1_20_15_15_5_8_8_0.8_50_40_5 --solution_method milp'
     parser = argparse.ArgumentParser(description='solve example given')
     parser.add_argument('--example', type=str, default='', help='which example? ')
-    parser.add_argument('--solution_method', type=str, default='milp', help='which solution method: milp?  or DRWSC? ')
+    parser.add_argument('--phi', type=float, default=None, help='what value for phi?')
+    parser.add_argument('--rho', type=float, default=None, help='what value for rho?')
 
     args = parser.parse_args()
     example_string = args.example
     solution_method = args.solution_method
+    phi = args.phi
+    rho = args.rho
 
-    # arguments are:  --example <example_name>
     # load example
     print('loading example   ', example_string)
     example = load_example(example_string)
-    # solve milp or drwsc depending on argument
-    print('solving example   ', example_string, ' using solution_method = ', solution_method)
-    if solution_method == 'milp':
-        start_time = time.time()
-        model, result = solve_example_MILP(example)
-        end_time = time.time()
-        model.time = end_time-start_time
-        print('total time was ', model.time)
+    # solve using drwsc 
+    print('solving example   ', example_string, ' using drwsc ')
+    start_time = time.time()
+    model, result = solve_example_drwsc(example)
+    end_time = time.time()
+    model.time = end_time - start_time
+    print('total time was ', model.time)
+
+    # get "P" from drwsc solution, and feed as input to MILP
+    start_time = time.time()
+    model, result = solve_example_MILP(example, P)
+    end_time = time.time()
+    model.time = end_time-start_time
+    print('total time was ', model.time)
     elif solution_method == 'drwsc' :
         # for loop over phi and rho (these are input parameters of the *solution method* - not part of the example) 
         
