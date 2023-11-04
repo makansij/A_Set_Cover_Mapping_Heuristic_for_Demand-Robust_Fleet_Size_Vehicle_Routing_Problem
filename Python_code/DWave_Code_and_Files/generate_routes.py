@@ -267,7 +267,7 @@ def compute_compatibility_objective(loc, ix, new_route, service_start_times, com
     num_compatible_types = sum(compatible_time_table.loc[loc].type)
     return -1*(1/num_compatible_types)
 
-def compute_urgency_objective(loc, ix, new_route, service_start_times, compatible_time_table, b_u, b_new_ip, b_old_ip):
+def compute_urgency_objective(loc, ix, new_route, service_start_times, compatible_time_table, b_u, b_new_ip, b_old_ip, phi=None):
     # c_12:  How much was customer following inserted customer, delayed?
     # new service time for customer at "ix" now that "loc" was inserted
     new_service_start_time = b_new_ip
@@ -290,7 +290,7 @@ def compute_urgency_objective(loc, ix, new_route, service_start_times, compatibl
     return objective
 
 def compute_objective(loc, ix, new_route, service_start_times, compatible_time_table, b_u, b_new_ip, b_old_ip, compatibility_heuristic=False, phi=None, rho=None):
-    urgency_objective = compute_urgency_objective(loc, ix, new_route, service_start_times, compatible_time_table, b_u, b_new_ip, b_old_ip)  
+    urgency_objective = compute_urgency_objective(loc, ix, new_route, service_start_times, compatible_time_table, b_u, b_new_ip, b_old_ip, phi)  
     if compatibility_heuristic:
         compatibility_objective = compute_compatibility_objective(loc, ix, new_route, service_start_times, compatible_time_table, b_u, b_new_ip, b_old_ip)  
     else:
