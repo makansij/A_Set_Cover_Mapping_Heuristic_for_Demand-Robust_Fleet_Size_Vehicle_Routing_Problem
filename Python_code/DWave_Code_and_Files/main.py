@@ -128,6 +128,7 @@ def solve_example_drwsc(example, phi, rho):
     time_tables = []
     distance_matrices = []
     scenario_agent_types_routes_dict={}
+    agent_types_purchases = {}
 
     # GenerateRoutes 
     for scenario_ix, scenario in example.scenarios_dict.items():
@@ -166,7 +167,11 @@ def solve_example_drwsc(example, phi, rho):
                     print(' set s=',s, ' purchased in first stage(k=',k,'), agent type', agent_type_s)
                 else:
                     print(' set s=',s, ' was purchased for scenario k=',k, ' agent type', agent_type_s)
-    #                 print('\t set s=', s, ' corresponds to ')
+                if agent_type in agent_types_purchased.keys():
+                    agent_types_purchased[agent_type] += 1
+                else:
+                    agent_types_purchased[agent_type] = 0    
+    model.agent_types_purchased = agent_types_purchased
     return model, result
 
 def solve_example_MILP(example):

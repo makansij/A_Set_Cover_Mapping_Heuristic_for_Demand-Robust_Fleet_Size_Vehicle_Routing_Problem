@@ -124,7 +124,7 @@ def get_example(a, b, num_customers, min_wait_time, max_wait_time, max_num_entri
     return example
 
 
-def solve_example_drwsc(example):                                                                                     
+def solve_example_drwsc(example):
     time_tables = []
     distance_matrices = []
     scenario_agent_types_routes_dict={}
