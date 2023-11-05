@@ -1,8 +1,9 @@
 #!/usr/bin/env python
 # coding: utf-8
 
-import sys
-sys.path.append('/usr/local/lib/python3.11/site-packages/')
+# shouldn't need this anymore now that we use virtual environments
+#import sys
+#sys.path.append('/usr/local/lib/python3.11/site-packages/')
 
 import pyomo
 import pyomo.environ as pe
@@ -20,7 +21,7 @@ def generate_constraints(model):
     model = generate_constraint_time_window_b(model)
     model = generate_constraint_no_self_loop(model)
     model = generate_constraint_first_stage_purchases(model)
-    model = generate_constraint_subtour_elim(model)
+    #model = generate_constraint_subtour_elim(model)
     model = generate_constraint_no_leave_final_depot_rule(model)
     model = generate_constraint_leave_original_depot_once(model)
     model = generate_constraint_no_enter_original_depot_rule(model)

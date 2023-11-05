@@ -20,7 +20,7 @@ import build_sets
 import solve_demand_robust_weighted_set_cover as solve_drwsc
 import main
 
-# Size of Problem
+## Size of Problem
 num_customers_vals = [5, 10, 15] 
 max_num_entries_vals = [5, 10, 15] 
 num_scenarios_vals = [1, 3, 5]
@@ -41,16 +41,16 @@ prob_compat_vals = [0.1, 0.4, 0.8]
 
 compatibility_tuples = list(zip(num_types_vals, prob_compat_vals))
 
-## Tightness of Time Windows =  (min_wait_time - min_window_duration)
+### Tightness of Time Windows =  (min_wait_time - min_window_duration)
 max_wait_time_vals = [10, 15, 50] 
 min_wait_time_vals = [2, 10, 40] 
 min_window_duration_vals = [1, 3, 5]
 
-# Tightness of Time Windows =  (min_wait_time - min_window_duration)
+## Tightness of Time Windows =  (min_wait_time - min_window_duration)
 #max_wait_time_vals = [15, 50] 
 #min_wait_time_vals = [10, 40] 
 #min_window_duration_vals = [3, 5]
-#
+
 # zip them
 time_window_tuples = list(zip(max_wait_time_vals, min_wait_time_vals, min_window_duration_vals))
 
