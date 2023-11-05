@@ -65,7 +65,8 @@ $\mathcal{U}$ & $= \cup_{k} A_k $ & universe of all elements in all scenarios.\\
 \multicolumn{3}{c}{\underline{Mapping to Demand Robust Weighted Set Cover}}\\
 \multicolumn{3}{c}{}\\
 $G_k$ & $=\{i, (a_i, b_i), T_i \}_i$ & Set of entries in time table $G_k$\\
-$G_{t,p,l,k}$ & $=$ & subset of entries in time table $G_k$ covered by route $r^{t,p}_{k,l}$\\
+$G^{t,p}_{l,k}$ & $=$ & subset of entries in time table $G_k$ covered by route $r^{t,p}_{k,l}$\\
+$G^{t}_{k}$ & $=$ & subset of entries in time table $G_k$ compatible with agent type $t$\\
 $r^{t,p}_{l,k}$ & $=(\{x^{t,p}_{i,j}\}_{i,j},\{t^{t,p}_i\}_i)$ & variable realizations for route $l$.  Note that if agent $p$ of type $t$ isn't used in scenario $k$, then $r^{t,p}_{l,k}=\emptyset$. $l$ refers to the index of the route for a particular $t,p,k$.\\
 \bottomrule
 \end{tabular}
@@ -253,6 +254,9 @@ Demand-Robust Weighted Set Cover is the following:
 \end{subequations}
 Constraint \ref{eq:coverage_demand_robust_weighted_set_cover} ensures that all entries in all elements in all scenarios are covered either in first stage or second stage purchases, constraint \ref{eq:obj_demand_robust_weighted_set_cover} minimizes the maximum over all scenarios, and \ref{eq:domain} is the constraint on the domains of the decision variables.\\
 We map to demand-robust weighted set cover above using the \textit{route sets} introduced earlier:  The  union of the entries in all of the time tables $\cup_{k=1} G_k$ becomes the universe $\mathcal{U}$, the route sets $S^t_l$ become the sets $S$ available for purchase, and the scenarios $A_k$ are the entries in the time table $G_k$. The costs $c_0(S), \sigma_k c_0(S)$ for first and second stage, respectively are given by the cost of the agent type $t$ corresponding to the route set $S^t$.  \\
+\section{Analysis}
+The time complexity of \ref{alg:generate_routes} is $O(|G^t_k|^2 T m)$.  The complexity of \ref{alg:build_route_sets} is $O(|G^t_k| T)$. The maximum number of sets as input to \ref{eq:demand_robust_weighted_set_cover} is $|S^t|*T$.
+ 
 %\begin{itemize}
 %\item There may be more than one feasible "route" that agent $p$ of type $t$ may traverse.
 %\item However, agent $p$ of type $t$ may only traverse one of those routes per scenario.
