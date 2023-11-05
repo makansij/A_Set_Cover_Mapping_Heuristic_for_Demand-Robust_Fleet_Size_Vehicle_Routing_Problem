@@ -298,7 +298,7 @@ def get_max_num_agents_over_all_types(model):
 
 if __name__ == "__main__":
     # stuff only to run when not called via 'import' here
-    ##'python3 main.py  --example example_1_20_15_15_5_8_8_0.8_50_40_5 --phi=0.5 --rho=0.5'
+    ##'python3 main_sequential.py  --example example_1_20_15_15_5_8_8_0.8_50_40_5 --phi=0.5 --rho=0.5'
     parser = argparse.ArgumentParser(description='solve example given')
     parser.add_argument('--example', type=str, default='', help='which example? ')
     parser.add_argument('--phi', type=float, default=None, help='what value for phi?')
@@ -320,7 +320,7 @@ if __name__ == "__main__":
     model.time = end_time - start_time
     print('total time was ', model.time)
     # pickle the model and results
-    save_model_and_results(example_string, 'drwsc', model, result)
+    save_model_and_results(example_string, 'drwsc', model, result, phi, rho)
 
     P = get_max_num_agents_over_all_types(model)
 
