@@ -246,15 +246,30 @@ def load_model_and_results(example_string, solution_method, phi=None, rho=None):
 def save_model_and_results(example_string, solution_method, model, result, phi=None, rho=None):
     # default values are phi=1.0, rho = 0.5
     if solution_method=='milp':
+
+      example_file_name = example_string + '_' + solution_method + '_model' + '.pickle'
+      if os.path.isfile(example_file_name):
+        os.remove(example_file_name)
       with open(example_string + '_' + solution_method + '_model' + '.pickle', 'wb') as f:
           cloudpickle.dump(model, f)
+
+      example_file_name = example_string + '_' + solution_method + '_result' + '.pickle'
+      if os.path.isfile(example_file_name):
+        os.remove(example_file_name)
       with open(example_string + '_' + solution_method + '_result' + '.pickle', 'wb') as f:
           cloudpickle.dump(result, f)
 
     elif solution_method=='drwsc':
+      example_file_name = example_string + '_' + solution_method + '_model' + '_phi='+str(phi)+'_rho='+str(rho)+ '.pickle'
+      if os.path.isfile(example_file_name):
+        os.remove(example_file_name)
       with open(example_string + '_' + solution_method + '_model' + '_phi='+str(phi)+'_rho='+str(rho)+ '.pickle', 'wb') as f:
           cloudpickle.dump(model, f)
-      with open(example_string + '_' + solution_method + '_result' + '_phi='+str(phi)+'_rho='+str(rho)+'.pickle', 'wb') as f:
+
+      example_file_name = example_string + '_' + solution_method + '_result' + '_phi='+str(phi)+'_rho='+str(rho)+ '.pickle'
+      if os.path.isfile(example_file_name):
+        os.remove(example_file_name)
+      with open(example_string + '_' + solution_method + '_result' + '_phi='+str(phi)+'_rho='+str(rho)+ '.pickle', 'wb') as f:
           cloudpickle.dump(result, f)
 
 def get_max_num_agents_over_all_types(model):
