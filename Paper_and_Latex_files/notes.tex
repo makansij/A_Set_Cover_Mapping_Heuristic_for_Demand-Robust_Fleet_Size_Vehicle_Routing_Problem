@@ -163,8 +163,6 @@ We are given a set of customers $V$, a finite number of scenarios $k=1...m$, and
 \\
 & &  &  \sum_{i \in \{0, W_k\}, i \neq j} x^{s,k,t,p}_{i,j}= \sum_{i \in \{W_k, N\}, i \neq j} x^{s,k,t,p}_{j,i,k}, \, \forall j \in \{W_k\} \, \, \forall p , \,\,  \forall t , \forall k , ,\,\, s \in \{0,1\} \label{eq:flow_conservation_demand_robust}
 \\
-& &  &  \sum_{i,j \in \{S\}, i \neq j} x^{s,k,t,p}_{i,j} \le |S| - 1,  \,\,\,\, \forall S \subseteq W_k,\, \forall p , \, \forall t , \,\, \forall k, \,\,s\in\{0,1\}  \label{eq:subtour_elim_demand_robust}
-\\
 & &  &   (t^{s,k,t,p}_{i} + s_i + d_{i,j,k}) \le t^{s,k,t,p}_{j} + M(1- x^{s,k,t,p}_{i,j}),  \,\,\, \forall i,j \in W_k,\, \forall p , \, \forall t ,  \forall k ,\,\,s\in\{0,1\} \label{eq:consistent_demand_robust}
 \\
 & &  &  (t^{s,k,t,p}_{i} - e_{i,k}) \geq 0 \,\, \forall i \in W_k,  \forall p , \forall t , \forall k ,\,\,s\in\{0,1\} \label{eq:time_window_a_demand_robust}
