@@ -124,7 +124,7 @@ def get_example(a, b, num_customers, min_wait_time, max_wait_time, max_num_entri
     return example
 
 
-def solve_example_drwsc(example):                                                                                     
+def solve_example_drwsc(example, phi, rho): 
     time_tables = []
     distance_matrices = []
     scenario_agent_types_routes_dict={}
@@ -137,7 +137,7 @@ def solve_example_drwsc(example):
         time_tables.append(time_table)
         distance_matrices.append(distance_matrix)
         all_types = range(example.T)
-        agent_types_routes_service_times_dict = gen_routes.generate_routes_for_all_agent_types(all_types, time_table, distance_matrix)
+        agent_types_routes_service_times_dict = gen_routes.generate_routes_for_all_agent_types(all_types, time_table, distance_matrix, phi, rho)
         agent_types_routes_dict = gen_routes.extract_routes_only(agent_types_routes_service_times_dict)
         scenario_agent_types_routes_dict[scenario_ix] = agent_types_routes_dict
 
