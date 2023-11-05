@@ -124,11 +124,11 @@ def get_example(a, b, num_customers, min_wait_time, max_wait_time, max_num_entri
     return example
 
 
-def solve_example_drwsc(example):
+def solve_example_drwsc(example, phi=None, rho=None):
     time_tables = []
     distance_matrices = []
     scenario_agent_types_routes_dict={}
-    agent_types_purchased = {}
+    scenarios_agent_types_purchased = {}
 
     # GenerateRoutes 
     for scenario_ix, scenario in example.scenarios_dict.items():
@@ -157,8 +157,8 @@ def solve_example_drwsc(example):
 
     # To recover the solution
     # first stage purchases:
-    for k in range(1+model.num_scenarios):
-        # indices are k, s
+    for k in range(1 + model.num_scenarios):
+        agent_types_purchased = {}
         for s in range(model.num_sets):
             if model.x[k,s].value==1.0:
                 print('k,s',(k,s))
@@ -169,10 +169,11 @@ def solve_example_drwsc(example):
                     print(' set s=',s, ' was purchased for scenario k=',k, ' agent type', agent_type_s)
     #                 print('\t set s=', s, ' corresponds to ')
                 if agent_type_s in agent_types_purchased.keys():
-                    agent_types_purchased[agent_type] += 1
+                    agent_types_purchased[agent_type_s] += 1
                 else:
-                    agent_types_purchased[agent_type] = 0    
-    model.agent_types_purchased = agent_types_purchased
+                    agent_types_purchased[agent_type_s] = 1    
+        scenarios_agent_types_purchased[k] = agent_types_purchased
+    model.scenarios_agent_types_purchased = scenarios_agent_types_purchased
     return model, result
 
 def solve_example_MILP(example, P):
@@ -256,9 +257,32 @@ def save_model_and_results(example_string, solution_method, model, result, phi=N
       with open(example_string + '_' + solution_method + '_result' + '_phi='+str(phi)+'_rho='+str(rho)+'.pickle', 'wb') as f:
           cloudpickle.dump(result, f)
 
+def get_max_num_agents_over_all_types(model):
+    # for each agent type, get max over all scenarios
+    agent_type_max={}
+    for agent_type in range(model.num_types):
+        agent_type_max[agent_type] = 0
+        curr_max = 0
+        # skip first stage - we will add it after taking the max
+        for k in range(1, model.num_scenarios):
+            if model.scenarios_agent_types_purchased[k]=={}:
+                continue
+            if agent_type not in model.scenarios_agent_types_purchased[k].keys():
+                continue
+            num_agents_purchased_scenario_k = model.scenarios_agent_types_purchased[k][agent_type]
+            if  num_agents_purchased_scenario_k > curr_max:
+                agent_type_max[agent_type] = num_agents_purchased_scenario_k
+
+        # add first stage purchases, if agent_type was purchased in first stage
+        if agent_type in model.scenarios_agent_types_purchased[0].keys():
+            agent_type_max[agent_type] = agent_type_max[agent_type] + model.scenarios_agent_types_purchased[0][agent_type]
+
+    P = max(agent_type_max.values())
+    return P
+
 if __name__ == "__main__":
     # stuff only to run when not called via 'import' here
-    ##'python3 main.py  --example example_1_20_15_15_5_8_8_0.8_50_40_5 --solution_method milp --phi --rho'
+    ##'python3 main.py  --example example_1_20_15_15_5_8_8_0.8_50_40_5 --phi=0.5 --rho=0.5'
     parser = argparse.ArgumentParser(description='solve example given')
     parser.add_argument('--example', type=str, default='', help='which example? ')
     parser.add_argument('--phi', type=float, default=None, help='what value for phi?')
@@ -266,42 +290,32 @@ if __name__ == "__main__":
 
     args = parser.parse_args()
     example_string = args.example
-    solution_method = args.solution_method
     phi = args.phi
     rho = args.rho
 
     # load example
-    print('loading example   ', example_string)
+    print('loading example  ', example_string)
     example = load_example(example_string)
-    # solve using drwsc 
-    print('solving example   ', example_string, ' using drwsc ')
+    # === Solve using drwsc 
+    print('solving example  ', example_string, ' using drwsc ')
     start_time = time.time()
     model, result = solve_example_drwsc(example, phi, rho)
     end_time = time.time()
     model.time = end_time - start_time
     print('total time was ', model.time)
 
-    P = model.P
+    P = get_max_num_agents_over_all_types(model)
 
     # get "P" from drwsc solution, and feed as input to MILP
+    # === Solve using MILP
     start_time = time.time()
     model, result = solve_example_MILP(example, P)
     end_time = time.time()
     model.time = end_time-start_time
     print('total time was ', model.time)
-    elif solution_method == 'drwsc' :
-        # for loop over phi and rho (these are input parameters of the *solution method* - not part of the example) 
-        
-        #for phi in phi_vals:
-        #  for rho in rho_vals:
-        start_time = time.time()
-        model, result = solve_example_drwsc(example)
-        end_time = time.time()
-        model.time = end_time - start_time
-        print('total time was ', model.time)
-    else:
-        raise ValueError('solution method must be milp or drwsc')
 
+    # for loop over phi and rho (these are input parameters of the *solution method* - not part of the example) 
+    
     # pickle the model and results
     save_model_and_results(example_string, solution_method, model, result)
 

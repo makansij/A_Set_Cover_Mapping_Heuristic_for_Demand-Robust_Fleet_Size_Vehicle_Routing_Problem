@@ -157,7 +157,7 @@ def solve_example_drwsc(example, phi, rho):
 
     # To recover the solution
     # first stage purchases:
-    for k in range(1+model.num_scenarios):
+    for k in range(1 + model.num_scenarios):
         # indices are k, s
         for s in range(model.num_sets):
             if model.x[k,s].value==1.0:
@@ -168,9 +168,9 @@ def solve_example_drwsc(example, phi, rho):
                 else:
                     print(' set s=',s, ' was purchased for scenario k=',k, ' agent type', agent_type_s)
                 if agent_type_s in agent_types_purchased.keys():
-                    agent_types_purchased[agent_type] += 1
+                    agent_types_purchased[agent_type_s] += 1
                 else:
-                    agent_types_purchased[agent_type] = 0    
+                    agent_types_purchased[agent_type_s] = 0    
     model.agent_types_purchased = agent_types_purchased
     return model, result
 
