@@ -65,10 +65,11 @@ $e$ & $=$ & element that must be covered in scenario $A$.\\
 $\mathcal{U}$ & $= \cup_{k} A_k $ & universe of all elements in all scenarios.\\
 \multicolumn{3}{c}{\underline{Mapping to Demand Robust Weighted Set Cover}}\\
 \multicolumn{3}{c}{}\\
+$S^t_l$ & $=\{r^{t,p}_{k} \}_{k}$ & "route set", set of routes that agent type $t$ may be assigned. $|S^t|=m$, one route per scenario. Since there can be several potential route sets for the same type $t$, we use index $l$ to refer the index of the route set for a particular type $t$, and $S^t$ to denote the collection of route sets for agent type $t$.\\
 $G_k$ & $=\{i, (a_i, b_i), T_i \}_i$ & Set of entries in time table $G_k$\\
 $G^{t,p}_{l,k}$ & $=$ & subset of entries in time table $G_k$ covered by route $r^{t,p}_{k,l}$\\
 $G^{t}_{k}$ & $=$ & subset of entries in time table $G_k$ compatible with agent type $t$\\
-$r^{t,p}_{l,k}$ & $=(\{x^{t,p}_{i,j}\}_{i,j},\{t^{t,p}_i\}_i)$ & variable realizations for route $l$.  Note that if agent $p$ of type $t$ isn't used in scenario $k$, then $r^{t,p}_{l,k}=\emptyset$. $l$ refers to the index of the route for a particular $t,p,k$.\\
+$r^{t,p}_{k}$ & $=(\{x^{t,p}_{i,j}\}_{i,j},\{t^{t,p}_i\}_i)$ & "route" for agent $p$ of type $t$ in scenario $k$.  Note that if agent $p$ of type $t$ isn't used in scenario $k$, then $r^{t,p}_{k}=\emptyset$.\\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -203,7 +204,7 @@ where $f= (1-\rho)f_1+\rho f_2$.  $f_1=(1-\phi)(t_j-t'_j)+\phi(l_i-t_i)$ is the 
 \Ensure $r^{t,p}_{k},\,\, \forall t,p,k$ 
 \For {$k \in 1....m$} 
   \For {$t \in 1....T$} 
-    \While {there exist customers compatible with type $t$ in scenario $k$ not assigned to any route}
+    \While {\exists $\{i, (a_i, b_i), T_i \}_i \in G^t_k$, s.t.  $\{i, (a_i, b_i), T_i \}_i \notin \bigcup_{p=1} r^{t,p}_{k}$}
       \While {there exists feasible insertion for customer $i$} 
         \State Insert customer $i$ into route $l$ that minimizes \ref{eq:savings_objective}
       \EndWhile
@@ -218,9 +219,9 @@ The routes are generated using the compatibility heuristic independently for eac
 A \textit{route} $r^{t,p}_k$ for agent $p$ of type $t$ for scenario $k$ is a realization of $\{x^{t,p}_{i,j}\}_{i,j}$ and $\{t^{t,p}_i\}_i$ variables which satisfy the time windows and compatibility constraints for a subset of entries in time table $G_{t,p,l,k} \subseteq G_k$.
 \end{definition}
 \begin{definition}[route set]
-A \textit{route set} $S^t$ for agent of type $t$ is a set of $m$ routes $\{r^{t,p}_1,...r^{t,p}_k,...r^{t,p}_m\}$ one for each scenario $k$.
+A \textit{route set} $S^t_l$ for agent of type $t$ is a set of $m$ routes $\{r^{t,p}_1,...r^{t,p}_k,...r^{t,p}_m\}$ one for each scenario $k$.
 \end{definition}
-We generate the route sets $S^t$ in a greedy fashion, while ensuring that for each entry in all time tables $G_k$, there exists a route set containing it.  This ensures that the resulting set cover problem is well-posed. The algorithm is described in \ref{alg:build_route_sets}.
+We generate the route sets $S^t_l$ in a greedy fashion, while ensuring that for each entry in all time tables $G_k$, there exists a route set containing it.  This ensures that the resulting set cover problem is well-posed. The algorithm is described in \ref{alg:build_route_sets}.
 %\begin{itemize}
 %\item The fleet size tells us the minimum number of collections $|S^t|$ we need for each type, for scenario $k$.  Since the sets $S^t_l$ span all of the scenarios, then we need to generate at least $m^{t^*}=\max_k \sum_p x^{t,p}*_{0,k}$ sets $S^t_p$ for type $t$.
 %\item Furthermore, for each type, the union of those sets $S^t_p$, must cover all of the routes for type $t$ and scenario $k$.
@@ -231,7 +232,7 @@ We generate the route sets $S^t$ in a greedy fashion, while ensuring that for ea
 \Require $r^{t,p}_{l,k} = (\{x^{t,p}_{i,j}\}_{i,j},\{t^{t,p}_i\}_i)\,\, \forall t,p,k$ 
 \Ensure $S^t_l, \,\, \forall t,l$ 
 \For {$t \in 1....T$} 
-  \While {There exists entry $\{i, (a_i, b_i), T_i \}_i$ for some scenario $k$, compatible with type $t$ not covered by any route sets $S^t$ for type $t$}
+  \While {\exists $\{i, (a_i, b_i), T_i \}_i$ for scenario $k$, compatible with type $t$ not covered by any route sets $S^t$ for type $t$}
     \For {$k \in 1....m$} 
         \State Greedily pick a route $r^{t,p}_{k}$ for agent type $t$ that covers the maximum number of uncovered entries in the time table $G_k$ compatible with type $t$ and add it to the RouteSet $S^t_l$.  If there are no more uncovered entries in time table $G_k$, then select a route $r^{t,p}_{k}$ which covers the maximum number of uncovered entries. 
     \EndFor
