@@ -1,4 +1,5 @@
 import cloudpickle
+import os
 import time
 import numpy as np
 import pyomo.environ as pe
@@ -318,6 +319,8 @@ if __name__ == "__main__":
     end_time = time.time()
     model.time = end_time - start_time
     print('total time was ', model.time)
+    # pickle the model and results
+    save_model_and_results(example_string, 'drwsc', model, result)
 
     P = get_max_num_agents_over_all_types(model)
 
@@ -328,11 +331,9 @@ if __name__ == "__main__":
     end_time = time.time()
     model.time = end_time-start_time
     print('total time was ', model.time)
-
-    # for loop over phi and rho (these are input parameters of the *solution method* - not part of the example) 
-    
     # pickle the model and results
-    save_model_and_results(example_string, solution_method, model, result)
+    save_model_and_results(example_string, 'milp', model, result)
+
 
 
 #a = 1
