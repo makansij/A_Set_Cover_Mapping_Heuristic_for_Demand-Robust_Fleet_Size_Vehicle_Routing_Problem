@@ -54,6 +54,7 @@ time_window_tuples = list(zip(max_wait_time_vals, min_wait_time_vals, min_window
 
 a = 1 
 b = 20
+N = 5
 # num_customers = number of customers in universe
 np.random.seed(0)
 # max_wait_time is the maximum amount of time that, after leaving the depot at time 0, and traveling directly to a customer, an agent can wait before servicing that customer.
@@ -64,32 +65,27 @@ for size_of_problem in size_of_problem_tuples:
             num_customers, max_num_entries, num_scenarios, num_agents = size_of_problem
             num_types, prob_compat = compat_tuple
             max_wait_time, min_wait_time, min_window_duration = time_window_tuple
+            for i in range(N):
 
-            # check if example exists
-            params = [str(item) for item in [a, b, num_customers, max_num_entries, num_scenarios, num_agents, num_types, prob_compat, max_wait_time, min_wait_time, min_window_duration]]
-            string_list = ['a', 'b', 'num_customers', 'max_num_entries', 'num_scenarios', 'num_agents', 'num_types', 'prob_compat', 'max_wait_time', 'min_wait_time', 'min_window_duration']
-            param_settings = map(lambda atuple: atuple[0]+'='+atuple[1], zip(string_list, params))
-            param_string = '_'.join(param_settings)
-            example_file_name = 'example_' + param_string + '.pickle'
+                # check if example exists
+                params = [str(item) for item in [a, b, num_customers, max_num_entries, num_scenarios, num_agents, num_types, prob_compat, max_wait_time, min_wait_time, min_window_duration, i]]
+                string_list = ['a', 'b', 'num_customers', 'max_num_entries', 'num_scenarios', 'num_agents', 'num_types', 'prob_compat', 'max_wait_time', 'min_wait_time', 'min_window_duration', 'i']
+                param_settings = map(lambda atuple: atuple[0]+'='+atuple[1], zip(string_list, params))
+                param_string = '_'.join(param_settings)
+                example_file_name = 'example_' + param_string + '.pickle'
+    
+                examples_list.append(example_file_name)
+                if os.path.isfile(example_file_name):
+                    print('pickle file already exists, continuing')
+                    continue
 
-            examples_list.append(example_file_name)
-            if os.path.isfile(example_file_name):
-                print('pickle file already exists, continuing')
-                #if num_customers==10 and num_scenarios==3:
-                #    import pdb
-                #    pdb.set_trace()
-                #    new_example = get_example(a, b, num_customers, min_wait_time, max_wait_time, max_num_entries, prob_compat, num_types, num_scenarios, min_window_duration, num_agents)
-                #    with open('new_example.pickle', 'wb') as f:
-                #        cloudpickle.dump(new_example, f)
-                continue
+                # If not, then create example, and pickle it 
+                print('creating new example ', example_file_name)
+                example = get_example(a, b, num_customers, min_wait_time, max_wait_time, max_num_entries, prob_compat, num_types, num_scenarios, min_window_duration, num_agents)
+    
+                with open(example_file_name, 'wb') as f:
+                    cloudpickle.dump(example, f)
 
-            # If not, then create example, and pickle it 
-            print('creating new example ', example_file_name)
-            example = get_example(a, b, num_customers, min_wait_time, max_wait_time, max_num_entries, prob_compat, num_types, num_scenarios, min_window_duration, num_agents)
-
-            with open(example_file_name, 'wb') as f:
-                cloudpickle.dump(example, f)
-
-with open('examples_list.txt', 'w') as f:
+with open('examples_list_random.txt', 'w') as f:
     for line in examples_list:
         f.write(line+'\n')
