@@ -89,8 +89,7 @@ for size_of_problem in size_of_problem_tuples:
 
             with open(example_file_name, 'wb') as f:
                 cloudpickle.dump(example, f)
-import pdb
-pdb.set_trace()
+
 with open('examples_list.txt', 'w') as f:
     for line in examples_list:
         f.write(line+'\n')

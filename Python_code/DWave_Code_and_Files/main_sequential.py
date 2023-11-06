@@ -304,16 +304,16 @@ if __name__ == "__main__":
     parser.add_argument('--example', type=str, default='', help='which example? ')
     parser.add_argument('--phi', type=float, default=None, help='what value for phi?')
     parser.add_argument('--rho', type=float, default=None, help='what value for rho?')
-
     args = parser.parse_args()
     example_string = args.example
     phi = args.phi
     rho = args.rho
-
     # load example
     print('loading example  ', example_string)
     import pdb
     pdb.set_trace()
+
+
 
     if '.pickle' ==example_string[-7:]:
         example_string=example_string[:-7]
