@@ -178,6 +178,7 @@ def solve_example_drwsc(example, phi=None, rho=None):
     return model, result
 
 def solve_example_MILP(example, P):
+    print('solving using milp')
     time_tables = []
     distance_matrices = []
     

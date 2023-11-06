@@ -158,13 +158,15 @@ for size_of_problem in size_of_problem_tuples:
             ### create lines of results
             TW_tightness = min_wait_time - min_window_duration
             # report the objective values, and solution times.
-            results_line = [str(item) for item in [num_customers, max_num_entries, num_scenarios, num_types, prob_compat, TW_tightness, milp_objective_val, drwsc_objective_val, milp_time, drwsc_time]]
+            results_line = [str(item) for item in [num_customers, max_num_entries, num_scenarios, num_types, prob_compat, TW_tightness, phi, rho, milp_objective_val, drwsc_objective_val, milp_time, drwsc_time]]
             results_lines.append(results_line)
 
-with open('results_milp_dict.pickle', 'wb') as f:
-    cloudpickle.dump(results_milp_dict, f)
-with open('results_drwsc_dict.pickle', 'wb') as f:
-    cloudpickle.dump(results_drwsc_dict, f)
+#with open('results_milp_dict.pickle', 'wb') as f:
+#    cloudpickle.dump(results_milp_dict, f)
+#with open('results_drwsc_dict.pickle', 'wb') as f:
+#    cloudpickle.dump(results_drwsc_dict, f)
+if os.path.isfile('results_lines.pickle'):
+    os.remove('results_lines.pickle')
 with open('results_lines.pickle', 'wb') as f:
     cloudpickle.dump(results_lines, f)
 

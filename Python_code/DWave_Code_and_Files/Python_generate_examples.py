@@ -57,7 +57,7 @@ b = 20
 # num_customers = number of customers in universe
 np.random.seed(0)
 # max_wait_time is the maximum amount of time that, after leaving the depot at time 0, and traveling directly to a customer, an agent can wait before servicing that customer.
-
+examples_list = []
 for size_of_problem in size_of_problem_tuples:
     for compat_tuple in compatibility_tuples:
         for time_window_tuple in time_window_tuples:
@@ -84,11 +84,13 @@ for size_of_problem in size_of_problem_tuples:
 
             # If not, then create example, and pickle it 
             print('creating new example ', example_file_name)
-
+            examples_list.append(example_file_name)
             example = get_example(a, b, num_customers, min_wait_time, max_wait_time, max_num_entries, prob_compat, num_types, num_scenarios, min_window_duration, num_agents)
 
             with open(example_file_name, 'wb') as f:
                 cloudpickle.dump(example, f)
 
 
+with open('examples_list.txt', 'wb') as f:
+    cloudpickle.dump(examples_list, f)
 

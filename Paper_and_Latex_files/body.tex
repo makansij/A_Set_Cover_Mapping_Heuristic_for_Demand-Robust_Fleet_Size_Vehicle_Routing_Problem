@@ -204,10 +204,11 @@ where $f= (1-\rho)f_1+\rho f_2$.  $f_1=(1-\phi)(t_j-t'_j)+\phi(l_i-t_i)$ is the 
 \Ensure $r^{t,p}_{k},\,\, \forall t,p,k$ 
 \For {$k \in 1....m$} 
   \For {$t \in 1....T$} 
-    \While {\exists $\{i, (a_i, b_i), T_i \}_i \in G^t_k$, s.t.  $\{i, (a_i, b_i), T_i \}_i \notin \bigcup_{p=1} r^{t,p}_{k}$}
-      \While {there exists feasible insertion for customer $i$} 
-        \State Insert customer $i$ into route $l$ that minimizes \ref{eq:savings_objective}
+    \While {$G^t_k \cap \bigcup_{p=1} r^{t,p}_{k} \neq \emptyset$}
+      \While {exists an entry $\{i, (a_i, b_i), T_i \}_i$ that may be inserted feasibly} 
+        \State Insert entry $\{i, (a_i, b_i), T_i \}_i$ into route $r^{t,p}_{k}$ in a location that minimizes \ref{eq:savings_objective}
       \EndWhile
+      \State $r^{t,p}_k = \emptyset$ \Comment Start new route.
     \EndWhile
   \EndFor
 \EndFor
@@ -232,8 +233,8 @@ We generate the route sets $S^t_l$ in a greedy fashion, while ensuring that for 
 \Require $r^{t,p}_{l,k} = (\{x^{t,p}_{i,j}\}_{i,j},\{t^{t,p}_i\}_i)\,\, \forall t,p,k$ 
 \Ensure $S^t_l, \,\, \forall t,l$ 
 \For {$t \in 1....T$} 
-  \While {\exists $\{i, (a_i, b_i), T_i \}_i$ for scenario $k$, compatible with type $t$ not covered by any route sets $S^t$ for type $t$}
-    \For {$k \in 1....m$} 
+  \While {$\exists \{i, (a_i, b_i), T_i \}_i$ for scenario $k$, compatible with type $t$ not covered by any route sets $S^t$ for type $t$}
+    \For {$k \in 1....m$}
         \State Greedily pick a route $r^{t,p}_{k}$ for agent type $t$ that covers the maximum number of uncovered entries in the time table $G_k$ compatible with type $t$ and add it to the RouteSet $S^t_l$.  If there are no more uncovered entries in time table $G_k$, then select a route $r^{t,p}_{k}$ which covers the maximum number of uncovered entries. 
     \EndFor
   \EndWhile
