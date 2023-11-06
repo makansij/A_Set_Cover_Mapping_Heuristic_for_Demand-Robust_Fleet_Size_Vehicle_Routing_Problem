@@ -202,7 +202,7 @@ where $f= (1-\rho)f_1+\rho f_2$.  $f_1=(1-\phi)(t_j-t'_j)+\phi(l_i-t_i)$ is the 
 \caption{GenerateRoutes}\label{alg:generate_routes}
 \begin{algorithmic}[1]
 \Require $G_k,\,\forall k$ 
-\Ensure $r^{t,p}_{k},\,\, \forall t,p,k$ 
+\Ensure $S^t_k,\,\, \forall t,k$ 
 \For {$k \in 1....m$} 
   \For {$t \in 1....T$} 
     \State $\bar{G}^t_k \gets G^t_k$ \Comment Create copy of $G^t_k$
@@ -212,7 +212,7 @@ where $f= (1-\rho)f_1+\rho f_2$.  $f_1=(1-\phi)(t_j-t'_j)+\phi(l_i-t_i)$ is the 
         \State $\bar{G}^t_k \gets \bar{G}^t_k \setminus \{i, (a_i, b_i), T_i \}_i$ \Comment Remove entry from $\bar{G}^t_k$
       \EndWhile
       \State $S^t_k \gets  S^t_k \cup  \{r^{t,p}_{k}\}$ 
-      \State $r^{t,p}_{l,k} = \emptyset$ \Comment Start new route.
+      \State $r^{t,p}_{k} = \emptyset$ \Comment Start new route.
     \EndWhile
   \EndFor
 \EndFor
@@ -221,7 +221,7 @@ where $f= (1-\rho)f_1+\rho f_2$.  $f_1=(1-\phi)(t_j-t'_j)+\phi(l_i-t_i)$ is the 
 \subsection{Greedy Route Set Construction}
 We introduce a greedy heuristic which constructs sets of routes for a single agent type, by maximizing its coverage of the compatible customers for each scenario.  These \textit{route sets} become inputs to the demand robust weighted set cover problem.\\
 \begin{definition}[route]
-A \textit{route} $r^{t,p}_k$ for agent $p$ of type $t$ for scenario $k$ is a realization of $\{x^{t,p}_{i,j}\}_{i,j}$ and $\{t^{t,p}_i\}_i$ variables which satisfy the time windows and compatibility constraints for a subset of entries in time table $G_{t,p,l,k} \subseteq G_k$.
+A \textit{route} $r^{t,p}_k$ for agent $p$ of type $t$ for scenario $k$ is a realization of $\{x^{t,p}_{i,j}\}_{i,j}$ and $\{t^{t,p}_i\}_i$ variables which satisfy the time windows and compatibility constraints for a subset of entries in  $G_{t,p,l,k} \subseteq G_k$.
 \end{definition}
 \begin{definition}[route set]
 A \textit{route set} $S^t_l$ for agent of type $t$ is a set of $m$ routes $\{r^{t,p}_1,...r^{t,p}_k,...r^{t,p}_m\}$ one for each scenario $k$.
@@ -237,7 +237,7 @@ We generate the route sets $S^t_l$ in a greedy fashion, while ensuring that for 
 \Require $r^{t,p}_{l,k} = (\{x^{t,p}_{i,j}\}_{i,j},\{t^{t,p}_i\}_i)\,\, \forall t,p,k$ 
 \Ensure $S^t_l, \,\, \forall t,l$ 
 \For {$t \in 1....T$} 
-  \While {$\exists \{i, (a_i, b_i), T_i \}_i$ for scenario $k$, compatible with type $t$ not covered by any route sets $S^t$ for type $t$}
+  \While {$\exists \{i, (a_i, b_i), T_i \}_i$ for scenario $k$, compatible with type $t$ not covered by any route sets $S^t_l$ for type $t$}
     \For {$k \in 1....m$}
         \State Greedily pick a route $r^{t,p}_{k}$ for agent type $t$ that covers the maximum number of uncovered entries in the time table $G_k$ compatible with type $t$ and add it to the RouteSet $S^t_l$.  If there are no more uncovered entries in time table $G_k$, then select a route $r^{t,p}_{k}$ which covers the maximum number of uncovered entries. 
     \EndFor
@@ -313,7 +313,9 @@ The time complexity of algorithm \ref{alg:generate_routes} is $O(|G^t_k|^2 T m)$
 %\textit{....Insert example here...}
 %\end{remark}
 \section{Computational Results}
-We compare our algorithm with MILP solver GLPK, implemented in pyomo. The examples are denoted $m$-$T$-$N$, $m$= number of scenarios, $T$ is the number of different types of agents, $N$ is the maximum number of entries in a time table. The table \ref{tab:objective} shows how the objective function values compare for several different scenarios.
+We compare our algorithm with Gurobi 10.0.0, implemented in pyomo. The examples are denoted $m$-$T$-$N$, $m$= number of scenarios, $T$ is the number of different types of agents, $N$ is the maximum number of entries in a time table. The table \ref{tab:comp_results} shows how the objective function values and solution times compare for many different scenarios. $\lambda$ is the difference between the minimum wait time and the min window duration which measures how tight the time windows are for the customers. \\  
+The MILP model requires $P$, the maximum number of agents for any time, as input.  The instances are solved by first solving using DRWSC, and then getting the largest number of agents required for each type $P$, and providing this as input to the MILP model.  All computation was done on USC's CARC high performance computing cluster.\\
+We see that the computation time of DRWSC remains tractable even for large instances, while Gurobi takes longer.  This gap in the computation time widens as $\lambda$ increases, since Gurobi explores a larger feasible space.  However, we see that the approximation ratio remains low, even for these instances with large $\lambda$.
 % Please add the following required packages to your document preamble:
 % \usepackage{booktabs}
 \begin{table}[]
