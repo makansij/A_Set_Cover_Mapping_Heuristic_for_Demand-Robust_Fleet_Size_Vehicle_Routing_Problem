@@ -224,7 +224,7 @@ def solve_example_MILP(example, P):
     return model, result
 
 def load_example(example_string):
-    with open(example_string+'.pickle', 'rb') as f:
+    with open(example_string+ 'rb') as f:
         loaded_example = cloudpickle.load(f)
     return loaded_example
 
@@ -312,6 +312,11 @@ if __name__ == "__main__":
 
     # load example
     print('loading example  ', example_string)
+    import pdb
+    pdb.set_trace()
+
+    if '.pickle' ==example_string[-7:]:
+        example_string=example_string[:-7]
     example = load_example(example_string)
     # === Solve using drwsc 
     print('solving example  ', example_string, ' using drwsc ')

@@ -68,7 +68,7 @@ results_lines = []
 
 if __name__ == "__main__":
     # stuff only to run when not called via 'import' here
-    ##'python3 results_analysis.py  --examples_list'
+    ##'python3 results_analysis.py  --examples_list <examples_list>'
     parser = argparse.ArgumentParser(description='solve example given')
     parser.add_argument('--examples_list', type=str, default='', help='what examples_list ')
 
