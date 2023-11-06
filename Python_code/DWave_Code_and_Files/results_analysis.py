@@ -62,104 +62,119 @@ np.random.seed(0)
 results_milp_dict = {}
 results_drwsc_dict = {}
 results_lines = []
-for size_of_problem in size_of_problem_tuples:
-    for compat_tuple in compatibility_tuples:
-        for time_window_tuple in time_window_tuples:
-            num_customers, max_num_entries, num_scenarios, num_agents = size_of_problem
-            num_types, prob_compat = compat_tuple
-            max_wait_time, min_wait_time, min_window_duration = time_window_tuple
+#for size_of_problem in size_of_problem_tuples:
+#    for compat_tuple in compatibility_tuples:
+#        for time_window_tuple in time_window_tuples:
 
-            # check if model and results for example exist:
-            params = [str(item) for item in [a, b, num_customers, max_num_entries, num_scenarios, num_agents, num_types, prob_compat, max_wait_time, min_wait_time, min_window_duration]]
-            string_list = ['a', 'b', 'num_customers', 'max_num_entries', 'num_scenarios', 'num_agents', 'num_types', 'prob_compat', 'max_wait_time', 'min_wait_time', 'min_window_duration']
-            param_settings = map(lambda atuple: atuple[0]+'='+atuple[1], zip(string_list, params))
-            param_string = '_'.join(param_settings)
-            example_string = 'example_' + param_string
-            results_milp_dict[param_string] = {}
-            results_drwsc_dict[param_string] = {}
+if __name__ == "__main__":
+    # stuff only to run when not called via 'import' here
+    ##'python3 results_analysis.py  --examples_list'
+    parser = argparse.ArgumentParser(description='solve example given')
+    parser.add_argument('--examples_list', type=str, default='', help='what examples_list ')
 
+    args = parser.parse_args()
+    examples_list_file_name = args.examples_list
 
-            ### check MILP 
-            solution_method = 'milp' 
-            # model file name
-            example_model_file_name = example_string +  '_' + solution_method + '_model.pickle'
+    # removing the new line characters
+    with open(examples_list_file_name) as f:
+        lines = [line.rstrip() for line in f] 
+    for example_string in lines: 
 
-            if not os.path.isfile(example_model_file_name):
-                print('file ', example_model_file_name, ' does not exist, inserting "None" for objective and time....')
-                milp_time = 'None'
-                milp_objective_val = 'None'
-                results_milp_dict[param_string]['time'] = milp_time
-                results_milp_dict[param_string]['milp_objective_val'] = milp_objective_val
+        #num_customers, max_num_entries, num_scenarios, num_agents = size_of_problem
+        #num_types, prob_compat = compat_tuple
+        #max_wait_time, min_wait_time, min_window_duration = time_window_tuple
 
-            else:
-              try: 
-                model_milp, result_milp = main.load_model_and_results(example_string, solution_method, phi=None, rho=None)
-                print('loading model and result for example ', example_string, ' for solution method ', solution_method, ' SUCCEEDED!')
-                milp_objective_val = model_milp.objective_fn_expression.expr()
-                milp_time = model_milp.time
-                print('objective is ', milp_objective_val)
-                print('time is ', milp_time)
-                results_milp_dict[param_string]['time'] = milp_time
-                results_milp_dict[param_string]['milp_objective_val'] = milp_objective_val
-              except:
-                print('loading model and result for example ', example_string, ' for solution method ', solution_method, ' failed, inserting None')
-                milp_time = 'None'
-                milp_objective_val = 'None'
-                results_milp_dict[param_string]['time'] = milp_time
-                results_milp_dict[param_string]['milp_objective_val'] = milp_objective_val
+        ## check if model and results for example exist:
+        #params = [str(item) for item in [a, b, num_customers, max_num_entries, num_scenarios, num_agents, num_types, prob_compat, max_wait_time, min_wait_time, min_window_duration]]
+        #string_list = ['a', 'b', 'num_customers', 'max_num_entries', 'num_scenarios', 'num_agents', 'num_types', 'prob_compat', 'max_wait_time', 'min_wait_time', 'min_window_duration']
+        #param_settings = map(lambda atuple: atuple[0]+'='+atuple[1], zip(string_list, params))
+        #param_string = '_'.join(param_settings)
+        #example_string = 'example_' + param_string
+        #results_milp_dict[param_string] = {}
+        #results_drwsc_dict[param_string] = {}
 
+    
+        ### check MILP 
+        solution_method = 'milp' 
+        # model file name
+        example_model_file_name = example_string +  '_' + solution_method + '_model.pickle'
 
-            ## result file name
-            #example_result_file_name = example_string + '_' + solution_method + '_result.pickle'
-            #if not os.path.isfile(example_result_file_name):
-            #    print('file ', example_result_file_name, ' does not exist, inserting "None" for objective and time....')
-            #    results_milp_dict[param_string]['time'] = 'None'
-            #    results_milp_dict[param_string]['milp_objective_val'] = 'None'
+        if not os.path.isfile(example_model_file_name):
+            print('file ', example_model_file_name, ' does not exist, inserting "None" for objective and time....')
+            milp_time = 'None'
+            milp_objective_val = 'None'
+            results_milp_dict[param_string]['time'] = milp_time
+            results_milp_dict[param_string]['milp_objective_val'] = milp_objective_val
 
-            ### check DRWSC 
-            solution_method = 'drwsc' 
-            phi = None
-            rho = None
-            # model file name
-            example_model_file_name = example_string + '_' + solution_method + '_model' + '_phi='+str(phi)+'_rho='+str(rho)+ '.pickle'
-
-            if not os.path.isfile(example_model_file_name):
-                print('file ', example_model_file_name, ' does not exist, inserting "None" for objective and time...')
-                drwsc_time = 'None'
-                drwsc_objective_val = 'None'
-                results_drwsc_dict[param_string]['time'] = 'None'
-                results_drwsc_dict[param_string]['drwsc_objective_val'] = 'None'
-
-            else:
-              try:
-                model_drwsc, result_drwsc = main.load_model_and_results(example_string, solution_method, phi=None, rho=None)
-                print('loading model and result for example ', example_string, ' for solution method ', solution_method, ' SUCCEEDED!')
-                drwsc_objective_val = model_drwsc.objective_fn_expression.expr()
-                drwsc_time = model_drwsc.time
-                print('objective is ', drwsc_objective_val)
-                print('time is ', drwsc_time)
-                results_drwsc_dict[param_string]['time'] = drwsc_time
-                results_drwsc_dict[param_string]['drwsc_objective_val'] = drwsc_objective_val
-              except:
-                print('loading model and result for example ', example_string, ' for solution method ', solution_method, ' failed, inserting None')
-                drwsc_time = 'None'
-                drwsc_objective_val = 'None'
-                results_drwsc_dict[param_string]['time'] = 'None'
-                results_drwsc_dict[param_string]['drwsc_objective_val'] = 'None'
+        else:
+          try: 
+            model_milp, result_milp = main.load_model_and_results(example_string, solution_method, phi=None, rho=None)
+            print('loading model and result for example ', example_string, ' for solution method ', solution_method, ' SUCCEEDED!')
+            milp_objective_val = model_milp.objective_fn_expression.expr()
+            milp_time = model_milp.time
+            print('objective is ', milp_objective_val)
+            print('time is ', milp_time)
+            results_milp_dict[param_string]['time'] = milp_time
+            results_milp_dict[param_string]['milp_objective_val'] = milp_objective_val
+          except:
+            print('loading model and result for example ', example_string, ' for solution method ', solution_method, ' failed, inserting None')
+            milp_time = 'None'
+            milp_objective_val = 'None'
+            results_milp_dict[param_string]['time'] = milp_time
+            results_milp_dict[param_string]['milp_objective_val'] = milp_objective_val
 
 
-            ## result file name
-            #example_result_file_name = example_string + '_' + solution_method + '_result' + '_phi='+str(phi)+'_rho='+str(rho)+ '.pickle'
-            #if not os.path.isfile(example_result_file_name):
-            #    print('file ', example_result_file_name, ' does not exist, inserting "None" for objective and time...')
-            #    results_drwsc_dict[param_string]['time'] = 'None'
-            #    results_drwsc_dict[param_string]['drwsc_objective_val'] = 'None'
+        ## result file name
+        #example_result_file_name = example_string + '_' + solution_method + '_result.pickle'
+        #if not os.path.isfile(example_result_file_name):
+        #    print('file ', example_result_file_name, ' does not exist, inserting "None" for objective and time....')
+        #    results_milp_dict[param_string]['time'] = 'None'
+        #    results_milp_dict[param_string]['milp_objective_val'] = 'None'
 
-            ### create lines of results
-            TW_tightness = min_wait_time - min_window_duration
-            # report the objective values, and solution times.
-            results_line = [str(item) for item in [num_customers, max_num_entries, num_scenarios, num_types, prob_compat, TW_tightness, phi, rho, milp_objective_val, drwsc_objective_val, milp_time, drwsc_time]]
-            results_lines.append(results_line)
+        ### check DRWSC 
+        solution_method = 'drwsc' 
+        phi = None
+        rho = None
+        # model file name
+        example_model_file_name = example_string + '_' + solution_method + '_model' + '_phi='+str(phi)+'_rho='+str(rho)+ '.pickle'
+
+        if not os.path.isfile(example_model_file_name):
+            print('file ', example_model_file_name, ' does not exist, inserting "None" for objective and time...')
+            drwsc_time = 'None'
+            drwsc_objective_val = 'None'
+            results_drwsc_dict[param_string]['time'] = 'None'
+            results_drwsc_dict[param_string]['drwsc_objective_val'] = 'None'
+
+        else:
+          try:
+            model_drwsc, result_drwsc = main.load_model_and_results(example_string, solution_method, phi=None, rho=None)
+            print('loading model and result for example ', example_string, ' for solution method ', solution_method, ' SUCCEEDED!')
+            drwsc_objective_val = model_drwsc.objective_fn_expression.expr()
+            drwsc_time = model_drwsc.time
+            print('objective is ', drwsc_objective_val)
+            print('time is ', drwsc_time)
+            results_drwsc_dict[param_string]['time'] = drwsc_time
+            results_drwsc_dict[param_string]['drwsc_objective_val'] = drwsc_objective_val
+          except:
+            print('loading model and result for example ', example_string, ' for solution method ', solution_method, ' failed, inserting None')
+            drwsc_time = 'None'
+            drwsc_objective_val = 'None'
+            results_drwsc_dict[param_string]['time'] = 'None'
+            results_drwsc_dict[param_string]['drwsc_objective_val'] = 'None'
+
+
+        ## result file name
+        #example_result_file_name = example_string + '_' + solution_method + '_result' + '_phi='+str(phi)+'_rho='+str(rho)+ '.pickle'
+        #if not os.path.isfile(example_result_file_name):
+        #    print('file ', example_result_file_name, ' does not exist, inserting "None" for objective and time...')
+        #    results_drwsc_dict[param_string]['time'] = 'None'
+        #    results_drwsc_dict[param_string]['drwsc_objective_val'] = 'None'
+
+        ### create lines of results
+        TW_tightness = min_wait_time - min_window_duration
+        # report the objective values, and solution times.
+        results_line = [str(item) for item in [num_customers, max_num_entries, num_scenarios, num_types, prob_compat, TW_tightness, phi, rho, milp_objective_val, drwsc_objective_val, milp_time, drwsc_time]]
+        results_lines.append(results_line)
 
 #with open('results_milp_dict.pickle', 'wb') as f:
 #    cloudpickle.dump(results_milp_dict, f)
