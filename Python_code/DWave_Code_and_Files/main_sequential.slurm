@@ -10,4 +10,5 @@ eval "$(conda shell.bash hook)"
 conda activate first_mamba_session
 module load gurobi/10.0.0
 echo "example used with $EXAMPLE"
+# you could add phi and rho as arguments
 python3 main_sequential.py --example $EXAMPLE 

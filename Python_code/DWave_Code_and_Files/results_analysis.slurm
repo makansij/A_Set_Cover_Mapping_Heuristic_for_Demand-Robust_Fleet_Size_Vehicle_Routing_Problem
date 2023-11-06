@@ -8,4 +8,5 @@
 module purge
 eval "$(conda shell.bash hook)"
 conda activate first_mamba_session
-python3 results_analysis.py 
+echo "examples_list file is $examples_list"
+python3 results_analysis.py --examples_list $examples_list
