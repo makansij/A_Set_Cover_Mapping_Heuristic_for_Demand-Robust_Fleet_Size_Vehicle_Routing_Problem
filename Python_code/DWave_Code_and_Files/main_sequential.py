@@ -193,8 +193,15 @@ def solve_example_MILP(example, P):
         
     T = example.T
     
+    start_time = time.time()
     model = utils.setup_model_milp_DRFSMARPTWCC(time_tables, distance_matrices, T, P)
+    end_time = time.time()
+    print('finished setup_model_milp_DRFSMARPTWCC, took ', end_time - start_time)
+
+    start_time = time.time()
     model = gen_constr.generate_constraints(model)
+    end_time = time.time()
+    print('finished generating constraints, took ', end_time - start_time)
     model = gen_obj.generate_objective(model)
     print('finished generating constraints')
     # solver = pyomo.opt.SolverFactory('cbc')
