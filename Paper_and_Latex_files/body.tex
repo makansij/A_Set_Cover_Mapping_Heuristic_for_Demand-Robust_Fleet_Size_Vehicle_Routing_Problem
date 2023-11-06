@@ -314,62 +314,56 @@ The time complexity of algorithm \ref{alg:generate_routes} is $O(|G^t_k|^2 T m)$
 %\end{remark}
 \section{Computational Results}
 We compare our algorithm with MILP solver GLPK, implemented in pyomo. The examples are denoted $m$-$T$-$N$, $m$= number of scenarios, $T$ is the number of different types of agents, $N$ is the maximum number of entries in a time table. The table \ref{tab:objective} shows how the objective function values compare for several different scenarios.
+% Please add the following required packages to your document preamble:
+% \usepackage{booktabs}
 \begin{table}[]
 \caption{}
 \label{tab:comp_results}
-\begin{tabular}{@{}llllllllll@{}}
+\begin{tabular}{@{}llllllllllll@{}}
 \toprule
-NumCust & MaxEntries & m & T & p[Compat] & $\lambda$ & GLPK obj & DRWSC obj & GLPK time & DRWSC time \\ \midrule
-5              & 5                 & 1              & 2          & 0.1          & 1             & 4.0                  & 4.0                   & 0.252      & 0.153       \\
-5              & 5                 & 1              & 2          & 0.1          & 7             & 5.0                  & 5.0                   & 0.269      & 0.153       \\
-5              & 5                 & 1              & 2          & 0.1          & 35            & 3.0                  & 3.0                   & 0.731      & 0.206       \\
-5              & 5                 & 1              & 4          & 0.4          & 1             & 3.0                  & 3.0                   & 0.339      & 0.206       \\
-5              & 5                 & 1              & 4          & 0.4          & 7             & 3.0                  & 4.0                   & 0.341      & 0.206       \\
-5              & 5                 & 1              & 4          & 0.4          & 35            & 2.0                  & 3.0                   & 0.700      & 0.207       \\
-5              & 5                 & 1              & 8          & 0.8          & 1             & 5.0                  & 5.0                   & 657.7      & 0.207       \\
-5              & 5                 & 1              & 8          & 0.8          & 7             & 4.0                  & 4.0                   & 85.52      & 0.206       \\
-5              & 5                 & 1              & 8          & 0.8          & 35            & 2.0                  & 3.0                   & 31.24      & 0.176       \\
-10             & 10                & 3              & 2          & 0.1          & 1             & None                 & 10.0                  & None       & 0.183       \\
-10             & 10                & 3              & 2          & 0.1          & 7             & None                 & 10.0                  & None       & 0.182       \\
-10             & 10                & 3              & 2          & 0.1          & 35            & None                 & 8.0                   & None       & 0.182       \\
-10             & 10                & 3              & 4          & 0.4          & 1             & None                 & 12.0                  & None       & 0.186       \\
-10             & 10                & 3              & 4          & 0.4          & 7             & None                 & 14.0                  & None       & 0.210       \\
-10             & 10                & 3              & 4          & 0.4          & 35            & None                 & 6.0                   & None       & 0.195       \\
-10             & 10                & 3              & 8          & 0.8          & 1             & None                 & 10.0                  & None       & 0.200       \\
-10             & 10                & 3              & 8          & 0.8          & 7             & None                 & 9.0                   & None       & 0.193       \\
-10             & 10                & 3              & 8          & 0.8          & 35            & None                 & None                  & None       & None        \\
-15             & 15                & 5              & 2          & 0.1          & 1             & None                 & 18.0                  & None       & 0.306       \\
-15             & 15                & 5              & 2          & 0.1          & 7             & None                 & 14.0                  & None       & 0.306       \\
-15             & 15                & 5              & 2          & 0.1          & 35            & None                 & 9.0                   & None       & 0.349       \\
-15             & 15                & 5              & 4          & 0.4          & 1             & None                 & 17.0                  & None       & 0.311       \\
-15             & 15                & 5              & 4          & 0.4          & 7             & None                 & 18.0                  & None       & 0.305       \\
-15             & 15                & 5              & 4          & 0.4          & 35            & None                 & 11.0                  & None       & 0.340       \\
-15             & 15                & 5              & 8          & 0.8          & 1             & None                 & 16.0                  & None       & 0.408       
+NumCust & MaxEntries & m & T & p[Compat] & $\lambda$ & phi & rho & GLPK obj & DRWSC obj & GLPK time & DRWSC time \\ \midrule
+5              & 5                 & 1              & 2          & 0.1          & 1             & 1.0 & 0.5 & 4.0                  & 4.0                   & 0.231      & 0.821       \\
+5              & 5                 & 1              & 2          & 0.1          & 7             & 1.0 & 0.5 & 5.0                  & 5.0                   & 0.233      & 0.820       \\
+5              & 5                 & 1              & 2          & 0.1          & 35            & 1.0 & 0.5 & 3.0                  & 3.0                   & 1.724      & 0.820       \\
+5              & 5                 & 1              & 4          & 0.4          & 1             & 1.0 & 0.5 & 3.0                  & 3.0                   & 0.183      & 0.805       \\
+5              & 5                 & 1              & 4          & 0.4          & 7             & 1.0 & 0.5 & 3.0                  & 4.0                   & 0.265      & 0.805       \\
+5              & 5                 & 1              & 4          & 0.4          & 35            & 1.0 & 0.5 & 2.0                  & 3.0                   & 1.762      & 0.805       \\
+5              & 5                 & 1              & 8          & 0.8          & 1             & 1.0 & 0.5 & 5.0                  & 5.0                   & 0.562      & 0.805       \\
+5              & 5                 & 1              & 8          & 0.8          & 7             & 1.0 & 0.5 & 4.0                  & 4.0                   & 0.543      & 0.279       \\
+5              & 5                 & 1              & 8          & 0.8          & 35            & 1.0 & 0.5 & 2.0                  & 3.0                   & 2.177      & 0.279       \\
+5              & 5                 & 2              & 2          & 0.1          & 1             & 1.0 & 0.5 & 6.0                  & 6.0                   & 0.293      & 0.292       \\
+5              & 5                 & 2              & 2          & 0.1          & 7             & 1.0 & 0.5 & 4.0                  & 5.0                   & 0.274      & 0.292       \\
+5              & 5                 & 2              & 2          & 0.1          & 35            & 1.0 & 0.5 & 4.0                  & 4.0                   & 1.808      & 0.311       \\
+5              & 5                 & 2              & 4          & 0.4          & 1             & 1.0 & 0.5 & 5.0                  & 7.0                   & 0.576      & 0.293       \\
+5              & 5                 & 2              & 4          & 0.4          & 7             & 1.0 & 0.5 & 6.0                  & 7.0                   & 0.468      & 0.293       \\
+5              & 5                 & 2              & 4          & 0.4          & 35            & 1.0 & 0.5 & 3.0                  & 5.0                   & 0.403      & 0.268       \\
+5              & 5                 & 2              & 8          & 0.8          & 1             & 1.0 & 0.5 & 5.0                  & 7.0                   & 1.164      & 0.268       \\
+5              & 5                 & 2              & 8          & 0.8          & 7             & 1.0 & 0.5 & 3.0                  & 5.0                   & 0.602      & 0.268       \\
+5              & 5                 & 2              & 8          & 0.8          & 35            & 1.0 & 0.5 & 2.0                  & 4.0                   & 8.545      & 0.288       \\
+10             & 10                & 3              & 2          & 0.1          & 1             & 1.0 & 0.5 & 9.0                  & 10.0                  & 1.507      & 0.279       \\
+10             & 10                & 3              & 2          & 0.1          & 7             & 1.0 & 0.5 & 9.0                  & 10.0                  & 1.351      & 0.303       \\
+10             & 10                & 3              & 2          & 0.1          & 35            & 1.0 & 0.5 & 6.0                  & 8.0                   & 1.010      & 0.308       \\
+10             & 10                & 3              & 4          & 0.4          & 1             & 1.0 & 0.5 & 10.0                 & 12.0                  & 4.021      & 0.278       \\
+10             & 10                & 3              & 4          & 0.4          & 7             & 1.0 & 0.5 & 10.0                 & 14.0                  & 2.446      & 0.297       \\
+10             & 10                & 3              & 4          & 0.4          & 35            & 1.0 & 0.5 & 4.0                  & 6.0                   & 2.221      & 0.311       \\
+10             & 10                & 3              & 8          & 0.8          & 1             & 1.0 & 0.5 & 10.0                 & 10.0                  & 8.478      & 0.292       \\
+10             & 10                & 3              & 8          & 0.8          & 7             & 1.0 & 0.5 & 8.0                  & 9.0                   & 6.062      & 0.295       \\
+10             & 10                & 3              & 8          & 0.8          & 35            & 1.0 & 0.5 & 3.0                  & 5.0                   & 3807.      & 0.320       \\
+15             & 15                & 5              & 2          & 0.1          & 1             & 1.0 & 0.5 & 16.0                 & 18.0                  & 8.836      & 0.414       \\
+15             & 15                & 5              & 2          & 0.1          & 7             & 1.0 & 0.5 & 12.0                 & 14.0                  & 6.253      & 0.414       \\
+15             & 15                & 5              & 2          & 0.1          & 35            & 1.0 & 0.5 & 9.0                  & 9.0                   & 4.878      & 0.445       \\
+15             & 15                & 5              & 4          & 0.4          & 1             & 1.0 & 0.5 & 15.0                 & 17.0                  & 17.78      & 0.415       \\
+15             & 15                & 5              & 4          & 0.4          & 7             & 1.0 & 0.5 & 13.0                 & 18.0                  & 12.15      & 0.430       \\
+15             & 15                & 5              & 4          & 0.4          & 35            & 1.0 & 0.5 & 7.0                  & 11.0                  & 754.1      & 0.445       \\
+15             & 15                & 5              & 8          & 0.8          & 1             & 1.0 & 0.5 & 13.0                 & 16.0                  & 51.84      & 0.520       \\
+15             & 15                & 5              & 8          & 0.8          & 7             & 1.0 & 0.5 & 9.0                  & 11.0                  & 758.5      & 0.470       \\
+15             & 15                & 5              & 8          & 0.8          & 35            & 1.0 & 0.5 & 5.0                  & 8.0                   & 1288.      & 0.594       \\ \bottomrule
 \end{tabular}
 \end{table}
 % Please add the following required packages to your document preamble:
 % \usepackage{booktabs}
 % Please add the following required packages to your document preamble:
 % \usepackage{booktabs}
-\begin{table}[]
-\caption{}
-\label{tab:comp_results_gurobi}
-\begin{tabular}{@{}llllllllll@{}}
-\toprule
-NumCust & MaxEntries & m & T & p[Compat] & $\lambda$ & Gurobi obj & DRWSC obj & Gurobi time & DRWSC time \\ \midrule
-5              & 5                 & 2              & 2          & 0.1          & 7             & 4.0                  & 5.0                   & 0.468      & 0.332       \\
-5              & 5                 & 2              & 2          & 0.1          & 35            & 4.0                  & 4.0                   & 0.619      & 0.326       \\
-5              & 5                 & 2              & 4          & 0.4          & 7             & 6.0                  & 7.0                   & 0.857      & 0.329       \\
-5              & 5                 & 2              & 4          & 0.4          & 35            & 3.0                  & 5.0                   & 0.945      & 0.338       \\
-5              & 5                 & 2              & 8          & 0.8          & 7             & 3.0                  & 5.0                   & 1.707      & 0.354       \\
-7              & 7                 & 3              & 2          & 0.1          & 7             & 8.0                  & 8.0                   & 2.367      & 0.535       \\
-7              & 7                 & 3              & 2          & 0.1          & 35            & 5.0                  & 5.0                   & 3.051      & 0.393       \\
-7              & 7                 & 3              & 4          & 0.4          & 7             & 6.0                  & 8.0                   & 4.633      & 0.377       \\
-7              & 7                 & 3              & 4          & 0.4          & 35            & 4.0                  & 5.0                   & 4.973      & 0.394       \\
-7              & 7                 & 3              & 8          & 0.8          & 7             & 7.0                  & 9.0                   & 9.428      & 0.385       \\
-7              & 7                 & 3              & 8          & 0.8          & 35            & 4.0                  & 6.0                   & 10.15      & 0.383       \\ \bottomrule
-\end{tabular}
-\end{table}
 \section{Conclusions and Future Work}
 This paper presents a framework for solving demand robust fleet size and mix routing problems with time windows and compatibility constraints.  The proposed heuristic performs comparably to Gurobi and GLPK while the computation time remains a fraction of the other solvers.  Future work will involve investigating a "dynamic" set cover approach, that will introduce new route sets, after the current solution and objective value is observed for the 3 phase approach described in this paper.  This might improve upon the objective value with nominal increase in computation time.
 %\subsubsection{MILP_assignment_and_sequencing_variables}
