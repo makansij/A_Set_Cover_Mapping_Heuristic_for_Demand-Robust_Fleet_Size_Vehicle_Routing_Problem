@@ -6,8 +6,8 @@ sbatch Python_generate_examples.slurm
 while read p; do
   echo "running command EXAMPLE="$p" sbatch main_sequential.slurm"
   EXAMPLE="$p" sbatch main_sequential.slurm
-done < examples_list.txt
+done < examples_list_random.txt
 
 # Results analysis 
-examples_list="examples_list.txt" sbatch results_analysis.slurm
+examples_list="examples_list_random.txt" sbatch results_analysis.slurm
 
