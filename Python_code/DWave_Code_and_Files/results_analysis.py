@@ -86,14 +86,35 @@ if __name__ == "__main__":
 
         ## check if model and results for example exist:
         #params = [str(item) for item in [a, b, num_customers, max_num_entries, num_scenarios, num_agents, num_types, prob_compat, max_wait_time, min_wait_time, min_window_duration]]
-        #string_list = ['a', 'b', 'num_customers', 'max_num_entries', 'num_scenarios', 'num_agents', 'num_types', 'prob_compat', 'max_wait_time', 'min_wait_time', 'min_window_duration']
+        string_list = ['a', 'b', 'num_customers', 'max_num_entries', 'num_scenarios', 'num_agents', 'num_types', 'prob_compat', 'max_wait_time', 'min_wait_time', 'min_window_duration']
+
+        if '.pickle' ==example_string[-7:]:
+           example_string=example_string[:-7]
+        total_var = ''
+        for elt in example_string.split('_')[1:]:
+            if '=' in elt:
+                var, val = elt.split('=')
+                if total_var=='':
+                    total_var = total_var + var
+                else:
+                    total_var = total_var + '_'+ var
+                eval_string = total_var+'='+val
+                exec(eval_string)
+                print(eval_string)
+                total_var = ''
+            else:
+                if total_var=='':
+                    total_var = total_var + str(elt)
+                else:
+                    total_var = total_var + '_'+ str(elt)
+    
         #param_settings = map(lambda atuple: atuple[0]+'='+atuple[1], zip(string_list, params))
         #param_string = '_'.join(param_settings)
         #example_string = 'example_' + param_string
         #results_milp_dict[param_string] = {}
         #results_drwsc_dict[param_string] = {}
 
-    
+  
         ### check MILP 
         solution_method = 'milp' 
         # model file name
@@ -103,8 +124,8 @@ if __name__ == "__main__":
             print('file ', example_model_file_name, ' does not exist, inserting "None" for objective and time....')
             milp_time = 'None'
             milp_objective_val = 'None'
-            results_milp_dict[param_string]['time'] = milp_time
-            results_milp_dict[param_string]['milp_objective_val'] = milp_objective_val
+            #results_milp_dict[param_string]['time'] = milp_time
+            #results_milp_dict[param_string]['milp_objective_val'] = milp_objective_val
 
         else:
           try: 
@@ -114,14 +135,14 @@ if __name__ == "__main__":
             milp_time = model_milp.time
             print('objective is ', milp_objective_val)
             print('time is ', milp_time)
-            results_milp_dict[param_string]['time'] = milp_time
-            results_milp_dict[param_string]['milp_objective_val'] = milp_objective_val
+            #results_milp_dict[param_string]['time'] = milp_time
+            #results_milp_dict[param_string]['milp_objective_val'] = milp_objective_val
           except:
             print('loading model and result for example ', example_string, ' for solution method ', solution_method, ' failed, inserting None')
             milp_time = 'None'
             milp_objective_val = 'None'
-            results_milp_dict[param_string]['time'] = milp_time
-            results_milp_dict[param_string]['milp_objective_val'] = milp_objective_val
+            #results_milp_dict[param_string]['time'] = milp_time
+            #results_milp_dict[param_string]['milp_objective_val'] = milp_objective_val
 
 
         ## result file name
@@ -142,8 +163,8 @@ if __name__ == "__main__":
             print('file ', example_model_file_name, ' does not exist, inserting "None" for objective and time...')
             drwsc_time = 'None'
             drwsc_objective_val = 'None'
-            results_drwsc_dict[param_string]['time'] = 'None'
-            results_drwsc_dict[param_string]['drwsc_objective_val'] = 'None'
+            #results_drwsc_dict[param_string]['time'] = 'None'
+            #results_drwsc_dict[param_string]['drwsc_objective_val'] = 'None'
 
         else:
           try:
@@ -153,14 +174,14 @@ if __name__ == "__main__":
             drwsc_time = model_drwsc.time
             print('objective is ', drwsc_objective_val)
             print('time is ', drwsc_time)
-            results_drwsc_dict[param_string]['time'] = drwsc_time
-            results_drwsc_dict[param_string]['drwsc_objective_val'] = drwsc_objective_val
+            #results_drwsc_dict[param_string]['time'] = drwsc_time
+            #results_drwsc_dict[param_string]['drwsc_objective_val'] = drwsc_objective_val
           except:
             print('loading model and result for example ', example_string, ' for solution method ', solution_method, ' failed, inserting None')
             drwsc_time = 'None'
             drwsc_objective_val = 'None'
-            results_drwsc_dict[param_string]['time'] = 'None'
-            results_drwsc_dict[param_string]['drwsc_objective_val'] = 'None'
+            #results_drwsc_dict[param_string]['time'] = 'None'
+            #results_drwsc_dict[param_string]['drwsc_objective_val'] = 'None'
 
 
         ## result file name
