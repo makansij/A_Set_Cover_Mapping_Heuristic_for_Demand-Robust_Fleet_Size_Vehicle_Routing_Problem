@@ -66,10 +66,11 @@ $\mathcal{U}$ & $= \cup_{k} A_k $ & universe of all elements in all scenarios.\\
 \multicolumn{3}{c}{\underline{Mapping to Demand Robust Weighted Set Cover}}\\
 \multicolumn{3}{c}{}\\
 $S^t_l$ & $=\{r^{t,p}_{k} \}_{k}$ & "route set", set of routes that agent type $t$ may be assigned. $|S^t|=m$, one route per scenario. Since there can be several potential route sets for the same type $t$, we use index $l$ to refer the index of the route set for a particular type $t$, and $S^t$ to denote the collection of route sets for agent type $t$.\\
+$S^t_k$ & $=\{r^{t,p}_{k}\}$ & set of all routes for scenario $k$ for agent of type $t$.\\
 $G_k$ & $=\{i, (a_i, b_i), T_i \}_i$ & Set of entries in time table $G_k$\\
 $G^{t,p}_{l,k}$ & $=$ & subset of entries in time table $G_k$ covered by route $r^{t,p}_{k,l}$\\
 $G^{t}_{k}$ & $=$ & subset of entries in time table $G_k$ compatible with agent type $t$\\
-$r^{t,p}_{k}$ & $=(\{x^{t,p}_{i,j}\}_{i,j},\{t^{t,p}_i\}_i)$ & "route" for agent $p$ of type $t$ in scenario $k$.  Note that if agent $p$ of type $t$ isn't used in scenario $k$, then $r^{t,p}_{k}=\emptyset$.\\
+$r^{t,p}_{k}$ & $=(\{x^{t,p}_{i,j}\}_{i,j},\{t^{t,p}_i\}_i)$ & "route" for agent $p$ of type $t$ in scenario $k$.  A route will also be represented by the entries of the time tablethat it covers,  $r^{t,p}_{k}=(\{i, (a_i, b_i), T_i \},\{t^{t,p}_i\}_i)$.  If agent $p$ of type $t$ isn't used in scenario $k$, then $r^{t,p}_{k}=\emptyset$.\\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -204,11 +205,14 @@ where $f= (1-\rho)f_1+\rho f_2$.  $f_1=(1-\phi)(t_j-t'_j)+\phi(l_i-t_i)$ is the 
 \Ensure $r^{t,p}_{k},\,\, \forall t,p,k$ 
 \For {$k \in 1....m$} 
   \For {$t \in 1....T$} 
-    \While {$G^t_k \cap \bigcup_{p=1} r^{t,p}_{k} \neq \emptyset$}
-      \While {exists an entry $\{i, (a_i, b_i), T_i \}_i$ that may be inserted feasibly} 
-        \State Insert entry $\{i, (a_i, b_i), T_i \}_i$ into route $r^{t,p}_{k}$ in a location that minimizes \ref{eq:savings_objective}
+    \State $\bar{G}^t_k \gets G^t_k$ \Comment Create copy of $G^t_k$
+    \While {$\bar{G}^t_k \cap \bigcup_{p=1} r^{t,p}_{k} \neq \emptyset$}
+      \While {exists an entry $\{i, (a_i, b_i), T_i \}_i$ that may be inserted feasibly}
+        \State Insert entry $\{i, (a_i, b_i), T_i \}_i$ into route $r^{t,p}_{k}$ in a location that minimizes objective \ref{eq:savings_objective}
+        \State $\bar{G}^t_k \gets \bar{G}^t_k \setminus \{i, (a_i, b_i), T_i \}_i$ \Comment Remove entry from $\bar{G}^t_k$
       \EndWhile
-      \State $r^{t,p}_k = \emptyset$ \Comment Start new route.
+      \State $l \gets l+1$ 
+      \State $r^{t,p}_{l,k} = \emptyset$ \Comment Start new route.
     \EndWhile
   \EndFor
 \EndFor
