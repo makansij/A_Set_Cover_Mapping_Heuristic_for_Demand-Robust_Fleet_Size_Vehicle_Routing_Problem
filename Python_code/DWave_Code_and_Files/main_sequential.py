@@ -186,8 +186,7 @@ def solve_example_MILP(example, P):
     # GenerateRoutes
     for scenario_ix, scenario in example.scenarios_dict.items():                                                      
         time_table = scenario.time_table                                                                              
-        distance_matrix = scenario.distance_matrix                                                                    
-                                                                                                                      
+        distance_matrix = scenario.distance_matrix 
         time_tables.append(time_table)                                                                                
         distance_matrices.append(distance_matrix)
         
@@ -317,7 +316,7 @@ if __name__ == "__main__":
     phi = args.phi
     rho = args.rho
     #load example
-    print('loading example  ', example_string)
+    print('loading example ', example_string)
 
 
     if '.pickle' ==example_string[-7:]:
