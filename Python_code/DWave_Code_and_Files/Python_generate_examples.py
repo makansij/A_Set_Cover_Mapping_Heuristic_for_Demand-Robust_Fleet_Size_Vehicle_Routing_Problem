@@ -24,9 +24,13 @@ import solve_demand_robust_weighted_set_cover as solve_drwsc
 from main import *
 
 # Size of Problem
-num_customers_vals = [5, 5, 10, 15, 50]
-max_num_entries_vals = [5, 5, 10, 15, 50]
-num_scenarios_vals = [1,2, 3, 5, 10]
+#num_customers_vals = [5, 5, 10, 15, 25, 50]
+#max_num_entries_vals = [5, 5, 10, 15, 25, 50]
+#num_scenarios_vals = [1,2, 3, 5, 8,  10]
+
+num_customers_vals = [25, 50]
+max_num_entries_vals = [25, 50]
+num_scenarios_vals = [8,  10]
 
 #num_customers_vals = [5,7]
 #max_num_entries_vals = [5,7]
