@@ -152,11 +152,14 @@ def solve_example_drwsc(example, phi=None, rho=None):
     route_set_instances_agent_type_dict = build_sets.get_route_set_instances_for_all_types(time_tables, all_types, scenario_agent_types_routes_dict)  
 
     # SolveDRWSC
+    start_time = time.time()
     S_sets_tuples = solve_drwsc.convert_to_S_sets(route_set_instances_agent_type_dict)
     universe, entry_to_id_dict, id_to_entry_dict, scenario_ix_to_set_dict = build_sets.generate_U(time_tables)
     S_sets = [atuple[0] for atuple in S_sets_tuples]
     model = utils.setup_model_demand_robust_weighted_set_cover_2_2(S_sets, universe, time_tables, entry_to_id_dict)
     result = solve_drwsc.solve_demand_robust_weighted_set_cover(model)
+    end_time = time.time()
+    print('finished solve_demand_robust_weighted_set_cover, took ', end_time - start_time)
     print(result)
 
     # To recover the solution

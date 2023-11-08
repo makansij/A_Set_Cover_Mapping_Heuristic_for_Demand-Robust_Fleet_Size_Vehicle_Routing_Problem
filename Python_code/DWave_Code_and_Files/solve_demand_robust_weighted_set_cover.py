@@ -11,12 +11,19 @@ import generate_constraints_demand_robust_weighted_set_cover as gen_constr
 import generate_objective_demand_robust_weighted_set_cover as gen_obj
 
 def solve_demand_robust_weighted_set_cover(model):
+    start_time = time.time()
     model = gen_constr.generate_constraints(model)
-    print('finished generating constraints for demand_robust_weighted_set_cover')
+    end_time = time.time()
+    print('finished generating constraints for demand_robust_weighted_set_cover, time was ', end_time - start_time)
+    start_time = time.time()
     model = gen_obj.generate_objective(model)
-    print('finished adding objective for demand_robust_weighted_set_cover')
+    end_time = time.time()
+    print('finished adding objective for demand_robust_weighted_set_cover, time was ', end_time - start_time)
+    start_time = time.time()
     solver = pyomo.opt.SolverFactory('gurobi')
     results = solver.solve(model)
+    end_time = time.time()
+    print('finished solving drwsc using gurobi, time was ', end_time - start_time)
     return results
    
 def convert_to_S_sets(route_set_instances_agent_type_dict):
