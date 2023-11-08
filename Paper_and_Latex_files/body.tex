@@ -328,59 +328,44 @@ In the worst case, all feasible routes that can be generated involve only a sing
 %\end{remark}
 \section{Computational Results}
 We compare our algorithm with Gurobi 10.0.0, implemented in pyomo. The examples are denoted $m$-$T$-$N$, $m$= number of scenarios, $T$ is the number of different types of agents, $N$ is the maximum number of entries in a time table. The table \ref{tab:comp_results} shows how the objective function values and solution times compare for many different scenarios. $\lambda$ is the difference between the minimum wait time and the min window duration which measures how tight the time windows are for the customers. \\  
-The MILP model requires $P$, the maximum number of agents for any time, as input.  The instances are solved by first solving using DRWSC, and then getting the largest number of agents required for each type $P$, and providing this as input to the MILP model.  All computation was done on USC's CARC high performance computing cluster.\\
-We see that the computation time of DRWSC remains tractable even for large instances, while Gurobi takes longer.  This gap in the computation time widens as $\lambda$ increases, since Gurobi explores a larger feasible space.  However, we see that the approximation ratio remains low, even for these instances with large $\lambda$.
+\subsection{Simulation Conditions}
+The MILP model requires $P$, the maximum number of agents for any time, as input.  The instances are solved by first solving using DRWSC, and then getting the largest number of agents required for each type $P$, and providing this as input to the MILP model.  All computation was done on USC's CARC high performance computing cluster, and the MIP was solved using Gurobi 10.0.0. For each tuple of NumCust, MaxEntries, and $m$, 5 random instances were constructed by sampling each of the following from a distribution:  $d_{i,j}$, $s_i$, $e_i$, $l_i$.\\
+In table \ref{tab:problem_size_grouped} it shows for each problem size and $\lambda$, the average difference in computation time, and the average approximation ratio.   
+We see that the computation time of DRWSC remains tractable even for large instances, while Gurobi takes longer.  This gap in the computation time widens as $\lambda$, and the problem size  increases, since Gurobi explores a larger feasible space.  However, we see that the approximation ratio remains low, even for these instances with large $\lambda$, and large problem sizes\\
+However, as the compatibility becomes more "relaxed" (P[Compat] increases) we see in table \ref{tab:compat_df} that the average approximation ratio over all instances increases.
 % Please add the following required packages to your document preamble:
 % \usepackage{booktabs}
 \begin{table}[]
 \caption{}
-\label{tab:comp_results}
-\begin{tabular}{@{}llllllllllll@{}}
-\toprule
-NumCust & MaxEntries & m & T & p[Compat] & $\lambda$ & phi & rho & GLPK obj & DRWSC obj & GLPK time & DRWSC time \\ \midrule
-5              & 5                 & 1              & 2          & 0.1          & 1             & 1.0 & 0.5 & 4.0                  & 4.0                   & 0.231      & 0.821       \\
-5              & 5                 & 1              & 2          & 0.1          & 7             & 1.0 & 0.5 & 5.0                  & 5.0                   & 0.233      & 0.820       \\
-5              & 5                 & 1              & 2          & 0.1          & 35            & 1.0 & 0.5 & 3.0                  & 3.0                   & 1.724      & 0.820       \\
-5              & 5                 & 1              & 4          & 0.4          & 1             & 1.0 & 0.5 & 3.0                  & 3.0                   & 0.183      & 0.805       \\
-5              & 5                 & 1              & 4          & 0.4          & 7             & 1.0 & 0.5 & 3.0                  & 4.0                   & 0.265      & 0.805       \\
-5              & 5                 & 1              & 4          & 0.4          & 35            & 1.0 & 0.5 & 2.0                  & 3.0                   & 1.762      & 0.805       \\
-5              & 5                 & 1              & 8          & 0.8          & 1             & 1.0 & 0.5 & 5.0                  & 5.0                   & 0.562      & 0.805       \\
-5              & 5                 & 1              & 8          & 0.8          & 7             & 1.0 & 0.5 & 4.0                  & 4.0                   & 0.543      & 0.279       \\
-5              & 5                 & 1              & 8          & 0.8          & 35            & 1.0 & 0.5 & 2.0                  & 3.0                   & 2.177      & 0.279       \\
-5              & 5                 & 2              & 2          & 0.1          & 1             & 1.0 & 0.5 & 6.0                  & 6.0                   & 0.293      & 0.292       \\
-5              & 5                 & 2              & 2          & 0.1          & 7             & 1.0 & 0.5 & 4.0                  & 5.0                   & 0.274      & 0.292       \\
-5              & 5                 & 2              & 2          & 0.1          & 35            & 1.0 & 0.5 & 4.0                  & 4.0                   & 1.808      & 0.311       \\
-5              & 5                 & 2              & 4          & 0.4          & 1             & 1.0 & 0.5 & 5.0                  & 7.0                   & 0.576      & 0.293       \\
-5              & 5                 & 2              & 4          & 0.4          & 7             & 1.0 & 0.5 & 6.0                  & 7.0                   & 0.468      & 0.293       \\
-5              & 5                 & 2              & 4          & 0.4          & 35            & 1.0 & 0.5 & 3.0                  & 5.0                   & 0.403      & 0.268       \\
-5              & 5                 & 2              & 8          & 0.8          & 1             & 1.0 & 0.5 & 5.0                  & 7.0                   & 1.164      & 0.268       \\
-5              & 5                 & 2              & 8          & 0.8          & 7             & 1.0 & 0.5 & 3.0                  & 5.0                   & 0.602      & 0.268       \\
-5              & 5                 & 2              & 8          & 0.8          & 35            & 1.0 & 0.5 & 2.0                  & 4.0                   & 8.545      & 0.288       \\
-10             & 10                & 3              & 2          & 0.1          & 1             & 1.0 & 0.5 & 9.0                  & 10.0                  & 1.507      & 0.279       \\
-10             & 10                & 3              & 2          & 0.1          & 7             & 1.0 & 0.5 & 9.0                  & 10.0                  & 1.351      & 0.303       \\
-10             & 10                & 3              & 2          & 0.1          & 35            & 1.0 & 0.5 & 6.0                  & 8.0                   & 1.010      & 0.308       \\
-10             & 10                & 3              & 4          & 0.4          & 1             & 1.0 & 0.5 & 10.0                 & 12.0                  & 4.021      & 0.278       \\
-10             & 10                & 3              & 4          & 0.4          & 7             & 1.0 & 0.5 & 10.0                 & 14.0                  & 2.446      & 0.297       \\
-10             & 10                & 3              & 4          & 0.4          & 35            & 1.0 & 0.5 & 4.0                  & 6.0                   & 2.221      & 0.311       \\
-10             & 10                & 3              & 8          & 0.8          & 1             & 1.0 & 0.5 & 10.0                 & 10.0                  & 8.478      & 0.292       \\
-10             & 10                & 3              & 8          & 0.8          & 7             & 1.0 & 0.5 & 8.0                  & 9.0                   & 6.062      & 0.295       \\
-10             & 10                & 3              & 8          & 0.8          & 35            & 1.0 & 0.5 & 3.0                  & 5.0                   & 3807.      & 0.320       \\
-15             & 15                & 5              & 2          & 0.1          & 1             & 1.0 & 0.5 & 16.0                 & 18.0                  & 8.836      & 0.414       \\
-15             & 15                & 5              & 2          & 0.1          & 7             & 1.0 & 0.5 & 12.0                 & 14.0                  & 6.253      & 0.414       \\
-15             & 15                & 5              & 2          & 0.1          & 35            & 1.0 & 0.5 & 9.0                  & 9.0                   & 4.878      & 0.445       \\
-15             & 15                & 5              & 4          & 0.4          & 1             & 1.0 & 0.5 & 15.0                 & 17.0                  & 17.78      & 0.415       \\
-15             & 15                & 5              & 4          & 0.4          & 7             & 1.0 & 0.5 & 13.0                 & 18.0                  & 12.15      & 0.430       \\
-15             & 15                & 5              & 4          & 0.4          & 35            & 1.0 & 0.5 & 7.0                  & 11.0                  & 754.1      & 0.445       \\
-15             & 15                & 5              & 8          & 0.8          & 1             & 1.0 & 0.5 & 13.0                 & 16.0                  & 51.84      & 0.520       \\
-15             & 15                & 5              & 8          & 0.8          & 7             & 1.0 & 0.5 & 9.0                  & 11.0                  & 758.5      & 0.470       \\
-15             & 15                & 5              & 8          & 0.8          & 35            & 1.0 & 0.5 & 5.0                  & 8.0                   & 1288.      & 0.594       \\ \bottomrule
+\label{tab:problem_size_grouped}
+\begin{tabular}{llllll}
+%NumCust & MaxEntries & m & T & p[Compat] & $\lambda$ & phi & rho & GLPK obj & DRWSC obj & GLPK time & DRWSC time \\ \midrule
+NumCust & MaxEntries & $m$ & $\lambda$  &  Avg. [\text{MIP time} - \text{DRWSC time}] & Avg. $\frac{\text{DRWSC obj.}}{\text{MIP obj.}}$ \\ \midrule
+5              & 5                 & 1              & 1             & -0.22            & 1.02          \\
+5              & 5                 & 1              & 7             & -0.03            & 1.11          \\
+5              & 5                 & 1              & 35            & 1.37             & 1.17          \\
+5              & 5                 & 2              & 1             & 0.28             & 1.18          \\
+5              & 5                 & 2              & 7             & 0.38             & 1.21          \\
+5              & 5                 & 2              & 35            & 0.75             & 1.49          \\
+10             & 10                & 3              & 1             & 4.04             & 1.16          \\
+10             & 10                & 3              & 7             & 3.95             & 1.24          \\
+10             & 10                & 3              & 35            & 75.25            & 1.38          \\
+15             & 15                & 5              & 1             & 21.7             & 1.17          \\
+15             & 15                & 5              & 7             & 24.36            & 1.25          \\
+15             & 15                & 5              & 35            & 189.42           & 1.48         
 \end{tabular}
 \end{table}
-% Please add the following required packages to your document preamble:
-% \usepackage{booktabs}
-% Please add the following required packages to your document preamble:
-% \usepackage{booktabs}
-\section{Conclusions and Future Work}
+\begin{table}[]
+\caption{}
+\label{tab:compat_df}
+\begin{tabular}{@{}lll@{}}
+\toprule
+$T$ & P[Compat] & Avg. $\frac{\text{DRWSC obj.}}{\text{MIP obj.}}$ \\ \midrule
+2          & 0.1          & 1.07          \\
+4          & 0.4          & 1.36          \\
+8          & 0.8          & 1.25          \\ \bottomrule
+\end{tabular}
+\end{table}\section{Conclusions and Future Work}
 This paper presents a framework for solving demand robust fleet size and mix routing problems with time windows and compatibility constraints.  The proposed heuristic performs comparably to Gurobi and GLPK while the computation time remains a fraction of the other solvers.  Future work will involve investigating a "dynamic" set cover approach, that will introduce new route sets, after the current solution and objective value is observed for the 3 phase approach described in this paper.  This might improve upon the objective value with nominal increase in computation time.
 %\subsubsection{MILP_assignment_and_sequencing_variables}
 %We attempt to  map the nominal problem to MILP-CP by doing the following:
