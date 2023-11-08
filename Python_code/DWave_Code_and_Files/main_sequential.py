@@ -132,6 +132,7 @@ def solve_example_drwsc(example, phi=None, rho=None):
     scenario_agent_types_routes_dict={}
     scenarios_agent_types_purchased = {}
 
+    start_time = time.time()
     # GenerateRoutes 
     for scenario_ix, scenario in example.scenarios_dict.items():
         time_table = scenario.time_table
@@ -143,11 +144,12 @@ def solve_example_drwsc(example, phi=None, rho=None):
         agent_types_routes_service_times_dict = gen_routes.generate_routes_for_all_agent_types(all_types, time_table, distance_matrix)
         agent_types_routes_dict = gen_routes.extract_routes_only(agent_types_routes_service_times_dict)
         scenario_agent_types_routes_dict[scenario_ix] = agent_types_routes_dict
+    end_time = time.time()
+    print('finished generating routes, took ', end_time - start_time)
 
     # BuildSets 
     # generate route sets
     route_set_instances_agent_type_dict = build_sets.get_route_set_instances_for_all_types(time_tables, all_types, scenario_agent_types_routes_dict)  
-
 
     # SolveDRWSC
     S_sets_tuples = solve_drwsc.convert_to_S_sets(route_set_instances_agent_type_dict)

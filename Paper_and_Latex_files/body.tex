@@ -6,13 +6,34 @@ In this paper, we present and solve the Demand-Robust Fleet Size and Mix Arc Rou
 % What problem we are solving (NOT the problem formulation yet - just informal description)
 \subsection{Demand-Robust Fleet Size and Mix Arc Routing Problem with Time Windows and Compatibility Constraints (DR-FSM-ARP-TW-CC)}
 In the DR-FSM-RP-TW-CC we are given a finite number of scenarios, and a set of customers which can be serviced. For each scenario the set of customers to be serviced has an associated time window in which the service must begin.  There may be several types of agents, and Only certain agents may service certain customers for each scenario.  If agents of a particular type may service a particular customer, the agent type and customer are "compatible".  There are 2 stages of decision-making in this problem; purchases may be made in the first stage for a particular cost, or in the second stage at an inflated cost, specific to the agent type and the scenario. Each agents' path must start and end at a distinguished depot denoted $0$. The objective is to determine the number and type of agents to purchase in each stage, for each scenario, while minimizing the maximum cost required over all of the scenarios.\\
-\begin{remark}
-If the problem had only time windows, and no compatibility constraints, then given the set of scenarios $S$, one could find the fleet size simply by solving for each scenario, the number of agents required.  Since agents are always cheaper in the first round, and the objective is to minimize the maximum cost over all scenarios, then the solution would just be the maximum number of agents required over all scenarios, and they would all be purchased in the first round.  This is because the solution to the scenario requiring the fleet size and mix with the largest cost in the first round can always be used to cover any other scenario since more agents will always be able to cover a scenario requiring fewer agents.  In which case, we would just purchase all agents required for the most expensive scenario in the first round, since agents are always cheaper in the first round.\\
+% This explains why the problem is not interesting without compatibility constraints
+\begin{remark} \label{re:no_TW}
+If the problem had only time windows, and no compatibility constraints, then given the set of scenarios, one could find the optimal fleet size  simply by solving the nominal problem for each scenario.  Since agents are always cheaper in the first round, and the objective is to minimize the maximum cost over all scenarios, then the solution would just be the maximum number of agents required over all scenarios, and they would all be purchased in the first round.  This is because the solution to the scenario requiring the fleet size and mix with the largest cost in the first round can always be used to cover any other scenario since more agents will always be able to cover a scenario requiring fewer agents.  In which case, we would just purchase all agents required for the most expensive scenario in the first round, since agents are always cheaper in the first round.\\
 However, if we introduce a heterogeneous fleet, and compatibility constraints for each customer, then the problem requires Demand-Robust Optimization, because the fleet mix required to service one scenario, even if it costs more in the first round, may not necessarily be a feasible solution for all other scenarios, due to incompatibility.\\
 Notice, however, if we only had compatibility constraints, and no time windows, then only one of each type of agent would be required.
 \end{remark}
-%\begin{remark}The "nominal" version of this problem, will refer to the above problem with only a single scenario, and no second-stage costs, and will be denoted FSM-ARP-TW-CC. 
-%\end{remark}
+% This explains why solving the nominal problem for each scenario might not necessarily be optimal
+\begin{remark} This solution obtained by solving the nominal problem for each scenario, and then taking the maximum number of agents \textit{per type}, may not be optimal for solving DR-FSM-ARP-TW-CC.  See figure \ref{fig:NominalAlgorithmRemark} for an example.
+\end{remark}
+\begin{figure}[h]
+\caption{Solving nominal problem for each scenario may not yield optimal solution.}
+\centering
+\includegraphics[width=0.5\textwidth]{Figures/NominalAlgorithmRemark.jpeg}
+\end{figure}
+%\begin{figure}[h]{0.6\textwidth}
+%  \begin{center}
+%    \includegraphics[width =0.875\textwidth]{Figures/NominalAlgorithmRemark.jpeg}
+%   \end{center}
+%   \caption{Solving nominal problem for each scenario may not yield optimal solution.}
+%   \label{fig:NominalAlgorithmRemark}
+%\end{figure}
+%\begin{wrapfigure}[H]{R}{0.6\textwidth}
+%\centering
+%\vspace{0.2in}
+%    \includegraphics[width =0.875\textwidth]{Figures/NominalAlgorithmRemark.jpeg}
+%    \caption{Solving nominal problem for each scenario may not yield optimal solution.}
+%\label{fig:NominalAlgorithmRemark}
+%\end{wrapfigure}
 \section{Literature Review}
 % Problem context 
 There are primarily three areas of the literature that pertain to this problem, fleet-sizing problems with time windows, routing problems with compatibility constraints, and demand-robust optimization.  We review them briefly here, and consider both routing problems and node routing problems, since many of the techniques apply to both by a graph transformation.  For a fixed fleet size, any routing problem with time window constraints may make the problem not well-posed, thus making it a candidate for a fleet sizing problem.  \cite{liu1999fleet} initially proposed savings heuristics inspired by those for the fleet size and mix vehicle routing problem, and later \cite{dell2007heuristic} improved upon these results using a multi-start algorithm. \\
@@ -293,13 +314,6 @@ The time complexity of algorithm \ref{alg:generate_routes} is $O(|G^t_k|^2 T m)$
 %& &  &  x^{0}_{S}, x^{k}_{S} \in \{0,1\}, \,\, \forall k=1....m, S
 %\end{alignat}
 %\end{subequations}
-%\begin{wrapfigure}[H]{R}{0.6\textwidth}
-%\centering
-%\vspace{0.2in}
-%    \includegraphics[width =0.875\textwidth]{Figures/example_2_2_5.png}
-%    \caption{Example with 2 scenarios, 2 agent types, and maximum of 5 entries in a time table}
-%\label{fig:example_2_2_5}
-%\end{wrapfigure}
 %\begin{wrapfigure}[H]{R}{0.6\textwidth}
 %\centering
 %\vspace{0.2in}

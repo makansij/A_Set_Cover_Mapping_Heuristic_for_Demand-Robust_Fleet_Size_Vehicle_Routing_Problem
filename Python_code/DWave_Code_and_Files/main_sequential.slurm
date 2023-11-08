@@ -1,6 +1,6 @@
 #!/bin/bash
 #SBATCH --ntasks=1
-#SBATCH --mem-per-cpu=40G
+#SBATCH --mem-per-cpu=100G
 #SBATCH --cpus-per-task=1
 #SBATCH --time=6:00:00
 #SBATCH --partition=epyc-64 
