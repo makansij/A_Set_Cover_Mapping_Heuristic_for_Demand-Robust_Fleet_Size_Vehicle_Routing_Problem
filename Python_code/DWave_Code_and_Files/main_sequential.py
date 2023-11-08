@@ -156,6 +156,8 @@ def solve_example_drwsc(example, phi=None, rho=None):
     S_sets_tuples = solve_drwsc.convert_to_S_sets(route_set_instances_agent_type_dict)
     universe, entry_to_id_dict, id_to_entry_dict, scenario_ix_to_set_dict = build_sets.generate_U(time_tables)
     S_sets = [atuple[0] for atuple in S_sets_tuples]
+    print('the size of S_sets is ', len(S_sets))
+    print('the size of universe is ', len(universe))
     model = utils.setup_model_demand_robust_weighted_set_cover_2_2(S_sets, universe, time_tables, entry_to_id_dict)
     result = solve_drwsc.solve_demand_robust_weighted_set_cover(model)
     end_time = time.time()
