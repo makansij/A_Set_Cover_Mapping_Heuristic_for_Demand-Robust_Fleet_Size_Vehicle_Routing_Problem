@@ -185,7 +185,7 @@ def solve_example_drwsc(example, phi=None, rho=None):
     model.scenarios_agent_types_purchased = scenarios_agent_types_purchased
     return model, result
 
-def solve_example_MILP(example, P):
+def solve_example_MILP(example, P, timelimit=None):
     print('solving using milp')
     time_tables = []
     distance_matrices = []
@@ -210,9 +210,12 @@ def solve_example_MILP(example, P):
     print('finished generating constraints, took ', end_time - start_time)
     model = gen_obj.generate_objective(model)
     print('finished generating constraints')
-    # solver = pyomo.opt.SolverFactory('cbc')
     solver = pyomo.opt.SolverFactory('gurobi')
-    # solver = pyomo.opt.SolverFactory('glpk')
+
+    # add solver options here
+    if timelimit:
+        solver.options['timelimit'] = timelimit
+
     result = solver.solve(model)
     print(result)
     # Interpret solution
@@ -318,13 +321,14 @@ if __name__ == "__main__":
     parser.add_argument('--example', type=str, default='', help='which example? ')
     parser.add_argument('--phi', type=float, default=None, help='what value for phi?')
     parser.add_argument('--rho', type=float, default=None, help='what value for rho?')
+    parser.add_argument('--timelimit', type=float, default=None, help='what value for the timelimit')
     args = parser.parse_args()
     example_string = args.example
     phi = args.phi
     rho = args.rho
+    timelimit = args.timelimit
     #load example
     print('loading example ', example_string)
-
 
     if '.pickle' ==example_string[-7:]:
         example_string=example_string[:-7]
@@ -344,9 +348,9 @@ if __name__ == "__main__":
     # get "P" from drwsc solution, and feed as input to MILP
     # === Solve using MILP
     start_time = time.time()
-    model, result = solve_example_MILP(example, P)
+    model, result = solve_example_MILP(example, P, timelimit=timelimit)
     end_time = time.time()
-    model.time = end_time-start_time
+    model.time = end_time - start_time
     print('total time was ', model.time)
     # pickle the model and results
     save_model_and_results(example_string, 'milp', model, result)
