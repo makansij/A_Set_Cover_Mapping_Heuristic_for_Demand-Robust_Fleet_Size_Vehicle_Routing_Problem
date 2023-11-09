@@ -134,6 +134,11 @@ if __name__ == "__main__":
             print('loading model and result for example ', example_string, ' for solution method ', solution_method, ' SUCCEEDED!')
             milp_objective_val = model_milp.objective_fn_expression.expr()
             milp_time = model_milp.time
+            maxTimeLimit=False
+            if loaded_result['Solver'][0]['Termination condition']=='maxTimeLimit':
+                maxTimeLimit = True
+            milp_lower_bound = loaded_result['Problem'][0]['Lower bound']
+            milp_upper_bound = loaded_result['Problem'][0]['Upper bound']
             print('objective is ', milp_objective_val)
             print('time is ', milp_time)
             #results_milp_dict[param_string]['time'] = milp_time
@@ -199,7 +204,7 @@ if __name__ == "__main__":
           phi=1.0
         if rho==None:
           rho=0.5        
-        results_line = [str(item) for item in [num_customers, max_num_entries, num_scenarios, num_types, prob_compat, TW_tightness, phi, rho, i, milp_objective_val, drwsc_objective_val, milp_time, drwsc_time]]
+        results_line = [str(item) for item in [num_customers, max_num_entries, num_scenarios, num_types, prob_compat, TW_tightness, phi, rho, i, milp_lower_bound, milp_upper_bound, maxTimeLimit, drwsc_objective_val, milp_time, drwsc_time]]
         results_lines.append(results_line)
 
 #with open('results_milp_dict.pickle', 'wb') as f:
