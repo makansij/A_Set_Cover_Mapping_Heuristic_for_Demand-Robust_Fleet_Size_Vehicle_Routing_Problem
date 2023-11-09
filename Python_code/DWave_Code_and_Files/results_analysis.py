@@ -131,7 +131,7 @@ if __name__ == "__main__":
           try: 
             model_milp, result_milp = main.load_model_and_results(example_string, solution_method, phi=None, rho=None)
             print('loading model and result for example ', example_string, ' for solution method ', solution_method, ' SUCCEEDED!')
-            milp_time = model_milp.time
+            milp_time = result_milp['Solver'][0]['Time']
             maxTimeLimit=False
             if result_milp['Solver'][0]['Termination condition']=='maxTimeLimit':
                 maxTimeLimit = True
