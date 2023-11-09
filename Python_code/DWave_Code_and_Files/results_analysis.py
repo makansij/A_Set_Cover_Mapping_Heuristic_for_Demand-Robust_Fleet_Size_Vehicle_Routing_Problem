@@ -101,7 +101,6 @@ if __name__ == "__main__":
                     total_var = total_var + '_'+ var
                 eval_string = total_var+'='+val
                 exec(eval_string)
-                print(eval_string)
                 total_var = ''
             else:
                 if total_var=='':
@@ -132,24 +131,21 @@ if __name__ == "__main__":
           try: 
             model_milp, result_milp = main.load_model_and_results(example_string, solution_method, phi=None, rho=None)
             print('loading model and result for example ', example_string, ' for solution method ', solution_method, ' SUCCEEDED!')
-            milp_objective_val = model_milp.objective_fn_expression.expr()
             milp_time = model_milp.time
             maxTimeLimit=False
-            if loaded_result['Solver'][0]['Termination condition']=='maxTimeLimit':
+            if result_milp['Solver'][0]['Termination condition']=='maxTimeLimit':
                 maxTimeLimit = True
-            milp_lower_bound = loaded_result['Problem'][0]['Lower bound']
-            milp_upper_bound = loaded_result['Problem'][0]['Upper bound']
-            print('objective is ', milp_objective_val)
+            milp_lower_bound = result_milp['Problem'][0]['Lower bound']
+            milp_upper_bound = result_milp['Problem'][0]['Upper bound']
+            print('milp_lower_bound is ', milp_lower_bound)
+            print('milp_upper_bound is ', milp_upper_bound)
             print('time is ', milp_time)
-            #results_milp_dict[param_string]['time'] = milp_time
-            #results_milp_dict[param_string]['milp_objective_val'] = milp_objective_val
           except:
             print('loading model and result for example ', example_string, ' for solution method ', solution_method, ' failed, inserting None')
             milp_time = 'None'
-            milp_objective_val = 'None'
-            #results_milp_dict[param_string]['time'] = milp_time
-            #results_milp_dict[param_string]['milp_objective_val'] = milp_objective_val
-
+            maxTimeLimit='None'
+            milp_lower_bound = 'None'
+            milp_upper_bound = 'None'
 
         ## result file name
         #example_result_file_name = example_string + '_' + solution_method + '_result.pickle'
@@ -175,7 +171,7 @@ if __name__ == "__main__":
         else:
           try:
             model_drwsc, result_drwsc = main.load_model_and_results(example_string, solution_method, phi=None, rho=None)
-            print('loading model and result for example ', example_string, ' for solution method ', solution_method, ' SUCCEEDED!')
+            print('\nloading model and result for example ', example_string, ' for solution method ', solution_method, ' SUCCEEDED!')
             drwsc_objective_val = model_drwsc.objective_fn_expression.expr()
             drwsc_time = model_drwsc.time
             print('objective is ', drwsc_objective_val)
