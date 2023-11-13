@@ -40,67 +40,24 @@ Similar to what was done in RPCC-(1), show the pricing subproblem, etc., for thi
 \item VRPCC
 \item Demand Robust
 \end{itemize}
-%\subsubsection{MILP_assignment_and_sequencing_variables}
-%We attempt to  map the nominal problem to MILP-CP by doing the following:
-%\begin{itemize}
-%\item Introduce two types of variables:  assignment variables, and sequencing variables
-%\item assignment variable $x^{t,p}_i=1$ IFF vertex $i$ is assigned to agent $p$ of type $t$
-%\item sequencing variables $y_{i,j}=1$ IFF vertex $i$ is serviced \textit{immediately before} $j$ by the same agent. 
-%\end{itemize}
-%\textit{Tried to apply the decomposition by introducing new variables, assignment, sequencing, etc.  However it quickly gets out of hand.  In particular, we have sequence-dependent travel times, so we need the logic $x_i$ and $x_j$ and "i immediately before j". implies that $t_i + s_i + d_ij <= t_j$}
-%\begin{subequations} \label{eq:milp_milp_cp}
-%\begin{alignat}{2}
-%& \min_{y_{i,j}, x^{t,p}_{i}, z^{tp}, t_i}   && \sum^T_{t=1} c^t \sum^P_{p=1}  z^{t,p}   \label{eq:milp_obj_milp_cp}
-%\\
-%& &  & \text{s.t. } (x^{t,p}_i-1) + z^{t,p} \le 0, \, \forall p \in 1...P, \,\, \forall i \in W,\,\,  \forall t \in 1...T,  \label{eq:AND_1_milp_cp}
-%\\
-%& &  &  \sum_i (1-x^{t,p}_i) - z^{t,p} \le |W| -1, \, \forall p \in 1...P, \,\, \forall i \in W,\,\,  \forall t \in 1...T,  \label{eq:AND_2_milp_cp}
-%\\
-%& &  &  \sum^T_{t=1} \sum^P_{p=1}  x^{t,p}_{i} =1 , \,\, \forall i \in W, \,\,  \forall p \in 1...P, \,\,\forall t \in 1...T \label{eq:cover_req_arcs_milp_cp}
-%\\
-%& &  &  (t_i - a_i) \geq 0 \,\, \forall i \in W \label{eq:time_window_a_milp_cp}
-%\\
-%& &  &  (t_i - b_i) \leq 0 \,\, \forall i \in W \label{eq:time_window_b_milp_cp}
-%\\
-%& &  &    x^{t,p}_{i} \le r^t_i, \,\,  \forall i \in W, \,\,\forall p \in 1...P, \,\, \forall t \in 1...T,   \label{eq:compatibility_milp_cp}
-%\\
-%& &  &    \sum_{i \in W} y_{0,i} =1, \,\, \sum_{i \in W} y_{i,0} =1, \,\,  \label{eq:depot_milp_cp}
-%\\
-%& &  &  y_{i,j} + y_{j,i} \ge x^{t,p}_i + x^{t,p}_j - 1, \, \forall p \in 1...P, \,\, \forall i,j \in W, \, \, \forall t \in 1...T,  \label{eq:flow_conservation_milp_cp}
-%\\
-%& &  &   t_i + \sum_{t} \sum_{p}  (s_i + d_{i,j}) \le t_j + M(1- y_{ij})  \,\, \forall i,j \in \{W, 0\},\, \forall p \in 1...P, \, \forall t \in 1...T \label{eq:consistent_milp_cp}
-%\\
-%& &  &  y_{i,j} + y_{j,i} \le  1, \,  \forall i,j \in \{W, 0\}, \, \,  \label{eq:sequence_constraints_milp_cp}
-%\\
-%& &  &  y_{i,j} + y_{j,i} + x^{t,p}_i + x^{t,q}_j \le 2, \, \forall p,q \in 1...P, \,\, \forall i,j \in W,\,\, i<j,  \, \, \forall t \in 1...T,  \label{eq:flow_conservation_milp_cp}
-%\\
-%& &  &  y_{i,j}, x^{t,p}_{i}, z^{t,p} \in \{0,1\}, \,\, \,\, \forall i,j \in W, \,  \forall p \in 1...P, \forall t \in 1...T
-%\\
-%& &  &  t_i \in \mathbb{R^+}, \,\, \forall i \in W
-%\end{alignat}
-%\end{subequations}
-%Constraint \ref{eq:cover_req_arcs_milp_cp} ensures that exactly one agent visits each required arc $i \in W$. \\
-%Constraint \ref{eq:compatibility_milp_cp} ensures compatibility. \\
-%Constraint \ref{eq:flow_conservation_milp_cp} ensures flow conservation. \\
-%Constraint \ref{eq:consistent_milp_cp} ensures consistency between service times and travel times.\\
-%Constraint \ref{eq:time_window_a_milp_cp}, and \ref{eq:time_window_b_milp_cp} ensures arcs serviced within the time window.\\
-%\\
-%\section{Questions}
-%\begin{enumerate}
-%  \item Why does Adjustable Robust Optimization, and Robust Optimization not apply?  \textit{They assume uncertainty in the data.  We have uncertainty in whether or not a constraint exists, which cannot be solved using either technique}.
-%  \item What aspects of Demand-Robust Optimization DO apply? \textit{If the problem had only time windows, and no compatibility constraints, then given the set of scenarios $S$, one could find the fleet size simply by solving for each scenario, the number of agents required.  Since agents are always cheaper in the first round, and the objective is to minimize the maximum cost over all scenarios, then the solution would just be the maximum number of agents required over all scenarios, and they would all be purchased in the first round.  This is because the solution to the most expensive scenario in the first round can always be used to cover any other scenario since more agents will always be able to cover a scenario requiring fewer agents.  This is equivalent to the Demand-Robust set cover problem having only one set in $S$ available to cover all elements in the universe $U$, e.g. if $U=(1,1,2,2,3,3)$ and $S=(1,2,3)$, then we would just purchase as many sets $S$ as possible in the first round.}\\
-%\textit{However, if we introduce a heterogeneous fleet, and compatibility constraints for each arc, then the problem requires Demand-Robust Optimization, because the fleet mix required to service one scenario, even if it costs more in the first round, may not necessarily be a feasible solution for all other scenarios, due to incompatibility.}.\\
-%\textit{Notice, however, if we only had compatibility constraints, and no time windows, then only one of each type of agent would be required and the problem would become trivial}.
-%  \item What aspects of Demand-Robust Optimization DO NOT apply? \textit{In Robust Min-Cut etc., in Dhamdhere's paper, first stages purchases/decisions are used the same way in all scenarios, e.g. an edge that is purchased always connects the same 2 vertices in all of the scenarios in Demand Robust Min-Cut.  HOwever, in DRFSMARPTWCC an agent purchased in the first stage can be used to cover a different route depending on the scenario realized in the second stage. For the problems Nominal, Static Robust, and 2-stage robust, it does apply.  However, Demand-Robust Optimization would not apply if we were to additionally include uncertainty in the data.  Demand-Robust Optimization is only designed to handle uncertainty in which customers/what demand needs to be served. }
-%  \item Why does this problem require a new solution method?  \textit{Demand-Robust Optimization currently only exists in theory and has only been applied to canonical problems like set cover, shortest path, vertex cover, etc.  Here, we plan to apply it to  a practical problem of scale.}
-%  \item Do any papers apply Demand-Robust Optimization to a practical problem of our scale? \textit{No. None.}
-%  \item Why do we need to duplicate the depot node with $N$? \textit{Duplicating it allows us to express the flow constraints, while also allowing for a vehicle to not leave the depot at all if it is unused (i.e. $x^{t,p}_{0,j}=0$)}
-%  \item Why no elementary paths constraint? \textit{Elementary paths constraint does not eliminate subtours unless you have a constraint that all vehicles leave the depot.  For a fleet size/mix problem where the objective is incentivized to set $x^{t,p}_{0,j}=0$, it doesn't make sense to have a constraint that forces all agents to leave the depot, since some agents may not be used.  To prevent isolated cycles you either:
-%  \item How is our problem DRFSMARPTWCC different from the problems in \cite{dhamdhere2005pay}?  \textit{In Robust Min-Cut etc., in Dhamdhere's paper, first stages purchases/decisions are used the same way in all scenarios, e.g. an edge that is purchased always connects the same 2 vertices in all of the scenarios in Demand Robust Min-Cut.  HOwever, in DRFSMARPTWCC an agent purchased in the first stage can be used to cover a different route depending on the scenario realized in the second stage}.
-%\begin{enumerate}
-%\item Force all vehicles to leave the depot, and traverse elementary paths.  OR
-%\item Use subtour elimination constraints.
-%\end{enumerate}}
+\section{Other State-of-the-Art MIP methods}
+This has a column generation approach \ref{van2016decomposition}.
+\section{Questions}
+\begin{enumerate}
+  \item Why does Adjustable Robust Optimization, and Robust Optimization not apply?  \textit{They assume uncertainty in the data.  We have uncertainty in whether or not a constraint exists, which cannot be solved using either technique}.
+  \item What aspects of Demand-Robust Optimization DO apply? \textit{If the problem had only time windows, and no compatibility constraints, then given the set of scenarios $S$, one could find the fleet size simply by solving for each scenario, the number of agents required.  Since agents are always cheaper in the first round, and the objective is to minimize the maximum cost over all scenarios, then the solution would just be the maximum number of agents required over all scenarios, and they would all be purchased in the first round.  This is because the solution to the most expensive scenario in the first round can always be used to cover any other scenario since more agents will always be able to cover a scenario requiring fewer agents.  This is equivalent to the Demand-Robust set cover problem having only one set in $S$ available to cover all elements in the universe $U$, e.g. if $U=(1,1,2,2,3,3)$ and $S=(1,2,3)$, then we would just purchase as many sets $S$ as possible in the first round.}\\
+\textit{However, if we introduce a heterogeneous fleet, and compatibility constraints for each arc, then the problem requires Demand-Robust Optimization, because the fleet mix required to service one scenario, even if it costs more in the first round, may not necessarily be a feasible solution for all other scenarios, due to incompatibility.}.\\
+\textit{Notice, however, if we only had compatibility constraints, and no time windows, then only one of each type of agent would be required and the problem would become trivial}.
+  \item What aspects of Demand-Robust Optimization DO NOT apply? \textit{In Robust Min-Cut etc., in Dhamdhere's paper, first stages purchases/decisions are used the same way in all scenarios, e.g. an edge that is purchased always connects the same 2 vertices in all of the scenarios in Demand Robust Min-Cut.  HOwever, in DRFSMARPTWCC an agent purchased in the first stage can be used to cover a different route depending on the scenario realized in the second stage. For the problems Nominal, Static Robust, and 2-stage robust, it does apply.  However, Demand-Robust Optimization would not apply if we were to additionally include uncertainty in the data.  Demand-Robust Optimization is only designed to handle uncertainty in which customers/what demand needs to be served. }
+  \item Why does this problem require a new solution method?  \textit{Demand-Robust Optimization currently only exists in theory and has only been applied to canonical problems like set cover, shortest path, vertex cover, etc.  Here, we plan to apply it to  a practical problem of scale.}
+  \item Do any papers apply Demand-Robust Optimization to a practical problem of our scale? \textit{No. None.}
+  \item Why do we need to duplicate the depot node with $N$? \textit{Duplicating it allows us to express the flow constraints, while also allowing for a vehicle to not leave the depot at all if it is unused (i.e. $x^{t,p}_{0,j}=0$)}
+  \item Why no elementary paths constraint? \textit{Elementary paths constraint does not eliminate subtours unless you have a constraint that all vehicles leave the depot.  For a fleet size/mix problem where the objective is incentivized to set $x^{t,p}_{0,j}=0$, it doesn't make sense to have a constraint that forces all agents to leave the depot, since some agents may not be used.  To prevent isolated cycles you either:
+  \item How is our problem DRFSMARPTWCC different from the problems in \cite{dhamdhere2005pay}?  \textit{In Robust Min-Cut etc., in Dhamdhere's paper, first stages purchases/decisions are used the same way in all scenarios, e.g. an edge that is purchased always connects the same 2 vertices in all of the scenarios in Demand Robust Min-Cut.  HOwever, in DRFSMARPTWCC an agent purchased in the first stage can be used to cover a different route depending on the scenario realized in the second stage}.
+\begin{enumerate}
+\item Force all vehicles to leave the depot, and traverse elementary paths.  OR
+\item Use subtour elimination constraints.
+\end{enumerate}}
 %  \item Why is the subtour elimination constraint $\forall S \subset W$ instead of  $\forall S \subseteq W$? \textit{We already have flow constraints to say "if agent leaves depot then it must go all the way to N", so there's no need to include $0$ or $N$ in subtour elimination.  It would be redundant.}
 %\end{enumerate}
 %\section{Updates}
@@ -112,4 +69,4 @@ Similar to what was done in RPCC-(1), show the pricing subproblem, etc., for thi
 %\item Use "customer" instead of node/arc wherever possible.
 %\item Use "RP" instead of ARP/VRP since the solution methods can easily be used for either, so we generalize to "routing problem".
 %\item Use $j \in \delta^+(i)$ for constraints regarding paths wherever possible.
-%\end{enumerate}
+\end{enumerate}
