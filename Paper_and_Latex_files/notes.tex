@@ -32,7 +32,7 @@ Similar to what was done in RPCC-(1), show the pricing subproblem, etc., for thi
 \begin{itemize}
 \item FSMVRPTW
   \begin{itemize}
-  \item VRPTW.  \ref{6568e473acda4171a5ee0951eb3ff2dc} has some theory results, mostly on solving the problem by polyhedral theory, etc. especially in chapter 3.
+  \item VRPTW.  \cite{6568e473acda4171a5ee0951eb3ff2dc} has some theory results, mostly on solving the problem by polyhedral theory, etc. especially in chapter 3.
   \item FSM.  
   \end{itemize}
 \item Assume an Oracle?  
@@ -41,7 +41,18 @@ Similar to what was done in RPCC-(1), show the pricing subproblem, etc., for thi
 \item Demand Robust
 \end{itemize}
 \section{Other State-of-the-Art MIP methods}
-This has a column generation approach \ref{van2016decomposition}.
+For a fair comparison with our algorithm, we're looking for a method which takes a large MIP, and reduces it to a smaller-sized MIP before solving.  Since our method leaves the "robust/two-stage" aspect of the problem to be solved by the smaller-sized MIP, then we don't necessarily need a method which incorporates the "robust/two-stage" aspect explicitly.
+\begin{itemize}
+\item \textbf{State of the art Demand Robust Optimization}. The algorithms from \cite{dhamdhere2005pay} and \cite{shmoys2004stochastic} don't exactly apply because they assume that the role of a first stage variable is the same across all scenarios.  In our problem, a first stage variable (whether an agent is purchased), also has a route associated with it for each scenario in the first stage. 
+\item \textbf{State of the art for Vehicle Routing Problems}.
+State of the art for VRP problems is the set-partitioning approach, and then solve the pricing problem using Resource-Constrained Shortest Path.  However, for DRFSMVRPTWCC it doesn't apply because of the robust two-stage aspect.  The routes generated in the pricing problem need to be determined for all scenarios.
+\item \textbf{Column Generation/Branch and Price}.  If we decompose the problem by scenario, and then solve a pricing problem for each scenario separately, then we might be able to apply this approach. My concern is still that the exact route will be different for each scenario.  However, I have seen this done for shortest path in  \cite{van2016decomposition}.
+\item \textbf{Software/code for solving Branch and Price}.  
+\begin{itemize}
+\item Gurobi doesn't do Branch and Price.
+\item Scipy seems like it does?
+\end{itemize}
+\end{itemize}
 \section{Questions}
 \begin{enumerate}
   \item Why does Adjustable Robust Optimization, and Robust Optimization not apply?  \textit{They assume uncertainty in the data.  We have uncertainty in whether or not a constraint exists, which cannot be solved using either technique}.
