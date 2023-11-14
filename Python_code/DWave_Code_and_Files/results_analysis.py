@@ -3,6 +3,7 @@ import time
 import numpy as np
 import pyomo.environ as pe
 import scipy.io as sp_io
+import csv
 import argparse
 import networkx as nx
 import itertools
@@ -70,10 +71,12 @@ if __name__ == "__main__":
     # stuff only to run when not called via 'import' here
     ##'python3 results_analysis.py  --examples_list <examples_list>'
     parser = argparse.ArgumentParser(description='solve example given')
-    parser.add_argument('--examples_list', type=str, default='', help='what examples_list ')
+    parser.add_argument('--examples_list', type=str, default='', help='what examples_list? ')
+    parser.add_argument('--out_file_name', type=str, default='results_lines.csv', help='what should the output csv be called? ')
 
     args = parser.parse_args()
     examples_list_file_name = args.examples_list
+    out_file_name = args.out_file_name
 
     # removing the new line characters
     with open(examples_list_file_name) as f:
@@ -203,12 +206,20 @@ if __name__ == "__main__":
         results_line = [str(item) for item in [num_customers, max_num_entries, num_scenarios, num_types, prob_compat, TW_tightness, phi, rho, i, milp_lower_bound, milp_upper_bound, maxTimeLimit, drwsc_objective_val, milp_time, drwsc_time]]
         results_lines.append(results_line)
 
-#with open('results_milp_dict.pickle', 'wb') as f:
-#    cloudpickle.dump(results_milp_dict, f)
-#with open('results_drwsc_dict.pickle', 'wb') as f:
-#    cloudpickle.dump(results_drwsc_dict, f)
-if os.path.isfile('results_lines.pickle'):
-    os.remove('results_lines.pickle')
-with open('results_lines.pickle', 'wb') as f:
-    cloudpickle.dump(results_lines, f)
+def func(astring):
+    if '.' not in astring:
+        return astring
+    elif len(astring) > 5:
+        return astring[:5]
+    else:
+        return astring
+
+results_lines_cleaned = [['num_customers','max_num_entries','num_scenarios','num_types','prob_compat','TW_tightness','phi','rho','i','milp_lower_bound','milp_upper_bound','maxTimeLimit','drwsc_objective_val','milp_time','drwsc_time']]
+results_lines_cleaned = results_lines_cleaned+[[func(astring) for astring in line] for line in results_lines]
+
+if os.path.isfile(out_file_name):
+    os.remove(out_file_name)
+with open(out_file_name, 'w', newline='') as f:
+    writer = csv.writer(f)
+    writer.writerows(results_lines_cleaned)
 
