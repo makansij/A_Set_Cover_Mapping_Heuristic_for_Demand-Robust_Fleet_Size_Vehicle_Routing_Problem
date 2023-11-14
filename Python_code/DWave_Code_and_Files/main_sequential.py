@@ -268,23 +268,22 @@ def load_model_and_results(example_string, solution_method, phi=None, rho=None):
       print('solution method must be either milp or drwsc')
     return loaded_model, loaded_result
 
-def save_model_and_results(example_string, solution_method, model, result, phi=None, rho=None, mipfocus=None, mipgap=None):
+def save_model_and_results(example_string, solution_method, model, result, phi=None, rho=None, mipfocus=None, mipgap=None, timelimit=None):
     # default values are phi=1.0, rho = 0.5
     if solution_method=='milp':
-      example_file_name = example_string + '_' + solution_method + '_model' + '_phi='+str(phi)+'_rho='+str(rho)+ '_mipfocus='+str(mipfocus)+ '_mipgap='+str(mipgap) +  '.pickle'
+      example_file_name = example_string + '_' + solution_method + '_model' +  '_mipfocus='+str(mipfocus)+ '_mipgap='+str(mipgap) + '_timelimit='+str(timelimit) +  '.pickle'
       if os.path.isfile(example_file_name):
         os.remove(example_file_name)
-      with open(example_string + '_' + solution_method + '_model' + '_phi='+str(phi)+'_rho='+str(rho)+ '_mipfocus='+str(mipfocus)+ '_mipgap='+str(mipgap) +  '.pickle', 'wb') as f:
+      with open(example_string + '_' + solution_method + '_model' +  '_mipfocus='+str(mipfocus)+ '_mipgap='+str(mipgap) + '_timelimit='+str(timelimit) +  '.pickle', 'wb') as f:
           cloudpickle.dump(model, f)
 
-      example_file_name = example_string + '_' + solution_method + '_result' + '_phi='+str(phi)+'_rho='+str(rho)+ '_mipfocus='+str(mipfocus)+ '_mipgap='+str(mipgap) +  '.pickle'
+      example_file_name = example_string + '_' + solution_method + '_result' +  '_mipfocus='+str(mipfocus)+ '_mipgap='+str(mipgap) + '_timelimit='+str(timelimit) +  '.pickle'
       if os.path.isfile(example_file_name):
         os.remove(example_file_name)
-      with open(example_string + '_' + solution_method + '_result' + '_phi='+str(phi)+'_rho='+str(rho)+ '_mipfocus='+str(mipfocus)+ '_mipgap='+str(mipgap) +  '.pickle', 'wb') as f:
+      with open(example_string + '_' + solution_method + '_result' +  '_mipfocus='+str(mipfocus)+ '_mipgap='+str(mipgap) + '_timelimit='+str(timelimit) +  '.pickle', 'wb') as f:
           cloudpickle.dump(result, f)
 
     elif solution_method=='drwsc':
-
       example_file_name = example_string + '_' + solution_method + '_model' + '_phi='+str(phi)+'_rho='+str(rho) +  '.pickle'
       if os.path.isfile(example_file_name):
         os.remove(example_file_name)
@@ -353,7 +352,7 @@ if __name__ == "__main__":
     model.time = end_time - start_time
     print('total time was ', model.time)
     # pickle the model and results
-    save_model_and_results(example_string, 'drwsc', model, result, phi, rho, mipfocus, mipgap)
+    save_model_and_results(example_string, 'drwsc', model, result, phi=phi, rho=rho)
 
     P = get_max_num_agents_over_all_types(model)
     # delete model and result from drwsc
@@ -374,7 +373,7 @@ if __name__ == "__main__":
       result = None
       
     # pickle the model and results
-    save_model_and_results(example_string, 'milp', model, result, mipfocus=mipfocus, mipgap=mipgap)
+    save_model_and_results(example_string, 'milp', model, result, mipfocus=mipfocus, mipgap=mipgap, timelimit=timelimit)
 
 #a = 1
 #b = 20
