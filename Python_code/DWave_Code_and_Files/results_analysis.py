@@ -21,44 +21,6 @@ import build_sets
 import solve_demand_robust_weighted_set_cover as solve_drwsc
 import main
 
-## Size of Problem
-num_customers_vals = [5, 10, 15] 
-max_num_entries_vals = [5, 10, 15] 
-num_scenarios_vals = [1, 3, 5]
-# we guess what the maximum number of agents will be for solving MILP
-max_num_agents = [5, 6, 8]
-
-#num_customers_vals = [5,7]
-#max_num_entries_vals = [5,7]
-#num_scenarios_vals = [2,3]
-## we guess what the maximum number of agents per type will be for solving MILP
-#max_num_agents = [5,8]
-
-size_of_problem_tuples = list(zip(num_customers_vals, max_num_entries_vals, num_scenarios_vals, max_num_agents))
-
-# Compatibility
-num_types_vals = [2, 4, 8]
-prob_compat_vals = [0.1, 0.4, 0.8]
-
-compatibility_tuples = list(zip(num_types_vals, prob_compat_vals))
-
-### Tightness of Time Windows =  (min_wait_time - min_window_duration)
-max_wait_time_vals = [10, 15, 50] 
-min_wait_time_vals = [2, 10, 40] 
-min_window_duration_vals = [1, 3, 5]
-
-## Tightness of Time Windows =  (min_wait_time - min_window_duration)
-#max_wait_time_vals = [15, 50] 
-#min_wait_time_vals = [10, 40] 
-#min_window_duration_vals = [3, 5]
-
-# zip them
-time_window_tuples = list(zip(max_wait_time_vals, min_wait_time_vals, min_window_duration_vals))
-
-a = 1 
-b = 20
-# num_customers = number of customers in universe
-np.random.seed(0)
 # max_wait_time is the maximum amount of time that, after leaving the depot at time 0, and traveling directly to a customer, an agent can wait before servicing that customer.
 results_milp_dict = {}
 results_drwsc_dict = {}
@@ -72,6 +34,7 @@ if __name__ == "__main__":
     ##'python3 results_analysis.py  --examples_list <examples_list>'
     parser = argparse.ArgumentParser(description='solve example given')
     parser.add_argument('--examples_list', type=str, default='', help='what examples_list? ')
+    parser.add_argument('--params_list', type=str, default='', help='what parameters to use? ')
     parser.add_argument('--out_file_name', type=str, default='results_lines.csv', help='what should the output csv be called? ')
 
     args = parser.parse_args()
