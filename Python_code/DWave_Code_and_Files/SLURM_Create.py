@@ -1,55 +1,33 @@
 #!/usr/bin/env python
 # coding: utf-8
-
-# In[74]:
-
-
 import os
 import numpy as np
 import subprocess
 import time
 
-
-# In[79]:
-
-
-def create_slurm(N,n,Partition,Constraint,Time,Dir):
-    fname=Dir+'submit_N'+str(N)+'_n_'+str(n)+'_'+Partition+'_'+Constraint+'.sh'
-    logfname='log_N'+str(N)+'_n'+str(n)+'_'+Partition+'_'+Constraint
+def create_slurm(Partition, memory, Time, example, phi, rho, timelimit, mipfocus, mipgap):
+    fname='main_sequential_example='+str(example)+'_phi='+ str(phi) + '_rho='+ str(rho) + '_timelimit=' +str(timelimit) + '_mipfocus='+ str(mipfocus) + '_mipgap=' + str(mipgap)+'.sh'
     submit_file=open(fname,'w')
 
     Lines=[
         '#!/bin/sh -l \n',
         '\n',
-        '#SBATCH --job-name="HyperBLTest" \n',
+        '#SBATCH --job-name="example" \n',
         '#SBATCH -p '+Partition+' \n',
-        '#SBATCH -N '+str(N)+'\n',
-        '#SBATCH -n '+str(n)+'\n',
+        '#SBATCH -mem '+memory+' \n',
         '#SBATCH -t '+Time +' \n',
-        '#SBATCH --constraint='+Constraint+' \n',
-        '#SBATCH --exclusive \n',
-        '#SBATCH -A wjendrze_120 \n'
-        '#SBATCH --qos hpcroot \n',
-        '#SBATCH --reservation=root_27 \n',
-        '\n',
-        'SLURM_SUBMIT_DIR='+Dir+' \n',
-        'export SLURM_SUBMIT_DIR \n'
-        'cd $SLURM_SUBMIT_DIR \n',
-        '\n',
-        'echo The master node of this job is `hostname` \n',
-        'echo The working directory is `echo $SLURM_SUBMIT_DIR` \n',
-        'echo This job runs on the following nodes: \n',
-        'echo "$SLURM_JOB_NODELIST" \n',
-        'nprocs=$SLURM_NTASKS \n',
         '\n',
         'module purge \n',
-        'module load usc gcc/8.3.0 openmpi/4.0.2 \n',
-        'MY_NODEFILE="hostlist-job$SLURM_JOB_ID" # Name \n',
-        'if [ "$SLURM_PROCID" == "0" ]; then srun hostname -f > $MY_NODEFILE # List all assigned cores \n',
-        '\n',
-        'mpirun --hostfile $MY_NODEFILE -n $nprocs streams_gcc8.3.0_ompi4.0.2_prod.exe > '+logfname+' 2>&1 \n',
-        'rm $MY_NODEFILE # And clean-up \n',
-        'fi']
+        'eval "$(conda shell.bash hook)" \n',
+        'conda activate first_mamba_session \n',
+        'module load gurobi/10.0.0 \n',
+        'echo "example = $EXAMPLE" \n',
+        'echo "timelimit = $TIMELIMIT" \n',
+        'echo "phi = $PHI" \n',
+        'echo "rho = $RHO" \n',
+        'echo "mipfocus = $MIPFOCUS" \n',
+        'echo "mipgap = $MIPGAP" \n',
+        'python3 main_sequential.py --example '+str(example)+'  --phi '+ str(phi) + ' --rho '+ str(rho) + ' --timelimit ' +str(timelimit) + ' --mipfocus '+ str(mipfocus) + ' --mipgap ' + str(mipgap)]
 
     for i in range(len(Lines)):
         submit_file.write(Lines[i])
