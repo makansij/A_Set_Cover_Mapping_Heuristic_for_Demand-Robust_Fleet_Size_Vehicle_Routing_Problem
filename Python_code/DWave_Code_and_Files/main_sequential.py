@@ -215,6 +215,7 @@ def solve_example_MILP(example, P, timelimit=None):
     # add solver options here
     if timelimit:
         solver.options['timelimit'] = timelimit
+    solver.options['MIPFocus'] = 2
 
     result = solver.solve(model)
     print(result)
@@ -344,18 +345,23 @@ if __name__ == "__main__":
     save_model_and_results(example_string, 'drwsc', model, result, phi, rho)
 
     P = get_max_num_agents_over_all_types(model)
-
+    del model
+    del result
     # get "P" from drwsc solution, and feed as input to MILP
     # === Solve using MILP
     start_time = time.time()
-    model, result = solve_example_MILP(example, P, timelimit=timelimit)
-    end_time = time.time()
-    model.time = end_time - start_time
-    print('total time was ', model.time)
+    try:
+      model, result = solve_example_MILP(example, P, timelimit=timelimit)
+      end_time = time.time()
+      model.time = end_time - start_time
+      print('total time was ', model.time)
+    except:
+      print('\nsolving MILP was completely aborted')
+      model = None
+      result = None
+      
     # pickle the model and results
     save_model_and_results(example_string, 'milp', model, result)
-
-
 
 #a = 1
 #b = 20

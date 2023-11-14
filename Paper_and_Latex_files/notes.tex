@@ -47,7 +47,7 @@ For a fair comparison with our algorithm, we're looking for a method which takes
 \item \textbf{State of the art for Vehicle Routing Problems}.
 State of the art for VRP problems is the set-partitioning approach, and then solve the pricing problem using Resource-Constrained Shortest Path.  However, for DRFSMVRPTWCC it doesn't apply because of the robust two-stage aspect.  The routes generated in the pricing problem need to be determined for all scenarios.
 \item \textbf{Column Generation/Branch and Price}.  If we decompose the problem by scenario, and then solve a pricing problem for each scenario separately, then we might be able to apply this approach. My concern is still that the exact route will be different for each scenario.  However, I have seen this done for shortest path in  \cite{van2016decomposition}.
-\item \textbf{Software/code for solving Branch and Price}.  
+\item \textbf{Software/code for solving Branch and Price}.
 \begin{itemize}
 \item Gurobi doesn't do Branch and Price.
 \item Scipy seems like it does?
