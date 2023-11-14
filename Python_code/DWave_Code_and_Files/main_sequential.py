@@ -363,7 +363,7 @@ if __name__ == "__main__":
     # === Solve using MILP
     start_time = time.time()
     try:
-      model, result = solve_example_MILP(example, P, timelimit=timelimit)
+      model, result = solve_example_MILP(example, P, timelimit=timelimit, mipgap=mipgap, timelimit=timelimit)
       end_time = time.time()
       model.time = end_time - start_time
       print('total time was ', model.time)
