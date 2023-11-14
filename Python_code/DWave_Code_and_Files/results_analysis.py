@@ -39,6 +39,7 @@ if __name__ == "__main__":
 
     args = parser.parse_args()
     examples_list_file_name = args.examples_list
+    params_list_file_name = args.params_list
     out_file_name = args.out_file_name
 
     # removing the new line characters
@@ -46,6 +47,7 @@ if __name__ == "__main__":
         lines = [line.rstrip() for line in f] 
 
     for example_string in lines: 
+        #for 
 
         #num_customers, max_num_entries, num_scenarios, num_agents = size_of_problem
         #num_types, prob_compat = compat_tuple
