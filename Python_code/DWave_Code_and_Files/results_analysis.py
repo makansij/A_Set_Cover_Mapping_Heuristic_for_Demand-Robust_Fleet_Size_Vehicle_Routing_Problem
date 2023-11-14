@@ -158,7 +158,7 @@ if __name__ == "__main__":
         #    results_milp_dict[param_string]['milp_objective_val'] = 'None'
 
         ### check DRWSC 
-        solution_method = 'drwsc' 
+        solution_method = 'drwsc'
         phi = None
         rho = None
         # model file name
