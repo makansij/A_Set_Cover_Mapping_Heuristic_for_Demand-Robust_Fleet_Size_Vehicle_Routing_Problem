@@ -185,7 +185,7 @@ def solve_example_drwsc(example, phi=None, rho=None):
     model.scenarios_agent_types_purchased = scenarios_agent_types_purchased
     return model, result
 
-def solve_example_MILP(example, P, timelimit=None):
+def solve_example_MILP(example, P, timelimit=None, mipfocus=None, mipgap=None):
     print('solving using milp')
     time_tables = []
     distance_matrices = []
@@ -268,7 +268,7 @@ def load_model_and_results(example_string, solution_method, phi=None, rho=None):
       print('solution method must be either milp or drwsc')
     return loaded_model, loaded_result
 
-def save_model_and_results(example_string, solution_method, model, result, phi=None, rho=None, mipfocus=None, mipgap=None, timelimit=None):
+def save_model_and_results(example_string, solution_method, model, result, phi=None, rho=None, timelimit=None, mipfocus=None, mipgap=None):
     # default values are phi=1.0, rho = 0.5
     if solution_method=='milp':
       example_file_name = example_string + '_' + solution_method + '_model' +  '_mipfocus='+str(mipfocus)+ '_mipgap='+str(mipgap) + '_timelimit='+str(timelimit) +  '.pickle'
@@ -363,7 +363,7 @@ if __name__ == "__main__":
     # === Solve using MILP
     start_time = time.time()
     try:
-      model, result = solve_example_MILP(example, P, timelimit=timelimit, mipgap=mipgap, timelimit=timelimit)
+      model, result = solve_example_MILP(example, P, timelimit=timelimit, mipfocus=mipfocus, mipgap=mipgap)
       end_time = time.time()
       model.time = end_time - start_time
       print('total time was ', model.time)
@@ -373,7 +373,7 @@ if __name__ == "__main__":
       result = None
       
     # pickle the model and results
-    save_model_and_results(example_string, 'milp', model, result, mipfocus=mipfocus, mipgap=mipgap, timelimit=timelimit)
+    save_model_and_results(example_string, 'milp', model, result, timelimit=timelimit, mipfocus=mipfocus, mipgap=mipgap)
 
 #a = 1
 #b = 20
