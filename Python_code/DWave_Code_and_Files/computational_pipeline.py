@@ -57,7 +57,6 @@ if __name__ == "__main__":
     parser.add_argument('--examples_list', type=str, default='', help='what examples_list? ')
 
     # recycle code from Python_generate_examples using zip, etc.
-    params_list = list(zip(phi_vals,  rho_vals, timelimit_vals, mipfocus_vals, mipgap_vals))
     #examples_list = ['example_a=1_b=20_num_customers=5_max_num_entries=5_num_scenarios=1_num_agents=5_num_types=2_prob_compat=0.1_max_wait_time=10_min_wait_time=2_min_window_duration=1_i=0_milp_result_mipfocus=1_mipgap=1.0_timelimit=10.0.pickle']
     args = parser.parse_args()
     examples_list_file_name = args.examples_list
@@ -92,6 +91,7 @@ if __name__ == "__main__":
     timelimit_vals=[600]
     mipfocus_vals=[0, 1, 3]
     mipgap_vals=[0, 0.01, 0.1]
+    params_list = list(zip(phi_vals,  rho_vals, timelimit_vals, mipfocus_vals, mipgap_vals))
     
         # removing the new line characters
     with open(examples_list_file_name) as f:
