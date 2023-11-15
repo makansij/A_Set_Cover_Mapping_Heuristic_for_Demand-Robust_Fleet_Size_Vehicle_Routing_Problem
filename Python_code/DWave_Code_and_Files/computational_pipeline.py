@@ -116,7 +116,7 @@ if __name__ == "__main__":
     while elapsed_time < 86400:
         for job in jobs_list:
             print('job is ', job) # sacct -j 17714494 --format="State%90"
-            result = subprocess.run(['sacct', '-j', job, '--format="State%90"'], stdout=subprocess.PIPE)
+            result = subprocess.run(['sacct', '-j', job, '--format', 'State%90'], stdout=subprocess.PIPE)
             output_string = result.stdout
             if 'TIMEOUT' in str(output_string):
               print('job ', job, ' timed out')
