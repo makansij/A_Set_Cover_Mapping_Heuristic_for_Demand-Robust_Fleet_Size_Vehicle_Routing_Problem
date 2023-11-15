@@ -254,32 +254,32 @@ def load_example(example_string):
 def load_model_and_results(example_string, solution_method, phi=None, rho=None, timelimit=None, mipfocus=None, mipgap=None):
     print(' loading model and results for example ', example_string, ' and solution_method ', solution_method)
     if solution_method=='milp':
-      example_file_name = example_string  +'_timelimit='+str(timelimit) +  '_mipfocus='+str(mipfocus)+ '_mipgap='+str(mipgap) +  '_' + solution_method + '_model' +  '.pickle'
-      with open(example_file_name, 'rb') as f:
-          loaded_model = cloudpickle.load(f)
+      #example_file_name = example_string  +'_timelimit='+str(timelimit) +  '_mipfocus='+str(mipfocus)+ '_mipgap='+str(mipgap) +  '_' + solution_method + '_model' +  '.pickle'
+      #with open(example_file_name, 'rb') as f:
+      #    loaded_model = cloudpickle.load(f)
       example_file_name = example_string  +'_timelimit='+str(timelimit) +  '_mipfocus='+str(mipfocus)+ '_mipgap='+str(mipgap) +  '_' + solution_method + '_result' +  '.pickle'
       with open(example_file_name, 'rb') as f:
           loaded_result = cloudpickle.load(f)
 
     elif solution_method=='drwsc':
-      example_file_name = example_string  + '_phi='+str(phi)+'_rho='+str(rho)+ '_' + solution_method + '_model' +  '.pickle'
-      with open(example_file_name, 'rb') as f:
-          loaded_model = cloudpickle.load(f)
+      #example_file_name = example_string  + '_phi='+str(phi)+'_rho='+str(rho)+ '_' + solution_method + '_model' +  '.pickle'
+      #with open(example_file_name, 'rb') as f:
+      #    loaded_model = cloudpickle.load(f)
       example_file_name = example_string  + '_phi='+str(phi)+'_rho='+str(rho)+ '_' + solution_method + '_result' +  '.pickle'
       with open(example_file_name, 'rb') as f:
           loaded_result = cloudpickle.load(f)
     else:
       print('solution method must be either milp or drwsc')
-    return loaded_model, loaded_result
+    return  loaded_result
 
 def save_model_and_results(example_string, solution_method, model, result, phi=None, rho=None, timelimit=None, mipfocus=None, mipgap=None):
     # default values are phi=1.0, rho = 0.5
     if solution_method=='milp':
-      example_file_name = example_string  +'_timelimit='+str(timelimit) +  '_mipfocus='+str(mipfocus)+ '_mipgap='+str(mipgap) +  '_' + solution_method + '_model' +  '.pickle'
-      if os.path.isfile(example_file_name):
-        os.remove(example_file_name)
-      with open(example_string  + '_timelimit='+str(timelimit)+  '_mipfocus='+str(mipfocus)+ '_mipgap='+str(mipgap)  + '_' + solution_method + '_model'+  '.pickle', 'wb') as f:
-          cloudpickle.dump(model, f)
+      #example_file_name = example_string  +'_timelimit='+str(timelimit) +  '_mipfocus='+str(mipfocus)+ '_mipgap='+str(mipgap) +  '_' + solution_method + '_model' +  '.pickle'
+      #if os.path.isfile(example_file_name):
+      #  os.remove(example_file_name)
+      #with open(example_string  + '_timelimit='+str(timelimit)+  '_mipfocus='+str(mipfocus)+ '_mipgap='+str(mipgap)  + '_' + solution_method + '_model'+  '.pickle', 'wb') as f:
+      #    cloudpickle.dump(model, f)
 
       example_file_name = example_string  + '_timelimit='+str(timelimit)+  '_mipfocus='+str(mipfocus)+ '_mipgap='+str(mipgap) + '_' + solution_method + '_result' +  '.pickle'
       if os.path.isfile(example_file_name):
@@ -288,11 +288,11 @@ def save_model_and_results(example_string, solution_method, model, result, phi=N
           cloudpickle.dump(result, f)
 
     elif solution_method=='drwsc':
-      example_file_name = example_string  + '_phi='+str(phi)+'_rho='+str(rho)+ '_' + solution_method + '_model' +  '.pickle'
-      if os.path.isfile(example_file_name):
-        os.remove(example_file_name)
-      with open(example_string  + '_phi='+str(phi)+'_rho='+str(rho) + '_' + solution_method + '_model'+  '.pickle', 'wb') as f:
-          cloudpickle.dump(model, f)
+      #example_file_name = example_string  + '_phi='+str(phi)+'_rho='+str(rho)+ '_' + solution_method + '_model' +  '.pickle'
+      #if os.path.isfile(example_file_name):
+      #  os.remove(example_file_name)
+      #with open(example_string  + '_phi='+str(phi)+'_rho='+str(rho) + '_' + solution_method + '_model'+  '.pickle', 'wb') as f:
+      #    cloudpickle.dump(model, f)
 
       example_file_name = example_string  + '_phi='+str(phi)+'_rho='+str(rho)+ '_' + solution_method + '_result'+  '.pickle'
       if os.path.isfile(example_file_name):
@@ -353,8 +353,8 @@ if __name__ == "__main__":
     start_time = time.time()
     model, result = solve_example_drwsc(example, phi, rho)
     end_time = time.time()
-    model.time = end_time - start_time
-    print('total time was ', model.time)
+    print('total time was ', end_time - start_time)
+    result.time = end_time - start_time
     # pickle the model and results
     save_model_and_results(example_string, 'drwsc', model, result, phi=phi, rho=rho)
 
@@ -369,8 +369,7 @@ if __name__ == "__main__":
     try:
       model, result = solve_example_MILP(example, P, timelimit=timelimit, mipfocus=mipfocus, mipgap=mipgap)
       end_time = time.time()
-      model.time = end_time - start_time
-      print('total time was ', model.time)
+      print('total time was ', end_time - start_time)
     except:
       print('\nsolving MILP was completely aborted')
       model = None

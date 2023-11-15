@@ -96,7 +96,7 @@ if __name__ == "__main__":
 
         else:
           try: 
-            model_milp, result_milp = main.load_model_and_results(example_string, solution_method, phi=None, rho=None, timelimit=timelimit, mipfocus=mipfocus, mipgap=mipgap)
+            result_milp = main.load_model_and_results(example_string, solution_method, phi=None, rho=None, timelimit=timelimit, mipfocus=mipfocus, mipgap=mipgap)
             print('loading model and result for example ', example_string, ' for solution method ', solution_method, ' SUCCEEDED!')
             milp_time = result_milp['Solver'][0]['Time']
             maxTimeLimit=False
@@ -137,10 +137,10 @@ if __name__ == "__main__":
 
         else:
           try:
-            model_drwsc, result_drwsc = main.load_model_and_results(example_string, solution_method, phi=None, rho=None, timelimit=timelimit, mipfocus=mipfocus, mipgap=mipgap)
+            result_drwsc = main.load_model_and_results(example_string, solution_method, phi=None, rho=None, timelimit=timelimit, mipfocus=mipfocus, mipgap=mipgap)
             print('\nloading model and result for example ', example_string, ' for solution method ', solution_method, ' SUCCEEDED!')
             drwsc_objective_val = model_drwsc.objective_fn_expression.expr()
-            drwsc_time = model_drwsc.time
+            drwsc_time = result_drwsc.time
             print('objective is ', drwsc_objective_val)
             print('time is ', drwsc_time)
             #results_drwsc_dict[param_string]['time'] = drwsc_time
