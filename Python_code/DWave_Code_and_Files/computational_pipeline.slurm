@@ -1,0 +1,12 @@
+#!/bin/bash
+#SBATCH --ntasks=1
+#SBATCH --mem=4G
+#SBATCH --cpus-per-task=1
+#SBATCH --time=6:00:00
+#SBATCH --partition=epyc-64 
+#SBATCH --job-name=computational_pipeline
+module purge
+eval "$(conda shell.bash hook)"
+conda activate first_mamba_session
+# you could add phi and rho as arguments
+python3 computational_pipeline.py --examples_list examples_list_random.txt

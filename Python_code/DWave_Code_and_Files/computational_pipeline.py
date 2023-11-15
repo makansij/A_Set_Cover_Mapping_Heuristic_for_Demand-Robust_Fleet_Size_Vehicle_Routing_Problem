@@ -1,16 +1,28 @@
 #!/usr/bin/env python
 # coding: utf-8
 import os
-import numpy as np
 import subprocess
 import time
+import cloudpickle
+import numpy as np
+import pyomo.environ as pe
+import scipy.io as sp_io
+import argparse
+import networkx as nx
+import itertools
+import pyomo
+import pandas as pd
+import pdb
 
-def create_slurm(Partition, memory, Time, example, phi=None, rho=None, timelimit=None, mipfocus=None, mipgap=None):
+
+def create_slurm(example, phi=None, rho=None, timelimit=None, mipfocus=None, mipgap=None):
     fname='main_sequential'+'_phi='+ str(phi) + '_rho='+ str(rho) + '_timelimit=' +str(timelimit) + '_mipfocus='+ str(mipfocus) + '_mipgap=' + str(mipgap)+'.sh'
     if os.path.isfile(fname):
       os.remove(fname)
     submit_file=open(fname,'w')
-
+    Partition='epyc-64'
+    memory='80G'
+    Time='1:00:00'
     Lines=[
         '#!/bin/sh \n',
         '#SBATCH --job-name='+str(fname)+'\n',
@@ -31,65 +43,89 @@ def create_slurm(Partition, memory, Time, example, phi=None, rho=None, timelimit
 
     for i in range(len(Lines)):
         submit_file.write(Lines[i])
-        
+
     submit_file.close()
     print('file written to ', fname)
-    return
+    return fname
 
 
-os.chdir('/home1/makansi/Quantum/Python_code/DWave_Code_and_Files')
 
-# launch  and get jobID
-result = subprocess.run(['sbatch', 'Python_generate_examples.slurm'], stdout=subprocess.PIPE)
-output_string = str(result.stdout)
-job_ID_generate_examples = output_string[20:-1]
-print('generate examples jobID is ', job_ID_generate_examples)
-# check if it has finished
+if __name__ == "__main__":
+    # stuff only to run when not called via 'import' here
+    ##'python3 main_sequential.py  --example example_1_20_15_15_5_8_8_0.8_50_40_5 --phi=0.5 --rho=0.5'
+    parser = argparse.ArgumentParser(description='solve example given')
+    parser.add_argument('--examples_list', type=str, default='', help='what examples_list? ')
 
-# every 1 second, check if generating examples is done
-start_time = time.time()
-elapsed_time = 0
-while elapsed_time < 600:
-    result = subprocess.run(['sacct', '-j', job_ID_generate_examples], stdout=subprocess.PIPE)
-    output_string = result.stdout
-    if 'COMPLETED' in str(output_string):
-      break
-    time.sleep(1)
-    curr_time = time.time()
-    elapsed_time = curr_time - start_time
+    # recycle code from Python_generate_examples using zip, etc.
+    params_list = list(zip(phi_vals,  rho_vals, timelimit_vals, mipfocus_vals, mipgap_vals))
+    #examples_list = ['example_a=1_b=20_num_customers=5_max_num_entries=5_num_scenarios=1_num_agents=5_num_types=2_prob_compat=0.1_max_wait_time=10_min_wait_time=2_min_window_duration=1_i=0_milp_result_mipfocus=1_mipgap=1.0_timelimit=10.0.pickle']
+    args = parser.parse_args()
+    examples_list_file_name = args.examples_list
 
-print('finished generating examples') 
-
-## process examples 
-jobs_list = []
-phi=[1.0]
-rho=[0.5]
-for example in examples_list:
-    for params in params_list:
-        phi, rho, timelimit, mipfocus, mipgap = parse_params(params)
-        fname = create_slurm(example, phi, rho, timelimit, mipfocus, mipgap)
-        # launch slurm job and get jobID
-        result = subprocess.run(['sbatch', fname], stdout=subprocess.PIPE)
-        output_string = str(result.stdout)
-        job_ID = output_string[20:-1]
-        jobs_list.append(job_ID)
-        print('launched job ', job_ID)
-
-# every 60 seconds, check if all of the examples are completed
-start_time = time.time()
-elapsed_time = 0
-jobs_completed = {}
-while elapsed_time < 86400:
-    for job in jobs_list:
-        result = subprocess.run(['sacct', '-j', job], stdout=subprocess.PIPE)
+    os.chdir('/home1/makansi/Quantum/Python_code/DWave_Code_and_Files')
+    
+    # launch  and get jobID
+    result = subprocess.run(['sbatch', 'Python_generate_examples.slurm'], stdout=subprocess.PIPE)
+    output_string = str(result.stdout)
+    job_ID_generate_examples = output_string[22:-2]
+    print('job_ID_generate_examples is ', job_ID_generate_examples)
+    # check if it has finished
+    
+    # every 1 second, check if generating examples is done
+    start_time = time.time()
+    elapsed_time = 0
+    while elapsed_time < 600:
+        result = subprocess.run(['sacct', '-j', job_ID_generate_examples], stdout=subprocess.PIPE)
         output_string = result.stdout
         if 'COMPLETED' in str(output_string):
-          jobs_completed.add(job)
-    time.sleep(100)
-    curr_time = time.time()
-    elapsed_time = curr_time - start_time
-    if len(jobs_completed)==len(jobs_list):
-        break
+          break
+        time.sleep(1)
+        curr_time = time.time()
+        elapsed_time = curr_time - start_time
+    
+    print('finished generating examples')
+    
+    ## process examples
+    jobs_list = []
+    phi_vals=[1.0]
+    rho_vals=[0.5]
+    timelimit_vals=[600]
+    mipfocus_vals=[0, 1, 3]
+    mipgap_vals=[0, 0.01, 0.1]
+    
+        # removing the new line characters
+    with open(examples_list_file_name) as f:
+        lines = [line.rstrip() for line in f] 
 
-print('all are completed')
-# after all are completed, then run results_analysis
+    for example in lines: 
+         for params in params_list:
+            phi, rho, timelimit, mipfocus, mipgap = params
+            print('creating slurm for example ', example)
+            fname = create_slurm(example, phi, rho, timelimit, mipfocus, mipgap)
+            # launch slurm job and get jobID
+            result = subprocess.run(['sbatch', fname], stdout=subprocess.PIPE)
+            output_string = str(result.stdout)
+            job_ID = output_string[22:-2]
+            jobs_list.append(job_ID)
+            print('launched job ', job_ID)
+    
+    # every 60 seconds, check if all of the examples are completed
+    start_time = time.time()
+    elapsed_time = 0
+    jobs_completed = {''}
+    while elapsed_time < 86400:
+        for job in jobs_list:
+            print('job is ', job)
+            result = subprocess.run(['sacct', '-j', job], stdout=subprocess.PIPE)
+            output_string = result.stdout
+            if 'COMPLETED' in str(output_string):
+              jobs_completed.add(job)
+        time.sleep(10)
+        curr_time = time.time()
+        elapsed_time = curr_time - start_time
+        if len(jobs_completed)==len(jobs_list) + 1:
+            break
+    
+    print('all are completed')
+    # after all are completed, then run results_analysis
+
