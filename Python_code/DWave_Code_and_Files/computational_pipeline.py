@@ -91,14 +91,14 @@ if __name__ == "__main__":
     timelimit_vals=[600]
     mipfocus_vals=[0, 1, 3]
     mipgap_vals=[0, 0.01, 0.1]
-    params_list = list(zip(phi_vals,  rho_vals, timelimit_vals, mipfocus_vals, mipgap_vals))
-    
-        # removing the new line characters
+    params_list = [phi_vals] + [rho_vals] + [timelimit_vals] + [mipfocus_vals] + [mipgap_vals]
+
+    # removing the new line characters
     with open(examples_list_file_name) as f:
         lines = [line.rstrip() for line in f] 
 
     for example in lines: 
-        for params in params_list:
+        for params in itertools.product(*params_list):    
             phi, rho, timelimit, mipfocus, mipgap = params
             print('creating slurm for example ', example)
             fname = create_slurm(example, phi, rho, timelimit, mipfocus, mipgap)
