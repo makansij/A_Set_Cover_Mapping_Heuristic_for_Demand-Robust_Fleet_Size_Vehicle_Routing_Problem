@@ -252,12 +252,11 @@ def load_example(example_string):
     return loaded_example
 
 def load_model_and_results(example_string, solution_method, phi=None, rho=None, timelimit=None, mipfocus=None, mipgap=None):
-    print(' loading model and results for example ', example_string, ' and solution_method ', solution_method)
     if solution_method=='milp':
       #example_file_name = example_string  +'_timelimit='+str(timelimit) +  '_mipfocus='+str(mipfocus)+ '_mipgap='+str(mipgap) +  '_' + solution_method + '_model' +  '.pickle'
       #with open(example_file_name, 'rb') as f:
       #    loaded_model = cloudpickle.load(f)
-      example_file_name = example_string  +'_timelimit='+str(timelimit) +  '_mipfocus='+str(mipfocus)+ '_mipgap='+str(mipgap) +  '_' + solution_method + '_result' +  '.pickle'
+      example_file_name = example_string  +'_timelimit='+str(int(timelimit)) +  '_mipfocus='+str(int(mipfocus))+ '_mipgap='+str(mipgap) +  '_' + solution_method + '_result' +  '.pickle'
       with open(example_file_name, 'rb') as f:
           loaded_result = cloudpickle.load(f)
 
@@ -281,10 +280,10 @@ def save_model_and_results(example_string, solution_method, model, result, phi=N
       #with open(example_string  + '_timelimit='+str(timelimit)+  '_mipfocus='+str(mipfocus)+ '_mipgap='+str(mipgap)  + '_' + solution_method + '_model'+  '.pickle', 'wb') as f:
       #    cloudpickle.dump(model, f)
 
-      example_file_name = example_string  + '_timelimit='+str(timelimit)+  '_mipfocus='+str(mipfocus)+ '_mipgap='+str(mipgap) + '_' + solution_method + '_result' +  '.pickle'
+      example_file_name = example_string  + '_timelimit='+str(int(timelimit))+  '_mipfocus='+str(int(mipfocus))+ '_mipgap='+str(mipgap) + '_' + solution_method + '_result' +  '.pickle'
       if os.path.isfile(example_file_name):
         os.remove(example_file_name)
-      with open(example_string + '_timelimit='+str(timelimit) +  '_mipfocus='+str(mipfocus)+ '_mipgap='+str(mipgap)  + '_' + solution_method + '_result'+  '.pickle', 'wb') as f:
+      with open(example_string + '_timelimit='+str(int(timelimit)) +  '_mipfocus='+str(int(mipfocus))+ '_mipgap='+str(mipgap)  + '_' + solution_method + '_result'+  '.pickle', 'wb') as f:
           cloudpickle.dump(result, f)
 
     elif solution_method=='drwsc':
@@ -355,6 +354,7 @@ if __name__ == "__main__":
     end_time = time.time()
     print('total time was ', end_time - start_time)
     result.time = end_time - start_time
+    result.objective_val = model.objective_fn_expression.expr()
     # pickle the model and results
     save_model_and_results(example_string, 'drwsc', model, result, phi=phi, rho=rho)
 
