@@ -98,7 +98,7 @@ if __name__ == "__main__":
         lines = [line.rstrip() for line in f] 
 
     for example in lines: 
-         for params in params_list:
+        for params in params_list:
             phi, rho, timelimit, mipfocus, mipgap = params
             print('creating slurm for example ', example)
             fname = create_slurm(example, phi, rho, timelimit, mipfocus, mipgap)
@@ -115,11 +115,14 @@ if __name__ == "__main__":
     jobs_completed = {''}
     while elapsed_time < 86400:
         for job in jobs_list:
-            print('job is ', job)
-            result = subprocess.run(['sacct', '-j', job], stdout=subprocess.PIPE)
+            print('job is ', job) # sacct -j 17714494 --format="State%90"
+            result = subprocess.run(['sacct', '-j', job, '--format="State%90"'], stdout=subprocess.PIPE)
             output_string = result.stdout
-            if 'FAILED' in str(output_string):
-              print('job ', job, ' failed')
+            if 'TIMEOUT' in str(output_string):
+              print('job ', job, ' timed out')
+              jobs_completed.add(job)
+            if 'OUT_OF_MEMORY' in str(output_string):
+              print('job ', job, ' ran out of memory')
               jobs_completed.add(job)
             if 'COMPLETED' in str(output_string):
               print('job ', job, ' completed')
