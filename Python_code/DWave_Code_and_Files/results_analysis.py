@@ -102,12 +102,10 @@ if __name__ == "__main__":
             #    milp_objective_val = 'None'
             #    #results_milp_dict[param_string]['time'] = milp_time
             #    #results_milp_dict[param_string]['milp_objective_val'] = milp_objective_val
-            import pdb
-            pdb.set_trace()
-            if all([phi==1.0, rho==0.5, timelimit==600, mipfocus==1, mipgap==0.1]):
-              import pdb
-              pdb.set_trace()
-              result_milp = main_sequential.load_model_and_results(example_string, solution_method, phi=phi, rho=rho, timelimit=timelimit, mipfocus=mipfocus, mipgap=mipgap)
+            #if all([phi==1.0, rho==0.5, timelimit==600, mipfocus==1, mipgap==0.1]):
+            #  import pdb
+            #  pdb.set_trace()
+            #  result_milp = main_sequential.load_model_and_results(example_string, solution_method, phi=phi, rho=rho, timelimit=timelimit, mipfocus=mipfocus, mipgap=mipgap)
             example_file_name = example_string  +'_timelimit='+str(int(timelimit)) +  '_mipfocus='+str(int(mipfocus))+ '_mipgap='+str(mipgap) +  '_' + solution_method + '_result' +  '.pickle'
             try: 
               result_milp = main_sequential.load_model_and_results(example_string, solution_method, phi=phi, rho=rho, timelimit=timelimit, mipfocus=mipfocus, mipgap=mipgap)
@@ -141,17 +139,17 @@ if __name__ == "__main__":
             #    #results_drwsc_dict[param_string]['drwsc_objective_val'] = 'None'
     
             #else:
-            import pdb
-            pdb.set_trace()
-            if all([phi==1.0, rho==0.5, timelimit==600, mipfocus==1, mipgap==0.1]):
-              import pdb
-              pdb.set_trace()
-              result_drwsc = main_sequential.load_model_and_results(example_string, solution_method, phi=phi, rho=rho, timelimit=timelimit, mipfocus=mipfocus, mipgap=mipgap)
+            #import pdb
+            #pdb.set_trace()
+            #if all([phi==1.0, rho==0.5, timelimit==600, mipfocus==1, mipgap==0.1]):
+            #  import pdb
+            #  pdb.set_trace()
+            #  result_drwsc = main_sequential.load_model_and_results(example_string, solution_method, phi=phi, rho=rho, timelimit=timelimit, mipfocus=mipfocus, mipgap=mipgap)
             example_file_name = example_string  + '_phi='+str(phi)+'_rho='+str(rho)+ '_' + solution_method + '_result' +  '.pickle'
             try:
               result_drwsc = main_sequential.load_model_and_results(example_string, solution_method, phi=phi, rho=rho, timelimit=timelimit, mipfocus=mipfocus, mipgap=mipgap)
               print('\nloading model and result for example ', example_file_name, ' for solution method ', solution_method, ' SUCCEEDED!')
-              drwsc_objective_val = result.objective_val
+              drwsc_objective_val = result_drwsc.objective_val
               drwsc_time = result_drwsc.time
               print('objective is ', drwsc_objective_val)
               print('time is ', drwsc_time)
