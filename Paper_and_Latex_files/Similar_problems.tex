@@ -1,0 +1,49 @@
+\vspace{-0.2in}
+\section{Problem Formulation 1}
+\begin{subequations} \label{eq:maep_0}
+\begin{alignat}{2}
+&\min_{{P_1}, \ldots, P_K} & \, \, \max_{k \in \{1,\ldots,K\}} & \, \, c(P_k)
+\\
+& &  & \text{s.t. } \, \, P_1 \cup \ldots \cup P_K = E' \label{eq:coverage_constraint}
+\end{alignat}
+\end{subequations}
+\subsection{Similar Problems to MAEP-0}
+\begin{enumerate}
+\item Min-Max Vehicle Routing Problem (MM VRP)
+\item Min Max k-Windy Rural Postman Problem (MM kWRPP)
+\end{enumerate}
+\subsubsection{Min-Max Vehicle Routing Problem (MM VRP)}
+Most arc routing problems are solved by mapping to node routing problems. They transform the graph so that the required and/or profitable arcs are represented as nodes, and the arcs in the transformed graph are created by the shortest path between the end of one arc, and the start of another. This transformed graph we will call $H=(W,B)$, which has costs for each of the vertices $s_v$, as well as costs for the arcs $c_{i,j}$.  If we apply this transformation to solve \ref{eq:maep_0}, then the problem becomes the following: Minimize the largest-costing tour and service all required vertices in $W$.\\
+This is very similar to the Min-Max Vehicle Routing Problem, except for 2 additional features:
+\begin{enumerate}
+\item There are costs on the vertices (or "customers" as they're called in the Vehicle Routing Problem).  This is in addition to the cost of the arcs connecting the customers.
+\item The costs of the arcs connecting vertices $w$ in the transformed graph are asymmetric.  This is unlike min-max vehicle routing problem in which the costs of edges are symmetric and undirected.
+\end{enumerate}
+Solutions to MM VRP have been presented in \cite{[21]}.  However, the solution presented in that paper doesn't directly apply because the constraint requiring alternating patterns of depot, customer, dummy, customer, depot, customer, etc., does not represent the a path of the same cost in the original graph because the costs are asymmetric.
+\subsubsection{Min Max k-Windy Rural Postman Problem (MM kWRPP)}
+If we do not transform the arc routing problem into a node-routing problem, then problem \ref{eq:maep_0} is similar to the MM kWRPP.  The differences are:
+\begin{enumerate}
+\item The required arcs must be serviced in the direction specified.
+\item The input graph is a MultiDiGraph, i.e. there may be multiple required arcs between the same two vertices. 
+\end{enumerate}
+The MILP formulation of this problem is largely the same as those in the literature, except for 2 changes:
+\begin{enumerate}
+\item An extra index $p$ is required to indicate which of the multiple required arcs between the same two vertices.
+\item The constraint requiring a serviced edge to be traversed must be modified so that the edge can only be serviced in the direction specified. 
+\end{enumerate} 
+\section{Novel Problems similar to MAEP-0}
+\subsection{Length-Constrained}
+\vskip 4.0in
+\subsubsection{Length-Constrained - Similar Problems}
+\begin{itemize}
+\item Capacitated Arc Routing Problem
+\item Team Orienteering Arc Routing Problem
+\item Profitable Arc Routing Problem
+\end{itemize}
+\subsection{Min-Max K Windy Rural Postman Problem with Hard Time Windows and No Waiting}
+The problems in arc routing that have been solved are those which easily map to node routing.  An easy mapping to node routing problems can be done when shortest path is always preferable between two required/profitable arcs.  However, if there are hard time windows, then shortest path is not necessarily preferable.  So, mapping to node routing problems is not as trivial.  Hence these problems with Hard Time Windows are more challenging and haven't been solved.
+\vskip 8.0in
+\subsubsection{MM KWRPP with HTW without waiting - Similar Problems}
+\begin{itemize}
+\item Capacitated Arc Routing Problem with Time Windows
+\end{itemize}
