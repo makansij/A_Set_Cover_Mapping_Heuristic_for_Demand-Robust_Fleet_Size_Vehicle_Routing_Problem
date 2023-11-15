@@ -118,7 +118,11 @@ if __name__ == "__main__":
             print('job is ', job)
             result = subprocess.run(['sacct', '-j', job], stdout=subprocess.PIPE)
             output_string = result.stdout
+            if 'FAILED' in str(output_string):
+              print('job ', job, ' failed')
+              jobs_completed.add(job)
             if 'COMPLETED' in str(output_string):
+              print('job ', job, ' completed')
               jobs_completed.add(job)
         time.sleep(10)
         curr_time = time.time()
