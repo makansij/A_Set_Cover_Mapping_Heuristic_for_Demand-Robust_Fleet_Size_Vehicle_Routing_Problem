@@ -251,18 +251,22 @@ def load_example(example_string):
         loaded_example = cloudpickle.load(f)
     return loaded_example
 
-def load_model_and_results(example_string, solution_method, phi=None, rho=None):
+def load_model_and_results(example_string, solution_method, phi=None, rho=None, timelimit=None, mipfocus=None, mipgap=None):
     print(' loading model and results for example ', example_string, ' and solution_method ', solution_method)
     if solution_method=='milp':
-      with open(example_string + '_' + solution_method + '_model' + '.pickle', 'rb') as f:
+      example_file_name = example_string  +'_timelimit='+str(timelimit) +  '_mipfocus='+str(mipfocus)+ '_mipgap='+str(mipgap) +  '_' + solution_method + '_model' +  '.pickle'
+      with open(example_file_name, 'rb') as f:
           loaded_model = cloudpickle.load(f)
-      with open(example_string + '_' + solution_method + '_result' + '.pickle', 'rb') as f:
+      example_file_name = example_string  +'_timelimit='+str(timelimit) +  '_mipfocus='+str(mipfocus)+ '_mipgap='+str(mipgap) +  '_' + solution_method + '_result' +  '.pickle'
+      with open(example_file_name, 'rb') as f:
           loaded_result = cloudpickle.load(f)
 
     elif solution_method=='drwsc':
-      with open(example_string + '_' + solution_method + '_model' + '_phi='+str(phi)+'_rho='+str(rho)+ '.pickle', 'rb') as f:
+      example_file_name = example_string  + '_phi='+str(phi)+'_rho='+str(rho)+ '_' + solution_method + '_model' +  '.pickle'
+      with open(example_file_name, 'rb') as f:
           loaded_model = cloudpickle.load(f)
-      with open(example_string + '_' + solution_method + '_result' + '_phi='+str(phi)+'_rho='+str(rho)+'.pickle', 'rb') as f:
+      example_file_name = example_string  + '_phi='+str(phi)+'_rho='+str(rho)+ '_' + solution_method + '_result' +  '.pickle'
+      with open(example_file_name, 'rb') as f:
           loaded_result = cloudpickle.load(f)
     else:
       print('solution method must be either milp or drwsc')
