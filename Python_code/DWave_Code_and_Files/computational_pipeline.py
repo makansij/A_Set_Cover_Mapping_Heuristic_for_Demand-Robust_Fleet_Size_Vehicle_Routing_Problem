@@ -13,7 +13,7 @@ import itertools
 import pyomo
 import pandas as pd
 import pdb
-
+import main_sequential
 
 def create_slurm(example, solution_method, phi=None, rho=None, timelimit=None, mipfocus=None, mipgap=None):
     if solution_method not in ['milp', 'drwsc']:
@@ -71,29 +71,27 @@ if __name__ == "__main__":
     args = parser.parse_args()
     examples_list_file_name = args.examples_list
 
-    # ====uncomment
-    #os.chdir('/home1/makansi/Quantum/Python_code/DWave_Code_and_Files')
+    os.chdir('/home1/makansi/Quantum/Python_code/DWave_Code_and_Files')
     
-    ## launch  and get jobID
-    #result = subprocess.run(['sbatch', 'Python_generate_examples.slurm'], stdout=subprocess.PIPE)
-    #output_string = str(result.stdout)
-    #job_ID_generate_examples = output_string[22:-2]
-    #print('job_ID_generate_examples is ', job_ID_generate_examples)
-    ## check if it has finished
-    #
-    ## every 1 second, check if generating examples is done
-    #start_time = time.time()
-    #elapsed_time = 0
-    #while elapsed_time < 600:
-    #    result = subprocess.run(['sacct', '-j', job_ID_generate_examples], stdout=subprocess.PIPE)
-    #    output_string = result.stdout
-    #    if 'COMPLETED' in str(output_string):
-    #      break
-    #    time.sleep(1)
-    #    curr_time = time.time()
-    #    elapsed_time = curr_time - start_time
+    # launch  and get jobID
+    result = subprocess.run(['sbatch', 'Python_generate_examples.slurm'], stdout=subprocess.PIPE)
+    output_string = str(result.stdout)
+    job_ID_generate_examples = output_string[22:-2]
+    print('job_ID_generate_examples is ', job_ID_generate_examples)
+    # check if it has finished
     
-    # ====uncomment
+    # every 1 second, check if generating examples is done
+    start_time = time.time()
+    elapsed_time = 0
+    while elapsed_time < 600:
+        result = subprocess.run(['sacct', '-j', job_ID_generate_examples], stdout=subprocess.PIPE)
+        output_string = result.stdout
+        if 'COMPLETED' in str(output_string):
+          break
+        time.sleep(1)
+        curr_time = time.time()
+        elapsed_time = curr_time - start_time
+    
     print('finished generating examples')
     
     ## process examples
@@ -156,7 +154,7 @@ if __name__ == "__main__":
                 break
     
         print('all drwsc jobs are completed, getting max P')
-        P = get_max_P(example_string, drwsc_params_list)
+        P = main_sequential.get_max_P(example, drwsc_params_list)
         print('max P is ', P)
 
         # solve using milp params

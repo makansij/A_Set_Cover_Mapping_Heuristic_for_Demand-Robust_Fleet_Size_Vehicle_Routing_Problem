@@ -252,6 +252,7 @@ def load_example(example_string):
     return loaded_example
 
 def get_max_P(example_string, drwsc_params_list):
+    solution_method = 'drwsc'
     P_values = []
     for drwsc_params in itertools.product(*drwsc_params_list):
       phi, rho = drwsc_params
