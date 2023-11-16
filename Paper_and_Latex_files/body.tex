@@ -365,7 +365,159 @@ $T$ & P[Compat] & Avg. $\frac{\text{DRWSC obj.}}{\text{MIP obj.}}$ \\ \midrule
 4          & 0.4          & 1.36          \\
 8          & 0.8          & 1.25          \\ \bottomrule
 \end{tabular}
-\end{table}\section{Conclusions and Future Work}
+\end{table}
+% mipfocus=0, mipgap=0.01
+% Please add the following required packages to your document preamble:
+% \usepackage{booktabs}
+\begin{table}[]
+\caption{mipfocus=0 mipgap=0.01}
+\label{tab:mipfocus=0_mipgap_0.01}
+\begin{tabular}{@{}lllllll@{}}
+\toprule
+num\_customers & max\_num\_entries & num\_scenarios & TW\_tightness & time\_difference & approx\_ratio\_lb & approx\_ratio\_ub \\ \midrule
+5              & 5                 & 1              & 1             & -0.192           & 1.023             & 1.023             \\
+5              & 5                 & 1              & 7             & 0.023            & 1.074             & 1.074             \\
+5              & 5                 & 1              & 35            & 1.317            & 1.208             & 1.208             \\
+5              & 5                 & 2              & 1             & -0.199           & 1.171             & 1.171             \\
+5              & 5                 & 2              & 7             & -0.068           & 1.211             & 1.211             \\
+5              & 5                 & 2              & 35            & 0.45             & 1.489             & 1.489             \\
+10             & 10                & 3              & 1             & -0.036           & 1.176             & 1.176             \\
+10             & 10                & 3              & 7             & 0.472            & 1.239             & 1.239             \\
+10             & 10                & 3              & 35            & 116.379          & 1.786             & 1.453             \\
+15             & 15                & 5              & 1             & 1.177            & 1.162             & 1.162             \\
+15             & 15                & 5              & 7             & 3.926            & 1.232             & 1.232             \\
+15             & 15                & 5              & 35            & 396.111          & 2.258             & 1.552             \\
+25             & 25                & 8              & 1             & 4.883            & 1.166             & 1.166             \\
+25             & 25                & 8              & 7             & 32.906           & 1.272             & 1.272             \\
+25             & 25                & 8              & 35            & 569.591          & 1.565             & 1.193             \\ \bottomrule
+\end{tabular}
+\end{table}
+% Please add the following required packages to your document preamble:
+% \usepackage{booktabs}
+\begin{table}[]
+\caption{mipfocus=0 mipgap=0.10}
+\label{tab:mipfocus=0_mipgap_0.10}
+\begin{tabular}{@{}lllllll@{}}
+\toprule
+num\_customers & max\_num\_entries & num\_scenarios & TW\_tightness & time\_difference & approx\_ratio\_lb & approx\_ratio\_ub \\ \midrule
+5              & 5                 & 1              & 1             & -0.204           & 1.028             & 1.028             \\
+5              & 5                 & 1              & 7             & 0.002            & 1.121             & 1.121             \\
+5              & 5                 & 1              & 35            & 1.098            & 1.136             & 1.136             \\
+5              & 5                 & 2              & 1             & -0.213           & 1.227             & 1.227             \\
+5              & 5                 & 2              & 7             & -0.07            & 1.246             & 1.246             \\
+5              & 5                 & 2              & 35            & 0.624            & 1.611             & 1.611             \\
+10             & 10                & 3              & 1             & 0.032            & 1.139             & 1.131             \\
+10             & 10                & 3              & 7             & 0.827            & 1.264             & 1.255             \\
+10             & 10                & 3              & 35            & 137.29           & 1.704             & 1.447             \\
+15             & 15                & 5              & 1             & 1.187            & 1.171             & 1.152             \\
+15             & 15                & 5              & 7             & 2.094            & 1.264             & 1.224             \\
+15             & 15                & 5              & 35            & 381.831          & 2.239             & 1.492             \\
+25             & 25                & 8              & 1             & 4.657            & 1.171             & 1.162             \\
+25             & 25                & 8              & 7             & 9.122            & 1.3               & 1.212             \\
+25             & 25                & 8              & 35            & 489.638          & 1.592             & 1.209             \\ \bottomrule
+\end{tabular}
+\end{table}
+% Please add the following required packages to your document preamble:
+% \usepackage{booktabs}
+\begin{table}[]
+\caption{mipfocus=1 mipgap=0.01}
+\label{tab:mipfocus=1_mipgap_0.01}
+\begin{tabular}{@{}lllllll@{}}
+\toprule
+num\_customers & max\_num\_entries & num\_scenarios & TW\_tightness & time\_difference & approx\_ratio\_lb & approx\_ratio\_ub \\ \midrule
+5              & 5                 & 1              & 1             & -0.212           & 1.021             & 1.021             \\
+5              & 5                 & 1              & 7             & 0.013            & 1.121             & 1.121             \\
+5              & 5                 & 1              & 35            & 2.269            & 1.15              & 1.15              \\
+5              & 5                 & 2              & 1             & -0.2             & 1.193             & 1.193             \\
+5              & 5                 & 2              & 7             & -0.029           & 1.22              & 1.22              \\
+5              & 5                 & 2              & 35            & 0.881            & 1.4               & 1.4               \\
+10             & 10                & 3              & 1             & 0.064            & 1.152             & 1.152             \\
+10             & 10                & 3              & 7             & 1.145            & 1.196             & 1.196             \\
+10             & 10                & 3              & 35            & 117.929          & 1.885             & 1.424             \\
+15             & 15                & 5              & 1             & 1.003            & 1.153             & 1.153             \\
+15             & 15                & 5              & 7             & 3.555            & 1.245             & 1.245             \\
+15             & 15                & 5              & 35            & 455.661          & 2.397             & 1.462             \\
+25             & 25                & 8              & 1             & 5.373            & 1.149             & 1.149             \\
+25             & 25                & 8              & 7             & 17.908           & 1.294             & 1.294             \\
+25             & 25                & 8              & 35            & 602.518          & 1.757             & 1.231             \\ \bottomrule
+\end{tabular}
+\end{table}
+% Please add the following required packages to your document preamble:
+% \usepackage{booktabs}
+\begin{table}[]
+\caption{mipfocus=1 mipgap=0.10}
+\label{tab:mipfocus=1_mipgap_0.10}
+\begin{tabular}{@{}lllllll@{}}
+\toprule
+num\_customers & max\_num\_entries & num\_scenarios & TW\_tightness & time\_difference & approx\_ratio\_lb & approx\_ratio\_ub \\ \midrule
+5              & 5                 & 1              & 1             & -0.18            & 1.021             & 1.021             \\
+5              & 5                 & 1              & 7             & 0.069            & 1.083             & 1.083             \\
+5              & 5                 & 1              & 35            & 1.886            & 1.167             & 1.167             \\
+5              & 5                 & 2              & 1             & -0.177           & 1.191             & 1.191             \\
+5              & 5                 & 2              & 7             & -0.039           & 1.175             & 1.175             \\
+5              & 5                 & 2              & 35            & 0.609            & 1.63              & 1.63              \\
+10             & 10                & 3              & 1             & 0.014            & 1.178             & 1.178             \\
+10             & 10                & 3              & 7             & 0.943            & 1.2               & 1.19              \\
+10             & 10                & 3              & 35            & 150.461          & 2.041             & 1.47              \\
+15             & 15                & 5              & 1             & 1.334            & 1.172             & 1.16              \\
+15             & 15                & 5              & 7             & 2.076            & 1.28              & 1.234             \\
+15             & 15                & 5              & 35            & 429.903          & 2.309             & 1.463             \\
+25             & 25                & 8              & 1             & 4.551            & 1.171             & 1.162             \\
+25             & 25                & 8              & 7             & 16.199           & 1.3               & 1.204             \\
+25             & 25                & 8              & 35            & 548.938          & 1.757             & 1.231             \\ \bottomrule
+\end{tabular}
+\end{table}
+% Please add the following required packages to your document preamble:
+% \usepackage{booktabs}
+\begin{table}[]
+\caption{mipfocus=3 mipgap=0.01}
+\label{tab:mipfocus=3_mipgap_0.01}
+\begin{tabular}{@{}lllllll@{}}
+\toprule
+num\_customers & max\_num\_entries & num\_scenarios & TW\_tightness & time\_difference & approx\_ratio\_lb & approx\_ratio\_ub \\ \midrule
+5              & 5                 & 1              & 1             & -0.028           & 1.028             & 1.028             \\
+5              & 5                 & 1              & 7             & 0.042            & 1.139             & 1.139             \\
+5              & 5                 & 1              & 35            & 1.909            & 1.192             & 1.192             \\
+5              & 5                 & 2              & 1             & -0.192           & 1.164             & 1.164             \\
+5              & 5                 & 2              & 7             & -0.051           & 1.225             & 1.225             \\
+5              & 5                 & 2              & 35            & 0.127            & 1.533             & 1.533             \\
+10             & 10                & 3              & 1             & -0.021           & 1.152             & 1.152             \\
+10             & 10                & 3              & 7             & 0.145            & 1.2               & 1.2               \\
+10             & 10                & 3              & 35            & 126.727          & 1.65              & 1.372             \\
+15             & 15                & 5              & 1             & 2.484            & 1.156             & 1.156             \\
+15             & 15                & 5              & 7             & 7.157            & 1.269             & 1.269             \\
+15             & 15                & 5              & 35            & 364.961          & 2.16              & 1.426             \\
+25             & 25                & 8              & 1             & 7.343            & 1.166             & 1.166             \\
+25             & 25                & 8              & 7             & 23.558           & 1.261             & 1.261             \\
+25             & 25                & 8              & 35            & 612.458          & 1.535             & 1.072             \\ \bottomrule
+\end{tabular}
+\end{table}
+% Please add the following required packages to your document preamble:
+% \usepackage{booktabs}
+\begin{table}[]
+\caption{mipfocus=3 mipgap=0.10}
+\label{tab:mipfocus=3_mipgap_0.10}
+\begin{tabular}{@{}lllllll@{}}
+\toprule
+num\_customers & max\_num\_entries & num\_scenarios & TW\_tightness & time\_difference & approx\_ratio\_lb & approx\_ratio\_ub \\ \midrule
+5              & 5                 & 1              & 1             & -0.044           & 1.0               & 1.0               \\
+5              & 5                 & 1              & 7             & 0.163            & 1.148             & 1.148             \\
+5              & 5                 & 1              & 35            & 1.841            & 1.154             & 1.154             \\
+5              & 5                 & 2              & 1             & -0.179           & 1.208             & 1.208             \\
+5              & 5                 & 2              & 7             & -0.071           & 1.15              & 1.15              \\
+5              & 5                 & 2              & 35            & 0.483            & 1.444             & 1.444             \\
+10             & 10                & 3              & 1             & 0.062            & 1.151             & 1.151             \\
+10             & 10                & 3              & 7             & 0.098            & 1.254             & 1.244             \\
+10             & 10                & 3              & 35            & 121.744          & 1.719             & 1.441             \\
+15             & 15                & 5              & 1             & 2.944            & 1.17              & 1.157             \\
+15             & 15                & 5              & 7             & 7.073            & 1.27              & 1.207             \\
+15             & 15                & 5              & 35            & 332.631          & 2.156             & 1.474             \\
+25             & 25                & 8              & 1             & 8.364            & 1.171             & 1.14              \\
+25             & 25                & 8              & 7             & 22.339           & 1.334             & 1.252             \\
+25             & 25                & 8              & 35            & 611.398          & 1.535             & 1.005             \\ \bottomrule
+\end{tabular}
+\end{table}
+\section{Conclusions and Future Work}
 This paper presents a framework for solving demand robust fleet size and mix routing problems with time windows and compatibility constraints.  The proposed heuristic performs comparably to Gurobi and GLPK while the computation time remains a fraction of the other solvers.  Future work will involve investigating a "dynamic" set cover approach, that will introduce new route sets, after the current solution and objective value is observed for the 3 phase approach described in this paper.  This might improve upon the objective value with nominal increase in computation time.
 %\subsubsection{MILP_assignment_and_sequencing_variables}
 %We attempt to  map the nominal problem to MILP-CP by doing the following:
