@@ -370,7 +370,7 @@ if __name__ == "__main__":
     
     if solution_method=='drwsc':
 
-        # === Solve using drwsc 
+        # === Solve using drwsc and save P
         print('solving example  ', example_string, ' using drwsc ')
         start_time = time.time()
         model, result = solve_example_drwsc(example, phi, rho)
