@@ -43,13 +43,13 @@ def create_slurm(example, solution_method, phi=None, rho=None, timelimit=None, m
         'eval "$(conda shell.bash hook)" \n',
         'conda activate first_mamba_session \n',
         'module load gurobi/10.0.0 \n',
-        'echo "example = '+str(example) +' \n',
-        'echo "solution_method =' +str(solution_method)+' \n',
-        'echo "timelimit =' +str(timelimit)+' \n',
-        'echo "phi = '+str(phi)+' \n',
-        'echo "rho = '+str(rho)+' \n',
-        'echo "mipfocus = ' + str(mipfocus)+ ' \n',
-        'echo "mipgap = ' + str(mipgap) + ' \n',
+        'echo example = '+str(example) +' \n',
+        'echo solution_method =' +str(solution_method)+' \n',
+        'echo timelimit =' +str(timelimit)+' \n',
+        'echo phi = '+str(phi)+' \n',
+        'echo rho = '+str(rho)+' \n',
+        'echo mipfocus = ' + str(mipfocus)+ ' \n',
+        'echo mipgap = ' + str(mipgap) + ' \n',
         'python3 main_sequential.py --example '+str(example)+ '--solution_method ' + str(solution_method)+' --phi '+ str(phi) + ' --rho '+ str(rho) + ' --timelimit ' +str(timelimit) + ' --mipfocus '+ str(mipfocus) + ' --mipgap ' + str(mipgap)]
 
     for i in range(len(Lines)):
@@ -62,8 +62,7 @@ def create_slurm(example, solution_method, phi=None, rho=None, timelimit=None, m
 
 
 if __name__ == "__main__":
-    # stuff only to run when not called via 'import' here
-    ##'python3 main_sequential.py  --example example_1_20_15_15_5_8_8_0.8_50_40_5 --phi=0.5 --rho=0.5'
+    ##'python3 computational_pipeline.py  --examples_list examples_list.txt'
     parser = argparse.ArgumentParser(description='solve example given')
     parser.add_argument('--examples_list', type=str, default='', help='what examples_list? ')
 
@@ -72,27 +71,29 @@ if __name__ == "__main__":
     args = parser.parse_args()
     examples_list_file_name = args.examples_list
 
-    os.chdir('/home1/makansi/Quantum/Python_code/DWave_Code_and_Files')
+    # ====uncomment
+    #os.chdir('/home1/makansi/Quantum/Python_code/DWave_Code_and_Files')
     
-    # launch  and get jobID
-    result = subprocess.run(['sbatch', 'Python_generate_examples.slurm'], stdout=subprocess.PIPE)
-    output_string = str(result.stdout)
-    job_ID_generate_examples = output_string[22:-2]
-    print('job_ID_generate_examples is ', job_ID_generate_examples)
-    # check if it has finished
+    ## launch  and get jobID
+    #result = subprocess.run(['sbatch', 'Python_generate_examples.slurm'], stdout=subprocess.PIPE)
+    #output_string = str(result.stdout)
+    #job_ID_generate_examples = output_string[22:-2]
+    #print('job_ID_generate_examples is ', job_ID_generate_examples)
+    ## check if it has finished
+    #
+    ## every 1 second, check if generating examples is done
+    #start_time = time.time()
+    #elapsed_time = 0
+    #while elapsed_time < 600:
+    #    result = subprocess.run(['sacct', '-j', job_ID_generate_examples], stdout=subprocess.PIPE)
+    #    output_string = result.stdout
+    #    if 'COMPLETED' in str(output_string):
+    #      break
+    #    time.sleep(1)
+    #    curr_time = time.time()
+    #    elapsed_time = curr_time - start_time
     
-    # every 1 second, check if generating examples is done
-    start_time = time.time()
-    elapsed_time = 0
-    while elapsed_time < 600:
-        result = subprocess.run(['sacct', '-j', job_ID_generate_examples], stdout=subprocess.PIPE)
-        output_string = result.stdout
-        if 'COMPLETED' in str(output_string):
-          break
-        time.sleep(1)
-        curr_time = time.time()
-        elapsed_time = curr_time - start_time
-    
+    # ====uncomment
     print('finished generating examples')
     
     ## process examples
@@ -114,9 +115,11 @@ if __name__ == "__main__":
         lines = [line.rstrip() for line in f] 
 
     for example in lines: 
-
+         
         # solve using drwsc params
+        solution_method = 'drwsc'
         drwsc_jobs_list = []
+        timelimit, mipfocus, mipgap = [None, None, None]
         for drwsc_params in itertools.product(*drwsc_params_list):
             phi, rho = drwsc_params
             print('creating slurm for example ', example, ' and solution method ', solution_method, ' with parameters phi=', phi, ' rho=',rho)
