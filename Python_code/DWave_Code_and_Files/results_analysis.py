@@ -43,10 +43,10 @@ if __name__ == "__main__":
     phi_vals=[1.0]
     rho_vals=[0.5]
     timelimit_vals=[600]
-    mipfocus_vals=[1]
-    mipgap_vals=[0.1]
-    #mipfocus_vals=[0, 1, 3]
-    #mipgap_vals=[0, 0.01, 0.1]
+    #mipfocus_vals=[1]
+    #mipgap_vals=[0.1]
+    mipfocus_vals=[0, 1, 3]
+    mipgap_vals=[0, 0.01, 0.1]
     params_list = [phi_vals] + [rho_vals] + [timelimit_vals] + [mipfocus_vals] + [mipgap_vals]
 
     # removing the new line characters
@@ -83,29 +83,12 @@ if __name__ == "__main__":
                         total_var = total_var + str(elt)
                     else:
                         total_var = total_var + '_'+ str(elt)
-        
-            #param_settings = map(lambda atuple: atuple[0]+'='+atuple[1], zip(string_list, params))
-            #param_string = '_'.join(param_settings)
-            #example_string = 'example_' + param_string
-            #results_milp_dict[param_string] = {}
-            #results_drwsc_dict[param_string] = {}
-    
       
             ### check MILP 
             solution_method = 'milp' 
             # model file name
             #example_model_file_name = example_string +  '_' + solution_method + '_model.pickle'
     
-            #if not os.path.isfile(example_model_file_name):
-            #    print('file ', example_model_file_name, ' does not exist, inserting "None" for objective and time....')
-            #    milp_time = 'None'
-            #    milp_objective_val = 'None'
-            #    #results_milp_dict[param_string]['time'] = milp_time
-            #    #results_milp_dict[param_string]['milp_objective_val'] = milp_objective_val
-            #if all([phi==1.0, rho==0.5, timelimit==600, mipfocus==1, mipgap==0.1]):
-            #  import pdb
-            #  pdb.set_trace()
-            #  result_milp = main_sequential.load_model_and_results(example_string, solution_method, phi=phi, rho=rho, timelimit=timelimit, mipfocus=mipfocus, mipgap=mipgap)
             example_file_name = example_string  +'_timelimit='+str(int(timelimit)) +  '_mipfocus='+str(int(mipfocus))+ '_mipgap='+str(mipgap) +  '_' + solution_method + '_result' +  '.pickle'
             try: 
               result_milp = main_sequential.load_model_and_results(example_string, solution_method, phi=phi, rho=rho, timelimit=timelimit, mipfocus=mipfocus, mipgap=mipgap)
@@ -129,22 +112,8 @@ if __name__ == "__main__":
             ### check DRWSC 
             solution_method = 'drwsc'
             # model file name
-            #example_model_file_name = example_string + '_' + solution_method + '_model' + '_phi='+str(phi)+'_rho='+str(rho)+ '.pickle'
     
-            #if not os.path.isfile(example_model_file_name):
-            #    print('file ', example_model_file_name, ' does not exist, inserting "None" for objective and time...')
-            #    drwsc_time = 'None'
-            #    drwsc_objective_val = 'None'
-            #    #results_drwsc_dict[param_string]['time'] = 'None'
-            #    #results_drwsc_dict[param_string]['drwsc_objective_val'] = 'None'
     
-            #else:
-            #import pdb
-            #pdb.set_trace()
-            #if all([phi==1.0, rho==0.5, timelimit==600, mipfocus==1, mipgap==0.1]):
-            #  import pdb
-            #  pdb.set_trace()
-            #  result_drwsc = main_sequential.load_model_and_results(example_string, solution_method, phi=phi, rho=rho, timelimit=timelimit, mipfocus=mipfocus, mipgap=mipgap)
             example_file_name = example_string  + '_phi='+str(phi)+'_rho='+str(rho)+ '_' + solution_method + '_result' +  '.pickle'
             try:
               result_drwsc = main_sequential.load_model_and_results(example_string, solution_method, phi=phi, rho=rho, timelimit=timelimit, mipfocus=mipfocus, mipgap=mipgap)
@@ -153,22 +122,10 @@ if __name__ == "__main__":
               drwsc_time = result_drwsc.time
               print('objective is ', drwsc_objective_val)
               print('time is ', drwsc_time)
-              #results_drwsc_dict[param_string]['time'] = drwsc_time
-              #results_drwsc_dict[param_string]['drwsc_objective_val'] = drwsc_objective_val
             except:
               print('loading model and result for example ', example_file_name, ' for solution method ', solution_method, ' failed, inserting None')
               drwsc_time = 'None'
               drwsc_objective_val = 'None'
-              #results_drwsc_dict[param_string]['time'] = 'None'
-              #results_drwsc_dict[param_string]['drwsc_objective_val'] = 'None'
-    
-    
-            ## result file name
-            #example_result_file_name = example_string + '_' + solution_method + '_result' + '_phi='+str(phi)+'_rho='+str(rho)+ '.pickle'
-            #if not os.path.isfile(example_result_file_name):
-            #    print('file ', example_result_file_name, ' does not exist, inserting "None" for objective and time...')
-            #    results_drwsc_dict[param_string]['time'] = 'None'
-            #    results_drwsc_dict[param_string]['drwsc_objective_val'] = 'None'
     
             ### create lines of results
             TW_tightness = min_wait_time - min_window_duration
@@ -177,7 +134,7 @@ if __name__ == "__main__":
               phi=1.0
             if rho==None:
               rho=0.5        
-            results_line = [str(item) for item in [num_customers, max_num_entries, num_scenarios, num_types, prob_compat, TW_tightness, phi, rho, i, milp_lower_bound, milp_upper_bound, maxTimeLimit, drwsc_objective_val, milp_time, drwsc_time]]
+            results_line = [str(item) for item in [num_customers, max_num_entries, num_scenarios, num_types, prob_compat, TW_tightness, phi, rho, i, timelimit, mipfocus, mipgap, milp_lower_bound, milp_upper_bound, maxTimeLimit, drwsc_objective_val, milp_time, drwsc_time]]
             results_lines.append(results_line)
 
 def func(astring):
@@ -188,7 +145,7 @@ def func(astring):
     else:
         return astring
 
-results_lines_cleaned = [['num_customers','max_num_entries','num_scenarios','num_types','prob_compat','TW_tightness','phi','rho','i','milp_lower_bound','milp_upper_bound','maxTimeLimit','drwsc_objective_val','milp_time','drwsc_time']]
+results_lines_cleaned = [['num_customers','max_num_entries','num_scenarios','num_types','prob_compat','TW_tightness','phi','rho','i','timelimit', 'mipfocus','mipgap','milp_lower_bound','milp_upper_bound','maxTimeLimit','drwsc_objective_val','milp_time','drwsc_time']]
 results_lines_cleaned = results_lines_cleaned+[[func(astring) for astring in line] for line in results_lines]
 
 if os.path.isfile(out_file_name):
