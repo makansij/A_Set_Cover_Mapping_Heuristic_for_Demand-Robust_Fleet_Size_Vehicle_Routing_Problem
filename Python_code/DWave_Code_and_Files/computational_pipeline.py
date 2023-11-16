@@ -15,8 +15,11 @@ import pandas as pd
 import pdb
 
 
-def create_slurm(example, phi=None, rho=None, timelimit=None, mipfocus=None, mipgap=None):
-    fname='main_sequential'+'_phi='+ str(phi) + '_rho='+ str(rho) + '_timelimit=' +str(timelimit) + '_mipfocus='+ str(mipfocus) + '_mipgap=' + str(mipgap)+'.sh'
+def create_slurm(example, solution_method, phi=None, rho=None, timelimit=None, mipfocus=None, mipgap=None):
+    if solution_method not in ['milp', 'drwsc']:
+        raise ValueError('solution method must be either milp or drwsc')
+
+    fname='main_sequential_'+'_solution_method='+str(solution_method)+'_phi='+ str(phi) + '_rho='+ str(rho) + '_timelimit=' +str(timelimit) + '_mipfocus='+ str(mipfocus) + '_mipgap=' + str(mipgap)+'.sh'
     if os.path.isfile(fname):
       try:
         os.remove(fname)
@@ -41,12 +44,13 @@ def create_slurm(example, phi=None, rho=None, timelimit=None, mipfocus=None, mip
         'conda activate first_mamba_session \n',
         'module load gurobi/10.0.0 \n',
         'echo "example = '+str(example) +' \n',
+        'echo "solution_method =' +str(solution_method)+' \n',
         'echo "timelimit =' +str(timelimit)+' \n',
         'echo "phi = '+str(phi)+' \n',
         'echo "rho = '+str(rho)+' \n',
         'echo "mipfocus = ' + str(mipfocus)+ ' \n',
         'echo "mipgap = ' + str(mipgap) + ' \n',
-        'python3 main_sequential.py --example '+str(example)+'  --phi '+ str(phi) + ' --rho '+ str(rho) + ' --timelimit ' +str(timelimit) + ' --mipfocus '+ str(mipfocus) + ' --mipgap ' + str(mipgap)]
+        'python3 main_sequential.py --example '+str(example)+ '--solution_method ' + str(solution_method)+' --phi '+ str(phi) + ' --rho '+ str(rho) + ' --timelimit ' +str(timelimit) + ' --mipfocus '+ str(mipfocus) + ' --mipgap ' + str(mipgap)]
 
     for i in range(len(Lines)):
         submit_file.write(Lines[i])
@@ -110,12 +114,13 @@ if __name__ == "__main__":
         lines = [line.rstrip() for line in f] 
 
     for example in lines: 
-        drwsc_jobs_list = []
+
         # solve using drwsc params
+        drwsc_jobs_list = []
         for drwsc_params in itertools.product(*drwsc_params_list):
             phi, rho = drwsc_params
             print('creating slurm for example ', example, ' and solution method ', solution_method, ' with parameters phi=', phi, ' rho=',rho)
-            fname = create_slurm(example, phi, rho, timelimit, mipfocus, mipgap)
+            fname = create_slurm(example, solution_method, phi, rho, timelimit, mipfocus, mipgap)
             # launch slurm job and get jobID
             result = subprocess.run(['sbatch', fname], stdout=subprocess.PIPE)
             output_string = str(result.stdout)
@@ -149,6 +154,7 @@ if __name__ == "__main__":
     
         print('all drwsc jobs are completed, getting max P')
         P = get_max_P(example_string, drwsc_params_list)
+        print('max P is ', P)
 
         # solve using milp params
         for milp_params in itertools.product(*milp_params_list):
