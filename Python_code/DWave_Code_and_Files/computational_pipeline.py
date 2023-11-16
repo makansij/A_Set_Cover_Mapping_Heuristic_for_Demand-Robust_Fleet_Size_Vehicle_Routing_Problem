@@ -93,19 +93,66 @@ if __name__ == "__main__":
     
     ## process examples
     jobs_list = []
+
+    # drwsc params
     phi_vals=[1.0]
     rho_vals=[0.5]
+    drwsc_params_list = [phi_vals] + [rho_vals] 
+
+    ## milp params
     timelimit_vals=[600]
     mipfocus_vals=[1]
     mipgap_vals=[0.3, 0.5, 0.75, 1.0]
-    params_list = [phi_vals] + [rho_vals] + [timelimit_vals] + [mipfocus_vals] + [mipgap_vals]
+    milp_params_list = [timelimit_vals] + [mipfocus_vals] + [mipgap_vals]
 
     # removing the new line characters
     with open(examples_list_file_name) as f:
         lines = [line.rstrip() for line in f] 
 
     for example in lines: 
-        for params in itertools.product(*params_list):    
+        drwsc_jobs_list = []
+        # solve using drwsc params
+        for drwsc_params in itertools.product(*drwsc_params_list):
+            phi, rho = drwsc_params
+            print('creating slurm for example ', example, ' and solution method ', solution_method, ' with parameters phi=', phi, ' rho=',rho)
+            fname = create_slurm(example, phi, rho, timelimit, mipfocus, mipgap)
+            # launch slurm job and get jobID
+            result = subprocess.run(['sbatch', fname], stdout=subprocess.PIPE)
+            output_string = str(result.stdout)
+            job_ID = output_string[22:-2]
+            drwsc_jobs_list.append(job_ID)
+            print('launched job ', job_ID)
+   
+        start_time = time.time()
+        elapsed_time = 0
+        drwsc_jobs_completed = {''}
+        # wait until all jobs finished, and then get max P 
+        while elapsed_time < 86400:
+            for job in drwsc_jobs_list:
+                print('job is ', job) # sacct -j 17714494 --format="State%90"
+                result = subprocess.run(['sacct', '-j', job, '--format', 'State%90'], stdout=subprocess.PIPE)
+                output_string = result.stdout
+                if 'TIMEOUT' in str(output_string):
+                  print('job ', job, ' timed out')
+                  drwsc_jobs_completed.add(job)
+                if 'OUT_OF_MEMORY' in str(output_string):
+                  print('job ', job, ' ran out of memory')
+                  drwsc_jobs_completed.add(job)
+                if 'COMPLETED' in str(output_string):
+                  print('job ', job, ' completed')
+                  drwsc_jobs_completed.add(job)
+            time.sleep(10)
+            curr_time = time.time()
+            elapsed_time = curr_time - start_time
+            if len(drwsc_jobs_completed)==len(drwsc_jobs_list) + 1:
+                break
+    
+        print('all drwsc jobs are completed, getting max P')
+        P = get_max_P(example_string, drwsc_params_list)
+
+        # solve using milp params
+        for milp_params in itertools.product(*milp_params_list):
+
             phi, rho, timelimit, mipfocus, mipgap = params
             print('creating slurm for example ', example)
             fname = create_slurm(example, phi, rho, timelimit, mipfocus, mipgap)
