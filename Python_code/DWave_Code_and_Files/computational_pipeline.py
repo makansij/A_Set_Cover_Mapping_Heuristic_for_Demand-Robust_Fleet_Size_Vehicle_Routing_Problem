@@ -18,11 +18,18 @@ import pdb
 def create_slurm(example, phi=None, rho=None, timelimit=None, mipfocus=None, mipgap=None):
     fname='main_sequential'+'_phi='+ str(phi) + '_rho='+ str(rho) + '_timelimit=' +str(timelimit) + '_mipfocus='+ str(mipfocus) + '_mipgap=' + str(mipgap)+'.sh'
     if os.path.isfile(fname):
-      os.remove(fname)
+      try:
+        os.remove(fname)
+      except:
+        pass
     submit_file=open(fname,'w')
     Partition='epyc-64'
     memory='80G'
     Time='1:00:00'
+    if 'num_customers=50' in str(example):
+        memory='0'
+        timelimit=3600 # 1 hour
+        Time='1:00:00'
     Lines=[
         '#!/bin/sh \n',
         '#SBATCH --job-name='+str(fname)+'\n',
@@ -33,12 +40,12 @@ def create_slurm(example, phi=None, rho=None, timelimit=None, mipfocus=None, mip
         'eval "$(conda shell.bash hook)" \n',
         'conda activate first_mamba_session \n',
         'module load gurobi/10.0.0 \n',
-        'echo "example = $EXAMPLE" \n',
-        'echo "timelimit = $TIMELIMIT" \n',
-        'echo "phi = $PHI" \n',
-        'echo "rho = $RHO" \n',
-        'echo "mipfocus = $MIPFOCUS" \n',
-        'echo "mipgap = $MIPGAP" \n',
+        'echo "example = '+str(example) +' \n',
+        'echo "timelimit =' +str(timelimit)+' \n',
+        'echo "phi = '+str(phi)+' \n',
+        'echo "rho = '+str(rho)+' \n',
+        'echo "mipfocus = ' + str(mipfocus)+ ' \n',
+        'echo "mipgap = ' + str(mipgap) + ' \n',
         'python3 main_sequential.py --example '+str(example)+'  --phi '+ str(phi) + ' --rho '+ str(rho) + ' --timelimit ' +str(timelimit) + ' --mipfocus '+ str(mipfocus) + ' --mipgap ' + str(mipgap)]
 
     for i in range(len(Lines)):
@@ -89,8 +96,8 @@ if __name__ == "__main__":
     phi_vals=[1.0]
     rho_vals=[0.5]
     timelimit_vals=[600]
-    mipfocus_vals=[0, 1, 3]
-    mipgap_vals=[0, 0.01, 0.1]
+    mipfocus_vals=[1]
+    mipgap_vals=[0.3, 0.5, 0.75, 1.0]
     params_list = [phi_vals] + [rho_vals] + [timelimit_vals] + [mipfocus_vals] + [mipgap_vals]
 
     # removing the new line characters

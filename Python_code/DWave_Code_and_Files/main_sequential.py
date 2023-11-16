@@ -282,7 +282,10 @@ def save_model_and_results(example_string, solution_method, model, result, phi=N
 
       example_file_name = example_string  + '_timelimit='+str(int(timelimit))+  '_mipfocus='+str(int(mipfocus))+ '_mipgap='+str(mipgap) + '_' + solution_method + '_result' +  '.pickle'
       if os.path.isfile(example_file_name):
-        os.remove(example_file_name)
+        try:
+          os.remove(example_file_name)
+        except:
+          pass
       with open(example_string + '_timelimit='+str(int(timelimit)) +  '_mipfocus='+str(int(mipfocus))+ '_mipgap='+str(mipgap)  + '_' + solution_method + '_result'+  '.pickle', 'wb') as f:
           cloudpickle.dump(result, f)
 
@@ -295,7 +298,10 @@ def save_model_and_results(example_string, solution_method, model, result, phi=N
 
       example_file_name = example_string  + '_phi='+str(phi)+'_rho='+str(rho)+ '_' + solution_method + '_result'+  '.pickle'
       if os.path.isfile(example_file_name):
-        os.remove(example_file_name)
+        try:
+          os.remove(example_file_name)
+        except:
+          pass
       with open(example_string  + '_phi='+str(phi)+'_rho='+str(rho)+ '_' + solution_method + '_result'+  '.pickle', 'wb') as f:
           cloudpickle.dump(result, f)
 

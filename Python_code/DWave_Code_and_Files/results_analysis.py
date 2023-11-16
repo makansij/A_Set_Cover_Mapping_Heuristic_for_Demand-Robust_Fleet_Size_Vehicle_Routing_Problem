@@ -43,10 +43,8 @@ if __name__ == "__main__":
     phi_vals=[1.0]
     rho_vals=[0.5]
     timelimit_vals=[600]
-    #mipfocus_vals=[1]
-    #mipgap_vals=[0.1]
-    mipfocus_vals=[0, 1, 3]
-    mipgap_vals=[0, 0.01, 0.1]
+    mipfocus_vals=[1]
+    mipgap_vals=[0.3, 0.5, 0.75, 1.0]
     params_list = [phi_vals] + [rho_vals] + [timelimit_vals] + [mipfocus_vals] + [mipgap_vals]
 
     # removing the new line characters
@@ -56,6 +54,9 @@ if __name__ == "__main__":
     for example_string in lines: 
         for params in itertools.product(*params_list):    
             phi, rho, timelimit, mipfocus, mipgap = params
+            # if num_customers=50, then overwrite the timelimit
+            if 'num_customers=50' in str(example_string):
+                timelimit=3600
 
             #num_customers, max_num_entries, num_scenarios, num_agents = size_of_problem
             #num_types, prob_compat = compat_tuple
