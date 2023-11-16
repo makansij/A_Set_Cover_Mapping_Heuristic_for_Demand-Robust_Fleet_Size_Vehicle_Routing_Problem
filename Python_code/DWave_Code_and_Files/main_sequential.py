@@ -346,9 +346,9 @@ if __name__ == "__main__":
     parser.add_argument('--example', type=str, default='', help='which example? ')
     parser.add_argument('--phi', type=float, default=None, help='what value for phi?')
     parser.add_argument('--rho', type=float, default=None, help='what value for rho?')
-    parser.add_argument('--timelimit', type=float, default=None, help='what value for the timelimit')
-    parser.add_argument('--mipfocus', type=int, default=None, help='what value for the mipfocus')
-    parser.add_argument('--mipgap', type=float, default=None, help='what value for the mipgap')
+    parser.add_argument('--timelimit', type=str, default=None, help='what value for the timelimit')
+    parser.add_argument('--mipfocus', type=str, default=None, help='what value for the mipfocus')
+    parser.add_argument('--mipgap', type=str, default=None, help='what value for the mipgap')
     parser.add_argument('--solution_method', type=str, default=None, help='which solution method')
     args = parser.parse_args()
     example_string = args.example

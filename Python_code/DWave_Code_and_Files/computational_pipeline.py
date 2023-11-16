@@ -50,7 +50,7 @@ def create_slurm(example, solution_method, phi=None, rho=None, timelimit=None, m
         'echo rho = '+str(rho)+' \n',
         'echo mipfocus = ' + str(mipfocus)+ ' \n',
         'echo mipgap = ' + str(mipgap) + ' \n',
-        'python3 main_sequential.py --example '+str(example)+ '--solution_method ' + str(solution_method)+' --phi '+ str(phi) + ' --rho '+ str(rho) + ' --timelimit ' +str(timelimit) + ' --mipfocus '+ str(mipfocus) + ' --mipgap ' + str(mipgap)]
+        'python3 main_sequential.py --example '+str(example)+ ' --solution_method ' + str(solution_method)+' --phi '+ str(phi) + ' --rho '+ str(rho) + ' --timelimit ' +str(timelimit) + ' --mipfocus '+ str(mipfocus) + ' --mipgap ' + str(mipgap)]
 
     for i in range(len(Lines)):
         submit_file.write(Lines[i])
