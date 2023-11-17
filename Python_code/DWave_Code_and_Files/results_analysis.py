@@ -40,81 +40,48 @@ if __name__ == "__main__":
     examples_list_file_name = args.examples_list
     out_file_name = args.out_file_name
 
-    phi_vals=[1.0]
-    rho_vals=[0.5]
-    timelimit_vals=[600]
-    mipfocus_vals=[1]
-    mipgap_vals=[0.3, 0.5, 0.75, 1.0]
-    params_list = [phi_vals] + [rho_vals] + [timelimit_vals] + [mipfocus_vals] + [mipgap_vals]
-
     # removing the new line characters
     with open(examples_list_file_name) as f:
         lines = [line.rstrip() for line in f] 
     # line sample:  "example_a=1_b=20_num_customers=5_max_num_entries=5_num_scenarios=1_num_agents=5_num_types=2_prob_compat=0.1_max_wait_time=10_min_wait_time=2_min_window_duration=1_i=2_milp_result_mipfocus=0_mipgap=0.0_timelimit=600.0.pickle"
-    for example_string in lines: 
-        for params in itertools.product(*params_list):    
-            phi, rho, timelimit, mipfocus, mipgap = params
-            # if num_customers=50, then overwrite the timelimit
-            if 'num_customers=50' in str(example_string):
-                timelimit=3600
 
-            #num_customers, max_num_entries, num_scenarios, num_agents = size_of_problem
-            #num_types, prob_compat = compat_tuple
-            #max_wait_time, min_wait_time, min_window_duration = time_window_tuple
-    
-            ## check if model and results for example exist:
-            #params = [str(item) for item in [a, b, num_customers, max_num_entries, num_scenarios, num_agents, num_types, prob_compat, max_wait_time, min_wait_time, min_window_duration]]
-            string_list = ['a', 'b', 'num_customers', 'max_num_entries', 'num_scenarios', 'num_agents', 'num_types', 'prob_compat', 'max_wait_time', 'min_wait_time', 'min_window_duration', 'i']
-    
-            if '.pickle' ==example_string[-7:]:
-               example_string=example_string[:-7]
-            total_var = ''
-            for elt in example_string.split('_')[1:]:
-                if '=' in elt:
-                    var, val = elt.split('=')
-                    if total_var=='':
-                        total_var = total_var + var
-                    else:
-                        total_var = total_var + '_'+ var
-                    eval_string = total_var+'='+val
-                    exec(eval_string)
-                    total_var = ''
+    # drwsc params
+    phi_vals=[1.0]
+    rho_vals=[0.5]
+    drwsc_params_list = [phi_vals] + [rho_vals] 
+
+    ## milp params
+    timelimit_vals=[600]
+    mipfocus_vals=[1]
+    mipgap_vals=[0.3, 0.5, 0.75, 1.0]
+    milp_params_list = [timelimit_vals] + [mipfocus_vals] + [mipgap_vals]
+
+    string_list = ['a', 'b', 'num_customers', 'max_num_entries', 'num_scenarios', 'num_agents', 'num_types', 'prob_compat', 'max_wait_time', 'min_wait_time', 'min_window_duration', 'i']
+    for example_string in lines: 
+        if '.pickle' ==example_string[-7:]:
+           example_string=example_string[:-7]
+        total_var = ''
+        for elt in example_string.split('_')[1:]:
+            if '=' in elt:
+                var, val = elt.split('=')
+                if total_var=='':
+                    total_var = total_var + var
                 else:
-                    if total_var=='':
-                        total_var = total_var + str(elt)
-                    else:
-                        total_var = total_var + '_'+ str(elt)
-      
-            ### check MILP 
-            solution_method = 'milp' 
-            # model file name
-            #example_model_file_name = example_string +  '_' + solution_method + '_model.pickle'
-    
-            example_file_name = example_string  +'_timelimit='+str(int(timelimit)) +  '_mipfocus='+str(int(mipfocus))+ '_mipgap='+str(mipgap) +  '_' + solution_method + '_result' +  '.pickle'
-            try: 
-              result_milp = main_sequential.load_model_and_results(example_string, solution_method, phi=phi, rho=rho, timelimit=timelimit, mipfocus=mipfocus, mipgap=mipgap)
-              print('loading model and result for example ', example_file_name, ' for solution method ', solution_method, ' SUCCEEDED!')
-              milp_time = result_milp['Solver'][0]['Time']
-              maxTimeLimit=False
-              if result_milp['Solver'][0]['Termination condition']=='maxTimeLimit':
-                  maxTimeLimit = True
-              milp_lower_bound = result_milp['Problem'][0]['Lower bound']
-              milp_upper_bound = result_milp['Problem'][0]['Upper bound']
-              print('milp_lower_bound is ', milp_lower_bound)
-              print('milp_upper_bound is ', milp_upper_bound)
-              print('time is ', milp_time)
-            except:
-              print('loading model and result for example ', example_file_name, ' for solution method ', solution_method, ' failed, inserting None')
-              milp_time = 'None'
-              maxTimeLimit='None'
-              milp_lower_bound = 'None'
-              milp_upper_bound = 'None'
-    
-            ### check DRWSC 
-            solution_method = 'drwsc'
-            # model file name
-    
-    
+                    total_var = total_var + '_'+ var
+                eval_string = total_var+'='+val
+                exec(eval_string)
+                total_var = ''
+            else:
+                if total_var=='':
+                    total_var = total_var + str(elt)
+                else:
+                    total_var = total_var + '_'+ str(elt)
+
+        # get results for drwsc
+        solution_method = 'drwsc'
+        for drwsc_params in itertools.product(*drwsc_params_list):
+            phi, rho = drwsc_params
+
             example_file_name = example_string  + '_phi='+str(phi)+'_rho='+str(rho)+ '_' + solution_method + '_result' +  '.pickle'
             try:
               result_drwsc = main_sequential.load_model_and_results(example_string, solution_method, phi=phi, rho=rho, timelimit=timelimit, mipfocus=mipfocus, mipgap=mipgap)
@@ -135,8 +102,41 @@ if __name__ == "__main__":
               phi=1.0
             if rho==None:
               rho=0.5        
-            results_line = [str(item) for item in [num_customers, max_num_entries, num_scenarios, num_types, prob_compat, TW_tightness, phi, rho, i, timelimit, mipfocus, mipgap, milp_lower_bound, milp_upper_bound, maxTimeLimit, drwsc_objective_val, milp_time, drwsc_time]]
+
+            milp_time, timelimit, mipfocus, mipgap, milp_lower_bound, milp_upper_bound, maxTimeLimit = [None, None, None, None]
+            results_line = [str(item) for item in [num_customers, max_num_entries, num_scenarios, num_types, prob_compat, TW_tightness, i, solution_method,  phi, rho,  timelimit, mipfocus, mipgap, milp_lower_bound, milp_upper_bound, maxTimeLimit, drwsc_objective_val, milp_time, drwsc_time]]
             results_lines.append(results_line)
+
+
+    
+            ### check MILP 
+            solution_method = 'milp' 
+            # model file name
+            #example_model_file_name = example_string +  '_' + solution_method + '_model.pickle'
+            # if num_customers=50, then overwrite the timelimit
+            if 'num_customers=50' in str(example_string):
+                timelimit=3600
+     
+            example_file_name = example_string  +'_timelimit='+str(int(timelimit)) +  '_mipfocus='+str(int(mipfocus))+ '_mipgap='+str(mipgap) +  '_' + solution_method + '_result' +  '.pickle'
+            try: 
+              result_milp = main_sequential.load_model_and_results(example_string, solution_method, phi=phi, rho=rho, timelimit=timelimit, mipfocus=mipfocus, mipgap=mipgap)
+              print('loading model and result for example ', example_file_name, ' for solution method ', solution_method, ' SUCCEEDED!')
+              milp_time = result_milp['Solver'][0]['Time']
+              maxTimeLimit=False
+              if result_milp['Solver'][0]['Termination condition']=='maxTimeLimit':
+                  maxTimeLimit = True
+              milp_lower_bound = result_milp['Problem'][0]['Lower bound']
+              milp_upper_bound = result_milp['Problem'][0]['Upper bound']
+              print('milp_lower_bound is ', milp_lower_bound)
+              print('milp_upper_bound is ', milp_upper_bound)
+              print('time is ', milp_time)
+            except:
+              print('loading model and result for example ', example_file_name, ' for solution method ', solution_method, ' failed, inserting None')
+              milp_time = 'None'
+              maxTimeLimit='None'
+              milp_lower_bound = 'None'
+              milp_upper_bound = 'None'
+    
 
 def func(astring):
     if '.' not in astring:
