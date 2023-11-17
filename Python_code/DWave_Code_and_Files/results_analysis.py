@@ -51,7 +51,6 @@ if __name__ == "__main__":
     with open(examples_list_file_name) as f:
         lines = [line.rstrip() for line in f] 
     # line sample:  "example_a=1_b=20_num_customers=5_max_num_entries=5_num_scenarios=1_num_agents=5_num_types=2_prob_compat=0.1_max_wait_time=10_min_wait_time=2_min_window_duration=1_i=2_milp_result_mipfocus=0_mipgap=0.0_timelimit=600.0.pickle"
-
     for example_string in lines: 
         for params in itertools.product(*params_list):    
             phi, rho, timelimit, mipfocus, mipgap = params
