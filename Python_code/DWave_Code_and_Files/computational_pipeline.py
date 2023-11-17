@@ -19,7 +19,7 @@ def create_slurm(example, solution_method, phi=None, rho=None, timelimit=None, m
     if solution_method not in ['milp', 'drwsc']:
         raise ValueError('solution method must be either milp or drwsc')
 
-    fname='main_sequential'+'_solution_method='+str(solution_method)+'_phi='+ str(phi) + '_rho='+ str(rho) + '_timelimit=' +str(timelimit) + '_mipfocus='+ str(mipfocus) + '_mipgap=' + str(mipgap)+'.sh'
+    fname='main_sequential'+'_e='+str(example)+'_sm='+str(solution_method)+'_p='+ str(phi) + '_r='+ str(rho) + '_tlt=' +str(timelimit) + '_mf='+ str(mipfocus) + '_mg=' + str(mipgap)+'.sh'
     if os.path.isfile(fname):
       try:
         os.remove(fname)
