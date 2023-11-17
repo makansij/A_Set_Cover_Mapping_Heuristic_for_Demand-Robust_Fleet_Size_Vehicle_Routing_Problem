@@ -19,7 +19,7 @@ def create_slurm(example, solution_method, phi=None, rho=None, timelimit=None, m
     if solution_method not in ['milp', 'drwsc']:
         raise ValueError('solution method must be either milp or drwsc')
 
-    fname='main_sequential'+'_e='+str(example)+'_sm='+str(solution_method)+'_p='+ str(phi) + '_r='+ str(rho) + '_tlt=' +str(timelimit) + '_mf='+ str(mipfocus) + '_mg=' + str(mipgap)+'.sh'
+    fname='main_seq_'+'_e='+str(example)+'_sm='+str(solution_method)+'_p='+ str(phi) + '_r='+ str(rho) + '_tlt=' +str(timelimit) + '_mf='+ str(mipfocus) + '_mg=' + str(mipgap)+'.sh'
     if os.path.isfile(fname):
       try:
         os.remove(fname)
@@ -50,7 +50,7 @@ def create_slurm(example, solution_method, phi=None, rho=None, timelimit=None, m
         'echo rho = '+str(rho)+' \n',
         'echo mipfocus = ' + str(mipfocus)+ ' \n',
         'echo mipgap = ' + str(mipgap) + ' \n',
-        'python3 main_sequential.py --example '+str(example)+ ' --solution_method ' + str(solution_method)+' --phi '+ str(phi) + ' --rho '+ str(rho) + ' --timelimit ' +str(timelimit) + ' --mipfocus '+ str(mipfocus) + ' --mipgap ' + str(mipgap) + ' --P '+str(P)]
+        'python3 run_example.py --example '+str(example)]
 
     for i in range(len(Lines)):
         submit_file.write(Lines[i])
@@ -157,8 +157,11 @@ if __name__ == "__main__":
         # remove .pickle from the end
         if '.pickle' ==example[-7:]:
             example_string=example[:-7]
-        P = main_sequential.get_max_P(example_string, drwsc_params_list)
-        print('max P is ', P)
+        try:
+            P = main_sequential.get_max_P(example_string, drwsc_params_list)
+            print('max P is ', P)
+        except:
+            print('geting max P failed, filling with default values')
 
         # solve using milp params
         solution_method = 'milp'
