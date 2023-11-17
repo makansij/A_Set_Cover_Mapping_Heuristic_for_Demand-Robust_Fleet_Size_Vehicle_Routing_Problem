@@ -154,12 +154,14 @@ if __name__ == "__main__":
                 break
     
         print('all drwsc jobs are completed, getting max P')
-        P = main_sequential.get_max_P(example, drwsc_params_list)
+        # remove .pickle from the end
+        if '.pickle' ==example[-7:]:
+            example_string=example[:-7]
+        P = main_sequential.get_max_P(example_string, drwsc_params_list)
         print('max P is ', P)
 
         # solve using milp params
         for milp_params in itertools.product(*milp_params_list):
-
             phi, rho, timelimit, mipfocus, mipgap = params
             print('creating slurm for example ', example)
             fname = create_slurm(example, phi, rho, timelimit, mipfocus, mipgap)
