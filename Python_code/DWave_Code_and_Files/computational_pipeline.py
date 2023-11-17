@@ -161,11 +161,12 @@ if __name__ == "__main__":
         print('max P is ', P)
 
         # solve using milp params
+        solution_method = 'milp'
         milp_jobs_list = []
         for milp_params in itertools.product(*milp_params_list):
-            phi, rho, timelimit, mipfocus, mipgap = milp_params
+            timelimit, mipfocus, mipgap = milp_params
             print('creating slurm for example ', example)
-            fname = create_slurm(example, phi, rho, timelimit, mipfocus, mipgap)
+            fname = create_slurm(example, solution_method, phi=None, rho=None, timelimit=timelimit, mipfocus=mipfocus, mipgap=mipgap)
             # launch slurm job and get jobID
             result = subprocess.run(['sbatch', fname], stdout=subprocess.PIPE)
             output_string = str(result.stdout)
