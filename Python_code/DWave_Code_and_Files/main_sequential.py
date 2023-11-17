@@ -186,6 +186,7 @@ def solve_example_drwsc(example, phi=None, rho=None):
     return model, result
 
 def solve_example_MILP(example, P, timelimit=None, mipfocus=None, mipgap=None):
+    P = int(P)
     print('solving using milp')
     time_tables = []
     distance_matrices = []
@@ -345,12 +346,13 @@ if __name__ == "__main__":
     ##'python3 main_sequential.py  --example example_1_20_15_15_5_8_8_0.8_50_40_5 --phi=0.5 --rho=0.5'
     parser = argparse.ArgumentParser(description='solve example given')
     parser.add_argument('--example', type=str, default='', help='which example? ')
-    parser.add_argument('--phi', type=float, default=None, help='what value for phi?')
-    parser.add_argument('--rho', type=float, default=None, help='what value for rho?')
+    parser.add_argument('--phi', type=str, default=None, help='what value for phi?')
+    parser.add_argument('--rho', type=str, default=None, help='what value for rho?')
     parser.add_argument('--timelimit', type=str, default=None, help='what value for the timelimit')
     parser.add_argument('--mipfocus', type=str, default=None, help='what value for the mipfocus')
     parser.add_argument('--mipgap', type=str, default=None, help='what value for the mipgap')
     parser.add_argument('--solution_method', type=str, default=None, help='which solution method')
+    parser.add_argument('--P', type=str, default=None, help='what value for P')
     args = parser.parse_args()
     example_string = args.example
     phi = args.phi
@@ -359,6 +361,7 @@ if __name__ == "__main__":
     mipfocus = args.mipfocus
     mipgap = args.mipgap
     solution_method = args.solution_method
+    P = args.P
     if solution_method not in ['milp', 'drwsc']:
         raise ValueError('solution method must be either milp or drwsc')
 
@@ -386,7 +389,6 @@ if __name__ == "__main__":
 
     if solution_method=='milp':
 
-        # get "P" from drwsc solution, and feed as input to MILP
         # === Solve using MILP
         start_time = time.time()
         try:

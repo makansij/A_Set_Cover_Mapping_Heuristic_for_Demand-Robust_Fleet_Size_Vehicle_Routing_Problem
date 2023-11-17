@@ -15,11 +15,11 @@ import pandas as pd
 import pdb
 import main_sequential
 
-def create_slurm(example, solution_method, phi=None, rho=None, timelimit=None, mipfocus=None, mipgap=None):
+def create_slurm(example, solution_method, phi=None, rho=None, timelimit=None, mipfocus=None, mipgap=None, P=None):
     if solution_method not in ['milp', 'drwsc']:
         raise ValueError('solution method must be either milp or drwsc')
 
-    fname='main_sequential_'+'_solution_method='+str(solution_method)+'_phi='+ str(phi) + '_rho='+ str(rho) + '_timelimit=' +str(timelimit) + '_mipfocus='+ str(mipfocus) + '_mipgap=' + str(mipgap)+'.sh'
+    fname='main_sequential'+'_solution_method='+str(solution_method)+'_phi='+ str(phi) + '_rho='+ str(rho) + '_timelimit=' +str(timelimit) + '_mipfocus='+ str(mipfocus) + '_mipgap=' + str(mipgap)+'.sh'
     if os.path.isfile(fname):
       try:
         os.remove(fname)
@@ -50,7 +50,7 @@ def create_slurm(example, solution_method, phi=None, rho=None, timelimit=None, m
         'echo rho = '+str(rho)+' \n',
         'echo mipfocus = ' + str(mipfocus)+ ' \n',
         'echo mipgap = ' + str(mipgap) + ' \n',
-        'python3 main_sequential.py --example '+str(example)+ ' --solution_method ' + str(solution_method)+' --phi '+ str(phi) + ' --rho '+ str(rho) + ' --timelimit ' +str(timelimit) + ' --mipfocus '+ str(mipfocus) + ' --mipgap ' + str(mipgap)]
+        'python3 main_sequential.py --example '+str(example)+ ' --solution_method ' + str(solution_method)+' --phi '+ str(phi) + ' --rho '+ str(rho) + ' --timelimit ' +str(timelimit) + ' --mipfocus '+ str(mipfocus) + ' --mipgap ' + str(mipgap) + ' --P '+str(P)]
 
     for i in range(len(Lines)):
         submit_file.write(Lines[i])
@@ -166,7 +166,7 @@ if __name__ == "__main__":
         for milp_params in itertools.product(*milp_params_list):
             timelimit, mipfocus, mipgap = milp_params
             print('creating slurm for example ', example)
-            fname = create_slurm(example, solution_method, phi=None, rho=None, timelimit=timelimit, mipfocus=mipfocus, mipgap=mipgap)
+            fname = create_slurm(example, solution_method, phi=None, rho=None, timelimit=timelimit, mipfocus=mipfocus, mipgap=mipgap, P=P)
             # launch slurm job and get jobID
             result = subprocess.run(['sbatch', fname], stdout=subprocess.PIPE)
             output_string = str(result.stdout)
