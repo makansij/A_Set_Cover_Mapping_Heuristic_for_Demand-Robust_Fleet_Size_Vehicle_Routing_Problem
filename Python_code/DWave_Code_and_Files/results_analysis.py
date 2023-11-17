@@ -108,34 +108,36 @@ if __name__ == "__main__":
             results_lines.append(results_line)
 
    
-            #### check MILP 
-            #solution_method = 'milp' 
-            ## model file name
-            ##example_model_file_name = example_string +  '_' + solution_method + '_model.pickle'
-            ## if num_customers=50, then overwrite the timelimit
-            #if 'num_customers=50' in str(example_string):
-            #    timelimit=3600
+        # get results for milp
+        solution_method = 'milp'
+        phi, rho, drwsc_time, drwsc_objective_val = [None]*4 
+        for milp_params in itertools.product(*milp_params_list):
+            timelimit, mipfocus, mipgap = milp_params
+            if 'num_customers=50' in str(example_string):
+                timelimit=3600
      
-            #example_file_name = example_string  +'_timelimit='+str(int(timelimit)) +  '_mipfocus='+str(int(mipfocus))+ '_mipgap='+str(mipgap) +  '_' + solution_method + '_result' +  '.pickle'
-            #try: 
-            #  result_milp = main_sequential.load_model_and_results(example_string, solution_method, phi=phi, rho=rho, timelimit=timelimit, mipfocus=mipfocus, mipgap=mipgap)
-            #  print('loading model and result for example ', example_file_name, ' for solution method ', solution_method, ' SUCCEEDED!')
-            #  milp_time = result_milp['Solver'][0]['Time']
-            #  maxTimeLimit=False
-            #  if result_milp['Solver'][0]['Termination condition']=='maxTimeLimit':
-            #      maxTimeLimit = True
-            #  milp_lower_bound = result_milp['Problem'][0]['Lower bound']
-            #  milp_upper_bound = result_milp['Problem'][0]['Upper bound']
-            #  print('milp_lower_bound is ', milp_lower_bound)
-            #  print('milp_upper_bound is ', milp_upper_bound)
-            #  print('time is ', milp_time)
-            #except:
-            #  print('loading model and result for example ', example_file_name, ' for solution method ', solution_method, ' failed, inserting None')
-            #  milp_time = 'None'
-            #  maxTimeLimit='None'
-            #  milp_lower_bound = 'None'
-            #  milp_upper_bound = 'None'
-    
+            example_file_name = example_string  +'_timelimit='+str(int(timelimit)) +  '_mipfocus='+str(int(mipfocus))+ '_mipgap='+str(mipgap) +  '_' + solution_method + '_result' +  '.pickle'
+            try: 
+              result_milp = main_sequential.load_model_and_results(example_string, solution_method, phi=phi, rho=rho, timelimit=timelimit, mipfocus=mipfocus, mipgap=mipgap)
+              print('loading model and result for example ', example_file_name, ' for solution method ', solution_method, ' SUCCEEDED!')
+              milp_time = result_milp['Solver'][0]['Time']
+              maxTimeLimit=False
+              if result_milp['Solver'][0]['Termination condition']=='maxTimeLimit':
+                  maxTimeLimit = True
+              milp_lower_bound = result_milp['Problem'][0]['Lower bound']
+              milp_upper_bound = result_milp['Problem'][0]['Upper bound']
+              print('milp_lower_bound is ', milp_lower_bound)
+              print('milp_upper_bound is ', milp_upper_bound)
+              print('time is ', milp_time)
+            except:
+              print('loading model and result for example ', example_file_name, ' for solution method ', solution_method, ' failed, inserting None')
+              milp_time = 'None'
+              maxTimeLimit='None'
+              milp_lower_bound = 'None'
+              milp_upper_bound = 'None'
+
+            results_line = [str(item) for item in [num_customers, max_num_entries, num_scenarios, num_types, prob_compat, TW_tightness, i, solution_method,  phi, rho,  timelimit, mipfocus, mipgap, milp_lower_bound, milp_upper_bound, maxTimeLimit, drwsc_objective_val, milp_time, drwsc_time]]
+            results_lines.append(results_line)
 
 def func(astring):
     if '.' not in astring:
