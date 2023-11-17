@@ -161,41 +161,43 @@ if __name__ == "__main__":
         print('max P is ', P)
 
         # solve using milp params
+        milp_jobs_list = []
         for milp_params in itertools.product(*milp_params_list):
-            phi, rho, timelimit, mipfocus, mipgap = params
+            phi, rho, timelimit, mipfocus, mipgap = milp_params
             print('creating slurm for example ', example)
             fname = create_slurm(example, phi, rho, timelimit, mipfocus, mipgap)
             # launch slurm job and get jobID
             result = subprocess.run(['sbatch', fname], stdout=subprocess.PIPE)
             output_string = str(result.stdout)
             job_ID = output_string[22:-2]
-            jobs_list.append(job_ID)
+            milp_jobs_list.append(job_ID)
             print('launched job ', job_ID)
     
-    # every 60 seconds, check if all of the examples are completed
-    start_time = time.time()
-    elapsed_time = 0
-    jobs_completed = {''}
-    while elapsed_time < 86400:
-        for job in jobs_list:
-            print('job is ', job) # sacct -j 17714494 --format="State%90"
-            result = subprocess.run(['sacct', '-j', job, '--format', 'State%90'], stdout=subprocess.PIPE)
-            output_string = result.stdout
-            if 'TIMEOUT' in str(output_string):
-              print('job ', job, ' timed out')
-              jobs_completed.add(job)
-            if 'OUT_OF_MEMORY' in str(output_string):
-              print('job ', job, ' ran out of memory')
-              jobs_completed.add(job)
-            if 'COMPLETED' in str(output_string):
-              print('job ', job, ' completed')
-              jobs_completed.add(job)
-        time.sleep(10)
-        curr_time = time.time()
-        elapsed_time = curr_time - start_time
-        if len(jobs_completed)==len(jobs_list) + 1:
-            break
+        # every 10 seconds, check if all of the examples are completed
+        start_time = time.time()
+        elapsed_time = 0
+        milp_jobs_completed = {''}
+        # wait until all jobs finished, and then get max P 
+        while elapsed_time < 86400:
+            for job in milp_jobs_list:
+                print('job is ', job) # sacct -j 17714494 --format="State%90"
+                result = subprocess.run(['sacct', '-j', job, '--format', 'State%90'], stdout=subprocess.PIPE)
+                output_string = result.stdout
+                if 'TIMEOUT' in str(output_string):
+                  print('job ', job, ' timed out')
+                  milp_jobs_completed.add(job)
+                if 'OUT_OF_MEMORY' in str(output_string):
+                  print('job ', job, ' ran out of memory')
+                  milp_jobs_completed.add(job)
+                if 'COMPLETED' in str(output_string):
+                  print('job ', job, ' completed')
+                  milp_jobs_completed.add(job)
+            time.sleep(10)
+            curr_time = time.time()
+            elapsed_time = curr_time - start_time
+            if len(milp_jobs_completed)==len(milp_jobs_list) + 1:
+                break
     
-    print('all are completed')
+    print('all milp jobs are completed')
     # after all are completed, then run results_analysis
 
