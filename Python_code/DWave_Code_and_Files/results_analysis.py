@@ -52,8 +52,8 @@ if __name__ == "__main__":
 
     ## milp params
     timelimit_vals=[600]
-    mipfocus_vals=[1]
-    mipgap_vals=[0.3, 0.5, 0.75, 1.0]
+    mipfocus_vals=[1, 0, 2, 3]
+    mipgap_vals=[0.1, 0.3, 0.5, 0.75, 1.0]
     milp_params_list = [timelimit_vals] + [mipfocus_vals] + [mipgap_vals]
 
     string_list = ['a', 'b', 'num_customers', 'max_num_entries', 'num_scenarios', 'num_agents', 'num_types', 'prob_compat', 'max_wait_time', 'min_wait_time', 'min_window_duration', 'i']
