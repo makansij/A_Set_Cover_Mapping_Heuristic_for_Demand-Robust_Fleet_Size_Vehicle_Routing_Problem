@@ -24,8 +24,8 @@ def create_slurm_run_example(example):
         pass
     submit_file=open(fname,'w')
     Partition='epyc-64'
-    memory='80G'
-    Time='1:00:00'
+    memory='40G'
+    Time='3:00:00'
     if 'num_customers=50' in str(example):
         memory='0'
         timelimit=3600 # 1 hour
