@@ -25,7 +25,7 @@ def create_slurm_run_example(example):
     submit_file=open(fname,'w')
     Partition='epyc-64'
     memory='40G'
-    Time='3:00:00'
+    Time='6:00:00'
     if 'num_customers=50' in str(example):
         memory='0'
         timelimit=3600 # 1 hour
@@ -74,7 +74,7 @@ if __name__ == "__main__":
     # every 1 second, check if generating examples is done
     start_time = time.time()
     elapsed_time = 0
-    while elapsed_time < 600:
+    while elapsed_time < 3600:
         result = subprocess.run(['sacct', '-j', job_ID_generate_examples], stdout=subprocess.PIPE)
         output_string = result.stdout
         if 'COMPLETED' in str(output_string):
