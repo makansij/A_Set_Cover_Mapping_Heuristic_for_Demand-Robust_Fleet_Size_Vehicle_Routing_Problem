@@ -1,12 +1,14 @@
 #!/bin/bash
 #SBATCH --ntasks=1
-#SBATCH --mem-per-cpu=40G
+#SBATCH --mem-per-cpu=4G
 #SBATCH --cpus-per-task=1
-#SBATCH --time=6:00:00
-#SBATCH --partition=epyc-64 
+#SBATCH --time=1:00:00
+#SBATCH --partition=main 
 #SBATCH --job-name=results_analysis
 module purge
 eval "$(conda shell.bash hook)"
 conda activate first_mamba_session
 echo "examples_list file is $examples_list"
-python3 results_analysis.py --examples_list $examples_list
+#python3 results_analysis.py --examples_list examples_list_random_trunc.txt --out_file_name results_lines_single_example.csv
+python3 results_analysis.py --examples_list examples_list.txt --out_file_name results_lines.csv
+
