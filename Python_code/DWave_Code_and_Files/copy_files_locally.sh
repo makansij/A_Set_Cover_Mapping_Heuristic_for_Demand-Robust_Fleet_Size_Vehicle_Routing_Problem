@@ -23,4 +23,4 @@
 #scp makansi@discovery.usc.edu:Quantum/Python_code/DWave_Code_and_Files/Python_generate_examples.py ~/Documents/Research/PWICE/Quantum/Python_code/DWave_Code_and_Files/ 
 #scp makansi@discovery.usc.edu:Quantum/Python_code/DWave_Code_and_Files/computational_pipeline.slurm ~/Documents/Research/PWICE/Quantum/Python_code/DWave_Code_and_Files/ 
 #scp makansi@discovery.usc.edu:Quantum/Python_code/DWave_Code_and_Files/results_analysis.py ~/Documents/Research/PWICE/Quantum/Python_code/DWave_Code_and_Files/ 
-scp makansi@discovery.usc.edu:Quantum/Python_code/DWave_Code_and_Files/results_lines_random_all.csv ~/Documents/Research/PWICE/Quantum/Python_code/DWave_Code_and_Files/ 
+scp makansi@discovery.usc.edu:Quantum/Python_code/DWave_Code_and_Files/results_lines_medium.csv ~/Documents/Research/PWICE/Quantum/Python_code/DWave_Code_and_Files/ 

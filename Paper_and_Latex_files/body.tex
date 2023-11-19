@@ -370,7 +370,7 @@ $T$ & P[Compat] & Avg. $\frac{\text{DRWSC obj.}}{\text{MIP obj.}}$ \\ \midrule
 \label{tab:mipfocus=0_mipgap_0.01}
 \begin{tabular}{@{}lllllll@{}}
 \toprule
-num\_customers & max\_num\_entries & num\_scenarios & TW\_tightness & time\_difference & approx\_ratio\_lb & approx\_ratio\_ub \\ \midrule
+N & MaxEntries & m & TW\_tightness & time\_difference & approx\_ratio\_lb & approx\_ratio\_ub \\ \midrule
 5              & 5                 & 1              & 1             & -0.192           & 1.023             & 1.023             \\
 5              & 5                 & 1              & 7             & 0.023            & 1.074             & 1.074             \\
 5              & 5                 & 1              & 35            & 1.317            & 1.208             & 1.208             \\
@@ -393,7 +393,7 @@ num\_customers & max\_num\_entries & num\_scenarios & TW\_tightness & time\_diff
 \label{tab:mipfocus=0_mipgap_0.10}
 \begin{tabular}{@{}lllllll@{}}
 \toprule
-num\_customers & max\_num\_entries & num\_scenarios & TW\_tightness & time\_difference & approx\_ratio\_lb & approx\_ratio\_ub \\ \midrule
+N & MaxEntries & m & TW\_tightness & time\_difference & approx\_ratio\_lb & approx\_ratio\_ub \\ \midrule
 5              & 5                 & 1              & 1             & -0.204           & 1.028             & 1.028             \\
 5              & 5                 & 1              & 7             & 0.002            & 1.121             & 1.121             \\
 5              & 5                 & 1              & 35            & 1.098            & 1.136             & 1.136             \\
@@ -416,7 +416,7 @@ num\_customers & max\_num\_entries & num\_scenarios & TW\_tightness & time\_diff
 \label{tab:mipfocus=1_mipgap_0.01}
 \begin{tabular}{@{}lllllll@{}}
 \toprule
-num\_customers & max\_num\_entries & num\_scenarios & TW\_tightness & time\_difference & approx\_ratio\_lb & approx\_ratio\_ub \\ \midrule
+N & MaxEntries & m & TW\_tightness & time\_difference & approx\_ratio\_lb & approx\_ratio\_ub \\ \midrule
 5              & 5                 & 1              & 1             & -0.212           & 1.021             & 1.021             \\
 5              & 5                 & 1              & 7             & 0.013            & 1.121             & 1.121             \\
 5              & 5                 & 1              & 35            & 2.269            & 1.15              & 1.15              \\
@@ -439,7 +439,7 @@ num\_customers & max\_num\_entries & num\_scenarios & TW\_tightness & time\_diff
 \label{tab:mipfocus=1_mipgap_0.10}
 \begin{tabular}{@{}lllllll@{}}
 \toprule
-num\_customers & max\_num\_entries & num\_scenarios & TW\_tightness & time\_difference & approx\_ratio\_lb & approx\_ratio\_ub \\ \midrule
+N & MaxEntries & m & TW\_tightness & time\_difference & approx\_ratio\_lb & approx\_ratio\_ub \\ \midrule
 5              & 5                 & 1              & 1             & -0.18            & 1.021             & 1.021             \\
 5              & 5                 & 1              & 7             & 0.069            & 1.083             & 1.083             \\
 5              & 5                 & 1              & 35            & 1.886            & 1.167             & 1.167             \\
@@ -462,7 +462,7 @@ num\_customers & max\_num\_entries & num\_scenarios & TW\_tightness & time\_diff
 \label{tab:mipfocus=3_mipgap_0.01}
 \begin{tabular}{@{}lllllll@{}}
 \toprule
-num\_customers & max\_num\_entries & num\_scenarios & TW\_tightness & time\_difference & approx\_ratio\_lb & approx\_ratio\_ub \\ \midrule
+N & MaxEntries & m & TW\_tightness & time\_difference & approx\_ratio\_lb & approx\_ratio\_ub \\ \midrule
 5              & 5                 & 1              & 1             & -0.028           & 1.028             & 1.028             \\
 5              & 5                 & 1              & 7             & 0.042            & 1.139             & 1.139             \\
 5              & 5                 & 1              & 35            & 1.909            & 1.192             & 1.192             \\
@@ -485,7 +485,7 @@ num\_customers & max\_num\_entries & num\_scenarios & TW\_tightness & time\_diff
 \label{tab:mipfocus=3_mipgap_0.10}
 \begin{tabular}{@{}lllllll@{}}
 \toprule
-num\_customers & max\_num\_entries & num\_scenarios & TW\_tightness & time\_difference & approx\_ratio\_lb & approx\_ratio\_ub \\ \midrule
+N & MaxEntries & m & TW\_tightness & time\_difference & approx\_ratio\_lb & approx\_ratio\_ub \\ \midrule
 5              & 5                 & 1              & 1             & -0.044           & 1.0               & 1.0               \\
 5              & 5                 & 1              & 7             & 0.163            & 1.148             & 1.148             \\
 5              & 5                 & 1              & 35            & 1.841            & 1.154             & 1.154             \\
@@ -503,7 +503,106 @@ num\_customers & max\_num\_entries & num\_scenarios & TW\_tightness & time\_diff
 25             & 25                & 8              & 35            & 611.398          & 1.535             & 1.005             \\ \bottomrule
 \end{tabular}
 \end{table}
-\section{Conclusions and Future Work}
+% Please add the following required packages to your document preamble:
+% \usepackage{booktabs}
+\begin{table}[]
+\caption{}
+\label{tab:mipfocus=1_mipgap=0.3}
+\begin{tabular}{@{}lllllllllllll@{}}
+\toprule
+N & MaxEntries & m & TW\_tightness & time\_difference\_perc\_mean & approx\_ratio\_lb\_mean & approx\_ratio\_ub\_mean & time\_difference\_perc\_median & approx\_ratio\_lb\_median & approx\_ratio\_ub\_median & time\_difference\_perc\_std & approx\_ratio\_lb\_std & approx\_ratio\_ub\_std \\ \midrule
+5              & 5                 & 1              & 1             & -48.95                       & 1.06                    & 1.0                     & -65.84                         & 1.0                       & 1.0                       & 52.53                       & 0.13                   & 0.09                   \\
+5              & 5                 & 1              & 7             & -39.84                       & 1.13                    & 1.11                    & -53.4                          & 1.0                       & 1.0                       & 53.6                        & 0.21                   & 0.21                   \\
+5              & 5                 & 1              & 35            & 35.08                        & 1.17                    & 1.17                    & 73.08                          & 1.0                       & 1.0                       & 68.08                       & 0.36                   & 0.36                   \\
+5              & 5                 & 2              & 1             & -48.93                       & 1.18                    & 1.18                    & -43.6                          & 1.2                       & 1.2                       & 33.55                       & 0.13                   & 0.13                   \\
+5              & 5                 & 2              & 7             & -32.43                       & 1.3                     & 1.11                    & -50.68                         & 1.2                       & 1.2                       & 52.52                       & 0.34                   & 0.24                   \\
+5              & 5                 & 2              & 35            & -0.79                        & 1.49                    & 1.47                    & -33.84                         & 1.5                       & 1.5                       & 61.1                        & 0.41                   & 0.43                   \\
+10             & 10                & 3              & 1             & -16.65                       & 1.16                    & 1.07                    & -2.75                          & 1.11                      & 1.0                       & 54.99                       & 0.13                   & 0.18                   \\
+10             & 10                & 3              & 7             & -7.22                        & 1.3                     & 1.12                    & -0.17                          & 1.25                      & 1.11                      & 43.95                       & 0.26                   & 0.17                   \\
+10             & 10                & 3              & 35            & 50.56                        & 2.13                    & 1.35                    & 82.34                          & 1.75                      & 1.33                      & 60.3                        & 1.13                   & 0.33                   \\
+15             & 15                & 5              & 1             & 40.76                        & 1.17                    & 1.09                    & 36.12                          & 1.15                      & 1.07                      & 25.05                       & 0.11                   & 0.17                   \\
+15             & 15                & 5              & 7             & 39.31                        & 1.28                    & 1.08                    & 52.35                          & 1.27                      & 1.07                      & 40.21                       & 0.17                   & 0.2                    \\
+15             & 15                & 5              & 35            & 88.25                        & 2.45                    & 1.45                    & 99.78                          & 2.0                       & 1.38                      & 24.98                       & 1.17                   & 0.31                   \\
+25             & 25                & 8              & 1             & 80.8                         & 1.19                    & 1.13                    & 83.38                          & 1.2                       & 1.08                      & 13.48                       & 0.11                   & 0.16                   \\
+25             & 25                & 8              & 7             & 82.92                        & 1.28                    & 1.07                    & 84.74                          & 1.27                      & 1.05                      & 11.78                       & 0.15                   & 0.07                   \\
+25             & 25                & 8              & 35            & 99.09                        & 2.17                    & 1.28                    & 99.63                          & 2.29                      & 1.27                      & 1.06                        & 0.46                   & 0.22                   \\ \bottomrule
+\end{tabular}
+\end{table}
+% Please add the following required packages to your document preamble:
+% \usepackage{booktabs}
+\begin{table}[]
+\caption{}
+\label{tab:mipfocus=1_mipgap=0.5}
+\begin{tabular}{@{}lllllllllllll@{}}
+\toprule
+N & MaxEntries & m & TW\_tightness & time\_difference\_perc\_mean & approx\_ratio\_lb\_mean & approx\_ratio\_ub\_mean & time\_difference\_perc\_median & approx\_ratio\_lb\_median & approx\_ratio\_ub\_median & time\_difference\_perc\_std & approx\_ratio\_lb\_std & approx\_ratio\_ub\_std \\ \midrule
+5              & 5                 & 1              & 1             & -44.52                       & 1.09                    & 0.98                    & -60.84                         & 1.0                       & 1.0                       & 46.65                       & 0.17                   & 0.13                   \\
+5              & 5                 & 1              & 7             & -40.25                       & 1.27                    & 1.11                    & -45.04                         & 1.0                       & 1.0                       & 66.33                       & 0.44                   & 0.21                   \\
+5              & 5                 & 1              & 35            & 24.78                        & 1.3                     & 1.14                    & 24.39                          & 1.0                       & 1.0                       & 65.06                       & 0.37                   & 0.38                   \\
+5              & 5                 & 2              & 1             & -44.74                       & 1.18                    & 1.06                    & -60.94                         & 1.2                       & 1.2                       & 49.21                       & 0.13                   & 0.27                   \\
+5              & 5                 & 2              & 7             & -42.81                       & 1.3                     & 1.02                    & -60.76                         & 1.2                       & 1.0                       & 48.12                       & 0.34                   & 0.17                   \\
+5              & 5                 & 2              & 35            & -2.93                        & 1.64                    & 1.31                    & -26.1                          & 1.5                       & 1.33                      & 53.95                       & 0.38                   & 0.46                   \\
+10             & 10                & 3              & 1             & -19.87                       & 1.16                    & 1.01                    & -22.29                         & 1.11                      & 1.0                       & 37.77                       & 0.13                   & 0.26                   \\
+10             & 10                & 3              & 7             & 2.21                         & 1.3                     & 1.06                    & -1.36                          & 1.25                      & 1.1                       & 40.48                       & 0.26                   & 0.24                   \\
+10             & 10                & 3              & 35            & 41.83                        & 2.27                    & 1.15                    & 47.75                          & 2.0                       & 1.2                       & 60.82                       & 1.07                   & 0.25                   \\
+15             & 15                & 5              & 1             & 41.04                        & 1.17                    & 1.09                    & 42.2                           & 1.15                      & 1.07                      & 26.0                        & 0.11                   & 0.17                   \\
+15             & 15                & 5              & 7             & 40.17                        & 1.28                    & 1.07                    & 52.88                          & 1.27                      & 1.07                      & 39.02                       & 0.17                   & 0.2                    \\
+15             & 15                & 5              & 35            & 78.32                        & 2.53                    & 1.24                    & 92.88                          & 2.0                       & 1.14                      & 30.67                       & 1.14                   & 0.33                   \\
+25             & 25                & 8              & 1             & 80.08                        & 1.19                    & 1.13                    & 79.92                          & 1.2                       & 1.08                      & 13.26                       & 0.11                   & 0.16                   \\
+25             & 25                & 8              & 7             & 81.83                        & 1.28                    & 1.05                    & 85.4                           & 1.27                      & 1.05                      & 14.3                        & 0.15                   & 0.1                    \\
+25             & 25                & 8              & 35            & 96.83                        & 2.23                    & 1.15                    & 96.91                          & 2.33                      & 1.17                      & 3.03                        & 0.41                   & 0.2                    \\ \bottomrule
+\end{tabular}
+\end{table}
+% Please add the following required packages to your document preamble:
+% \usepackage{booktabs}
+\begin{table}[]
+\caption{}
+\label{tab:mipfocus=1_mipgap=0.75}
+\begin{tabular}{@{}lllllllllllll@{}}
+\toprule
+N & MaxEntries & m & TW\_tightness & time\_difference\_perc\_mean & approx\_ratio\_lb\_mean & approx\_ratio\_ub\_mean & time\_difference\_perc\_median & approx\_ratio\_lb\_median & approx\_ratio\_ub\_median & time\_difference\_perc\_std & approx\_ratio\_lb\_std & approx\_ratio\_ub\_std \\ \midrule
+5              & 5                 & 1              & 1             & -60.87                       & 1.09                    & 0.96                    & -65.2                          & 1.0                       & 1.0                       & 44.41                       & 0.17                   & 0.15                   \\
+5              & 5                 & 1              & 7             & -72.89                       & 1.88                    & 1.11                    & -63.49                         & 1.33                      & 1.0                       & 71.75                       & 1.13                   & 0.21                   \\
+5              & 5                 & 1              & 35            & 17.92                        & 2.1                     & 1.01                    & 23.17                          & 2.0                       & 1.0                       & 59.94                       & 0.74                   & 0.44                   \\
+5              & 5                 & 2              & 1             & -40.67                       & 1.18                    & 1.06                    & -49.69                         & 1.2                       & 1.2                       & 39.59                       & 0.13                   & 0.27                   \\
+5              & 5                 & 2              & 7             & -31.06                       & 1.3                     & 0.98                    & -50.87                         & 1.2                       & 1.0                       & 42.5                        & 0.34                   & 0.16                   \\
+5              & 5                 & 2              & 35            & -26.75                       & 2.72                    & 1.09                    & -41.6                          & 3.0                       & 1.0                       & 38.56                       & 1.1                    & 0.27                   \\
+10             & 10                & 3              & 1             & -19.19                       & 1.16                    & 0.95                    & -13.89                         & 1.11                      & 0.92                      & 42.45                       & 0.13                   & 0.27                   \\
+10             & 10                & 3              & 7             & -9.31                        & 1.3                     & 0.9                     & -0.17                          & 1.25                      & 1.0                       & 46.54                       & 0.26                   & 0.31                   \\
+10             & 10                & 3              & 35            & 5.91                         & 2.37                    & 0.85                    & -5.64                          & 2.33                      & 0.71                      & 64.84                       & 1.06                   & 0.35                   \\
+15             & 15                & 5              & 1             & 36.01                        & 1.17                    & 1.09                    & 39.58                          & 1.15                      & 1.07                      & 29.58                       & 0.11                   & 0.17                   \\
+15             & 15                & 5              & 7             & 32.22                        & 1.28                    & 0.96                    & 54.31                          & 1.27                      & 0.93                      & 50.42                       & 0.17                   & 0.27                   \\
+15             & 15                & 5              & 35            & 63.53                        & 2.78                    & 0.81                    & 70.01                          & 2.5                       & 0.73                      & 33.32                       & 1.28                   & 0.26                   \\
+25             & 25                & 8              & 1             & 79.65                        & 1.19                    & 1.08                    & 79.88                          & 1.2                       & 1.07                      & 13.92                       & 0.11                   & 0.2                    \\
+25             & 25                & 8              & 7             & 81.38                        & 1.28                    & 1.05                    & 83.92                          & 1.27                      & 1.05                      & 15.08                       & 0.15                   & 0.1                    \\
+25             & 25                & 8              & 35            & 92.6                         & 2.24                    & 0.8                     & 96.53                          & 2.33                      & 0.67                      & 7.38                        & 0.38                   & 0.26                   \\ \bottomrule
+\end{tabular}
+\end{table}
+% Please add the following required packages to your document preamble:
+% \usepackage{booktabs}
+\begin{table}[]
+\caption{}
+\label{tab:mipfocus=1_mipgap=1.0}
+\begin{tabular}{@{}lllllllllllll@{}}
+\toprule
+N & MaxEntries & m & TW\_tightness & time\_difference\_perc\_mean & approx\_ratio\_lb\_mean & approx\_ratio\_ub\_mean & time\_difference\_perc\_median & approx\_ratio\_lb\_median & approx\_ratio\_ub\_median & time\_difference\_perc\_std & approx\_ratio\_lb\_std & approx\_ratio\_ub\_std \\ \midrule
+5              & 5                 & 1              & 1             & -60.87                       & 1.09                    & 0.96                    & -65.2                          & 1.0                       & 1.0                       & 44.41                       & 0.17                   & 0.15                   \\
+5              & 5                 & 1              & 7             & -72.89                       & 1.88                    & 1.11                    & -63.49                         & 1.33                      & 1.0                       & 71.75                       & 1.13                   & 0.21                   \\
+5              & 5                 & 1              & 35            & 17.92                        & 2.1                     & 1.01                    & 23.17                          & 2.0                       & 1.0                       & 59.94                       & 0.74                   & 0.44                   \\
+5              & 5                 & 2              & 1             & -40.67                       & 1.18                    & 1.06                    & -49.69                         & 1.2                       & 1.2                       & 39.59                       & 0.13                   & 0.27                   \\
+5              & 5                 & 2              & 7             & -31.06                       & 1.3                     & 0.98                    & -50.87                         & 1.2                       & 1.0                       & 42.5                        & 0.34                   & 0.16                   \\
+5              & 5                 & 2              & 35            & -26.75                       & 2.72                    & 1.09                    & -41.6                          & 3.0                       & 1.0                       & 38.56                       & 1.1                    & 0.27                   \\
+10             & 10                & 3              & 1             & -19.19                       & 1.16                    & 0.95                    & -13.89                         & 1.11                      & 0.92                      & 42.45                       & 0.13                   & 0.27                   \\
+10             & 10                & 3              & 7             & -9.31                        & 1.3                     & 0.9                     & -0.17                          & 1.25                      & 1.0                       & 46.54                       & 0.26                   & 0.31                   \\
+10             & 10                & 3              & 35            & 5.91                         & 2.37                    & 0.85                    & -5.64                          & 2.33                      & 0.71                      & 64.84                       & 1.06                   & 0.35                   \\
+15             & 15                & 5              & 1             & 36.01                        & 1.17                    & 1.09                    & 39.58                          & 1.15                      & 1.07                      & 29.58                       & 0.11                   & 0.17                   \\
+15             & 15                & 5              & 7             & 32.22                        & 1.28                    & 0.96                    & 54.31                          & 1.27                      & 0.93                      & 50.42                       & 0.17                   & 0.27                   \\
+15             & 15                & 5              & 35            & 63.53                        & 2.78                    & 0.81                    & 70.01                          & 2.5                       & 0.73                      & 33.32                       & 1.28                   & 0.26                   \\
+25             & 25                & 8              & 1             & 79.65                        & 1.19                    & 1.08                    & 79.88                          & 1.2                       & 1.07                      & 13.92                       & 0.11                   & 0.2                    \\
+25             & 25                & 8              & 7             & 81.38                        & 1.28                    & 1.05                    & 83.92                          & 1.27                      & 1.05                      & 15.08                       & 0.15                   & 0.1                    \\
+25             & 25                & 8              & 35            & 92.6                         & 2.24                    & 0.8                     & 96.53                          & 2.33                      & 0.67                      & 7.38                        & 0.38                   & 0.26                   \\ \bottomrule
+\end{tabular}
+\end{table}\section{Conclusions and Future Work}
 This paper presents a framework for solving demand robust fleet size and mix routing problems with time windows and compatibility constraints.  The proposed heuristic performs comparably to Gurobi and GLPK while the computation time remains a fraction of the other solvers.  Future work will involve investigating a "dynamic" set cover approach, that will introduce new route sets, after the current solution and objective value is observed for the 3 phase approach described in this paper.  This might improve upon the objective value with nominal increase in computation time.
 %\subsubsection{MILP_assignment_and_sequencing_variables}
 %We attempt to  map the nominal problem to MILP-CP by doing the following:
