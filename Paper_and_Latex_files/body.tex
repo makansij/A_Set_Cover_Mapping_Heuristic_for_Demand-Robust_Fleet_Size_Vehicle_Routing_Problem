@@ -370,7 +370,7 @@ $T$ & P[Compat] & Avg. $\frac{\text{DRWSC obj.}}{\text{MIP obj.}}$ \\ \midrule
 \label{tab:mipfocus=0_mipgap_0.01}
 \begin{tabular}{@{}lllllll@{}}
 \toprule
-N & MaxEntries & m & TW\_tightness & time\_difference & approx\_ratio\_lb & approx\_ratio\_ub \\ \midrule
+N & MaxEntries & m & TW & time\_difference & $\bar{\alpha}$ lb & $\bar{\alpha}$ ub \\ \midrule
 5              & 5                 & 1              & 1             & -0.192           & 1.023             & 1.023             \\
 5              & 5                 & 1              & 7             & 0.023            & 1.074             & 1.074             \\
 5              & 5                 & 1              & 35            & 1.317            & 1.208             & 1.208             \\
@@ -393,7 +393,7 @@ N & MaxEntries & m & TW\_tightness & time\_difference & approx\_ratio\_lb & appr
 \label{tab:mipfocus=0_mipgap_0.10}
 \begin{tabular}{@{}lllllll@{}}
 \toprule
-N & MaxEntries & m & TW\_tightness & time\_difference & approx\_ratio\_lb & approx\_ratio\_ub \\ \midrule
+N & MaxEntries & m & TW & time\_difference & $\bar{\alpha}$ lb & $\bar{\alpha}$ ub \\ \midrule
 5              & 5                 & 1              & 1             & -0.204           & 1.028             & 1.028             \\
 5              & 5                 & 1              & 7             & 0.002            & 1.121             & 1.121             \\
 5              & 5                 & 1              & 35            & 1.098            & 1.136             & 1.136             \\
@@ -416,7 +416,7 @@ N & MaxEntries & m & TW\_tightness & time\_difference & approx\_ratio\_lb & appr
 \label{tab:mipfocus=1_mipgap_0.01}
 \begin{tabular}{@{}lllllll@{}}
 \toprule
-N & MaxEntries & m & TW\_tightness & time\_difference & approx\_ratio\_lb & approx\_ratio\_ub \\ \midrule
+N & MaxEntries & m & TW & time\_difference & $\bar{\alpha}$ lb & $\bar{\alpha}$ ub \\ \midrule
 5              & 5                 & 1              & 1             & -0.212           & 1.021             & 1.021             \\
 5              & 5                 & 1              & 7             & 0.013            & 1.121             & 1.121             \\
 5              & 5                 & 1              & 35            & 2.269            & 1.15              & 1.15              \\
@@ -439,7 +439,7 @@ N & MaxEntries & m & TW\_tightness & time\_difference & approx\_ratio\_lb & appr
 \label{tab:mipfocus=1_mipgap_0.10}
 \begin{tabular}{@{}lllllll@{}}
 \toprule
-N & MaxEntries & m & TW\_tightness & time\_difference & approx\_ratio\_lb & approx\_ratio\_ub \\ \midrule
+N & MaxEntries & m & TW & time\_difference & $\bar{\alpha}$ lb & $\bar{\alpha}$ ub \\ \midrule
 5              & 5                 & 1              & 1             & -0.18            & 1.021             & 1.021             \\
 5              & 5                 & 1              & 7             & 0.069            & 1.083             & 1.083             \\
 5              & 5                 & 1              & 35            & 1.886            & 1.167             & 1.167             \\
@@ -462,7 +462,7 @@ N & MaxEntries & m & TW\_tightness & time\_difference & approx\_ratio\_lb & appr
 \label{tab:mipfocus=3_mipgap_0.01}
 \begin{tabular}{@{}lllllll@{}}
 \toprule
-N & MaxEntries & m & TW\_tightness & time\_difference & approx\_ratio\_lb & approx\_ratio\_ub \\ \midrule
+N & MaxEntries & m & TW & time\_difference & $\bar{\alpha}$ lb & $\bar{\alpha}$ ub \\ \midrule
 5              & 5                 & 1              & 1             & -0.028           & 1.028             & 1.028             \\
 5              & 5                 & 1              & 7             & 0.042            & 1.139             & 1.139             \\
 5              & 5                 & 1              & 35            & 1.909            & 1.192             & 1.192             \\
@@ -485,7 +485,7 @@ N & MaxEntries & m & TW\_tightness & time\_difference & approx\_ratio\_lb & appr
 \label{tab:mipfocus=3_mipgap_0.10}
 \begin{tabular}{@{}lllllll@{}}
 \toprule
-N & MaxEntries & m & TW\_tightness & time\_difference & approx\_ratio\_lb & approx\_ratio\_ub \\ \midrule
+N & MaxEntries & m & TW & time\_difference & $\bar{\alpha}$ lb & $\bar{\alpha}$ ub \\ \midrule
 5              & 5                 & 1              & 1             & -0.044           & 1.0               & 1.0               \\
 5              & 5                 & 1              & 7             & 0.163            & 1.148             & 1.148             \\
 5              & 5                 & 1              & 35            & 1.841            & 1.154             & 1.154             \\
@@ -510,7 +510,7 @@ N & MaxEntries & m & TW\_tightness & time\_difference & approx\_ratio\_lb & appr
 \label{tab:mipfocus=1_mipgap=0.3}
 \begin{tabular}{@{}lllllllllllll@{}}
 \toprule
-N & MaxEntries & m & TW\_tightness & time\_difference\_perc\_mean & approx\_ratio\_lb\_mean & approx\_ratio\_ub\_mean & time\_difference\_perc\_median & approx\_ratio\_lb\_median & approx\_ratio\_ub\_median & time\_difference\_perc\_std & approx\_ratio\_lb\_std & approx\_ratio\_ub\_std \\ \midrule
+N & MaxEntries & m & TW & time red. & $\bar{\alpha}$ lb & $\bar{\alpha}$ ub & time red.\_median & $\bar{\alpha}$ lb\_median & $\bar{\alpha}$ ub\_median & time red.\_std & $\bar{\alpha}$ lb\_std & $\bar{\alpha}$ ub\_std \\ \midrule
 5              & 5                 & 1              & 1             & -48.95                       & 1.06                    & 1.0                     & -65.84                         & 1.0                       & 1.0                       & 52.53                       & 0.13                   & 0.09                   \\
 5              & 5                 & 1              & 7             & -39.84                       & 1.13                    & 1.11                    & -53.4                          & 1.0                       & 1.0                       & 53.6                        & 0.21                   & 0.21                   \\
 5              & 5                 & 1              & 35            & 35.08                        & 1.17                    & 1.17                    & 73.08                          & 1.0                       & 1.0                       & 68.08                       & 0.36                   & 0.36                   \\
@@ -535,7 +535,7 @@ N & MaxEntries & m & TW\_tightness & time\_difference\_perc\_mean & approx\_rati
 \label{tab:mipfocus=1_mipgap=0.5}
 \begin{tabular}{@{}lllllllllllll@{}}
 \toprule
-N & MaxEntries & m & TW\_tightness & time\_difference\_perc\_mean & approx\_ratio\_lb\_mean & approx\_ratio\_ub\_mean & time\_difference\_perc\_median & approx\_ratio\_lb\_median & approx\_ratio\_ub\_median & time\_difference\_perc\_std & approx\_ratio\_lb\_std & approx\_ratio\_ub\_std \\ \midrule
+N & MaxEntries & m & TW & time red. & $\bar{\alpha}$ lb & $\bar{\alpha}$ ub & time red.\_median & $\bar{\alpha}$ lb\_median & $\bar{\alpha}$ ub\_median & time red.\_std & $\bar{\alpha}$ lb\_std & $\bar{\alpha}$ ub\_std \\ \midrule
 5              & 5                 & 1              & 1             & -44.52                       & 1.09                    & 0.98                    & -60.84                         & 1.0                       & 1.0                       & 46.65                       & 0.17                   & 0.13                   \\
 5              & 5                 & 1              & 7             & -40.25                       & 1.27                    & 1.11                    & -45.04                         & 1.0                       & 1.0                       & 66.33                       & 0.44                   & 0.21                   \\
 5              & 5                 & 1              & 35            & 24.78                        & 1.3                     & 1.14                    & 24.39                          & 1.0                       & 1.0                       & 65.06                       & 0.37                   & 0.38                   \\
@@ -560,7 +560,7 @@ N & MaxEntries & m & TW\_tightness & time\_difference\_perc\_mean & approx\_rati
 \label{tab:mipfocus=1_mipgap=0.75}
 \begin{tabular}{@{}lllllllllllll@{}}
 \toprule
-N & MaxEntries & m & TW\_tightness & time\_difference\_perc\_mean & approx\_ratio\_lb\_mean & approx\_ratio\_ub\_mean & time\_difference\_perc\_median & approx\_ratio\_lb\_median & approx\_ratio\_ub\_median & time\_difference\_perc\_std & approx\_ratio\_lb\_std & approx\_ratio\_ub\_std \\ \midrule
+N & MaxEntries & m & TW & time red. & $\bar{\alpha}$ lb & $\bar{\alpha}$ ub & time red.\_median & $\bar{\alpha}$ lb\_median & $\bar{\alpha}$ ub\_median & time red.\_std & $\bar{\alpha}$ lb\_std & $\bar{\alpha}$ ub\_std \\ \midrule
 5              & 5                 & 1              & 1             & -60.87                       & 1.09                    & 0.96                    & -65.2                          & 1.0                       & 1.0                       & 44.41                       & 0.17                   & 0.15                   \\
 5              & 5                 & 1              & 7             & -72.89                       & 1.88                    & 1.11                    & -63.49                         & 1.33                      & 1.0                       & 71.75                       & 1.13                   & 0.21                   \\
 5              & 5                 & 1              & 35            & 17.92                        & 2.1                     & 1.01                    & 23.17                          & 2.0                       & 1.0                       & 59.94                       & 0.74                   & 0.44                   \\
@@ -585,7 +585,7 @@ N & MaxEntries & m & TW\_tightness & time\_difference\_perc\_mean & approx\_rati
 \label{tab:my-table}
 \begin{tabular}{@{}lllllllllllll@{}}
 \toprule
-num\_customers & max\_num\_entries & num\_scenarios & TW\_tightness & time\_difference\_perc\_mean & approx\_ratio\_lb\_mean & approx\_ratio\_ub\_mean & time\_difference\_perc\_median & approx\_ratio\_lb\_median & approx\_ratio\_ub\_median & time\_difference\_perc\_std & approx\_ratio\_lb\_std & approx\_ratio\_ub\_std \\ \midrule
+N & MaxE & m & TW & time red. & $\bar{\alpha}$ lb & $\bar{\alpha}$ ub & time red.\_median & $\bar{\alpha}$ lb\_median & $\bar{\alpha}$ ub\_median & time red.\_std & $\bar{\alpha}$ lb\_std & $\bar{\alpha}$ ub\_std \\ \midrule
 5              & 5                 & 2              & 1             & 11.36                        & 1.7                     & 1.03                    & 47.38                          & 1.2                       & 1.2                       & 71.29                       & 1.14                   & 0.26                   \\
 5              & 5                 & 2              & 7             & -19.87                       & 1.33                    & 0.95                    & -38.65                         & 1.5                       & 1.0                       & 59.41                       & 0.31                   & 0.16                   \\
 5              & 5                 & 2              & 35            & -71.64                       & 2.85                    & 0.8                     & -49.04                         & 3.0                       & 0.82                      & 121.42                      & 1.22                   & 0.22                   \\
@@ -604,7 +604,7 @@ num\_customers & max\_num\_entries & num\_scenarios & TW\_tightness & time\_diff
 \label{tab:my-table}
 \begin{tabular}{@{}lllllllllllll@{}}
 \toprule
-num\_customers & max\_num\_entries & num\_scenarios & TW\_tightness & time\_difference\_perc\_mean & approx\_ratio\_lb\_mean & approx\_ratio\_ub\_mean & time\_difference\_perc\_median & approx\_ratio\_lb\_median & approx\_ratio\_ub\_median & time\_difference\_perc\_std & approx\_ratio\_lb\_std & approx\_ratio\_ub\_std \\ \midrule
+N & MaxE & m & TW & time red. & $\bar{\alpha}$ lb & $\bar{\alpha}$ ub & time red.\_median & $\bar{\alpha}$ lb\_median & $\bar{\alpha}$ ub\_median & time red.\_std & $\bar{\alpha}$ lb\_std & $\bar{\alpha}$ ub\_std \\ \midrule
 5              & 5                 & 2              & 1             & 37.87                        & inf                     & 0.91                    & 34.4                           & inf                       & 1.0                       & 24.14                       &                        & 0.31                   \\
 5              & 5                 & 2              & 7             & -25.12                       & inf                     & 0.81                    & -22.66                         & inf                       & 0.83                      & 49.7                        &                        & 0.15                   \\
 5              & 5                 & 2              & 35            & -87.83                       & inf                     & 0.73                    & -53.87                         & inf                       & 0.78                      & 129.03                      &                        & 0.25                   \\
@@ -623,7 +623,7 @@ num\_customers & max\_num\_entries & num\_scenarios & TW\_tightness & time\_diff
 \label{tab:my-table}
 \begin{tabular}{@{}lllllllllllll@{}}
 \toprule
-num\_customers & max\_num\_entries & num\_scenarios & TW\_tightness & time\_difference\_perc\_mean & approx\_ratio\_lb\_mean & approx\_ratio\_ub\_mean & time\_difference\_perc\_median & approx\_ratio\_lb\_median & approx\_ratio\_ub\_median & time\_difference\_perc\_std & approx\_ratio\_lb\_std & approx\_ratio\_ub\_std \\ \midrule
+N & MaxE & m & TW & time red. & $\bar{\alpha}$ lb & $\bar{\alpha}$ ub & time red.\_median & $\bar{\alpha}$ lb\_median & $\bar{\alpha}$ ub\_median & time red.\_std & $\bar{\alpha}$ lb\_std & $\bar{\alpha}$ ub\_std \\ \midrule
 5              & 5                 & 2              & 1             & 56.89                        & inf                     & 0.91                    & 63.36                          & inf                       & 1.0                       & 28.94                       &                        & 0.31                   \\
 5              & 5                 & 2              & 7             & -14.18                       & inf                     & 0.81                    & -41.31                         & inf                       & 0.83                      & 65.74                       &                        & 0.15                   \\
 5              & 5                 & 2              & 35            & -87.38                       & inf                     & 0.73                    & -47.25                         & inf                       & 0.78                      & 119.68                      &                        & 0.25                   \\
@@ -642,7 +642,7 @@ num\_customers & max\_num\_entries & num\_scenarios & TW\_tightness & time\_diff
 \label{tab:my-table}
 \begin{tabular}{@{}lllllllllllll@{}}
 \toprule
-num\_customers & max\_num\_entries & num\_scenarios & TW\_tightness & time\_difference\_perc\_mean & approx\_ratio\_lb\_mean & approx\_ratio\_ub\_mean & time\_difference\_perc\_median & approx\_ratio\_lb\_median & approx\_ratio\_ub\_median & time\_difference\_perc\_std & approx\_ratio\_lb\_std & approx\_ratio\_ub\_std \\ \midrule
+N & MaxE & m & TW & time red. & $\bar{\alpha}$ lb & $\bar{\alpha}$ ub & time red.\_median & $\bar{\alpha}$ lb\_median & $\bar{\alpha}$ ub\_median & time red.\_std & $\bar{\alpha}$ lb\_std & $\bar{\alpha}$ ub\_std \\ \midrule
 25             & 25                & 8              & 1             & 71.29                        & 1.21                    & 1.06                    & 73.35                          & 1.21                      & 1.06                      & 20.34                       & 0.12                   & 0.25                   \\
 25             & 25                & 8              & 7             & 76.13                        & 1.27                    & 1.0                     & 77.43                          & 1.25                      & 1.04                      & 18.03                       & 0.15                   & 0.14                   \\
 25             & 25                & 8              & 35            & 84.42                        & 2.28                    & 0.31                    & 91.89                          & 2.31                      & 0.3                       & 14.02                       & 0.47                   & 0.12                   \\ \bottomrule
@@ -655,7 +655,7 @@ num\_customers & max\_num\_entries & num\_scenarios & TW\_tightness & time\_diff
 \label{tab:my-table}
 \begin{tabular}{@{}lllllllllllll@{}}
 \toprule
-num\_customers & max\_num\_entries & num\_scenarios & TW\_tightness & time\_difference\_perc\_mean & approx\_ratio\_lb\_mean & approx\_ratio\_ub\_mean & time\_difference\_perc\_median & approx\_ratio\_lb\_median & approx\_ratio\_ub\_median & time\_difference\_perc\_std & approx\_ratio\_lb\_std & approx\_ratio\_ub\_std \\ \midrule
+N & MaxE & m & TW & time red. & $\bar{\alpha}$ lb & $\bar{\alpha}$ ub & time red.\_median & $\bar{\alpha}$ lb\_median & $\bar{\alpha}$ ub\_median & time red.\_std & $\bar{\alpha}$ lb\_std & $\bar{\alpha}$ ub\_std \\ \midrule
 25             & 25                & 8              & 1             & 71.36                        & inf                     & 1.06                    & 75.18                          & 1.26                      & 1.06                      & 20.22                       &                        & 0.25                   \\
 25             & 25                & 8              & 7             & 75.97                        & 1.27                    & 1.0                     & 78.54                          & 1.25                      & 1.04                      & 18.26                       & 0.15                   & 0.14                   \\
 25             & 25                & 8              & 35            & 86.51                        & inf                     & 0.36                    & 88.25                          & 2.35                      & 0.33                      & 8.43                        &                        & 0.17                   \\ \bottomrule
@@ -668,7 +668,7 @@ num\_customers & max\_num\_entries & num\_scenarios & TW\_tightness & time\_diff
 \label{tab:my-table}
 \begin{tabular}{@{}lllllllllllll@{}}
 \toprule
-num\_customers & max\_num\_entries & num\_scenarios & TW\_tightness & time\_difference\_perc\_mean & approx\_ratio\_lb\_mean & approx\_ratio\_ub\_mean & time\_difference\_perc\_median & approx\_ratio\_lb\_median & approx\_ratio\_ub\_median & time\_difference\_perc\_std & approx\_ratio\_lb\_std & approx\_ratio\_ub\_std \\ \midrule
+N & MaxE & m & TW & time red. & $\bar{\alpha}$ lb & $\bar{\alpha}$ ub & time red.\_median & $\bar{\alpha}$ lb\_median & $\bar{\alpha}$ ub\_median & time red.\_std & $\bar{\alpha}$ lb\_std & $\bar{\alpha}$ ub\_std \\ \midrule
 25             & 25                & 8              & 1             & 71.27                        & inf                     & 1.06                    & 75.19                          & 1.26                      & 1.06                      & 20.99                       &                        & 0.25                   \\
 25             & 25                & 8              & 7             & 75.82                        & 1.27                    & 1.0                     & 78.44                          & 1.25                      & 1.04                      & 18.43                       & 0.15                   & 0.14                   \\
 25             & 25                & 8              & 35            & 85.85                        & inf                     & 0.36                    & 87.89                          & 2.35                      & 0.33                      & 8.39                        &                        & 0.17                   \\ \bottomrule
