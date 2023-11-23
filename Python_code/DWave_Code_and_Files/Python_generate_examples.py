@@ -30,7 +30,7 @@ from main import *
 
 num_customers_vals = [50]
 max_num_entries_vals = [50]
-num_scenarios_vals = [10]
+num_scenarios_vals = [1]
 
 #num_customers_vals = [5,7]
 #max_num_entries_vals = [5,7]
@@ -56,7 +56,7 @@ time_window_tuples = list(zip(max_wait_time_vals, min_wait_time_vals, min_window
 
 a = 1 
 b = 20
-N = 10
+N = 1
 # num_customers = number of customers in universe
 np.random.seed(0)
 # max_wait_time is the maximum amount of time that, after leaving the depot at time 0, and traveling directly to a customer, an agent can wait before servicing that customer.
@@ -92,6 +92,6 @@ for size_of_problem in size_of_problem_tuples:
 #    for line in examples_list:
 #        f.write(line+'\n')
 
-with open('examples_list_huge.txt', 'w') as f:
+with open('examples_list_huge_single_scenario.txt', 'w') as f:
     for line in examples_list:
         f.write(line+'\n')
