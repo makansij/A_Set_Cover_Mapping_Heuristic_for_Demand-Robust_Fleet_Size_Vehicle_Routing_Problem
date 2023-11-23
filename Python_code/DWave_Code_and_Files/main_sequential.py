@@ -87,40 +87,47 @@ def get_time_table(max_num_entries, prob_compat, num_types, service_times, dista
     # randomly choose one type and insert 1.0.  For all other types, place 1.0 with probability prob_compat.
     # insert service time for randomly chosen customer_id.
     
-    # Add entry for original depot
-    time_table = pd.DataFrame({'customer_id':[0],
-                             'e_i':[0],                                                                  
-                             'l_i':[np.inf],                                                             
-                             'type':[[1]*num_types],                                                     
-                             's_i':[0]})
 
-    new_entry = []
     if solomon!=None:
         number, capacity, dtimes, demand_array, ready_array, due_array, service_array = parse_problem(solomon, tfac = 1)
+        # Add entry for original depot
+        time_table = pd.DataFrame({'customer_id':[0],
+                                 'e_i':[ready_array[0]],                                                                  
+                                 'l_i':[due_array[0]],                                                             
+                                 'type':[[1]*num_types],                                                     
+                                 's_i':[0]})
+    else:
+        # Add entry for original depot
+        time_table = pd.DataFrame({'customer_id':[0],
+                                 'e_i':[0],                                                                  
+                                 'l_i':[np.inf],                                                             
+                                 'type':[[1]*num_types],                                                     
+                                 's_i':[0]})
         
+    new_entry = []
     for ix in range(1, max_num_entries + 1):
         customer_id = np.random.randint(1, num_customers)
         if solomon!=None:
-            e_i, l_i = get_time_window(customer_id, distance_matrix, min_wait_time, max_wait_time, min_window_duration)
-            s_i = service_times[customer_id]
-        else:
             e_i, l_i = ready_array[customer_id], due_array[customer_id]
             s_i = service_array[customer_id]
+        else:
+            e_i, l_i = get_time_window(customer_id, distance_matrix, min_wait_time, max_wait_time, min_window_duration)
+            s_i = service_times[customer_id]
         type_list = get_type_list(prob_compat, num_types)
         new_entry = [customer_id, e_i, l_i, type_list, s_i]
         time_table.loc[ix] = new_entry                                                                   
         
     # At the end, add entry for final depot                                                              
-    time_table.loc[max_num_entries + 1] = [num_customers + 1, 0, np.inf, [1]*num_types, 0]               
-    return time_table                                                                                    
+    time_table.loc[max_num_entries + 1] = [num_customers + 1, 0, np.inf, [1]*num_types, 0]
+    return time_table
 
 def get_example(a, b, num_customers, min_wait_time, max_wait_time, max_num_entries, prob_compat, num_types, num_scenarios, min_window_duration, num_agents, solomon=None):
-
     T = num_types 
     P = num_agents
 
+    service_times = get_service_times(num_customers, a, b)                                               
     if solomon!=None:
-        number, capacity, dtimes, demand_array, ready_array, due_array, service_array = parse_problem(filename, tfac = 1)
+        number, capacity, dtimes, demand_array, ready_array, due_array, service_array = parse_problem(solomon, tfac = 1)
         
         full_distance_matrix = dtimes                                      
         time_tables = []
@@ -132,7 +139,6 @@ def get_example(a, b, num_customers, min_wait_time, max_wait_time, max_num_entri
             print('min_window_duration must be < min_wait_time')
         if min_wait_time >= max_wait_time:                                                                   
             print('min_wait_time must be  < max_wait_time, duh.')
-        service_times = get_service_times(num_customers, a, b)                                               
         full_distance_matrix = get_distance_matrix(num_customers, a, b)                                      
         time_tables = []
         for tt_ix in range(num_scenarios):                                                                   
@@ -356,6 +362,35 @@ def get_max_num_agents_over_all_types(model):
 
     P = max(agent_type_max.values())
     return P
+  
+def parse_problem(name, tfac = 1):                                                                   
+    filename='./problems/'+name+'.txt'
+    with open(filename) as csvfile:                                                                      
+        lines = csvfile.readlines()                                                                      
+        demand = []                                                                                      
+        coord = []                                                                                       
+        ready = []                                                                                       
+        due = []                                                                                         
+        service = []                                                                                     
+        for line in lines:                                                                               
+            row = line.split()                                                                           
+            if len(row) == 2 and row[0][0].isdigit():                                                    
+                number = int(row[0])                                                                     
+                capacity = int(row[1])                                                                   
+            if len(row) < 5 or not row[0][0].isdigit():                                                  
+                continue                                                                                 
+            coord.append(np.array([tfac*float(row[1]), tfac*float(row[2])]))                             
+            demand.append(float(row[3]))                                                                 
+            ready.append(tfac*float(row[4]))                                                             
+            due.append(tfac*float(row[5]))                                                               
+            service.append(tfac*float(row[6]))                                                           
+    n = len(demand)                                                                                      
+    dtimes = np.zeros((n,n))                                                                             
+    for i in range(n):                                                                                   
+        for j in range(n):                                                                               
+            dtimes[i,j] = np.linalg.norm(coord[i] - coord[j])                                            
+    return number, capacity, dtimes, np.array(demand), np.array(ready), np.array(due), np.array(service)
+
 
 if __name__ == "__main__":
     # stuff only to run when not called via 'import' here
