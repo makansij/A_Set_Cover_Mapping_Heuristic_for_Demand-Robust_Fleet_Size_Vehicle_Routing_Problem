@@ -28,8 +28,12 @@ from main_sequential import *
 #max_num_entries_vals = [5, 5, 10, 15, 25]
 #num_scenarios_vals = [1,2, 3, 5, 8]
 
-num_customers_vals = [50]
-max_num_entries_vals = [50]
+#num_customers_vals = [50]
+#max_num_entries_vals = [50]
+#num_scenarios_vals = [1]
+
+num_customers_vals = [5]
+max_num_entries_vals = [5]
 num_scenarios_vals = [1]
 
 #num_customers_vals = [5,7]
@@ -41,15 +45,20 @@ max_num_agents = [1]
 size_of_problem_tuples = list(zip(num_customers_vals, max_num_entries_vals, num_scenarios_vals, max_num_agents))
 
 # Compatibility
-num_types_vals = [2, 4, 8]
-prob_compat_vals = [0.1, 0.4, 0.8]
+#num_types_vals = [2, 4, 8]
+#prob_compat_vals = [0.1, 0.4, 0.8]
+num_types_vals = [2]
+prob_compat_vals = [0.1]
 
 compatibility_tuples = list(zip(num_types_vals, prob_compat_vals))
 
 # Tightness of Time Windows =  (min_wait_time - min_window_duration)
-max_wait_time_vals = [10, 15, 50] 
-min_wait_time_vals = [2, 10, 40] 
-min_window_duration_vals = [1, 3, 5]
+#max_wait_time_vals = [10, 15, 50] 
+#min_wait_time_vals = [2, 10, 40] 
+#min_window_duration_vals = [1, 3, 5]
+max_wait_time_vals = [10]
+min_wait_time_vals = [2]
+min_window_duration_vals = [1]
 
 # zip them
 time_window_tuples = list(zip(max_wait_time_vals, min_wait_time_vals, min_window_duration_vals))
@@ -57,7 +66,7 @@ time_window_tuples = list(zip(max_wait_time_vals, min_wait_time_vals, min_window
 a = 1 
 b = 20
 N = 1
-solomon = None
+solomon = 'r101'
 # num_customers = number of customers in universe
 np.random.seed(0)
 # max_wait_time is the maximum amount of time that, after leaving the depot at time 0, and traveling directly to a customer, an agent can wait before servicing that customer.
@@ -70,9 +79,13 @@ for size_of_problem in size_of_problem_tuples:
             max_wait_time, min_wait_time, min_window_duration = time_window_tuple
             for i in range(N):
 
-                # check if example exists
-                params = [str(item) for item in [a, b, num_customers, max_num_entries, num_scenarios, num_agents, num_types, prob_compat, max_wait_time, min_wait_time, min_window_duration, i]]
-                string_list = ['a', 'b', 'num_customers', 'max_num_entries', 'num_scenarios', 'num_agents', 'num_types', 'prob_compat', 'max_wait_time', 'min_wait_time', 'min_window_duration', 'i']
+                if solomon!=None:
+                  # check if example exists
+                  params = [str(item) for item in [a, b, num_customers, max_num_entries, num_scenarios, num_agents, num_types, prob_compat, max_wait_time, min_wait_time, min_window_duration, i, solomon]]
+                  string_list = ['a', 'b', 'num_customers', 'max_num_entries', 'num_scenarios', 'num_agents', 'num_types', 'prob_compat', 'max_wait_time', 'min_wait_time', 'min_window_duration', 'i', 'solomon']
+                else:
+                  params = [str(item) for item in [a, b, num_customers, max_num_entries, num_scenarios, num_agents, num_types, prob_compat, max_wait_time, min_wait_time, min_window_duration, i]]
+                  string_list = ['a', 'b', 'num_customers', 'max_num_entries', 'num_scenarios', 'num_agents', 'num_types', 'prob_compat', 'max_wait_time', 'min_wait_time', 'min_window_duration', 'i']
                 param_settings = map(lambda atuple: atuple[0]+'='+atuple[1], zip(string_list, params))
                 param_string = '_'.join(param_settings)
                 example_file_name = 'example_' + param_string + '.pickle'
@@ -93,6 +106,6 @@ for size_of_problem in size_of_problem_tuples:
 #    for line in examples_list:
 #        f.write(line+'\n')
 
-with open('examples_list_huge_single_scenario.txt', 'w') as f:
+with open('example_solomon.txt', 'w') as f:
     for line in examples_list:
         f.write(line+'\n')
