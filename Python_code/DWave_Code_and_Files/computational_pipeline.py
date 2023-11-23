@@ -25,11 +25,12 @@ def create_slurm_run_example(example):
     submit_file=open(fname,'w')
     Partition='epyc-64'
     memory='40G'
-    Time='8:00:00'
+    Time='24:00:00'
     if 'num_customers=50' in str(example):
         memory='0'
-        timelimit=3600 # 1 hour
-        Time='1:00:00'
+        timelimit=7200 # 2 hours
+        Time='8:00:00'
+        Partition='epyc-64'
     Lines=[
         '#!/bin/sh \n',
         '#SBATCH --job-name='+str(fname)+'\n',
