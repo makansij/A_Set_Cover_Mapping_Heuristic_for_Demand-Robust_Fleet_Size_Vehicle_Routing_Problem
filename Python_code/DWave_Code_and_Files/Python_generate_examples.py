@@ -21,7 +21,7 @@ import generate_routes as gen_routes
 import solve_milp
 import build_sets
 import solve_demand_robust_weighted_set_cover as solve_drwsc
-from main import *
+from main_sequential import *
 
 # Size of Problem
 #num_customers_vals = [5, 5, 10, 15, 25]
