@@ -82,49 +82,65 @@ def get_type_list(prob_compat, num_types):
             type_list[type_ix] = np.random.choice([0,1], p=[1-prob_compat, prob_compat])
     return type_list
 
-def get_time_table(max_num_entries, prob_compat, num_types, service_times, distance_matrix, num_customers, min_wait_time, max_wait_time, min_window_duration):
+def get_time_table(max_num_entries, prob_compat, num_types, service_times, distance_matrix, num_customers, min_wait_time, max_wait_time, min_window_duration, solomon=None):
     # for each customer entry, chose random customer_id, find its distance from depot d_i, choose random e_i < d_i. and choose from uniformly distributed average duration to get l_i.
     # randomly choose one type and insert 1.0.  For all other types, place 1.0 with probability prob_compat.
     # insert service time for randomly chosen customer_id.
     
     # Add entry for original depot
     time_table = pd.DataFrame({'customer_id':[0],
-                             'e_i':[0],
-                             'l_i':[np.inf],
-                             'type':[[1]*num_types],
+                             'e_i':[0],                                                                  
+                             'l_i':[np.inf],                                                             
+                             'type':[[1]*num_types],                                                     
                              's_i':[0]})
 
     new_entry = []
+    if solomon!=None:
+        number, capacity, dtimes, demand_array, ready_array, due_array, service_array = parse_problem(solomon, tfac = 1)
+        
     for ix in range(1, max_num_entries + 1):
         customer_id = np.random.randint(1, num_customers)
-        e_i, l_i = get_time_window(customer_id, distance_matrix, min_wait_time, max_wait_time, min_window_duration)
+        if solomon!=None:
+            e_i, l_i = get_time_window(customer_id, distance_matrix, min_wait_time, max_wait_time, min_window_duration)
+            s_i = service_times[customer_id]
+        else:
+            e_i, l_i = ready_array[customer_id], due_array[customer_id]
+            s_i = service_array[customer_id]
         type_list = get_type_list(prob_compat, num_types)
-        s_i = service_times[customer_id]
         new_entry = [customer_id, e_i, l_i, type_list, s_i]
-        time_table.loc[ix] = new_entry
-    
-    # At the end, add entry for final depot
-    time_table.loc[max_num_entries + 1] = [num_customers + 1, 0, np.inf, [1]*num_types, 0]
-    
-    return time_table
+        time_table.loc[ix] = new_entry                                                                   
+        
+    # At the end, add entry for final depot                                                              
+    time_table.loc[max_num_entries + 1] = [num_customers + 1, 0, np.inf, [1]*num_types, 0]               
+    return time_table                                                                                    
 
-def get_example(a, b, num_customers, min_wait_time, max_wait_time, max_num_entries, prob_compat, num_types, num_scenarios, min_window_duration, num_agents):
-    if min_wait_time <= min_window_duration:
-        print('min_window_duration must be < min_wait_time')
-    if min_wait_time >= max_wait_time:
-        print('min_wait_time must be  < max_wait_time, duh.')
-    service_times = get_service_times(num_customers, a, b)
-    full_distance_matrix = get_distance_matrix(num_customers, a, b)
-    time_tables = []
-    for tt_ix in range(num_scenarios):
-        time_table = get_time_table(max_num_entries, prob_compat, num_types, service_times, full_distance_matrix, num_customers, min_wait_time, max_wait_time, min_window_duration)
-        time_tables.append(time_table)
+def get_example(a, b, num_customers, min_wait_time, max_wait_time, max_num_entries, prob_compat, num_types, num_scenarios, min_window_duration, num_agents, solomon=None):
 
-    T = num_types
+    T = num_types 
     P = num_agents
+
+    if solomon!=None:
+        number, capacity, dtimes, demand_array, ready_array, due_array, service_array = parse_problem(filename, tfac = 1)
+        
+        full_distance_matrix = dtimes                                      
+        time_tables = []
+        for tt_ix in range(num_scenarios):                                                                   
+            time_table = get_time_table(max_num_entries, prob_compat, num_types, service_times, full_distance_matrix, num_customers, min_wait_time, max_wait_time, min_window_duration, solomon=solomon)
+            time_tables.append(time_table)
+    else:
+        if min_wait_time <= min_window_duration:                                                             
+            print('min_window_duration must be < min_wait_time')
+        if min_wait_time >= max_wait_time:                                                                   
+            print('min_wait_time must be  < max_wait_time, duh.')
+        service_times = get_service_times(num_customers, a, b)                                               
+        full_distance_matrix = get_distance_matrix(num_customers, a, b)                                      
+        time_tables = []
+        for tt_ix in range(num_scenarios):                                                                   
+            time_table = get_time_table(max_num_entries, prob_compat, num_types, service_times, full_distance_matrix, num_customers, min_wait_time, max_wait_time, min_window_duration)
+            time_tables.append(time_table)
+
     example = Example(time_tables, full_distance_matrix, T, P)
     return example
-
 
 def solve_example_drwsc(example, phi=None, rho=None):
     time_tables = []
