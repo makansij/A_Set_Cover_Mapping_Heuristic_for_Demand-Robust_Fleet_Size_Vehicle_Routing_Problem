@@ -149,7 +149,7 @@ def func(astring):
     else:
         return astring
 
-results_lines_cleaned = [['num_customers','max_num_entries','num_scenarios','num_types','prob_compat','TW_tightness','i', 'solution_method','phi','rho','timelimit', 'mipfocus','mipgap','milp_lower_bound','milp_upper_bound','maxTimeLimit','drwsc_objective_val','milp_time','drwsc_time']]
+results_lines_cleaned = [['num_customers','max_num_entries','num_scenarios','num_types','prob_compat','TW_tightness','i', 'solomon', 'solution_method','phi','rho','timelimit', 'mipfocus','mipgap','milp_lower_bound','milp_upper_bound','maxTimeLimit','drwsc_objective_val','milp_time','drwsc_time']]
 results_lines_cleaned = results_lines_cleaned+[[func(astring) for astring in line] for line in results_lines]
 
 if os.path.isfile(out_file_name):
