@@ -24,9 +24,9 @@ import solve_demand_robust_weighted_set_cover as solve_drwsc
 from main_sequential import *
 
 # Size of Problem
-num_customers_vals = [5, 5, 10, 15, 25]
-max_num_entries_vals = [5, 5, 10, 15, 25]
-num_scenarios_vals = [1, 2, 3, 5, 8]
+num_customers_vals = [5, 5, 10, 15, 25, 35]
+max_num_entries_vals = [5, 5, 10, 15, 25, 35]
+num_scenarios_vals = [1, 2, 3, 5, 8, 5]
 
 #num_customers_vals = [50]
 #max_num_entries_vals = [50]
@@ -40,7 +40,7 @@ num_scenarios_vals = [1, 2, 3, 5, 8]
 #max_num_entries_vals = [5,7]
 #num_scenarios_vals = [2,3]
 ## we guess what the maximum number of agents per type will be for solving MILP
-max_num_agents = [1]
+max_num_agents = [1,1,1,1,1,1]
 
 size_of_problem_tuples = list(zip(num_customers_vals, max_num_entries_vals, num_scenarios_vals, max_num_agents))
 
@@ -101,6 +101,6 @@ for solomon in solomon_list:
 #    for line in examples_list:
 #        f.write(line+'\n')
 
-with open('examples_list_solomon.txt', 'w') as f:
+with open('examples_list_solomon_large.txt', 'w') as f:
     for line in examples_list:
         f.write(line+'\n')
