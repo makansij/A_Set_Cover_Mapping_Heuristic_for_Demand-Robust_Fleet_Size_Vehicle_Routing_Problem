@@ -53,10 +53,10 @@ if __name__ == "__main__":
     ## milp params
     timelimit_vals=[600]
     mipfocus_vals=[1, 0, 3]
-    mipgap_vals=[1.0, 2.0, 4.0, 8.0]
+    mipgap_vals=[1.0]
     milp_params_list = [timelimit_vals] + [mipfocus_vals] + [mipgap_vals]
 
-    string_list = ['a', 'b', 'num_customers', 'max_num_entries', 'num_scenarios', 'num_agents', 'num_types', 'prob_compat', 'max_wait_time', 'min_wait_time', 'min_window_duration', 'i']
+    string_list = ['a', 'b', 'num_customers', 'max_num_entries', 'num_scenarios', 'num_agents', 'num_types', 'prob_compat', 'max_wait_time', 'min_wait_time', 'min_window_duration', 'i', 'solomon']
     for example_string in lines: 
         if '.pickle' ==example_string[-7:]:
            example_string=example_string[:-7]
@@ -68,7 +68,10 @@ if __name__ == "__main__":
                     total_var = total_var + var
                 else:
                     total_var = total_var + '_'+ var
-                eval_string = total_var+'='+val
+                if total_var=='solomon':
+                  eval_string = total_var+'=\''+val+'\''
+                else:
+                  eval_string = total_var+'='+val
                 exec(eval_string)
                 total_var = ''
             else:
@@ -104,9 +107,8 @@ if __name__ == "__main__":
             if rho==None:
               rho=0.5        
 
-            results_line = [str(item) for item in [num_customers, max_num_entries, num_scenarios, num_types, prob_compat, TW_tightness, i, solution_method,  phi, rho,  timelimit, mipfocus, mipgap, milp_lower_bound, milp_upper_bound, maxTimeLimit, drwsc_objective_val, milp_time, drwsc_time]]
+            results_line = [str(item) for item in [num_customers, max_num_entries, num_scenarios, num_types, prob_compat, TW_tightness, i, solomon, solution_method,  phi, rho,  timelimit, mipfocus, mipgap, milp_lower_bound, milp_upper_bound, maxTimeLimit, drwsc_objective_val, milp_time, drwsc_time]]
             results_lines.append(results_line)
-
    
         # get results for milp
         solution_method = 'milp'
@@ -136,7 +138,7 @@ if __name__ == "__main__":
               milp_lower_bound = 'None'
               milp_upper_bound = 'None'
 
-            results_line = [str(item) for item in [num_customers, max_num_entries, num_scenarios, num_types, prob_compat, TW_tightness, i, solution_method,  phi, rho,  timelimit, mipfocus, mipgap, milp_lower_bound, milp_upper_bound, maxTimeLimit, drwsc_objective_val, milp_time, drwsc_time]]
+            results_line = [str(item) for item in [num_customers, max_num_entries, num_scenarios, num_types, prob_compat, TW_tightness, i, solomon, solution_method,  phi, rho,  timelimit, mipfocus, mipgap, milp_lower_bound, milp_upper_bound, maxTimeLimit, drwsc_objective_val, milp_time, drwsc_time]]
             results_lines.append(results_line)
 
 def func(astring):

@@ -66,6 +66,7 @@ time_window_tuples = list(zip(max_wait_time_vals, min_wait_time_vals, min_window
 a = 1 
 b = 20
 N = 1
+solomon = None
 solomon = 'r101'
 # num_customers = number of customers in universe
 np.random.seed(0)
@@ -78,18 +79,12 @@ for size_of_problem in size_of_problem_tuples:
             num_types, prob_compat = compat_tuple
             max_wait_time, min_wait_time, min_window_duration = time_window_tuple
             for i in range(N):
-
-                if solomon!=None:
-                  # check if example exists
-                  params = [str(item) for item in [a, b, num_customers, max_num_entries, num_scenarios, num_agents, num_types, prob_compat, max_wait_time, min_wait_time, min_window_duration, i, solomon]]
-                  string_list = ['a', 'b', 'num_customers', 'max_num_entries', 'num_scenarios', 'num_agents', 'num_types', 'prob_compat', 'max_wait_time', 'min_wait_time', 'min_window_duration', 'i', 'solomon']
-                else:
-                  params = [str(item) for item in [a, b, num_customers, max_num_entries, num_scenarios, num_agents, num_types, prob_compat, max_wait_time, min_wait_time, min_window_duration, i]]
-                  string_list = ['a', 'b', 'num_customers', 'max_num_entries', 'num_scenarios', 'num_agents', 'num_types', 'prob_compat', 'max_wait_time', 'min_wait_time', 'min_window_duration', 'i']
+                # check if example exists
+                params = [str(item) for item in [a, b, num_customers, max_num_entries, num_scenarios, num_agents, num_types, prob_compat, max_wait_time, min_wait_time, min_window_duration, i, solomon]]
+                string_list = ['a', 'b', 'num_customers', 'max_num_entries', 'num_scenarios', 'num_agents', 'num_types', 'prob_compat', 'max_wait_time', 'min_wait_time', 'min_window_duration', 'i', 'solomon']
                 param_settings = map(lambda atuple: atuple[0]+'='+atuple[1], zip(string_list, params))
                 param_string = '_'.join(param_settings)
                 example_file_name = 'example_' + param_string + '.pickle'
-    
                 examples_list.append(example_file_name)
                 if os.path.isfile(example_file_name):
                     print('pickle file already exists, continuing')

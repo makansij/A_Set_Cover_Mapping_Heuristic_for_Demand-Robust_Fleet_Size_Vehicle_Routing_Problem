@@ -84,7 +84,7 @@ if __name__ == "__main__":
     ## milp params
     timelimit_vals=[600]
     mipfocus_vals=[1, 0, 3]
-    mipgap_vals=[1.0, 2.0, 4.0, 8.0]
+    mipgap_vals=[1.0]
     milp_params_list = [timelimit_vals] + [mipfocus_vals] + [mipgap_vals]
 
     # solve using drwsc params
