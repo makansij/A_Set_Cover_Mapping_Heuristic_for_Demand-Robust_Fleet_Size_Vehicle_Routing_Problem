@@ -83,7 +83,7 @@ if __name__ == "__main__":
         time.sleep(1)
         curr_time = time.time()
         elapsed_time = curr_time - start_time
-    
+
     print('finished generating examples')
     
     ## process examples

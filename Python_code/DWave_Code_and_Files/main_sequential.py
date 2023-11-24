@@ -92,8 +92,8 @@ def get_time_table(max_num_entries, prob_compat, num_types, service_times, dista
         number, capacity, dtimes, demand_array, ready_array, due_array, service_array = parse_problem(solomon, tfac = 1)
         # Add entry for original depot
         time_table = pd.DataFrame({'customer_id':[0],
-                                 'e_i':[ready_array[0]],                                                                  
-                                 'l_i':[due_array[0]],                                                             
+                                 'e_i':[0],                                                                  
+                                 'l_i':[np.inf],                                                             
                                  'type':[[1]*num_types],                                                     
                                  's_i':[0]})
     else:

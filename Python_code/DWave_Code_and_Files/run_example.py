@@ -30,7 +30,7 @@ def create_slurm(example, solution_method, phi=None, rho=None, timelimit=None, m
     memory='80G'
     Time='2:00:00'
     if 'num_customers=25' in str(example):
-        memory='0'
+        memory='80G'
         Time='1:00:00'
     if 'num_customers=35' in str(example):
         memory='0'
@@ -86,8 +86,8 @@ if __name__ == "__main__":
 
     ## milp params
     timelimit_vals=[600]
-    mipfocus_vals=[0]
-    mipgap_vals=[0.0]
+    mipfocus_vals=[1]
+    mipgap_vals=[1.0]
     milp_params_list = [timelimit_vals] + [mipfocus_vals] + [mipgap_vals]
 
     # solve using drwsc params
