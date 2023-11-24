@@ -66,7 +66,11 @@ def compute_second_stage_cost(first_stage, second_stage, model, k):
     for s in range(m.num_sets):
         if m.x[s].value == 1.0:
             original_model_s_index = S_set_indices[s]
-            second_stage_set_indices_chosen.append(original_model_s_index)
+            try:
+              second_stage_set_indices_chosen.append(original_model_s_index)
+            except:
+              import pdb
+              pdb.set_trace()
     objective_val = m.objective_fn_expression.expr()
     
     return second_stage_set_indices_chosen, objective_val

@@ -500,7 +500,7 @@ def setup_model_demand_robust_weighted_set_cover_2_2(S_sets, universe, time_tabl
   
   m.del_component('sigma')
   m.del_component('sigma_index')
-  m.add_component('sigma', pe.Param(range(m.num_sets), mutable=True, initialize=sigma_init))
+  m.add_component('sigma', pe.Param(range(m.num_scenarios), mutable=True, initialize=sigma_init))
   
   return m  
 
