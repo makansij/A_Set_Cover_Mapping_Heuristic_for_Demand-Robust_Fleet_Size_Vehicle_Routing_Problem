@@ -28,12 +28,12 @@ def create_slurm(example, solution_method, phi=None, rho=None, timelimit=None, m
     submit_file=open(fname,'w')
     Partition='epyc-64'
     memory='80G'
-    Time='2:00:00'
+    Time='3:00:00'
     if 'num_customers=25' in str(example):
         memory='80G'
         Time='1:00:00'
     if 'num_customers=35' in str(example):
-        memory='0'
+        memory='80G'
         Time='3:00:00'
     if 'num_customers=50' in str(example):
         memory='0'

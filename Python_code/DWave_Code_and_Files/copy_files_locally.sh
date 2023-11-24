@@ -23,6 +23,6 @@
 #scp makansi@discovery.usc.edu:Quantum/Python_code/DWave_Code_and_Files/Python_generate_examples.py ~/Documents/Research/PWICE/Quantum/Python_code/DWave_Code_and_Files/ 
 #scp makansi@discovery.usc.edu:Quantum/Python_code/DWave_Code_and_Files/computational_pipeline.slurm ~/Documents/Research/PWICE/Quantum/Python_code/DWave_Code_and_Files/ 
 #scp makansi@discovery.usc.edu:Quantum/Python_code/DWave_Code_and_Files/results_analysis.py ~/Documents/Research/PWICE/Quantum/Python_code/DWave_Code_and_Files/ 
-#scp makansi@discovery.usc.edu:Quantum/Python_code/DWave_Code_and_Files/results_lines_large.csv ~/Documents/Research/PWICE/Quantum/Python_code/DWave_Code_and_Files/ 
-scp makansi@discovery.usc.edu:Quantum/Python_code/DWave_Code_and_Files/example_a=1_b=20_num_customers=10_max_num_entries=10_num_scenarios=3_num_agents=1_num_types=8_prob_compat=0.8_max_wait_time=10_min_wait_time=2_min_window_duration=1_i=9_solomon=rc201.pickle ~/Documents/Research/PWICE/Quantum/Python_code/DWave_Code_and_Files/ 
+scp makansi@discovery.usc.edu:Quantum/Python_code/DWave_Code_and_Files/results_lines_solomon.csv ~/Documents/Research/PWICE/Quantum/Python_code/DWave_Code_and_Files/ 
+#scp makansi@discovery.usc.edu:Quantum/Python_code/DWave_Code_and_Files/example_a=1_b=20_num_customers=10_max_num_entries=10_num_scenarios=3_num_agents=1_num_types=8_prob_compat=0.8_max_wait_time=10_min_wait_time=2_min_window_duration=1_i=9_solomon=rc201.pickle ~/Documents/Research/PWICE/Quantum/Python_code/DWave_Code_and_Files/ 
 
