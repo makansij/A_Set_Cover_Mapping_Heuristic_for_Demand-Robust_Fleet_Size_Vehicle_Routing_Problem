@@ -1,6 +1,7 @@
 \vspace{-0.2in}
 \subsection{Nominal Problem - Solution Approaches}
 \subsubsection{MILP-CP Decomposition}
+%comment
 We can decompose the problem into an MILP and a Constraint Program (CP).  Our nominal problem is of a class of problems in \cite{jain2001algorithms}, which means we may solve an MILP with a subset of the constraints, and then use a CP to determine if there exists a feasible solution for those variables. More specifically:
 \begin{itemize}
 \item Constraints and \label{eq:flow_conservation_nominal_nodes}, and \label{eq:consistent_nominal_nodes} become part of the CP, and the remaining constraints are solved by an MILP.
