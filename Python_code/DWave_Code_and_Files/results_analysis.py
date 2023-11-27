@@ -100,7 +100,7 @@ if __name__ == "__main__":
               drwsc_objective_val = 'None'
 
             try:
-              job_ID_file_name = example_string  + '_phi='+str(phi)+'_rho='+str(rho)+ '_' + solution_method + '_jobID' +  '.pickle'
+              job_ID_file_name = example_string + '_phi='+str(phi)+'_rho='+str(rho)+ '_' + solution_method + '_jobID' +  '.pickle'
               with open(job_ID_file_name, 'rb') as f:
                 jobID = cloudpickle.load(f)
               print('jobID is ', jobID)
