@@ -234,13 +234,17 @@ We generate the route sets $S^t_l$ in a greedy fashion, while ensuring that for 
 \begin{algorithm}
 \caption{ConstructRouteSets}\label{alg:build_route_sets}
 \begin{algorithmic}[1]
-\Require $r^{t,p}_{l,k} = (\{x^{t,p}_{i,j}\}_{i,j},\{t^{t,p}_i\}_i)\,\, \forall t,p,k$ 
-\Ensure $S^t_l, \,\, \forall t,l$ 
-\For {$t \in 1....T$} 
-  \While {$\exists \{i, (a_i, b_i), T_i \}_i$ for scenario $k$, compatible with type $t$ not covered by any route sets $S^t_l$ for type $t$}
+\Require $S^t_k \,\, \forall t,k$ 
+\Ensure $S^t, \,\, \forall t$ 
+\For {$t \in 1....T$}
+  \State $S^t = \emptyset$ 
+  \While {for some $k$, $\exists \{i, (e_i, l_i), T_i \} \in G_k$ for scenario $k$, s.t. $t \in T_i$ and $\{i, (e_i, l_i), T_i \} \notin S^t$}: 
+    \State $S^t_l = \emptyset$ 
     \For {$k \in 1....m$}
-        \State Greedily pick a route $r^{t,p}_{k}$ for agent type $t$ that covers the maximum number of uncovered entries in the time table $G_k$ compatible with type $t$ and add it to the RouteSet $S^t_l$.  If there are no more uncovered entries in time table $G_k$, then select a route $r^{t,p}_{k}$ which covers the maximum number of uncovered entries. 
+        \State Pick $r^{t,p}_{k}$ that maximizes $|r^{t,p}_{k} \cap (G_k \setminus S^t_l)|$. 
+        \State $S^t_l \gets S^t_l \cup \{r^{t,p}_{k}\}$ 
     \EndFor
+    \State $S^t \gets S^t \cup S^t_l$ 
   \EndWhile
 \EndFor
 \end{algorithmic}
