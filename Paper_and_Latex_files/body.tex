@@ -409,124 +409,26 @@ In the tables below, aggregated over 10 examples, the examples when Gurobi eithe
 % Please add the following required packages to your document preamble:
 % \usepackage{booktabs}
 \begin{table}[]
-\caption{mipfocus=1 mipgap=0.75}
-\label{tab:mipfocus=1_mipgap=0.75}
-\begin{tabular}{@{}lllllllllllll@{}}
+\caption{Solomon instance RC101, for various sizes and number of types, using Gurobi settings MIPFocus=1, MIPGap=1.0.}
+\label{tab:rc101}
+\begin{tabular}{@{}llllllllllll@{}}
 \toprule
-N & MaxEntries & m & TW & time red. & $\bar{\alpha}$ lb & $\bar{\alpha}$ ub & time red.\_median & $\bar{\alpha}$ lb\_median & $\bar{\alpha}$ ub\_median & time red.\_std & $\bar{\alpha}$ lb\_std & $\bar{\alpha}$ ub\_std \\ \midrule
-5              & 5                 & 1              & 1             & -60.87                       & 1.09                    & 0.96                    & -65.2                          & 1.0                       & 1.0                       & 44.41                       & 0.17                   & 0.15                   \\
-5              & 5                 & 1              & 7             & -72.89                       & 1.88                    & 1.11                    & -63.49                         & 1.33                      & 1.0                       & 71.75                       & 1.13                   & 0.21                   \\
-5              & 5                 & 1              & 35            & 17.92                        & 2.1                     & 1.01                    & 23.17                          & 2.0                       & 1.0                       & 59.94                       & 0.74                   & 0.44                   \\
-5              & 5                 & 2              & 1             & -40.67                       & 1.18                    & 1.06                    & -49.69                         & 1.2                       & 1.2                       & 39.59                       & 0.13                   & 0.27                   \\
-5              & 5                 & 2              & 7             & -31.06                       & 1.3                     & 0.98                    & -50.87                         & 1.2                       & 1.0                       & 42.5                        & 0.34                   & 0.16                   \\
-5              & 5                 & 2              & 35            & -26.75                       & 2.72                    & 1.09                    & -41.6                          & 3.0                       & 1.0                       & 38.56                       & 1.1                    & 0.27                   \\
-10             & 10                & 3              & 1             & -19.19                       & 1.16                    & 0.95                    & -13.89                         & 1.11                      & 0.92                      & 42.45                       & 0.13                   & 0.27                   \\
-10             & 10                & 3              & 7             & -9.31                        & 1.3                     & 0.9                     & -0.17                          & 1.25                      & 1.0                       & 46.54                       & 0.26                   & 0.31                   \\
-10             & 10                & 3              & 35            & 5.91                         & 2.37                    & 0.85                    & -5.64                          & 2.33                      & 0.71                      & 64.84                       & 1.06                   & 0.35                   \\
-15             & 15                & 5              & 1             & 36.01                        & 1.17                    & 1.09                    & 39.58                          & 1.15                      & 1.07                      & 29.58                       & 0.11                   & 0.17                   \\
-15             & 15                & 5              & 7             & 32.22                        & 1.28                    & 0.96                    & 54.31                          & 1.27                      & 0.93                      & 50.42                       & 0.17                   & 0.27                   \\
-15             & 15                & 5              & 35            & 63.53                        & 2.78                    & 0.81                    & 70.01                          & 2.5                       & 0.73                      & 33.32                       & 1.28                   & 0.26                   \\
-25             & 25                & 8              & 1             & 79.65                        & 1.19                    & 1.08                    & 79.88                          & 1.2                       & 1.07                      & 13.92                       & 0.11                   & 0.2                    \\
-25             & 25                & 8              & 7             & 81.38                        & 1.28                    & 1.05                    & 83.92                          & 1.27                      & 1.05                      & 15.08                       & 0.15                   & 0.1                    \\
-25             & 25                & 8              & 35            & 92.6                         & 2.24                    & 0.8                     & 96.53                          & 2.33                      & 0.67                      & 7.38                        & 0.38                   & 0.26                   \\ \bottomrule
+  & N  & m & timediffperc & alphalbmean & alphaubmean & timediffpercstd & alphalbstd & alphaubstd & timeexc & lbzero & T \\ \midrule
+0 & 5  & 2 & -162.78      & 1.8         & 0.49        & 123.63          & 0.79       & 0.06       & 0       & 0      & 2 \\
+0 & 10 & 3 & -181.42      & 1.63        & 0.52        & 62.17           & 0.54       & 0.22       & 0       & 0      & 2 \\
+0 & 15 & 5 & -156.89      & 1.68        & 0.55        & 87.75           & 0.29       & 0.18       & 0       & 0      & 2 \\
+0 & 25 & 3 & -22.9        & 2.02        & 0.48        & 45.34           & 0.35       & 0.12       & 0       & 0      & 2 \\
+0 & 5  & 2 & -164.28      & 2.95        & 0.74        & 108.86          & 0.76       & 0.17       & 0       & 0      & 4 \\
+0 & 10 & 3 & -257.51      & 2.69        & 0.51        & 171.1           & 1.01       & 0.14       & 0       & 0      & 4 \\
+0 & 15 & 5 & -67.93       & 2.41        & 0.52        & 44.88           & 0.67       & 0.18       & 0       & 0      & 4 \\
+0 & 25 & 3 & 13.35        & 3.46        & 0.46        & 44.39           & 1.21       & 0.17       & 0       & 0      & 4 \\
+0 & 5  & 2 & -114.31      & 2.4         & 0.73        & 132.17          & 0.7        & 0.56       & 0       & 0      & 8 \\
+0 & 10 & 3 & -122.4       & 3.45        & 0.38        & 107.53          & 1.26       & 0.09       & 0       & 0      & 8 \\
+0 & 15 & 5 & 12.4         & 3.2         & 0.18        & 29.6            & 0.42       & 0.03       & 0       & 0      & 8 \\
+0 & 25 & 3 & 73.95        & 4.07        & 0.28        & 7.49            & 1.14       & 0.12       & 0       & 0      & 8 \\ \bottomrule
 \end{tabular}
 \end{table}
-% Please add the following required packages to your document preamble:
-% \usepackage{booktabs}
-\begin{table}[]
-\caption{mipfocus=1 mipgap=1.0, aggregated over 10 examples for each problem size}
-\label{tab:my-table}
-\begin{tabular}{@{}lllllllllllll@{}}
-\toprule
-N & MaxE & m & TW & time red. & $\bar{\alpha}$ lb & $\bar{\alpha}$ ub & time red.\_median & $\bar{\alpha}$ lb\_median & $\bar{\alpha}$ ub\_median & time red.\_std & $\bar{\alpha}$ lb\_std & $\bar{\alpha}$ ub\_std \\ \midrule
-5              & 5                 & 2              & 1             & 11.36                        & 1.7                     & 1.03                    & 47.38                          & 1.2                       & 1.2                       & 71.29                       & 1.14                   & 0.26                   \\
-5              & 5                 & 2              & 7             & -19.87                       & 1.33                    & 0.95                    & -38.65                         & 1.5                       & 1.0                       & 59.41                       & 0.31                   & 0.16                   \\
-5              & 5                 & 2              & 35            & -71.64                       & 2.85                    & 0.8                     & -49.04                         & 3.0                       & 0.82                      & 121.42                      & 1.22                   & 0.22                   \\
-10             & 10                & 3              & 1             & 30.55                        & 1.08                    & 0.9                     & 47.44                          & 1.05                      & 0.88                      & 38.75                       & 0.1                    & 0.24                   \\
-10             & 10                & 3              & 7             & 32.24                        & 1.18                    & 0.53                    & 44.58                          & 1.2                       & 0.54                      & 33.21                       & 0.13                   & 0.32                   \\
-10             & 10                & 3              & 35            & 23.43                        & 2.43                    & 0.63                    & 58.49                          & 2.42                      & 0.58                      & 73.68                       & 1.05                   & 0.21                   \\
-15             & 15                & 5              & 1             & 24.9                         & 1.2                     & 1.05                    & 24.14                          & 1.18                      & 1.15                      & 32.47                       & 0.1                    & 0.31                   \\
-15             & 15                & 5              & 7             & 18.02                        & 1.31                    & 0.88                    & 25.67                          & 1.29                      & 0.9                       & 40.67                       & 0.16                   & 0.34                   \\
-15             & 15                & 5              & 35            & 35.21                        & 2.78                    & 0.41                    & 40.82                          & 2.5                       & 0.45                      & 43.48                       & 1.26                   & 0.18                   \\ \bottomrule
-\end{tabular}
-\end{table}
-% Please add the following required packages to your document preamble:
-% \usepackage{booktabs}
-\begin{table}[]
-\caption{mipfocus=1 mipgap=2.0, aggregated over 10 examples for each problem size}
-\label{tab:my-table}
-\begin{tabular}{@{}lllllllllllll@{}}
-\toprule
-N & MaxE & m & TW & time red. & $\bar{\alpha}$ lb & $\bar{\alpha}$ ub & time red.\_median & $\bar{\alpha}$ lb\_median & $\bar{\alpha}$ ub\_median & time red.\_std & $\bar{\alpha}$ lb\_std & $\bar{\alpha}$ ub\_std \\ \midrule
-5              & 5                 & 2              & 1             & 37.87                        & inf                     & 0.91                    & 34.4                           & inf                       & 1.0                       & 24.14                       &                        & 0.31                   \\
-5              & 5                 & 2              & 7             & -25.12                       & inf                     & 0.81                    & -22.66                         & inf                       & 0.83                      & 49.7                        &                        & 0.15                   \\
-5              & 5                 & 2              & 35            & -87.83                       & inf                     & 0.73                    & -53.87                         & inf                       & 0.78                      & 129.03                      &                        & 0.25                   \\
-10             & 10                & 3              & 1             & 35.8                         & inf                     & 0.9                     & 47.75                          & inf                       & 0.88                      & 33.49                       &                        & 0.24                   \\
-10             & 10                & 3              & 7             & 31.54                        & inf                     & 0.46                    & 35.8                           & inf                       & 0.53                      & 27.88                       &                        & 0.23                   \\
-10             & 10                & 3              & 35            & 29.64                        & 2.43                    & 0.63                    & 61.96                          & 2.42                      & 0.58                      & 75.85                       & 1.05                   & 0.21                   \\
-15             & 15                & 5              & 1             & 31.07                        & inf                     & 0.89                    & 35.21                          & inf                       & 0.95                      & 26.21                       &                        & 0.39                   \\
-15             & 15                & 5              & 7             & 15.72                        & inf                     & 0.88                    & 33.39                          & 1.36                      & 0.9                       & 50.31                       &                        & 0.34                   \\
-15             & 15                & 5              & 35            & 21.33                        & inf                     & 0.45                    & 25.77                          & 3.0                       & 0.47                      & 30.61                       &                        & 0.19                   \\ \bottomrule
-\end{tabular}
-\end{table}
-% Please add the following required packages to your document preamble:
-% \usepackage{booktabs}
-\begin{table}[]
-\caption{mipfocus=1 mipgap=4.0, aggregated over 10 examples for each problem size}
-\label{tab:my-table}
-\begin{tabular}{@{}lllllllllllll@{}}
-\toprule
-N & MaxE & m & TW & time red. & $\bar{\alpha}$ lb & $\bar{\alpha}$ ub & time red.\_median & $\bar{\alpha}$ lb\_median & $\bar{\alpha}$ ub\_median & time red.\_std & $\bar{\alpha}$ lb\_std & $\bar{\alpha}$ ub\_std \\ \midrule
-5              & 5                 & 2              & 1             & 56.89                        & inf                     & 0.91                    & 63.36                          & inf                       & 1.0                       & 28.94                       &                        & 0.31                   \\
-5              & 5                 & 2              & 7             & -14.18                       & inf                     & 0.81                    & -41.31                         & inf                       & 0.83                      & 65.74                       &                        & 0.15                   \\
-5              & 5                 & 2              & 35            & -87.38                       & inf                     & 0.73                    & -47.25                         & inf                       & 0.78                      & 119.68                      &                        & 0.25                   \\
-10             & 10                & 3              & 1             & 42.85                        & inf                     & 0.9                     & 42.74                          & inf                       & 0.88                      & 18.85                       &                        & 0.24                   \\
-10             & 10                & 3              & 7             & 26.21                        & inf                     & 0.46                    & 22.54                          & inf                       & 0.53                      & 32.76                       &                        & 0.23                   \\
-10             & 10                & 3              & 35            & 62.58                        & 2.43                    & 0.63                    & 71.99                          & 2.42                      & 0.58                      & 28.01                       & 1.05                   & 0.21                   \\
-15             & 15                & 5              & 1             & 29.06                        & inf                     & 0.89                    & 26.58                          & inf                       & 0.95                      & 35.52                       &                        & 0.39                   \\
-15             & 15                & 5              & 7             & 22.99                        & inf                     & 0.88                    & 31.77                          & 1.36                      & 0.9                       & 26.53                       &                        & 0.34                   \\
-15             & 15                & 5              & 35            & 15.54                        & inf                     & 0.45                    & 26.11                          & 3.0                       & 0.47                      & 41.86                       &                        & 0.19                   \\ \bottomrule
-\end{tabular}
-\end{table}
-% Please add the following required packages to your document preamble:
-% \usepackage{booktabs}
-\begin{table}[]
-\caption{mipfocus=1 mipgap=1.0, for large problem sizes,  aggregated over 10 examples}
-\label{tab:my-table}
-\begin{tabular}{@{}lllllllllllll@{}}
-\toprule
-N & MaxE & m & TW & time red. & $\bar{\alpha}$ lb & $\bar{\alpha}$ ub & time red.\_median & $\bar{\alpha}$ lb\_median & $\bar{\alpha}$ ub\_median & time red.\_std & $\bar{\alpha}$ lb\_std & $\bar{\alpha}$ ub\_std \\ \midrule
-25             & 25                & 8              & 1             & 71.29                        & 1.21                    & 1.06                    & 73.35                          & 1.21                      & 1.06                      & 20.34                       & 0.12                   & 0.25                   \\
-25             & 25                & 8              & 7             & 76.13                        & 1.27                    & 1.0                     & 77.43                          & 1.25                      & 1.04                      & 18.03                       & 0.15                   & 0.14                   \\
-25             & 25                & 8              & 35            & 84.42                        & 2.28                    & 0.31                    & 91.89                          & 2.31                      & 0.3                       & 14.02                       & 0.47                   & 0.12                   \\ \bottomrule
-\end{tabular}
-\end{table}
-% Please add the following required packages to your document preamble:
-% \usepackage{booktabs}
-\begin{table}[]
-\caption{mipfocus=1 mipgap=2.0, for large problem sizes,  aggregated over 10 examples}
-\label{tab:my-table}
-\begin{tabular}{@{}lllllllllllll@{}}
-\toprule
-N & MaxE & m & TW & time red. & $\bar{\alpha}$ lb & $\bar{\alpha}$ ub & time red.\_median & $\bar{\alpha}$ lb\_median & $\bar{\alpha}$ ub\_median & time red.\_std & $\bar{\alpha}$ lb\_std & $\bar{\alpha}$ ub\_std \\ \midrule
-25             & 25                & 8              & 1             & 71.36                        & inf                     & 1.06                    & 75.18                          & 1.26                      & 1.06                      & 20.22                       &                        & 0.25                   \\
-25             & 25                & 8              & 7             & 75.97                        & 1.27                    & 1.0                     & 78.54                          & 1.25                      & 1.04                      & 18.26                       & 0.15                   & 0.14                   \\
-25             & 25                & 8              & 35            & 86.51                        & inf                     & 0.36                    & 88.25                          & 2.35                      & 0.33                      & 8.43                        &                        & 0.17                   \\ \bottomrule
-\end{tabular}
-\end{table}
-% Please add the following required packages to your document preamble:
-% \usepackage{booktabs}
-\begin{table}[]
-\caption{mipfocus=1 mipgap=4.0, for large problem sizes,  aggregated over 10 examples}
-\label{tab:my-table}
-\begin{tabular}{@{}lllllllllllll@{}}
-\toprule
-N & MaxE & m & TW & time red. & $\bar{\alpha}$ lb & $\bar{\alpha}$ ub & time red.\_median & $\bar{\alpha}$ lb\_median & $\bar{\alpha}$ ub\_median & time red.\_std & $\bar{\alpha}$ lb\_std & $\bar{\alpha}$ ub\_std \\ \midrule
-25             & 25                & 8              & 1             & 71.27                        & inf                     & 1.06                    & 75.19                          & 1.26                      & 1.06                      & 20.99                       &                        & 0.25                   \\
-25             & 25                & 8              & 7             & 75.82                        & 1.27                    & 1.0                     & 78.44                          & 1.25                      & 1.04                      & 18.43                       & 0.15                   & 0.14                   \\
-25             & 25                & 8              & 35            & 85.85                        & inf                     & 0.36                    & 87.89                          & 2.35                      & 0.33                      & 8.39                        &                        & 0.17                   \\ \bottomrule
-\end{tabular}
-\end{table}
+%N & MaxE & m & TW & time red. & $\bar{\alpha}$ lb & $\bar{\alpha}$ ub & time red.\_median & $\bar{\alpha}$ lb\_median & $\bar{\alpha}$ ub\_median & time red.\_std & $\bar{\alpha}$ lb\_std & $\bar{\alpha}$ ub\_std \\ \midrule
 \section{Conclusions and Future Work}
 This paper presents a framework for solving demand robust fleet size and mix routing problems with time windows and compatibility constraints.  The proposed heuristic performs comparably to Gurobi and GLPK while the computation time remains a fraction of the other solvers.  Future work will involve investigating a "dynamic" set cover approach, that will introduce new route sets, after the current solution and objective value is observed for the 3 phase approach described in this paper.  This might improve upon the objective value with nominal increase in computation time.
 %\subsubsection{MILP_assignment_and_sequencing_variables}
