@@ -52,8 +52,8 @@ if __name__ == "__main__":
 
     ## milp params
     timelimit_vals=[600]
-    mipfocus_vals=[0]
-    mipgap_vals=[0.0]
+    mipfocus_vals=[1]
+    mipgap_vals=[1.0]
     milp_params_list = [timelimit_vals] + [mipfocus_vals] + [mipgap_vals]
 
     string_list = ['a', 'b', 'num_customers', 'max_num_entries', 'num_scenarios', 'num_agents', 'num_types', 'prob_compat', 'max_wait_time', 'min_wait_time', 'min_window_duration', 'i', 'solomon']
@@ -99,6 +99,14 @@ if __name__ == "__main__":
               drwsc_time = 'None'
               drwsc_objective_val = 'None'
 
+            try:
+              job_ID_file_name = example_string  + '_phi='+str(phi)+'_rho='+str(rho)+ '_' + solution_method + '_jobID' +  '.pickle'
+              with open(job_ID_file_name, 'rb') as f:
+                jobID = cloudpickle.load(f)
+              print('jobID is ', jobID)
+            except:
+              print('loading job ID failed')
+
             ### create lines of results
             TW_tightness = min_wait_time - min_window_duration
             # report the objective values, and solution times.
@@ -137,6 +145,14 @@ if __name__ == "__main__":
               maxTimeLimit='None'
               milp_lower_bound = 'None'
               milp_upper_bound = 'None'
+
+            try:
+              job_ID_file_name = example_string  + '_timelimit='+str(int(timelimit))+  '_mipfocus='+str(int(mipfocus))+ '_mipgap='+str(mipgap) + '_' + solution_method + '_jobID' +  '.pickle'
+              with open(job_ID_file_name, 'rb') as f:
+                jobID = cloudpickle.load(f)
+              print('jobID is ', jobID)
+            except:
+              print('loading job ID failed')
 
             results_line = [str(item) for item in [num_customers, max_num_entries, num_scenarios, num_types, prob_compat, TW_tightness, i, solomon, solution_method,  phi, rho,  timelimit, mipfocus, mipgap, milp_lower_bound, milp_upper_bound, maxTimeLimit, drwsc_objective_val, milp_time, drwsc_time]]
             results_lines.append(results_line)

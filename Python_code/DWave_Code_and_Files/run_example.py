@@ -104,7 +104,13 @@ if __name__ == "__main__":
         job_ID = output_string[22:-2]
         drwsc_jobs_list.append(job_ID)
         print('launched job ', job_ID)
-   
+
+        # pickle the job ID with example_name and settings
+        example_file_name = example  + '_phi='+str(phi)+'_rho='+str(rho)+ '_' + solution_method + '_jobID' +  '.pickle'
+        with open(example_file_name, 'wb') as f:
+          cloudpickle.dump(job_ID, f)
+
+
     start_time = time.time()
     elapsed_time = 0
     drwsc_jobs_completed = {''}
@@ -153,6 +159,11 @@ if __name__ == "__main__":
         milp_jobs_list.append(job_ID)
         print('launched job ', job_ID)
     
+        # pickle the job ID with example_name and settings
+        example_file_name = example  + '_timelimit='+str(int(timelimit))+  '_mipfocus='+str(int(mipfocus))+ '_mipgap='+str(mipgap) + '_' + solution_method + '_jobID' +  '.pickle'
+        with open(example_file_name, 'wb') as f:
+          cloudpickle.dump(job_ID, f)
+
     # every 10 seconds, check if all of the examples are completed
     start_time = time.time()
     elapsed_time = 0
