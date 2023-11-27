@@ -28,13 +28,13 @@ from main_sequential import *
 #max_num_entries_vals = [35]
 #num_scenarios_vals = [3]
 
-num_customers_vals = [5, 10, 15, 25, 35]
-max_num_entries_vals = [5, 10, 15, 25, 35]
-num_scenarios_vals = [2, 3, 5, 3, 3]
+#num_customers_vals = [5, 10, 15, 25]
+#max_num_entries_vals = [5, 10, 15, 25]
+#num_scenarios_vals = [2, 3, 5, 3]
 
-#num_customers_vals = [5]
-#max_num_entries_vals = [5]
-#num_scenarios_vals = [1]
+num_customers_vals = [5]
+max_num_entries_vals = [5]
+num_scenarios_vals = [1]
 
 #num_customers_vals = [5,7]
 #max_num_entries_vals = [5,7]
