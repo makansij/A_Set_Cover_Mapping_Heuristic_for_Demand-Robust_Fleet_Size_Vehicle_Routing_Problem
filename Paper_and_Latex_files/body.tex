@@ -67,10 +67,10 @@ $S^t_l$ & $=\{r^{t,p}_{k} \}_{k}$ & "route set", set of routes that agent type $
 $S^t$ & $=\{S^t_l \}^{L^t}_{l}$ & collection of "route sets" for agent type $t$.\\
 $L^t$ & $=|S^t|$ & cardinality of the collection of route sets for agent type $t$. $L^t \le \max_k |G^t_k|$\\
 $S^t_k$ & $=\{r^{t,p}_{k}\}$ & set of all routes for scenario $k$ for agent of type $t$.\\
-$G_k$ & $=\{i, (a_i, b_i), T_i \}_i$ & Set of entries in time table $G_k$\\
+$G_k$ & $=\{i, (e_i, l_i), T_i \}_i$ & Set of entries in time table $G_k$\\
 $G^{t,p}_{l,k}$ & $=$ & subset of entries in time table $G_k$ covered by route $r^{t,p}_{k,l}$\\
 $G^{t}_{k}$ & $=$ & subset of entries in time table $G_k$ compatible with agent type $t$\\
-$r^{t,p}_{k}$ & $=(\{x^{t,p}_{i,j}\}_{i,j},\{t^{t,p}_i\}_i)$ & "route" for agent $p$ of type $t$ in scenario $k$.  A route will also be represented by the entries of the time table that it covers,  $r^{t,p}_{k}=(\{i, (a_i, b_i), T_i \},\{t^{t,p}_i\}_i)$.  If agent $p$ of type $t$ isn't used in scenario $k$, then $r^{t,p}_{k}=\emptyset$.\\
+$r^{t,p}_{k}$ & $=(\{x^{t,p}_{i,j}\}_{i,j},\{t^{t,p}_i\}_i)$ & "route" for agent $p$ of type $t$ in scenario $k$.  A route will also be represented by the entries of the time table that it covers,  $r^{t,p}_{k}=(\{i, (e_i, l_i), T_i \},\{t^{t,p}_i\}_i)$.  If agent $p$ of type $t$ isn't used in scenario $k$, then $r^{t,p}_{k}=\emptyset$.\\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -207,9 +207,9 @@ where $f= (1-\rho)f_1+\rho f_2$.  $f_1=(1-\phi)(t_j-t'_j)+\phi(l_i-t_i)$ is the 
   \For {$t \in 1....T$} 
     \State $\bar{G}^t_k \gets G^t_k$ \Comment Create copy of $G^t_k$
     \While {$\bar{G}^t_k \cap S^t_k  \neq \emptyset$}
-      \While {exists an entry $\{i, (a_i, b_i), T_i \}_i$ that may be inserted feasibly}
-        \State Insert entry $\{i, (a_i, b_i), T_i \}_i$ into route $r^{t,p}_{k}$ in a location that minimizes objective \ref{eq:savings_objective}
-        \State $\bar{G}^t_k \gets \bar{G}^t_k \setminus \{i, (a_i, b_i), T_i \}_i$ \Comment Remove entry from $\bar{G}^t_k$
+      \While {exists an entry $\{i, (e_i, l_i), T_i \}_i$ that may be inserted feasibly}
+        \State Insert entry $\{i, (e_i, l_i), T_i \}_i$ into route $r^{t,p}_{k}$ in a location that minimizes objective \ref{eq:savings_objective}
+        \State $\bar{G}^t_k \gets \bar{G}^t_k \setminus \{i, (e_i, l_i), T_i \}_i$ \Comment Remove entry from $\bar{G}^t_k$
       \EndWhile
       \State $S^t_k \gets  S^t_k \cup  \{r^{t,p}_{k}\}$ 
       \State $r^{t,p}_{k} = \emptyset$ \Comment Start new route.
