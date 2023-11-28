@@ -293,7 +293,9 @@ The MIP model requires $P$ for solving problem \ref{eq:milp_demand_robust} - the
 \subsection{Observations}
 For a comprehensive comparison with Gurobi, we investigate the performance from two perspectives:  First, we seek find the Gurobi settings under which it returns a similar computation time as DRWSC, and we compare the results in terms of optimality by taking the ratio of the objective value provided by our proposed algorithm, and either the upper/lower bound outputted by Gurobi - denoted $\alpha_{lb}$ and $\alpha_{ub}$.  In our second set of results, we leave Gurobi's default settings, and let it solve to optimality, or terminate at 10 minutes - whichever happens first.\\
 By setting MIPFocus and MIPGap to $1$, and $1.0$, resp., Gurobi emphasizes finding many feasible solutions quickly, rather than exploring a single branch to full depth.  MIPGap causes Gurobi to terminate when the primal-dual gap is below the given value.  In our computational experiments, increasing the MIPGap beyond $1.0$ caused Gurobi to terminate prematurely with the trivial lower bound $0$.\\
-In the tables below, aggregated over 10 examples, the examples when Gurobi either exceeded the time limit, or reported a trivial lower bound of $0$, were removed before computing the mean and spread since they would be considered outliers.
+In the tables below, aggregated over 10 examples, the examples when Gurobi either exceeded the time limit, or reported a trivial lower bound of $0$, were removed before computing the mean and spread since they would be considered outliers.  In the tables below, N is for number of customers, m is for number of scenarios, T is for number of types, time\% is the average percent difference in time, $\frac{\text{time}_{MIP}-\text{time}_{DRWSC}}{\text{time}_{MIP}}$,  $\bar{\alpha_{lb}}$ is the average lower bound,  $\bar{\alpha_{ub}}$ is the average upper bound, time\%std is the standard deviation of the percent time difference, $\sigma_{\alpha_{lb}}$ , $\sigma_{\alpha_{ub}}$ is the standard deviaiton of the lower/upper bound respectively, TO indicates that Gurobi exceeded the time limit,  lb zero indicates that Gurobi reported a lower bound of $0$, and T is the number of types, and the corresponding levels of compatibility, as mentioned before.\\
+For the default Gurobi parameters, for each of the Solomon instances tried, we see both the average percent time difference, and the number of time outs TO, increase with both the problem size, and the higher levels of compatibility. It is also worth noting that examples with more than 35, and 50 customers were tried, and Gurobi ran out of memory in all of those examples, while DRWSC still finished computing in less than 10 seconds.\\
+For the gurobi settings MIPFocus=1, and MIPGap=1.0, we give Gurobi a chance to find a non-optimal solution in a short amount of time.  However, even in tables \ref{tab:r101} and \ref{tab:rc101}, DRWSC still finds a solution with a lower upper bound than Gurobi, and an average lower bound of no more than $4.07$.
 % Please add the following required packages to your document preamble:
 % \usepackage{booktabs}
 \begin{table}[]
@@ -301,7 +303,7 @@ In the tables below, aggregated over 10 examples, the examples when Gurobi eithe
 \label{tab:r101_default}
 \begin{tabular}{@{}llllllllllll@{}}
 \toprule
-  & N  & m & time\% & $\bar{\alpha}$ & alphaubmean & time\%std & alphalbstd & alphaubstd & timeexc & lbzero & T \\ \midrule
+  & N  & m & time\% & $\bar{\alpha_{lb}}$ & $\bar{\alpha_{ub}}$ & time\%std & $\sigma_{\alpha_{lb}}$ & $\sigma_{\alpha_{ub}}$ & TO & lb zero & T \\ \midrule
 0 & 5  & 2 & -96.06       & 1.02        & 1.02        & 162.82          & 0.08       & 0.08       & 0       & 0      & 2 \\
 0 & 10 & 3 & -149.21      & 1.14        & 1.14        & 162.66          & 0.1        & 0.1        & 0       & 0      & 2 \\
 0 & 15 & 5 & 41.11        & 1.14        & 1.14        & 64.13           & 0.1        & 0.1        & 0       & 0      & 2 \\
@@ -318,26 +320,26 @@ In the tables below, aggregated over 10 examples, the examples when Gurobi eithe
 \end{table}
 % Please add the following required packages to your document preamble:
 % \usepackage{booktabs}
-\begin{table}[]
-\caption{Solomon instance C101, for various sizes and number of types, using default Gurobi settings.}
-\label{tab:c101_default}
-\begin{tabular}{@{}llllllllllll@{}}
-\toprule
-  & N  & m & time\% & $\bar{\alpha}$ & alphaubmean & time\%std & alphalbstd & alphaubstd & timeexc & lbzero & T \\ \midrule
-0 & 5  & 2 & -368.02      & 1.02        & 1.02        & 238.4           & 0.08       & 0.08       & 0       & 0      & 2 \\
-0 & 10 & 3 & -82.12       & 1.0         & 1.0         & 88.44           & 0.0        & 0.0        & 0       & 0      & 2 \\
-0 & 15 & 5 & -61.81       & 0.92        & 0.92        & 140.86          & 0.25       & 0.25       & 0       & 0      & 2 \\
-0 & 25 & 3 & -57.43       & 1.08        & 1.08        & 58.73           & 0.07       & 0.07       & 0       & 0      & 2 \\
-0 & 5  & 2 & -119.33      & 1.4         & 1.4         & 184.9           & 0.36       & 0.36       & 0       & 0      & 4 \\
-0 & 10 & 3 & -107.46      & 1.54        & 1.54        & 112.88          & 0.31       & 0.31       & 0       & 0      & 4 \\
-0 & 15 & 5 & -54.3        & 1.49        & 1.49        & 80.88           & 0.19       & 0.19       & 0       & 0      & 4 \\
-0 & 25 & 3 & -23.57       & 1.45        & 1.45        & 73.31           & 0.19       & 0.19       & 0       & 0      & 4 \\
-0 & 5  & 2 & -103.23      & 1.22        & 1.22        & 57.02           & 0.19       & 0.19       & 0       & 0      & 8 \\
-0 & 10 & 3 & -175.39      & 1.52        & 1.52        & 161.21          & 0.38       & 0.38       & 0       & 0      & 8 \\
-0 & 15 & 5 & 53.45        & 1.36        & 1.33        & 23.53           & 0.3        & 0.3        & 1       & 0      & 8 \\
-0 & 25 & 3 & 59.1         & 1.41        & 1.41        & 27.56           & 0.16       & 0.16       & 0       & 0      & 8 \\ \bottomrule
-\end{tabular}
-\end{table}
+%\begin{table}[]
+%\caption{Solomon instance C101, for various sizes and number of types, using default Gurobi settings.}
+%\label{tab:c101_default}
+%\begin{tabular}{@{}llllllllllll@{}}
+%\toprule
+%  & N  & m & time\% & $\bar{\alpha_{lb}}$ & $\bar{\alpha_{ub}}$ & time\%std & $\sigma_{\alpha_{lb}}$ & $\sigma_{\alpha_{ub}}$ & TO & lb zero & T \\ \midrule
+%0 & 5  & 2 & -368.02      & 1.02        & 1.02        & 238.4           & 0.08       & 0.08       & 0       & 0      & 2 \\
+%0 & 10 & 3 & -82.12       & 1.0         & 1.0         & 88.44           & 0.0        & 0.0        & 0       & 0      & 2 \\
+%0 & 15 & 5 & -61.81       & 0.92        & 0.92        & 140.86          & 0.25       & 0.25       & 0       & 0      & 2 \\
+%0 & 25 & 3 & -57.43       & 1.08        & 1.08        & 58.73           & 0.07       & 0.07       & 0       & 0      & 2 \\
+%0 & 5  & 2 & -119.33      & 1.4         & 1.4         & 184.9           & 0.36       & 0.36       & 0       & 0      & 4 \\
+%0 & 10 & 3 & -107.46      & 1.54        & 1.54        & 112.88          & 0.31       & 0.31       & 0       & 0      & 4 \\
+%0 & 15 & 5 & -54.3        & 1.49        & 1.49        & 80.88           & 0.19       & 0.19       & 0       & 0      & 4 \\
+%0 & 25 & 3 & -23.57       & 1.45        & 1.45        & 73.31           & 0.19       & 0.19       & 0       & 0      & 4 \\
+%0 & 5  & 2 & -103.23      & 1.22        & 1.22        & 57.02           & 0.19       & 0.19       & 0       & 0      & 8 \\
+%0 & 10 & 3 & -175.39      & 1.52        & 1.52        & 161.21          & 0.38       & 0.38       & 0       & 0      & 8 \\
+%0 & 15 & 5 & 53.45        & 1.36        & 1.33        & 23.53           & 0.3        & 0.3        & 1       & 0      & 8 \\
+%0 & 25 & 3 & 59.1         & 1.41        & 1.41        & 27.56           & 0.16       & 0.16       & 0       & 0      & 8 \\ \bottomrule
+%\end{tabular}
+%\end{table}
 % Please add the following required packages to your document preamble:
 % \usepackage{booktabs}
 \begin{table}[]
@@ -345,7 +347,7 @@ In the tables below, aggregated over 10 examples, the examples when Gurobi eithe
 \label{tab:rc101_default}
 \begin{tabular}{@{}llllllllllll@{}}
 \toprule
-  & N  & m & time\% & $\bar{\alpha}$ & alphaubmean & time\%std & alphalbstd & alphaubstd & timeexc & lbzero & T \\ \midrule
+  & N  & m & time\% & $\bar{\alpha_{lb}}$ & $\bar{\alpha_{ub}}$ & time\%std & $\sigma_{\alpha_{lb}}$ & $\sigma_{\alpha_{ub}}$ & TO & lb zero & T \\ \midrule
 0 & 5  & 2 & -115.59      & 1.05        & 1.05        & 192.63          & 0.16       & 0.16       & 0       & 0      & 2 \\
 0 & 10 & 3 & -75.56       & 1.1         & 1.1         & 103.92          & 0.17       & 0.17       & 0       & 0      & 2 \\
 0 & 15 & 5 & 17.35        & 1.48        & 1.48        & 77.77           & 0.19       & 0.19       & 0       & 0      & 2 \\
@@ -369,7 +371,7 @@ In the tables below, aggregated over 10 examples, the examples when Gurobi eithe
 \label{tab:r101}
 \begin{tabular}{@{}llllllllllll@{}}
 \toprule
-  & N  & m & time\% & $\bar{\alpha}$ & alphaubmean & time\%std & alphalbstd & alphaubstd & timeexc & lbzero & T \\ \midrule
+  & N  & m & time\% & $\bar{\alpha_{lb}}$ & $\bar{\alpha_{ub}}$ & time\%std & $\sigma_{\alpha_{lb}}$ & $\sigma_{\alpha_{ub}}$ & TO & lb zero & T \\ \midrule
 0 & 5  & 2 & -243.59      & 1.4         & 0.75        & 164.42          & 0.33       & 0.23       & 0       & 0      & 2 \\
 0 & 10 & 3 & -306.58      & 1.37        & 0.69        & 162.15          & 0.19       & 0.23       & 0       & 0      & 2 \\
 0 & 15 & 5 & -169.79      & 1.56        & 0.51        & 134.75          & 0.28       & 0.16       & 0       & 0      & 2 \\
@@ -386,26 +388,26 @@ In the tables below, aggregated over 10 examples, the examples when Gurobi eithe
 \end{table}
 % Please add the following required packages to your document preamble:
 % \usepackage{booktabs}
-\begin{table}[]
-\caption{Solomon instance C101, for various sizes and number of types, using Gurobi settings MIPFocus=1, MIPGap=1.0.}
-\label{tab:c101}
-\begin{tabular}{@{}llllllllllll@{}}
-\toprule
-  & N  & m & time\% & $\bar{\alpha}$ & alphaubmean & time\%std & alphalbstd & alphaubstd & timeexc & lbzero & T \\ \midrule
-0 & 5  & 2 & -742.31      & 1.52        & 0.81        & 368.14          & 1.07       & 0.13       & 0       & 0      & 2 \\
-0 & 10 & 3 & -173.29      & 1.0         & 0.88        & 104.19          & 0.0        & 0.23       & 0       & 0      & 2 \\
-0 & 15 & 5 & -169.58      & 1.03        & 0.84        & 128.41          & 0.23       & 0.29       & 0       & 0      & 2 \\
-0 & 25 & 3 & -64.61       & 1.08        & 1.03        & 40.53           & 0.07       & 0.2        & 0       & 0      & 2 \\
-0 & 5  & 2 & -319.81      & 1.92        & 1.01        & 262.29          & 0.91       & 0.28       & 0       & 0      & 4 \\
-0 & 10 & 3 & -188.78      & 1.54        & 1.17        & 140.86          & 0.31       & 0.61       & 0       & 0      & 4 \\
-0 & 15 & 5 & -110.33      & 1.55        & 0.65        & 68.17           & 0.2        & 0.49       & 0       & 0      & 4 \\
-0 & 25 & 3 & -29.82       & 1.48        & 1.22        & 66.39           & 0.22       & 0.37       & 0       & 0      & 4 \\
-0 & 5  & 2 & -234.01      & 1.22        & 1.01        & 90.88           & 0.19       & 0.25       & 0       & 0      & 8 \\
-0 & 10 & 3 & -280.78      & 1.52        & 0.71        & 170.41          & 0.38       & 0.48       & 0       & 0      & 8 \\
-0 & 15 & 5 & 34.92        & 1.36        & 1.1         & 17.93           & 0.3        & 0.39       & 0       & 0      & 8 \\
-0 & 25 & 3 & 65.35        & 1.41        & 1.21        & 18.55           & 0.16       & 0.27       & 0       & 0      & 8 \\ \bottomrule
-\end{tabular}
-\end{table}
+%\begin{table}[]
+%\caption{Solomon instance C101, for various sizes and number of types, using Gurobi settings MIPFocus=1, MIPGap=1.0.}
+%\label{tab:c101}
+%\begin{tabular}{@{}llllllllllll@{}}
+%\toprule
+%  & N  & m & time\% & $\bar{\alpha_{lb}}$ & $\bar{\alpha_{ub}}$ & time\%std & $\sigma_{\alpha_{lb}}$ & $\sigma_{\alpha_{ub}}$ & TO & lb zero & T \\ \midrule
+%0 & 5  & 2 & -742.31      & 1.52        & 0.81        & 368.14          & 1.07       & 0.13       & 0       & 0      & 2 \\
+%0 & 10 & 3 & -173.29      & 1.0         & 0.88        & 104.19          & 0.0        & 0.23       & 0       & 0      & 2 \\
+%0 & 15 & 5 & -169.58      & 1.03        & 0.84        & 128.41          & 0.23       & 0.29       & 0       & 0      & 2 \\
+%0 & 25 & 3 & -64.61       & 1.08        & 1.03        & 40.53           & 0.07       & 0.2        & 0       & 0      & 2 \\
+%0 & 5  & 2 & -319.81      & 1.92        & 1.01        & 262.29          & 0.91       & 0.28       & 0       & 0      & 4 \\
+%0 & 10 & 3 & -188.78      & 1.54        & 1.17        & 140.86          & 0.31       & 0.61       & 0       & 0      & 4 \\
+%0 & 15 & 5 & -110.33      & 1.55        & 0.65        & 68.17           & 0.2        & 0.49       & 0       & 0      & 4 \\
+%0 & 25 & 3 & -29.82       & 1.48        & 1.22        & 66.39           & 0.22       & 0.37       & 0       & 0      & 4 \\
+%0 & 5  & 2 & -234.01      & 1.22        & 1.01        & 90.88           & 0.19       & 0.25       & 0       & 0      & 8 \\
+%0 & 10 & 3 & -280.78      & 1.52        & 0.71        & 170.41          & 0.38       & 0.48       & 0       & 0      & 8 \\
+%0 & 15 & 5 & 34.92        & 1.36        & 1.1         & 17.93           & 0.3        & 0.39       & 0       & 0      & 8 \\
+%0 & 25 & 3 & 65.35        & 1.41        & 1.21        & 18.55           & 0.16       & 0.27       & 0       & 0      & 8 \\ \bottomrule
+%\end{tabular}
+%\end{table}
 % Please add the following required packages to your document preamble:
 % \usepackage{booktabs}
 \begin{table}[]
@@ -413,7 +415,7 @@ In the tables below, aggregated over 10 examples, the examples when Gurobi eithe
 \label{tab:rc101}
 \begin{tabular}{@{}llllllllllll@{}}
 \toprule
-  & N  & m & time\% & $\bar{\alpha}$ & alphaubmean & time\%std & alphalbstd & alphaubstd & timeexc & lbzero & T \\ \midrule
+  & N  & m & time\% & $\bar{\alpha_{lb}}$ & $\bar{\alpha_{ub}}$ & time\%std & $\sigma_{\alpha_{lb}}$ & $\sigma_{\alpha_{ub}}$ & TO & lb zero & T \\ \midrule
 0 & 5  & 2 & -162.78      & 1.8         & 0.49        & 123.63          & 0.79       & 0.06       & 0       & 0      & 2 \\
 0 & 10 & 3 & -181.42      & 1.63        & 0.52        & 62.17           & 0.54       & 0.22       & 0       & 0      & 2 \\
 0 & 15 & 5 & -156.89      & 1.68        & 0.55        & 87.75           & 0.29       & 0.18       & 0       & 0      & 2 \\
