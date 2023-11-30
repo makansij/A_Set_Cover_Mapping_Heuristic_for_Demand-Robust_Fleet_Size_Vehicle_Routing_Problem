@@ -106,8 +106,11 @@ if __name__ == "__main__":
         print('launched job ', job_ID)
 
         # pickle the job ID with example_name and settings
-        example_file_name = example  + '_phi='+str(phi)+'_rho='+str(rho)+ '_' + solution_method + '_jobID' +  '.pickle'
-        with open(example_file_name, 'wb') as f:
+        example_wo_pickle = example
+        if '.pickle' ==example_wo_pickle[-7:]:
+           example_wo_pickle=example_wo_pickle[:-7]
+        jobID_file_name = example_wo_pickle  + '_phi='+str(phi)+'_rho='+str(rho)+ '_' + solution_method + '_jobID' +  '.pickle'
+        with open(jobID_file_name, 'wb') as f:
           cloudpickle.dump(job_ID, f)
 
 
@@ -160,8 +163,11 @@ if __name__ == "__main__":
         print('launched job ', job_ID)
     
         # pickle the job ID with example_name and settings
-        example_file_name = example  + '_timelimit='+str(int(timelimit))+  '_mipfocus='+str(int(mipfocus))+ '_mipgap='+str(mipgap) + '_' + solution_method + '_jobID' +  '.pickle'
-        with open(example_file_name, 'wb') as f:
+        example_wo_pickle = example
+        if '.pickle' ==example_wo_pickle[-7:]:
+           example_wo_pickle=example_wo_pickle[:-7]
+        jobID_file_name = example_wo_pickle  + '_timelimit='+str(int(timelimit))+  '_mipfocus='+str(int(mipfocus))+ '_mipgap='+str(mipgap) + '_' + solution_method + '_jobID' +  '.pickle'
+        with open(jobID_file_name, 'wb') as f:
           cloudpickle.dump(job_ID, f)
 
     # every 10 seconds, check if all of the examples are completed
