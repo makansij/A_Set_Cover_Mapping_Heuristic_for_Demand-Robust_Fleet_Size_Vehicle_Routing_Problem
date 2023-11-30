@@ -120,7 +120,7 @@ The formal description is as follows: For a given agent type $t$ for a single sc
 The objective described is 
 \begin{subequations} \label{eq:savings_objective}
 \begin{alignat}{2}
-& \min_{i,l}   && \qquad f(r^{t,p}_{k,l}, i)   \label{eq:savings_objective}
+& \min_{i}   && \min_{j} \qquad f(j, i)   \label{eq:savings_objective}
 \end{alignat}
 \end{subequations}
 where $f= (1-\rho)f_1+\rho f_2$.  $f_1=(1-\phi)(t_j-t'_j)+\phi(l_i-t_i)$ is the time window objective which measures how urgent it is to service the inserted customer $i$, and the delay in the customer $j$ immediately before $i$ in current route. $\phi$ is the parameter to control the tradeoff between these two time window objectives. The compatibility savings is $f_2=\frac{-1}{|T_i|}$, which measures how difficult it might be to insert customer $i$ into a different route. The tradeoff between the time window objective and the compatibility savings is controlled by $\rho$. The routes are generated using this objective independently for each scenario as described in algorithm \ref{alg:generate_routes}.  
