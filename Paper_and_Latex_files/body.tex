@@ -129,7 +129,7 @@ The objective described is
 & \min_{i}   && \min_{j} \qquad f(j, i)   \label{eq:savings_objective}
 \end{alignat}
 \end{subequations}
-where $f=(1-\phi)(t'_j - t_j)+\phi(l_i-t_i)$ is the time window objective which measures how urgent it is to service the inserted customer $i$, and the delay in the customer $j$ immediately before $i$ in current route. $\phi$ is the parameter to control the tradeoff between these two time window objectives.  The routes are generated using this objective independently for each scenario as described in algorithm \ref{alg:generate_routes}.  
+where $f=(1-\phi)(t'_j - t_j)+\phi(l_i-t_i)$ is the time window objective which measures how urgent it is to service the inserted customer $i$, and the delay in the customer $j$ immediately before $i$ in current route. $\phi$ is the parameter to control the tradeoff between these two time window objectives.  The routes are generated using this objective independently for each scenario as described in algorithm \ref{alg:generate_routes}, where lines \ref{start} through \ref{end} are an approximation for the \textbf{Fleet Size Vehicle Routing Problem with Time Windows}.
 \begin{algorithm}
 \caption{GenerateRoutes}\label{alg:generate_routes}
 \begin{algorithmic}[1]
@@ -138,14 +138,14 @@ where $f=(1-\phi)(t'_j - t_j)+\phi(l_i-t_i)$ is the time window objective which 
 \For {$k \in 1....m$} 
   \For {$t \in 1....T$} 
     \State $\bar{G}^t_k \gets G^t_k$ \Comment Create copy of $G^t_k$
-    \While {$\bar{G}^t_k \cap S^t_k  \neq \emptyset$}
+    \While {$\bar{G}^t_k \cap S^t_k  \neq \emptyset$} \label{start}
       \While {exists an entry $\{i, (e_i, l_i), T_i \}_i$ that may be inserted feasibly}
         \State Insert entry $\{i, (e_i, l_i), T_i \}_i$ into route $r^{t,p}_{k}$ in a location that minimizes objective \ref{eq:savings_objective}
         \State $\bar{G}^t_k \gets \bar{G}^t_k \setminus \{i, (e_i, l_i), T_i \}_i$ \Comment Remove entry from $\bar{G}^t_k$
       \EndWhile
       \State $S^t_k \gets  S^t_k \cup  \{r^{t,p}_{k}\}$ 
       \State $r^{t,p}_{k} = \emptyset$ \Comment Start new route.
-    \EndWhile
+    \EndWhile \label{end}
   \EndFor
 \EndFor
 \end{algorithmic}
@@ -232,10 +232,10 @@ This analysis confirms the exponential difference in solution times seen in the 
 \subsection{Optimality Analysis}
 We analyze each of the subproblems solved by \textit{Generate Routes} and \textit{Solve Demand Robust Weighted Set Cover} separately.
 \begin{lemma}
-Solving Problem 1 \textbf{Fleet Size and Mix Vehicle Routing Problem with Time Windows}, using our customer insertion heuristic has an approximation ratio which cannot be bounded by $O(\log (|W|))$  for the most general class of problem instances.
+Solving \textbf{Fleet Size and Mix Vehicle Routing Problem with Time Windows}, using customer insertion heuristic has an approximation ratio which cannot be bounded by $O(\log (|W|))$.
 \end{lemma}
 \begin{proof}
-The proof follows from the worst-case instances in \cite{solomon1986worst}.
+The proof follows directly from \cite{solomon1986worst}.
 \end{proof}
 We believe part of the reason Gurobi finds difficulty solving problem \ref{eq:milp_demand_robust} is because the big-M constraints \ref{eq:time_window_a_demand_robust} and \ref{eq:time_window_b_demand_robust} emit a weak linear relaxation.  DRWSC on the other hand, generates routes iteratively in polynomial time, instead of solving a relaxation. In general, the approximation ratio .\\
 Furthermore, by subsesquently mapping to the demand robust set cover problem, any subroutine that solves using a linear relaxation, may take advantage of the strong lower bounds for the linear relaxation of set cover.  We suspect that the  minimal loss in optimality of DRWSC is due to this strong relaxation of demand robust set cover.\\
