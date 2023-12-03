@@ -117,9 +117,9 @@ The proposed solution method has 3 phases:First, we solve the Fleet Size and Mix
 \subsection{Generate Routes}
 The first phase approximates a solution to the Fleet Size Vehicle Routing Problem with Time Windows, for each agent type $t$ and each scenario $k$:
 \begin{problem} \textbf{Fleet Size Vehicle Routing Problem with Time Windows}\\
-\textbf{Input}: Time windows, customers, etc. \\
-\textbf{Output}: Routes for each agent. \\
-\textbf{Objective}: Minimize the number of agents.\\
+\textbf{Input}: $G^t_k$ \\
+\textbf{Output}: Routes for each agent, $r^{t,p}_{k}$, which service all customers within the time window.\\
+\textbf{Objective}: Minimize the number of agents/routes $|S^t_k|$.\\
 \end{problem}
 Since the fleet size and mix problem is NP-Hard \cite{FSM-Golden-1984}, several heuristics have been proposed to solve \cite{desrochers1991new},\cite{gheysens1986new}.  We adopt an insertion heuristic, while simultaneously ensuring time-feasibility using approaches in \cite{solomon1987algorithms}.\\
 The formal description is as follows: For a given agent type $t$ for a single scenario $k$, we construct routes for entries $G^t_k$ starting with an initial feasible route with a single customer (in our computational results, we chose the customer with $\min l_i$).  We then iterate over compatible customers $i$, and all possible insertion locations.  In what follows in this section, we use $j$ to denote the customer immediately after the proposed insertion location of customer $i$.  For each possible customer/location, we compute an objective, shown in equation \ref{eq:savings_objective} that measures the time disruption to the current route, and how compatible the newly inserted customer is with other agent types. Customers are inserted in this manner until either no more customers may be added without violating the time window constraints, or all customers for the current scenario that are compatible with the selected agent type have been inserted into a route.\\
@@ -129,7 +129,7 @@ The objective described is
 & \min_{i}   && \min_{j} \qquad f(j, i)   \label{eq:savings_objective}
 \end{alignat}
 \end{subequations}
-where $f=(1-\phi)(t_j-t'_j)+\phi(l_i-t_i)$ is the time window objective which measures how urgent it is to service the inserted customer $i$, and the delay in the customer $j$ immediately before $i$ in current route. $\phi$ is the parameter to control the tradeoff between these two time window objectives.  The routes are generated using this objective independently for each scenario as described in algorithm \ref{alg:generate_routes}.  
+where $f=(1-\phi)(t'_j - t_j)+\phi(l_i-t_i)$ is the time window objective which measures how urgent it is to service the inserted customer $i$, and the delay in the customer $j$ immediately before $i$ in current route. $\phi$ is the parameter to control the tradeoff between these two time window objectives.  The routes are generated using this objective independently for each scenario as described in algorithm \ref{alg:generate_routes}.  
 \begin{algorithm}
 \caption{GenerateRoutes}\label{alg:generate_routes}
 \begin{algorithmic}[1]
@@ -222,10 +222,16 @@ In our implementation, we solve problems \ref{eq:demand_robust_weighted_set_cove
 This analysis confirms the exponential difference in solution times seen in the computational results, as the size of the problem increases.
 \begin{remark} In comparing performance of branch-and-bound algorithms, a linear relaxation of the subproblem is typically used in the analysis \cite{wolsey1980heuristic}, hence we believe this assumption to be modest. 
 \end{remark}
-\begin{remark}  Observe the presence of big-M constraints \ref{eq:consistent_demand_robust} in problem \ref{eq:milp_demand_robust} leads to a weak linear relaxation.  The same oracle applied to solving $DRWSC$ would not suffer from this weak relaxation.  While the strength of the linear relaxation may not affect the worst-case running time of solving the linear relaxation, it can have a large affect on the number of nodes explored in the branch and bound tree, which, in addition to computation time is a typical metric used for measuring time complexity in comparing two branch-and-bound algorithms \cite{morrison2016branch}. 
+\begin{remark}  Observe the presence of big-M constraints \ref{eq:consistent_demand_robust} in problem \ref{eq:milp_demand_robust} leads to a weak linear relaxation.  The same oracle applied to solving $DRWSC$ would not suffer from this weak relaxation.  While the strength of the linear relaxation may not affect the worst-case running time of solving the linear relaxation, it can have a large affect on the number of nodes explored in the branch and bound tree, which, in addition to computation time is a typical metric used for measuring time complexity in comparing two branch-and-bound algorithms \cite{morrison2016branch}.
 \end{remark}
 \subsection{Optimality Analysis}
 We analyze each of the subproblems solved by \textit{Generate Routes} and \textit{Solve Demand Robust Weighted Set Cover} separately.
+\begin{lemma}
+Solving Problem 1 \textbf{Fleet Size and Mix Vehicle Routing Problem with Time Windows}, using our customer insertion heuristic has an approximation ratio which cannot be bounded by $O(\log (|W|))$  for the most general class of problem instances.
+\end{lemma}
+\begin{proof}
+The proof follows from the worst-case instances in \cite{solomon1986worst}.
+\end{proof}
 We believe part of the reason Gurobi finds difficulty solving problem \ref{eq:milp_demand_robust} is because the big-M constraints \ref{eq:time_window_a_demand_robust} and \ref{eq:time_window_b_demand_robust} emit a weak linear relaxation.  DRWSC on the other hand, generates routes iteratively in polynomial time, instead of solving a relaxation. In general, the approximation ratio .\\
 Furthermore, by subsesquently mapping to the demand robust set cover problem, any subroutine that solves using a linear relaxation, may take advantage of the strong lower bounds for the linear relaxation of set cover.  We suspect that the  minimal loss in optimality of DRWSC is due to this strong relaxation of demand robust set cover.\\
 The ability for branch and bound to converge quickly on a solution depends crucially on its ability to obtain good approximations of its sub-problems.  Since typically the subproblems of branch and bound are solved by linear relaxation, we conduct our analysis from that perspective.\\
