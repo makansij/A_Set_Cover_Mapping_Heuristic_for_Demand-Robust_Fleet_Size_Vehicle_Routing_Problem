@@ -219,7 +219,12 @@ In our implementation, we solve problems \ref{eq:demand_robust_weighted_set_cove
 \end{lemma}
 \begin{proof}  We argue that for the same problem parameters $W,m,P,T$, both the number of constraints, and the number of variables is larger for $M_{MIP}$.  The growth of the number of constraints in problem \ref{eq:milp_demand_robust} is determined by equation \ref{eq:consistent_demand_robust} and is $O(W^2 PTm)$, and the the growth rate of the number of constraints in $DRWSC$ is $O(Wm)$.  The number of variables in problem \ref{eq:milp_demand_robust} is $ 2mTPW + 2mTPW^2 +TP$, and the number of variables in problem \ref{eq:demand_robust_weighted_set_cover} is $WT(m+1)$.  Since both the number of variables and number of constraints is larger for MIP, $M_{MIP} \ge M_{DRWSC}$.
 \end{proof}
-This analysis confirms the exponential difference in solution times seen in the computational results, as the size of the problem increases.
+\begin{lemma} The difference in computation time between MIP and DRWSC grows at a rate of $O(2^{2mTPW^2})$.
+\end{lemma}
+\begin{proof}
+The ratio of the dominating terms of  $O(M_{MIP}2^{2mTPW^2 +TP})$ and $O(W^3 T m + WT + M_{DRWSC}2^{WT(m+1)})$ is $O(2^{2mTPW^2 +TP})/O(2^{WT(m+1)}) = O(2^{2mTPW^2})$.
+\end{proof}
+This analysis confirms the exponential difference in solution times seen in the computational results, as $W,T,P,m$ increase.
 \begin{remark} In comparing performance of branch-and-bound algorithms, a linear relaxation of the subproblem is typically used in the analysis \cite{wolsey1980heuristic}, hence we believe this assumption to be modest. 
 \end{remark}
 \begin{remark}  Observe the presence of big-M constraints \ref{eq:consistent_demand_robust} in problem \ref{eq:milp_demand_robust} leads to a weak linear relaxation.  The same oracle applied to solving $DRWSC$ would not suffer from this weak relaxation.  While the strength of the linear relaxation may not affect the worst-case running time of solving the linear relaxation, it can have a large affect on the number of nodes explored in the branch and bound tree, which, in addition to computation time is a typical metric used for measuring time complexity in comparing two branch-and-bound algorithms \cite{morrison2016branch}.
