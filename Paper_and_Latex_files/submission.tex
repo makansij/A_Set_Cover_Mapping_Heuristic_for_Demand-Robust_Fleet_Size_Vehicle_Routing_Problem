@@ -14,40 +14,30 @@
 
 \begin{document}
 %
-\title{Contribution Title\thanks{Supported by organization x.}}
+\title{An Approximation Algorithm for Demand-Robust Fleet Size Vehicle Routing Problem with Time Windows and Compatibility Constraints}
 %
 %\titlerunning{Abbreviated paper title}
 % If the paper title is too long for the running head, you can set
 % an abbreviated paper title here
 %
-\author{Jordan Makansi\inst{1}\orcidID{0000-1111-2222-3333} \and
-Ketan Savla\inst{2,3}\orcidID{1111-2222-3333-4444} \and
-Third Author\inst{3}\orcidID{2222--3333-4444-5555}}
+\author{Jordan Makansi\inst{1} Ketan Savla\inst{1}}
 %
 \authorrunning{F. Author et al.}
 % First names are abbreviated in the running head.
 % If there are more than two authors, 'et al.' is used.
 %
-\institute{Princeton University, Princeton NJ 08544, USA \and
-Springer Heidelberg, Tiergartenstr. 17, 69121 Heidelberg, Germany
-\email{lncs@springer.com}\\
-\url{http://www.springer.com/gp/computer-science/lncs} \and
-ABC Institute, Rupert-Karls-University Heidelberg, Heidelberg, Germany\\
-\email{\{abc,lncs\}@uni-heidelberg.de}}
+\institute{University of Southern California,Los Angeles, USA 
+\email{makansi@usc.edu}\\
+}
 %
 \maketitle              % typeset the header of the contribution
 %
 \begin{abstract}
 % Problem we are studying
-We study the demand-robust fleet size vehicle routing problem with time windows and compatibility constraints. Unlike traditional robust optimization, in demand-robust optimization which constraints are required to be satisfied is uncertain, making it difficult problem to solve, especially for practical, large-scale problems.  We present both an MILP formulation, and an approximation algorithm for solving. We show theoretically that the proposed algorithm has an exponentially faster asymptotic time complexity than a standard branch-and-bound algorithm.  We validate our observations using a simulation case study on the  Solomon benchmark instances for a variety of problem sizes, number of scenarios, and probability of compatibility, and compare with Gurobi.  The average empirical approximation ratio remains low averaged over 10 instances for each problem size, and our proposed heuristic is exponentially faster.
+We study the demand-robust fleet size vehicle routing problem with time windows and compatibility constraints. Robust optimization considers uncertainty in problem \textit{data}, but the constraints remain deterministic; demand-robust optimization considers uncertainty in \textit{which constraints} must be satisfied, given a finite number of scenarios.  We first present an MILP formulation. We also propose an approximation algorithm by mapping the problem to set cover in polynomial time.  We show theoretically that the proposed algorithm is asymptotically, exponentially faster than a standard branch-and-bound algorithm.  We validate our results using a simulation case study on the Solomon benchmark instances for a variety of problem sizes, number of scenarios, and levels of compatibility, and compare with Gurobi.  Compared to the default Gurobi settings, the average empirical approximation ratio remains below $2.0$ for practical-sized instances.
 % Our contributions/methodology
 % Our results
-In our case study, we evaluate and compare our proposed model on several state-of-the-art solvers. Our approach could successfully produce
-a high-quality schedule for the considered real-world planning scenario,
-also compared to solutions found by human planners with considerable
-effort.
-
-\keywords{First keyword  \and Second keyword \and Another keyword.}
+\keywords{vehicle routing  \and demand-robust optimization \and fleet-size problem.}
 \end{abstract}
 %
 %
