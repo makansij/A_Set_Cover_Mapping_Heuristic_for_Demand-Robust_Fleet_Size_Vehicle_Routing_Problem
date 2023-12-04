@@ -259,94 +259,89 @@ For the gurobi settings MIPFocus=1, and MIPGap=1.0, we give Gurobi a chance to f
 \begin{table}[]
 \caption{Solomon instance R101, for various sizes and number of types, using default Gurobi settings.}
 \label{tab:r101_default}
-\begin{tabular}{@{}llllllllllll@{}}
+\begin{tabular}{@{}lllllllllllll@{}}
 \toprule
-  & N  & m & time\% & $\bar{\alpha_{lb}}$ & $\bar{\alpha_{ub}}$ & time\%std & $\sigma_{\alpha_{lb}}$ & $\sigma_{\alpha_{ub}}$ & TO & lb zero & T \\ \midrule
-0 & 5  & 2 & -96.06       & 1.02        & 1.02        & 162.82          & 0.08       & 0.08       & 0       & 0      & 2 \\
-0 & 10 & 3 & -149.21      & 1.14        & 1.14        & 162.66          & 0.1        & 0.1        & 0       & 0      & 2 \\
-0 & 15 & 5 & 41.11        & 1.14        & 1.14        & 64.13           & 0.1        & 0.1        & 0       & 0      & 2 \\
-0 & 25 & 3 & 69.45        & 1.18        & 1.15        & 36.12           & 0.19       & 0.15       & 1       & 0      & 2 \\
-0 & 5  & 2 & -34.07       & 1.35        & 1.35        & 56.23           & 0.43       & 0.43       & 0       & 0      & 4 \\
-0 & 10 & 3 & -30.99       & 1.53        & 1.53        & 94.44           & 0.21       & 0.21       & 0       & 0      & 4 \\
-0 & 15 & 5 & 13.06        & 1.44        & 1.44        & 57.2            & 0.21       & 0.21       & 0       & 0      & 4 \\
-0 & 25 & 3 & 89.88        & 1.57        & 1.53        & 22.32           & 0.13       & 0.13       & 2       & 0      & 4 \\
-0 & 5  & 2 & 9.36         & 1.35        & 1.35        & 78.62           & 0.34       & 0.34       & 0       & 0      & 8 \\
-0 & 10 & 3 & 97.1         & 2.12        & 1.41        & 5.61            & 0.8        & 0.14       & 6       & 0      & 8 \\
-0 & 15 & 5 & 98.93        & 1.93        & 1.59        & 1.33            & 0.48       & 0.18       & 5       & 0      & 8 \\
-0 & 25 & 3 & 99.3         & 2.64        & 1.54        & 0.6             & 0.7        & 0.09       & 9       & 0      & 8 \\ \bottomrule
+  & N  & m & time\% & $\bar{\alpha_{lb}}$ & $\bar{\alpha_{ub}}$ & $\bar{t}_{DRWSC}$ & time\%std & $\sigma_{\alpha_{lb}}$ & $\sigma_{\alpha_{ub}}$ & TO & lb zero & T \\ \midrule
+0 & 5  & 2 & -96.06       & 1.02        & 1.02        & 2.62          & 162.82          & 0.08       & 0.08       & 0       & 0      & 2 \\
+0 & 10 & 3 & -149.21      & 1.14        & 1.14        & 2.98          & 162.66          & 0.1        & 0.1        & 0       & 0      & 2 \\
+0 & 15 & 5 & 41.11        & 1.14        & 1.14        & 2.99          & 64.13           & 0.1        & 0.1        & 0       & 0      & 2 \\
+0 & 25 & 3 & 66.09        & 1.14        & 1.14        & 1.99          & 36.62           & 0.15       & 0.15       & 1       & 0      & 2 \\
+0 & 5  & 2 & -34.07       & 1.35        & 1.35        & 1.72          & 56.23           & 0.43       & 0.43       & 0       & 0      & 4 \\
+0 & 10 & 3 & -30.99       & 1.53        & 1.53        & 2.23          & 94.44           & 0.21       & 0.21       & 0       & 0      & 4 \\
+0 & 15 & 5 & 13.06        & 1.44        & 1.44        & 2.98          & 57.2            & 0.21       & 0.21       & 0       & 0      & 4 \\
+0 & 25 & 3 & 87.49        & 1.55        & 1.55        & 3.16          & 24.65           & 0.13       & 0.13       & 2       & 0      & 4 \\
+0 & 5  & 2 & 9.36         & 1.35        & 1.35        & 2.82          & 78.62           & 0.34       & 0.34       & 0       & 0      & 8 \\
+0 & 10 & 3 & 93.27        & 1.42        & 1.42        & 3.1           & 7.86            & 0.2        & 0.2        & 6       & 0      & 8 \\
+0 & 15 & 5 & 98.39        & 1.52        & 1.52        & 2.53          & 1.76            & 0.23       & 0.23       & 5       & 0      & 8 \\
+0 & 25 & 3 & 97.73        & 1.62        & 1.62        & 2.37          &                 &            &            & 9       & 0      & 8 \\ \bottomrule
 \end{tabular}
 \end{table}
 % Please add the following required packages to your document preamble:
 % \usepackage{booktabs}
-%\begin{table}[]
-%\caption{Solomon instance C101, for various sizes and number of types, using default Gurobi settings.}
-%\label{tab:c101_default}
-%\begin{tabular}{@{}llllllllllll@{}}
-%\toprule
-%  & N  & m & time\% & $\bar{\alpha_{lb}}$ & $\bar{\alpha_{ub}}$ & time\%std & $\sigma_{\alpha_{lb}}$ & $\sigma_{\alpha_{ub}}$ & TO & lb zero & T \\ \midrule
-%0 & 5  & 2 & -368.02      & 1.02        & 1.02        & 238.4           & 0.08       & 0.08       & 0       & 0      & 2 \\
-%0 & 10 & 3 & -82.12       & 1.0         & 1.0         & 88.44           & 0.0        & 0.0        & 0       & 0      & 2 \\
-%0 & 15 & 5 & -61.81       & 0.92        & 0.92        & 140.86          & 0.25       & 0.25       & 0       & 0      & 2 \\
-%0 & 25 & 3 & -57.43       & 1.08        & 1.08        & 58.73           & 0.07       & 0.07       & 0       & 0      & 2 \\
-%0 & 5  & 2 & -119.33      & 1.4         & 1.4         & 184.9           & 0.36       & 0.36       & 0       & 0      & 4 \\
-%0 & 10 & 3 & -107.46      & 1.54        & 1.54        & 112.88          & 0.31       & 0.31       & 0       & 0      & 4 \\
-%0 & 15 & 5 & -54.3        & 1.49        & 1.49        & 80.88           & 0.19       & 0.19       & 0       & 0      & 4 \\
-%0 & 25 & 3 & -23.57       & 1.45        & 1.45        & 73.31           & 0.19       & 0.19       & 0       & 0      & 4 \\
-%0 & 5  & 2 & -103.23      & 1.22        & 1.22        & 57.02           & 0.19       & 0.19       & 0       & 0      & 8 \\
-%0 & 10 & 3 & -175.39      & 1.52        & 1.52        & 161.21          & 0.38       & 0.38       & 0       & 0      & 8 \\
-%0 & 15 & 5 & 53.45        & 1.36        & 1.33        & 23.53           & 0.3        & 0.3        & 1       & 0      & 8 \\
-%0 & 25 & 3 & 59.1         & 1.41        & 1.41        & 27.56           & 0.16       & 0.16       & 0       & 0      & 8 \\ \bottomrule
-%\end{tabular}
-%\end{table}
+\begin{table}[]
+\caption{Solomon instance R201, for various sizes and number of types, using default Gurobi settings.}
+\label{tab:r201_default}
+\begin{tabular}{@{}lllllllllllll@{}}
+\toprule
+  & N  & m & timediffperc & alphalbmean & alphaubmean & drwsctimemean & timediffpercstd & alphalbstd & alphaubstd & timeexc & lbzero & T \\ \midrule
+0 & 5  & 2 & -190.13      & 1.0         & 1.0         & 2.95          & 136.18          & 0.0        & 0.0        & 0       & 0      & 2 \\
+0 & 10 & 3 & -258.01      & 1.0         & 1.0         & 3.82          & 158.4           & 0.0        & 0.0        & 0       & 0      & 2 \\
+0 & 15 & 5 & -43.45       & 1.2         & 1.2         & 2.6           & 100.7           & 0.26       & 0.26       & 0       & 0      & 2 \\
+0 & 25 & 3 & 86.39        & 1.7         & 1.7         & 4.82          & 10.71           & 0.38       & 0.38       & 1       & 0      & 2 \\
+0 & 5  & 2 & -58.56       & 1.4         & 1.4         & 2.09          & 92.76           & 0.29       & 0.29       & 0       & 0      & 4 \\
+0 & 10 & 3 & -169.16      & 1.2         & 1.2         & 3.72          & 156.66          & 0.17       & 0.17       & 0       & 0      & 4 \\
+0 & 15 & 5 & -58.08       & 1.05        & 1.05        & 3.18          & 113.84          & 0.11       & 0.11       & 0       & 0      & 4 \\
+0 & 25 & 3 & 11.1         & 1.36        & 1.36        & 5.14          & 120.29          & 0.21       & 0.21       & 0       & 0      & 4 \\
+0 & 5  & 2 & -21.96       & 1.8         & 1.8         & 2.56          & 114.33          & 0.63       & 0.63       & 0       & 0      & 8 \\
+0 & 10 & 3 & 75.83        & 1.35        & 1.35        & 2.55          & 14.04           & 0.34       & 0.34       & 0       & 0      & 8 \\
+0 & 15 & 5 & 97.13        & 1.96        & 1.96        & 5.29          & 1.0             & 0.29       & 0.29       & 2       & 0      & 8 \\
+0 & 25 & 3 &              &             &             & 6.65          &                 &            &            & 10      & 2      & 8 \\ \bottomrule
+\end{tabular}
+\end{table}
+% Please add the following required packages to your document preamble:
+% \usepackage{booktabs}
+\begin{table}[]
+\caption{Solomon instance C101, for various sizes and number of types, using default Gurobi settings.}
+\label{tab:c101_default}
+\begin{tabular}{@{}lllllllllllll@{}}
+\toprule
+  & N  & m & timediffperc & alphalbmean & alphaubmean & drwsctimemean & timediffpercstd & alphalbstd & alphaubstd & timeexc & lbzero & T \\ \midrule
+0 & 5  & 2 & -368.02      & 1.02        & 1.02        & 5.14          & 238.4           & 0.08       & 0.08       & 0       & 0      & 2 \\
+0 & 10 & 3 & -82.12       & 1.0         & 1.0         & 1.68          & 88.44           & 0.0        & 0.0        & 0       & 0      & 2 \\
+0 & 15 & 5 & -61.81       & 0.92        & 0.92        & 2.39          & 140.86          & 0.25       & 0.25       & 0       & 0      & 2 \\
+0 & 25 & 3 & -57.43       & 1.08        & 1.08        & 2.5           & 58.73           & 0.07       & 0.07       & 0       & 0      & 2 \\
+0 & 5  & 2 & -119.33      & 1.4         & 1.4         & 2.39          & 184.9           & 0.36       & 0.36       & 0       & 0      & 4 \\
+0 & 10 & 3 & -107.46      & 1.54        & 1.54        & 1.82          & 112.88          & 0.31       & 0.31       & 0       & 0      & 4 \\
+0 & 15 & 5 & -54.3        & 1.49        & 1.49        & 2.43          & 80.88           & 0.19       & 0.19       & 0       & 0      & 4 \\
+0 & 25 & 3 & -23.57       & 1.45        & 1.45        & 3.03          & 73.31           & 0.19       & 0.19       & 0       & 0      & 4 \\
+0 & 5  & 2 & -103.23      & 1.22        & 1.22        & 1.79          & 57.02           & 0.19       & 0.19       & 0       & 0      & 8 \\
+0 & 10 & 3 & -175.39      & 1.52        & 1.52        & 3.3           & 161.21          & 0.38       & 0.38       & 0       & 0      & 8 \\
+0 & 15 & 5 & 48.33        & 1.35        & 1.35        & 2.31          & 18.1            & 0.31       & 0.31       & 1       & 0      & 8 \\
+0 & 25 & 3 & 59.1         & 1.41        & 1.41        & 3.27          & 27.56           & 0.16       & 0.16       & 0       & 0      & 8 \\ \bottomrule
+\end{tabular}
+\end{table}
 % Please add the following required packages to your document preamble:
 % \usepackage{booktabs}
 \begin{table}[]
 \caption{Solomon instance RC101, for various sizes and number of types, using default Gurobi settings.}
 \label{tab:rc101_default}
-\begin{tabular}{@{}llllllllllll@{}}
+\begin{tabular}{@{}lllllllllllll@{}}
 \toprule
-  & N  & m & time\% & $\bar{\alpha_{lb}}$ & $\bar{\alpha_{ub}}$ & time\%std & $\sigma_{\alpha_{lb}}$ & $\sigma_{\alpha_{ub}}$ & TO & lb zero & T \\ \midrule
-0 & 5  & 2 & -115.59      & 1.05        & 1.05        & 192.63          & 0.16       & 0.16       & 0       & 0      & 2 \\
-0 & 10 & 3 & -75.56       & 1.1         & 1.1         & 103.92          & 0.17       & 0.17       & 0       & 0      & 2 \\
-0 & 15 & 5 & 17.35        & 1.48        & 1.48        & 77.77           & 0.19       & 0.19       & 0       & 0      & 2 \\
-0 & 25 & 3 & 96.28        & 1.49        & 1.41        & 4.0             & 0.17       & 0.22       & 3       & 0      & 2 \\
-0 & 5  & 2 & -139.26      & 1.23        & 1.23        & 115.96          & 0.34       & 0.34       & 0       & 0      & 4 \\
-0 & 10 & 3 & -47.79       & 1.46        & 1.46        & 181.01          & 0.14       & 0.14       & 0       & 0      & 4 \\
-0 & 15 & 5 & 75.78        & 1.6         & 1.6         & 31.45           & 0.25       & 0.25       & 0       & 0      & 4 \\
-0 & 25 & 3 & 99.49        & 2.38        & 1.78        & 0.19            & 0.58       & 0.17       & 9       & 0      & 4 \\
-0 & 5  & 2 & 37.88        & 1.8         & 1.8         & 43.37           & 0.79       & 0.79       & 0       & 0      & 8 \\
-0 & 10 & 3 & 95.35        & 1.77        & 1.63        & 6.01            & 0.26       & 0.28       & 2       & 0      & 8 \\
-0 & 15 & 5 & 99.45        & 2.93        & 1.9         & 0.2             & 0.82       & 0.26       & 7       & 0      & 8 \\
-0 & 25 & 3 & 99.55        & 4.07        & 1.69        & 0.05            & 1.14       & 0.26       & 10      & 0      & 8 \\ \bottomrule
+  & N  & m & timediffperc & alphalbmean & alphaubmean & drwsctimemean & timediffpercstd & alphalbstd & alphaubstd & timeexc & lbzero & T \\ \midrule
+0 & 5  & 2 & -115.59      & 1.05        & 1.05        & 2.16          & 192.63          & 0.16       & 0.16       & 0       & 0      & 2 \\
+0 & 10 & 3 & -75.56       & 1.1         & 1.1         & 1.94          & 103.92          & 0.17       & 0.17       & 0       & 0      & 2 \\
+0 & 15 & 5 & 17.35        & 1.48        & 1.48        & 2.55          & 77.77           & 0.19       & 0.19       & 0       & 0      & 2 \\
+0 & 25 & 3 & 94.87        & 1.49        & 1.49        & 2.53          & 4.04            & 0.18       & 0.18       & 3       & 0      & 2 \\
+0 & 5  & 2 & -139.26      & 1.23        & 1.23        & 2.01          & 115.96          & 0.34       & 0.34       & 0       & 0      & 4 \\
+0 & 10 & 3 & -47.79       & 1.46        & 1.46        & 2.42          & 181.01          & 0.14       & 0.14       & 0       & 0      & 4 \\
+0 & 15 & 5 & 75.78        & 1.6         & 1.6         & 2.21          & 31.45           & 0.25       & 0.25       & 0       & 0      & 4 \\
+0 & 25 & 3 & 99.33        & 1.71        & 1.71        & 1.93          &                 &            &            & 9       & 0      & 4 \\
+0 & 5  & 2 & 37.88        & 1.8         & 1.8         & 1.75          & 43.37           & 0.79       & 0.79       & 0       & 0      & 8 \\
+0 & 10 & 3 & 94.32        & 1.71        & 1.71        & 2.54          & 6.35            & 0.26       & 0.26       & 2       & 0      & 8 \\
+0 & 15 & 5 & 99.23        & 1.78        & 1.78        & 3.34          & 0.21            & 0.19       & 0.19       & 7       & 0      & 8 \\
+0 & 25 & 3 &              &             &             & 2.75          &                 &            &            & 10      & 0      & 8 \\ \bottomrule
 \end{tabular}
 \end{table}
-% Please add the following required packages to your document preamble:
-% \usepackage{booktabs}
-% Please add the following required packages to your document preamble:
-% \usepackage{booktabs}
-\begin{table}[]
-\caption{Solomon instance R101, for various sizes and number of types, using Gurobi settings MIPFocus=1, MIPGap=1.0.}
-\label{tab:r101}
-\begin{tabular}{@{}llllllllllll@{}}
-\toprule
-  & N  & m & time\% & $\bar{\alpha_{lb}}$ & $\bar{\alpha_{ub}}$ & time\%std & $\sigma_{\alpha_{lb}}$ & $\sigma_{\alpha_{ub}}$ & TO & lb zero & T \\ \midrule
-0 & 5  & 2 & -243.59      & 1.4         & 0.75        & 164.42          & 0.33       & 0.23       & 0       & 0      & 2 \\
-0 & 10 & 3 & -306.58      & 1.37        & 0.69        & 162.15          & 0.19       & 0.23       & 0       & 0      & 2 \\
-0 & 15 & 5 & -169.79      & 1.56        & 0.51        & 134.75          & 0.28       & 0.16       & 0       & 0      & 2 \\
-0 & 25 & 3 & -1.29        & 1.51        & 0.63        & 27.89           & 0.2        & 0.24       & 0       & 0      & 2 \\
-0 & 5  & 2 & -85.5        & 2.33        & 0.83        & 92.5            & 1.05       & 0.22       & 0       & 0      & 4 \\
-0 & 10 & 3 & -123.95      & 2.26        & 0.45        & 144.94          & 0.5        & 0.14       & 0       & 0      & 4 \\
-0 & 15 & 5 & -102.51      & 2.12        & 0.66        & 116.46          & 0.58       & 0.2        & 0       & 0      & 4 \\
-0 & 25 & 3 & 7.77         & 2.1         & 0.48        & 37.43           & 0.25       & 0.23       & 0       & 0      & 4 \\
-0 & 5  & 2 & -313.57      & 2.55        & 0.67        & 295.07          & 1.44       & 0.27       & 0       & 0      & 8 \\
-0 & 10 & 3 & -120.76      & 3.03        & 0.5         & 215.93          & 0.85       & 0.18       & 0       & 0      & 8 \\
-0 & 15 & 5 & 39.88        & 3.13        & 0.45        & 39.89           & 0.69       & 0.16       & 0       & 0      & 8 \\
-0 & 25 & 3 & 78.51        & 2.89        & 0.4         & 10.34           & 0.6        & 0.14       & 0       & 0      & 8 \\ \bottomrule
-\end{tabular}
-\end{table}
-% Please add the following required packages to your document preamble:
-% \usepackage{booktabs}
-%\begin{table}[]
 %\caption{Solomon instance C101, for various sizes and number of types, using Gurobi settings MIPFocus=1, MIPGap=1.0.}
 %\label{tab:c101}
 %\begin{tabular}{@{}llllllllllll@{}}
@@ -391,76 +386,3 @@ For the gurobi settings MIPFocus=1, and MIPGap=1.0, we give Gurobi a chance to f
 %N & MaxE & m & TW & time red. & $\bar{\alpha}$ lb & $\bar{\alpha}$ ub & time red.\_median & $\bar{\alpha}$ lb\_median & $\bar{\alpha}$ ub\_median & time red.\_std & $\bar{\alpha}$ lb\_std & $\bar{\alpha}$ ub\_std \\ \midrule
 \section{Conclusions and Future Work}
 This paper presents a framework for solving demand robust fleet size and mix routing problems with time windows and compatibility constraints.  The proposed heuristic performs comparably to Gurobi and GLPK while the computation time remains a fraction of the other solvers.  Future work will involve investigating a "dynamic" set cover approach, that will introduce new route sets, after the current solution and objective value is observed for the 3 phase approach described in this paper.  This might improve upon the objective value with nominal increase in computation time.
-%\subsubsection{MILP_assignment_and_sequencing_variables}
-%We attempt to  map the nominal problem to MILP-CP by doing the following:
-%\begin{itemize}
-%\item Introduce two types of variables:  assignment variables, and sequencing variables
-%\item assignment variable $x^{t,p}_i=1$ IFF vertex $i$ is assigned to agent $p$ of type $t$
-%\item sequencing variables $y_{i,j}=1$ IFF vertex $i$ is serviced \textit{immediately before} $j$ by the same agent. 
-%\end{itemize}
-%\textit{Tried to apply the decomposition by introducing new variables, assignment, sequencing, etc.  However it quickly gets out of hand.  In particular, we have sequence-dependent travel times, so we need the logic $x_i$ and $x_j$ and "i immediately before j". implies that $t_i + s_i + d_ij <= t_j$}
-%\begin{subequations} \label{eq:milp_milp_cp}
-%\begin{alignat}{2}
-%& \min_{y_{i,j}, x^{t,p}_{i}, z^{tp}, t_i}   && \sum^T_{t=1} c^t \sum^P_{p=1}  z^{t,p}   \label{eq:milp_obj_milp_cp}
-%\\
-%& &  & \text{s.t. } (x^{t,p}_i-1) + z^{t,p} \le 0, \, \forall p \in 1...P, \,\, \forall i \in W,\,\,  \forall t \in 1...T,  \label{eq:AND_1_milp_cp}
-%\\
-%& &  &  \sum_i (1-x^{t,p}_i) - z^{t,p} \le |W| -1, \, \forall p \in 1...P, \,\, \forall i \in W,\,\,  \forall t \in 1...T,  \label{eq:AND_2_milp_cp}
-%\\
-%& &  &  \sum^T_{t=1} \sum^P_{p=1}  x^{t,p}_{i} =1 , \,\, \forall i \in W, \,\,  \forall p \in 1...P, \,\,\forall t \in 1...T \label{eq:cover_req_arcs_milp_cp}
-%\\
-%& &  &  (t_i - a_i) \geq 0 \,\, \forall i \in W \label{eq:time_window_a_milp_cp}
-%\\
-%& &  &  (t_i - b_i) \leq 0 \,\, \forall i \in W \label{eq:time_window_b_milp_cp}
-%\\
-%& &  &    x^{t,p}_{i} \le r^t_i, \,\,  \forall i \in W, \,\,\forall p \in 1...P, \,\, \forall t \in 1...T,   \label{eq:compatibility_milp_cp}
-%\\
-%& &  &    \sum_{i \in W} y_{0,i} =1, \,\, \sum_{i \in W} y_{i,0} =1, \,\,  \label{eq:depot_milp_cp}
-%\\
-%& &  &  y_{i,j} + y_{j,i} \ge x^{t,p}_i + x^{t,p}_j - 1, \, \forall p \in 1...P, \,\, \forall i,j \in W, \, \, \forall t \in 1...T,  \label{eq:flow_conservation_milp_cp}
-%\\
-%& &  &   t_i + \sum_{t} \sum_{p}  (s_i + d_{i,j}) \le t_j + M(1- y_{ij})  \,\, \forall i,j \in \{W, 0\},\, \forall p \in 1...P, \, \forall t \in 1...T \label{eq:consistent_milp_cp}
-%\\
-%& &  &  y_{i,j} + y_{j,i} \le  1, \,  \forall i,j \in \{W, 0\}, \, \,  \label{eq:sequence_constraints_milp_cp}
-%\\
-%& &  &  y_{i,j} + y_{j,i} + x^{t,p}_i + x^{t,q}_j \le 2, \, \forall p,q \in 1...P, \,\, \forall i,j \in W,\,\, i<j,  \, \, \forall t \in 1...T,  \label{eq:flow_conservation_milp_cp}
-%\\
-%& &  &  y_{i,j}, x^{t,p}_{i}, z^{t,p} \in \{0,1\}, \,\, \,\, \forall i,j \in W, \,  \forall p \in 1...P, \forall t \in 1...T
-%\\
-%& &  &  t_i \in \mathbb{R^+}, \,\, \forall i \in W
-%\end{alignat}
-%\end{subequations}
-%Constraint \ref{eq:cover_req_arcs_milp_cp} ensures that exactly one agent visits each required arc $i \in W$. \\
-%Constraint \ref{eq:compatibility_milp_cp} ensures compatibility. \\
-%Constraint \ref{eq:flow_conservation_milp_cp} ensures flow conservation. \\
-%Constraint \ref{eq:consistent_milp_cp} ensures consistency between service times and travel times.\\
-%Constraint \ref{eq:time_window_a_milp_cp}, and \ref{eq:time_window_b_milp_cp} ensures arcs serviced within the time window.\\
-%\\
-%\section{Questions}
-%\begin{enumerate}
-%  \item Why does Adjustable Robust Optimization, and Robust Optimization not apply?  \textit{They assume uncertainty in the data.  We have uncertainty in whether or not a constraint exists, which cannot be solved using either technique}.
-%  \item What aspects of Demand-Robust Optimization DO apply? \textit{If the problem had only time windows, and no compatibility constraints, then given the set of scenarios $S$, one could find the fleet size simply by solving for each scenario, the number of agents required.  Since agents are always cheaper in the first round, and the objective is to minimize the maximum cost over all scenarios, then the solution would just be the maximum number of agents required over all scenarios, and they would all be purchased in the first round.  This is because the solution to the most expensive scenario in the first round can always be used to cover any other scenario since more agents will always be able to cover a scenario requiring fewer agents.  This is equivalent to the Demand-Robust set cover problem having only one set in $S$ available to cover all elements in the universe $U$, e.g. if $U=(1,1,2,2,3,3)$ and $S=(1,2,3)$, then we would just purchase as many sets $S$ as possible in the first round.}\\
-%\textit{However, if we introduce a heterogeneous fleet, and compatibility constraints for each arc, then the problem requires Demand-Robust Optimization, because the fleet mix required to service one scenario, even if it costs more in the first round, may not necessarily be a feasible solution for all other scenarios, due to incompatibility.}.\\
-%\textit{Notice, however, if we only had compatibility constraints, and no time windows, then only one of each type of agent would be required and the problem would become trivial}.
-%  \item What aspects of Demand-Robust Optimization DO NOT apply? \textit{In Robust Min-Cut etc., in Dhamdhere's paper, first stages purchases/decisions are used the same way in all scenarios, e.g. an edge that is purchased always connects the same 2 vertices in all of the scenarios in Demand Robust Min-Cut.  HOwever, in DRFSMARPTWCC an agent purchased in the first stage can be used to cover a different route depending on the scenario realized in the second stage. For the problems Nominal, Static Robust, and 2-stage robust, it does apply.  However, Demand-Robust Optimization would not apply if we were to additionally include uncertainty in the data.  Demand-Robust Optimization is only designed to handle uncertainty in which customers/what demand needs to be served. }
-%  \item Why does this problem require a new solution method?  \textit{Demand-Robust Optimization currently only exists in theory and has only been applied to canonical problems like set cover, shortest path, vertex cover, etc.  Here, we plan to apply it to  a practical problem of scale.}
-%  \item Do any papers apply Demand-Robust Optimization to a practical problem of our scale? \textit{No. None.}
-%  \item Why do we need to duplicate the depot node with $N$? \textit{Duplicating it allows us to express the flow constraints, while also allowing for a vehicle to not leave the depot at all if it is unused (i.e. $x^{t,p}_{0,j}=0$)}
-%  \item Why no elementary paths constraint? \textit{Elementary paths constraint does not eliminate subtours unless you have a constraint that all vehicles leave the depot.  For a fleet size/mix problem where the objective is incentivized to set $x^{t,p}_{0,j}=0$, it doesn't make sense to have a constraint that forces all agents to leave the depot, since some agents may not be used.  To prevent isolated cycles you either:
-%  \item How is our problem DRFSMARPTWCC different from the problems in \cite{dhamdhere2005pay}?  \textit{In Robust Min-Cut etc., in Dhamdhere's paper, first stages purchases/decisions are used the same way in all scenarios, e.g. an edge that is purchased always connects the same 2 vertices in all of the scenarios in Demand Robust Min-Cut.  HOwever, in DRFSMARPTWCC an agent purchased in the first stage can be used to cover a different route depending on the scenario realized in the second stage}.
-%\begin{enumerate}
-%\item Force all vehicles to leave the depot, and traverse elementary paths.  OR
-%\item Use subtour elimination constraints.
-%\end{enumerate}}
-%  \item Why is the subtour elimination constraint $\forall S \subset W$ instead of  $\forall S \subseteq W$? \textit{We already have flow constraints to say "if agent leaves depot then it must go all the way to N", so there's no need to include $0$ or $N$ in subtour elimination.  It would be redundant.}
-%\end{enumerate}
-%\section{Updates}
-%\begin{enumerate}
-%\item I have an algorithm for solving the MILP on the nodes.
-%\end{enumerate}
-%\section{Conventions}
-%\begin{enumerate}
-%\item Use "customer" instead of node/arc wherever possible.
-%\item Use "RP" instead of ARP/VRP since the solution methods can easily be used for either, so we generalize to "routing problem".
-%\item Use $j \in \delta^+(i)$ for constraints regarding paths wherever possible.
-%\end{enumerate}
