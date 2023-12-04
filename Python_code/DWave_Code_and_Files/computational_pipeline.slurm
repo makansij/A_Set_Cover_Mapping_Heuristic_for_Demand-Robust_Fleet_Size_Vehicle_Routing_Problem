@@ -9,4 +9,4 @@ module purge
 eval "$(conda shell.bash hook)"
 conda activate first_mamba_session
 # you could add phi and rho as arguments
-python3 computational_pipeline.py --examples_list examples_list_solomon_50_and_above.txt
+python3 computational_pipeline.py --examples_list examples_list_solomon_35_and_above.txt

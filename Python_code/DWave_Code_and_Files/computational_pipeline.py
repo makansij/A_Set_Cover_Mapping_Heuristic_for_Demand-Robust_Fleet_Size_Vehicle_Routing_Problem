@@ -27,7 +27,7 @@ def create_slurm_run_example(example):
     memory='40G'
     Time='24:00:00'
     if 'num_customers=50' in str(example):
-        memory='0'
+        memory='40G'
         timelimit=7200 # 2 hours
         Time='8:00:00'
         Partition='epyc-64'

@@ -24,8 +24,8 @@ import solve_demand_robust_weighted_set_cover as solve_drwsc
 from main_sequential import *
 
 # Size of Problem
-num_customers_vals = [50, 100]
-max_num_entries_vals = [50, 100]
+num_customers_vals = [35, 50]
+max_num_entries_vals = [35, 50]
 num_scenarios_vals = [3, 5]
 
 #num_customers_vals = [5, 10, 15, 25]
@@ -102,6 +102,6 @@ for solomon in solomon_list:
 #    for line in examples_list:
 #        f.write(line+'\n')
 
-with open('examples_list_solomon_50_and_above.txt', 'w') as f:
+with open('examples_list_solomon_35_and_above.txt', 'w') as f:
     for line in examples_list:
         f.write(line+'\n')

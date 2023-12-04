@@ -36,15 +36,9 @@ def create_slurm(example, solution_method, phi=None, rho=None, timelimit=None, m
         memory='80G'
         Time='3:00:00'
     if 'num_customers=50' in str(example):
-        memory='0'
+        memory='80G'
         timelimit=7200 # 2 hours
         Time='2:00:00'
-        Partition='largemem'
-    if 'num_customers=100' in str(example):
-        memory='0'
-        timelimit=7200 # 2 hours
-        Time='2:00:00'
-        Partition='largemem'
     Lines=[
         '#!/bin/sh \n',
         '#SBATCH --job-name='+str(fname)+'\n',
