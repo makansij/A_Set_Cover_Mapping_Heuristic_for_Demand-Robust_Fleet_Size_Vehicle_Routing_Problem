@@ -254,8 +254,6 @@ By setting MIPFocus and MIPGap to $1$, and $1.0$, resp., Gurobi emphasizes findi
 In the tables below, aggregated over 10 examples, the examples when Gurobi either exceeded the time limit, or reported a trivial lower bound of $0$, were removed before computing the mean and spread since they would be considered outliers.  In the tables below, N is for number of customers, m is for number of scenarios, T is for number of types, time\% is the average percent reduction in time from MIP to DRWSC, i.e. $\frac{\text{time}_{MIP}-\text{time}_{DRWSC}}{\text{time}_{MIP}}*100$,  $\bar{\alpha_{lb}}, \bar{\alpha_{ub}}$ is the average ratio of DRWSC lower/upper bound to MIP lower/upper bound, resp., time\%std is the standard deviation of the percent reduction in time, $\sigma_{\alpha_{lb}}$ , $\sigma_{\alpha_{ub}}$ is the standard deviaiton of the average ratios for lower/upper bound respectively, TO is the number of times that Gurobi exceeded the time limit,  lb zero is the number of times that Gurobi reported a trivial lower bound of $0$, and T is the number of types, (which also indicates the corresponding levels of compatibility, as mentioned before).\\
 For the default Gurobi parameters, for each of the Solomon instances tried, we see both the average percent time difference, and the number of time outs TO, increase with both the problem size, and the higher levels of compatibility. It is also worth noting that examples with more than 35, and 50 customers were tried, and Gurobi ran out of memory in all of those examples, while DRWSC still finished computing in less than 10 seconds.  These observations confirm the exponential time difference in our time complexity analysis.\\
 For the gurobi settings MIPFocus=1, and MIPGap=1.0, we give Gurobi a chance to find a non-optimal solution in a short amount of time.  However, even in tables \ref{tab:r101} and \ref{tab:rc101}, DRWSC still finds a solution with a significantly lower $\bar{\alpha_{ub}}$ than Gurobi, and $\bar{\alpha_{lb}}$ never exceeds $4.07$.  So, even when Gurobi approximates the solution in approximately the same amount of time as DRWSC, on average its upper bounds are notably worse.
-% Please add the following required packages to your document preamble:
-% \usepackage{booktabs}
 \begin{table}[]
 \caption{Solomon instance R101, for various sizes and number of types, using default Gurobi settings.}
 \label{tab:r101_default}
@@ -276,14 +274,12 @@ For the gurobi settings MIPFocus=1, and MIPGap=1.0, we give Gurobi a chance to f
 0 & 25 & 3 & 97.73        & 1.62        & 1.62        & 2.37          &                 &            &            & 9       & 0      & 8 \\ \bottomrule
 \end{tabular}
 \end{table}
-% Please add the following required packages to your document preamble:
-% \usepackage{booktabs}
 \begin{table}[]
 \caption{Solomon instance R201, for various sizes and number of types, using default Gurobi settings.}
 \label{tab:r201_default}
 \begin{tabular}{@{}lllllllllllll@{}}
 \toprule
-  & N  & m & timediffperc & alphalbmean & alphaubmean & drwsctimemean & timediffpercstd & alphalbstd & alphaubstd & timeexc & lbzero & T \\ \midrule
+  & N  & m & time\% & $\bar{\alpha_{lb}}$ & $\bar{\alpha_{ub}}$ & $\bar{t}_{DRWSC}$ & time\%std & $\sigma_{\alpha_{lb}}$ & $\sigma_{\alpha_{ub}}$ & TO & lb zero & T \\ \midrule
 0 & 5  & 2 & -190.13      & 1.0         & 1.0         & 2.95          & 136.18          & 0.0        & 0.0        & 0       & 0      & 2 \\
 0 & 10 & 3 & -258.01      & 1.0         & 1.0         & 3.82          & 158.4           & 0.0        & 0.0        & 0       & 0      & 2 \\
 0 & 15 & 5 & -43.45       & 1.2         & 1.2         & 2.6           & 100.7           & 0.26       & 0.26       & 0       & 0      & 2 \\
@@ -298,14 +294,12 @@ For the gurobi settings MIPFocus=1, and MIPGap=1.0, we give Gurobi a chance to f
 0 & 25 & 3 &              &             &             & 6.65          &                 &            &            & 10      & 2      & 8 \\ \bottomrule
 \end{tabular}
 \end{table}
-% Please add the following required packages to your document preamble:
-% \usepackage{booktabs}
 \begin{table}[]
 \caption{Solomon instance C101, for various sizes and number of types, using default Gurobi settings.}
 \label{tab:c101_default}
 \begin{tabular}{@{}lllllllllllll@{}}
 \toprule
-  & N  & m & timediffperc & alphalbmean & alphaubmean & drwsctimemean & timediffpercstd & alphalbstd & alphaubstd & timeexc & lbzero & T \\ \midrule
+  & N  & m & time\% & $\bar{\alpha_{lb}}$ & $\bar{\alpha_{ub}}$ & $\bar{t}_{DRWSC}$ & time\%std & $\sigma_{\alpha_{lb}}$ & $\sigma_{\alpha_{ub}}$ & TO & lb zero & T \\ \midrule
 0 & 5  & 2 & -368.02      & 1.02        & 1.02        & 5.14          & 238.4           & 0.08       & 0.08       & 0       & 0      & 2 \\
 0 & 10 & 3 & -82.12       & 1.0         & 1.0         & 1.68          & 88.44           & 0.0        & 0.0        & 0       & 0      & 2 \\
 0 & 15 & 5 & -61.81       & 0.92        & 0.92        & 2.39          & 140.86          & 0.25       & 0.25       & 0       & 0      & 2 \\
@@ -320,14 +314,12 @@ For the gurobi settings MIPFocus=1, and MIPGap=1.0, we give Gurobi a chance to f
 0 & 25 & 3 & 59.1         & 1.41        & 1.41        & 3.27          & 27.56           & 0.16       & 0.16       & 0       & 0      & 8 \\ \bottomrule
 \end{tabular}
 \end{table}
-% Please add the following required packages to your document preamble:
-% \usepackage{booktabs}
 \begin{table}[]
 \caption{Solomon instance RC101, for various sizes and number of types, using default Gurobi settings.}
 \label{tab:rc101_default}
 \begin{tabular}{@{}lllllllllllll@{}}
 \toprule
-  & N  & m & timediffperc & alphalbmean & alphaubmean & drwsctimemean & timediffpercstd & alphalbstd & alphaubstd & timeexc & lbzero & T \\ \midrule
+  & N  & m & time\% & $\bar{\alpha_{lb}}$ & $\bar{\alpha_{ub}}$ & $\bar{t}_{DRWSC}$ & time\%std & $\sigma_{\alpha_{lb}}$ & $\sigma_{\alpha_{ub}}$ & TO & lb zero & T \\ \midrule
 0 & 5  & 2 & -115.59      & 1.05        & 1.05        & 2.16          & 192.63          & 0.16       & 0.16       & 0       & 0      & 2 \\
 0 & 10 & 3 & -75.56       & 1.1         & 1.1         & 1.94          & 103.92          & 0.17       & 0.17       & 0       & 0      & 2 \\
 0 & 15 & 5 & 17.35        & 1.48        & 1.48        & 2.55          & 77.77           & 0.19       & 0.19       & 0       & 0      & 2 \\
@@ -342,45 +334,125 @@ For the gurobi settings MIPFocus=1, and MIPGap=1.0, we give Gurobi a chance to f
 0 & 25 & 3 &              &             &             & 2.75          &                 &            &            & 10      & 0      & 8 \\ \bottomrule
 \end{tabular}
 \end{table}
-%\caption{Solomon instance C101, for various sizes and number of types, using Gurobi settings MIPFocus=1, MIPGap=1.0.}
-%\label{tab:c101}
-%\begin{tabular}{@{}llllllllllll@{}}
-%\toprule
-%  & N  & m & time\% & $\bar{\alpha_{lb}}$ & $\bar{\alpha_{ub}}$ & time\%std & $\sigma_{\alpha_{lb}}$ & $\sigma_{\alpha_{ub}}$ & TO & lb zero & T \\ \midrule
-%0 & 5  & 2 & -742.31      & 1.52        & 0.81        & 368.14          & 1.07       & 0.13       & 0       & 0      & 2 \\
-%0 & 10 & 3 & -173.29      & 1.0         & 0.88        & 104.19          & 0.0        & 0.23       & 0       & 0      & 2 \\
-%0 & 15 & 5 & -169.58      & 1.03        & 0.84        & 128.41          & 0.23       & 0.29       & 0       & 0      & 2 \\
-%0 & 25 & 3 & -64.61       & 1.08        & 1.03        & 40.53           & 0.07       & 0.2        & 0       & 0      & 2 \\
-%0 & 5  & 2 & -319.81      & 1.92        & 1.01        & 262.29          & 0.91       & 0.28       & 0       & 0      & 4 \\
-%0 & 10 & 3 & -188.78      & 1.54        & 1.17        & 140.86          & 0.31       & 0.61       & 0       & 0      & 4 \\
-%0 & 15 & 5 & -110.33      & 1.55        & 0.65        & 68.17           & 0.2        & 0.49       & 0       & 0      & 4 \\
-%0 & 25 & 3 & -29.82       & 1.48        & 1.22        & 66.39           & 0.22       & 0.37       & 0       & 0      & 4 \\
-%0 & 5  & 2 & -234.01      & 1.22        & 1.01        & 90.88           & 0.19       & 0.25       & 0       & 0      & 8 \\
-%0 & 10 & 3 & -280.78      & 1.52        & 0.71        & 170.41          & 0.38       & 0.48       & 0       & 0      & 8 \\
-%0 & 15 & 5 & 34.92        & 1.36        & 1.1         & 17.93           & 0.3        & 0.39       & 0       & 0      & 8 \\
-%0 & 25 & 3 & 65.35        & 1.41        & 1.21        & 18.55           & 0.16       & 0.27       & 0       & 0      & 8 \\ \bottomrule
-%\end{tabular}
-%\end{table}
-% Please add the following required packages to your document preamble:
-% \usepackage{booktabs}
 \begin{table}[]
-\caption{Solomon instance RC101, for various sizes and number of types, using Gurobi settings MIPFocus=1, MIPGap=1.0.}
-\label{tab:rc101}
-\begin{tabular}{@{}llllllllllll@{}}
+\caption{Solomon instance RC201, for various sizes and number of types, using default Gurobi settings.}
+\label{tab:rc201_default}
+\begin{tabular}{@{}lllllllllllll@{}}
 \toprule
-  & N  & m & time\% & $\bar{\alpha_{lb}}$ & $\bar{\alpha_{ub}}$ & time\%std & $\sigma_{\alpha_{lb}}$ & $\sigma_{\alpha_{ub}}$ & TO & lb zero & T \\ \midrule
-0 & 5  & 2 & -162.78      & 1.8         & 0.49        & 123.63          & 0.79       & 0.06       & 0       & 0      & 2 \\
-0 & 10 & 3 & -181.42      & 1.63        & 0.52        & 62.17           & 0.54       & 0.22       & 0       & 0      & 2 \\
-0 & 15 & 5 & -156.89      & 1.68        & 0.55        & 87.75           & 0.29       & 0.18       & 0       & 0      & 2 \\
-0 & 25 & 3 & -22.9        & 2.02        & 0.48        & 45.34           & 0.35       & 0.12       & 0       & 0      & 2 \\
-0 & 5  & 2 & -164.28      & 2.95        & 0.74        & 108.86          & 0.76       & 0.17       & 0       & 0      & 4 \\
-0 & 10 & 3 & -257.51      & 2.69        & 0.51        & 171.1           & 1.01       & 0.14       & 0       & 0      & 4 \\
-0 & 15 & 5 & -67.93       & 2.41        & 0.52        & 44.88           & 0.67       & 0.18       & 0       & 0      & 4 \\
-0 & 25 & 3 & 13.35        & 3.46        & 0.46        & 44.39           & 1.21       & 0.17       & 0       & 0      & 4 \\
-0 & 5  & 2 & -114.31      & 2.4         & 0.73        & 132.17          & 0.7        & 0.56       & 0       & 0      & 8 \\
-0 & 10 & 3 & -122.4       & 3.45        & 0.38        & 107.53          & 1.26       & 0.09       & 0       & 0      & 8 \\
-0 & 15 & 5 & 12.4         & 3.2         & 0.18        & 29.6            & 0.42       & 0.03       & 0       & 0      & 8 \\
-0 & 25 & 3 & 73.95        & 4.07        & 0.28        & 7.49            & 1.14       & 0.12       & 0       & 0      & 8 \\ \bottomrule
+  & N  & m & time\% & $\bar{\alpha_{lb}}$ & $\bar{\alpha_{ub}}$ & $\bar{t}_{DRWSC}$ & time\%std & $\sigma_{\alpha_{lb}}$ & $\sigma_{\alpha_{ub}}$ & TO & lb zero & T \\ \midrule
+0 & 5  & 2 & -138.71      & 1.0         & 1.0         & 2.1           & 117.13          & 0.0        & 0.0        & 0       & 0      & 2 \\
+0 & 10 & 3 & -54.29       & 1.1         & 1.1         & 2.05          & 73.67           & 0.21       & 0.21       & 0       & 0      & 2 \\
+0 & 15 & 5 & -51.46       & 1.15        & 1.15        & 1.9           & 71.49           & 0.34       & 0.34       & 0       & 0      & 2 \\
+0 & 25 & 3 & 96.35        & 1.52        & 1.52        & 2.7           & 3.48            & 0.38       & 0.38       & 1       & 0      & 2 \\
+0 & 5  & 2 & -177.38      & 1.48        & 1.48        & 2.41          & 116.72          & 0.41       & 0.41       & 0       & 0      & 4 \\
+0 & 10 & 3 & -110.61      & 1.18        & 1.18        & 2.39          & 173.02          & 0.2        & 0.2        & 0       & 0      & 4 \\
+0 & 15 & 5 & -35.27       & 1.21        & 1.21        & 2.25          & 121.59          & 0.22       & 0.22       & 0       & 0      & 4 \\
+0 & 25 & 3 & 94.57        & 1.36        & 1.36        & 2.99          & 2.87            & 0.13       & 0.13       & 1       & 0      & 4 \\
+0 & 5  & 2 & -37.51       & 1.6         & 1.6         & 2.36          & 157.33          & 0.7        & 0.7        & 0       & 0      & 8 \\
+0 & 10 & 3 & 84.05        & 1.45        & 1.45        & 2.36          & 11.97           & 0.44       & 0.44       & 0       & 0      & 8 \\
+0 & 15 & 5 & 98.12        & 1.81        & 1.81        & 2.73          & 1.54            & 0.46       & 0.46       & 2       & 0      & 8 \\
+0 & 25 & 3 &              &             &             & 2.86          &                 &            &            & 10      & 2      & 8 \\ \bottomrule
+\end{tabular}
+\end{table}
+% ------------ Below here are the tables for Gurobi settings MIPFocus=1, MIPGap=1.0 ------- 
+\begin{table}[]
+\caption{Solomon instance R101, for various sizes and number of types, using Gurobi settings MIPFocus=1, MIPGap=1.0.}
+\label{tab:r101}
+\begin{tabular}{@{}lllllllllllll@{}}
+\toprule
+  & N  & m & time\% & $\bar{\alpha_{lb}}$ & $\bar{\alpha_{ub}}$ & $\bar{t}_{DRWSC}$ & time\%std & $\sigma_{\alpha_{lb}}$ & $\sigma_{\alpha_{ub}}$ & TO & lb zero & T \\ \midrule
+0 & 5  & 2 & -243.59      & 1.4         & 0.75        & 2.62          & 164.42          & 0.33       & 0.23       & 0       & 0      & 2 \\
+0 & 10 & 3 & -306.58      & 1.37        & 0.69        & 2.98          & 162.15          & 0.19       & 0.23       & 0       & 0      & 2 \\
+0 & 15 & 5 & -169.79      & 1.56        & 0.51        & 2.99          & 134.75          & 0.28       & 0.16       & 0       & 0      & 2 \\
+0 & 25 & 3 & -1.29        & 1.51        & 0.63        & 2.0           & 27.89           & 0.2        & 0.24       & 0       & 0      & 2 \\
+0 & 5  & 2 & -85.5        & 2.33        & 0.83        & 1.72          & 92.5            & 1.05       & 0.22       & 0       & 0      & 4 \\
+0 & 10 & 3 & -123.95      & 2.26        & 0.45        & 2.23          & 144.94          & 0.5        & 0.14       & 0       & 0      & 4 \\
+0 & 15 & 5 & -102.51      & 2.12        & 0.66        & 2.98          & 116.46          & 0.58       & 0.2        & 0       & 0      & 4 \\
+0 & 25 & 3 & 7.77         & 2.1         & 0.48        & 3.21          & 37.43           & 0.25       & 0.23       & 0       & 0      & 4 \\
+0 & 5  & 2 & -313.57      & 2.55        & 0.67        & 2.82          & 295.07          & 1.44       & 0.27       & 0       & 0      & 8 \\
+0 & 10 & 3 & -120.76      & 3.03        & 0.5         & 2.51          & 215.93          & 0.85       & 0.18       & 0       & 0      & 8 \\
+0 & 15 & 5 & 39.88        & 3.13        & 0.45        & 2.85          & 39.89           & 0.69       & 0.16       & 0       & 0      & 8 \\
+0 & 25 & 3 & 78.51        & 2.89        & 0.4         & 3.13          & 10.34           & 0.6        & 0.14       & 0       & 0      & 8 \\ \bottomrule
+\end{tabular}
+\end{table}
+\begin{table}[]
+\caption{Solomon instance R201, for various sizes and number of types using Gurobi settings MIPFocus=1, MIPGap=1.0}
+\label{tab:r201}
+\begin{tabular}{@{}lllllllllllll@{}}
+\toprule
+  & N  & m & time\% & $\bar{\alpha_{lb}}$ & $\bar{\alpha_{ub}}$ & $\bar{t}_{DRWSC}$ & time\%std & $\sigma_{\alpha_{lb}}$ & $\sigma_{\alpha_{ub}}$ & TO & lb zero & T \\ \midrule
+0 & 5  & 2 & -434.39      & 1.5         & 0.54        & 2.95          & 264.41          & 0.53       & 0.18       & 0       & 0      & 2 \\
+0 & 10 & 3 &              &             &             & 3.82          &                 &            &            & 10      & 0      & 2 \\
+0 & 15 & 5 &              &             &             & 2.6           &                 &            &            & 10      & 0      & 2 \\
+0 & 25 & 3 & -273.25      & 1.85        & 0.36        & 4.77          & 217.48          & 0.24       & 0.05       & 0       & 0      & 2 \\
+0 & 5  & 2 & -283.75      & 2.58        & 0.94        & 2.09          & 111.86          & 1.07       & 0.24       & 0       & 0      & 4 \\
+0 & 10 & 3 & -413.32      & 2.24        & 0.49        & 3.72          & 345.66          & 1.04       & 0.22       & 1       & 0      & 4 \\
+0 & 15 & 5 & -220.7       & 1.46        & 0.48        & 3.18          & 92.05           & 0.29       & 0.03       & 8       & 0      & 4 \\
+0 & 25 & 3 & -197.27      & 2.82        & 0.29        & 5.14          & 88.92           & 1.56       & 0.1        & 0       & 0      & 4 \\
+0 & 5  & 2 & -332.53      & 2.11        & 0.46        & 2.56          & 197.74          & 0.33       & 0.12       & 1       & 0      & 8 \\
+0 & 10 & 3 & -179.63      & 3.17        & 0.38        & 2.55          & 125.31          & 0.41       & 0.22       & 4       & 0      & 8 \\
+0 & 15 & 5 & -306.68      & 2.5         & 0.22        & 5.24          & 330.62          & 0.0        & 0.03       & 8       & 0      & 8 \\
+0 & 25 & 3 & -71.94       & 4.5         & 0.13        & 6.75          & 53.23           & 0.76       & 0.03       & 2       & 2      & 8 \\ \bottomrule
+\end{tabular}
+\end{table}
+\begin{table}[]
+\caption{Solomon instance C101, for various sizes and number of types using Gurobi settings MIPFocus=1, MIPGap=1.0}
+\label{tab:c101}
+\begin{tabular}{@{}lllllllllllll@{}}
+\toprule
+  & N  & m & time\% & $\bar{\alpha_{lb}}$ & $\bar{\alpha_{ub}}$ & $\bar{t}_{DRWSC}$ & time\%std & $\sigma_{\alpha_{lb}}$ & $\sigma_{\alpha_{ub}}$ & TO & lb zero & T \\ \midrule
+0 & 5  & 2 & -742.31      & 1.52        & 0.81        & 5.14          & 368.14          & 1.07       & 0.13       & 0       & 0      & 2 \\
+0 & 10 & 3 & -173.29      & 1.0         & 0.88        & 1.68          & 104.19          & 0.0        & 0.23       & 0       & 0      & 2 \\
+0 & 15 & 5 & -169.58      & 1.03        & 0.84        & 2.39          & 128.41          & 0.23       & 0.29       & 0       & 0      & 2 \\
+0 & 25 & 3 & -64.61       & 1.08        & 1.03        & 2.5           & 40.53           & 0.07       & 0.2        & 0       & 0      & 2 \\
+0 & 5  & 2 & -319.81      & 1.92        & 1.01        & 2.39          & 262.29          & 0.91       & 0.28       & 0       & 0      & 4 \\
+0 & 10 & 3 & -188.78      & 1.54        & 1.17        & 1.82          & 140.86          & 0.31       & 0.61       & 0       & 0      & 4 \\
+0 & 15 & 5 & -110.33      & 1.55        & 0.65        & 2.43          & 68.17           & 0.2        & 0.49       & 0       & 0      & 4 \\
+0 & 25 & 3 & -29.82       & 1.48        & 1.22        & 3.03          & 66.39           & 0.22       & 0.37       & 0       & 0      & 4 \\
+0 & 5  & 2 & -234.01      & 1.22        & 1.01        & 1.79          & 90.88           & 0.19       & 0.25       & 0       & 0      & 8 \\
+0 & 10 & 3 & -280.78      & 1.52        & 0.71        & 3.3           & 170.41          & 0.38       & 0.48       & 0       & 0      & 8 \\
+0 & 15 & 5 & 34.92        & 1.36        & 1.1         & 2.36          & 17.93           & 0.3        & 0.39       & 0       & 0      & 8 \\
+0 & 25 & 3 & 65.35        & 1.41        & 1.21        & 3.27          & 18.55           & 0.16       & 0.27       & 0       & 0      & 8 \\ \bottomrule
+\end{tabular}
+\end{table}
+\begin{table}[]
+\caption{Solomon instance RC101, for various sizes and number of types using Gurobi settings MIPFocus=1, MIPGap=1.0}
+\label{tab:rc101}
+\begin{tabular}{@{}lllllllllllll@{}}
+\toprule
+  & N  & m & time\% & $\bar{\alpha_{lb}}$ & $\bar{\alpha_{ub}}$ & $\bar{t}_{DRWSC}$ & time\%std & $\sigma_{\alpha_{lb}}$ & $\sigma_{\alpha_{ub}}$ & TO & lb zero & T \\ \midrule
+0 & 5  & 2 & -162.78      & 1.8         & 0.49        & 2.16          & 123.63          & 0.79       & 0.06       & 0       & 0      & 2 \\
+0 & 10 & 3 & -181.42      & 1.63        & 0.52        & 1.94          & 62.17           & 0.54       & 0.22       & 0       & 0      & 2 \\
+0 & 15 & 5 & -156.89      & 1.68        & 0.55        & 2.55          & 87.75           & 0.29       & 0.18       & 0       & 0      & 2 \\
+0 & 25 & 3 & -22.9        & 2.02        & 0.48        & 2.58          & 45.34           & 0.35       & 0.12       & 0       & 0      & 2 \\
+0 & 5  & 2 & -164.28      & 2.95        & 0.74        & 2.01          & 108.86          & 0.76       & 0.17       & 0       & 0      & 4 \\
+0 & 10 & 3 & -257.51      & 2.69        & 0.51        & 2.42          & 171.1           & 1.01       & 0.14       & 0       & 0      & 4 \\
+0 & 15 & 5 & -67.93       & 2.41        & 0.52        & 2.21          & 44.88           & 0.67       & 0.18       & 0       & 0      & 4 \\
+0 & 25 & 3 & 13.35        & 3.46        & 0.46        & 2.88          & 44.39           & 1.21       & 0.17       & 0       & 0      & 4 \\
+0 & 5  & 2 & -114.31      & 2.4         & 0.73        & 1.75          & 132.17          & 0.7        & 0.56       & 0       & 0      & 8 \\
+0 & 10 & 3 & -122.4       & 3.45        & 0.38        & 2.63          & 107.53          & 1.26       & 0.09       & 0       & 0      & 8 \\
+0 & 15 & 5 & 12.4         & 3.2         & 0.18        & 2.94          & 29.6            & 0.42       & 0.03       & 0       & 0      & 8 \\
+0 & 25 & 3 & 73.95        & 4.07        & 0.28        & 2.75          & 7.49            & 1.14       & 0.12       & 0       & 0      & 8 \\ \bottomrule
+\end{tabular}
+\end{table}
+\begin{table}[]
+\caption{Solomon instance RC201, for various sizes and number of types using Gurobi settings MIPFocus=1, MIPGap=1.0.}
+\label{tab:rc201}
+\begin{tabular}{@{}lllllllllllll@{}}
+\toprule
+  & N  & m & time\% & $\bar{\alpha_{lb}}$ & $\bar{\alpha_{ub}}$ & $\bar{t}_{DRWSC}$ & time\%std & $\sigma_{\alpha_{lb}}$ & $\sigma_{\alpha_{ub}}$ & TO & lb zero & T \\ \midrule
+0 & 5  & 2 & -224.83      & 1.7         & 0.6         & 2.1           & 140.17          & 0.48       & 0.28       & 0       & 0      & 2 \\
+0 & 10 & 3 &              &             &             & 2.05          &                 &            &            & 10      & 0      & 2 \\
+0 & 15 & 5 &              &             &             & 1.9           &                 &            &            & 10      & 0      & 2 \\
+0 & 25 & 3 & -12.26       & 1.95        & 0.38        & 2.64          & 46.93           & 0.16       & 0.08       & 0       & 0      & 2 \\
+0 & 5  & 2 & -251.14      & 3.1         & 0.77        & 2.41          & 175.49          & 0.99       & 0.26       & 0       & 0      & 4 \\
+0 & 10 & 3 &              &             &             & 2.39          &                 &            &            & 10      & 0      & 4 \\
+0 & 15 & 5 &              &             &             & 2.25          &                 &            &            & 10      & 0      & 4 \\
+0 & 25 & 3 & -20.35       & 3.88        & 0.34        & 2.92          & 50.16           & 1.89       & 0.1        & 0       & 0      & 4 \\
+0 & 5  & 2 & -377.52      & 2.67        & 0.69        & 2.36          & 269.57          & 1.15       & 0.56       & 7       & 0      & 8 \\
+0 & 10 & 3 &              &             &             & 2.36          &                 &            &            & 10      & 0      & 8 \\
+0 & 15 & 5 &              &             &             & 2.73          &                 &            &            & 10      & 0      & 8 \\
+0 & 25 & 3 & 43.65        & 4.25        & 0.21        & 2.98          & 22.35           & 0.71       & 0.24       & 2       & 2      & 8 \\ \bottomrule
 \end{tabular}
 \end{table}
 %N & MaxE & m & TW & time red. & $\bar{\alpha}$ lb & $\bar{\alpha}$ ub & time red.\_median & $\bar{\alpha}$ lb\_median & $\bar{\alpha}$ ub\_median & time red.\_std & $\bar{\alpha}$ lb\_std & $\bar{\alpha}$ ub\_std \\ \midrule
