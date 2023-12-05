@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.14159265-2.6-1.40.21 (TeX Live 2020) (preloaded format=pdflatex 2020.4.7)  4 DEC 2023 18:09
+This is pdfTeX, Version 3.14159265-2.6-1.40.21 (TeX Live 2020) (preloaded format=pdflatex 2020.4.7)  4 DEC 2023 20:55
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -299,44 +299,63 @@ Document Style algorithmicx 1.2 - a greatly improved `algorithmic' style
 \ALG@tmplength=\skip56
 )
 Document Style - pseudocode environments for use with the `algorithmicx' style
-) (/usr/local/texlive/2020/texmf-dist/tex/latex/l3backend/l3backend-pdfmode.def
-File: l3backend-pdfmode.def 2020-03-12 L3 backend support: PDF mode
-\l__kernel_color_stack_int=\count296
-\l__pdf_internal_box=\box97
-) (./submission.aux
+) (/usr/local/texlive/2020/texmf-dist/tex/latex/tools/tabularx.sty
+Package: tabularx 2020/01/15 v2.11c `tabularx' package (DPC)
 
-LaTeX Warning: Label `eq:savings_objective' multiply defined.
-
+(/usr/local/texlive/2020/texmf-dist/tex/latex/tools/array.sty
+Package: array 2019/08/31 v2.4l Tabular extension package (FMi)
+\col@sep=\dimen181
+\ar@mcellbox=\box97
+\extrarowheight=\dimen182
+\NC@list=\toks28
+\extratabsurround=\skip57
+\backup@length=\skip58
+\ar@cellbox=\box98
 )
+\TX@col@width=\dimen183
+\TX@old@table=\dimen184
+\TX@old@col=\dimen185
+\TX@target=\dimen186
+\TX@delta=\dimen187
+\TX@cols=\count296
+\TX@ftn=\toks29
+)
+(/usr/local/texlive/2020/texmf-dist/tex/latex/l3backend/l3backend-pdfmode.def
+File: l3backend-pdfmode.def 2020-03-12 L3 backend support: PDF mode
+\l__kernel_color_stack_int=\count297
+\l__pdf_internal_box=\box99
+)
+(./submission.aux)
 \openout1 = `submission.aux'.
 
-LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 20.
-LaTeX Font Info:    ... okay on input line 20.
-LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 20.
-LaTeX Font Info:    ... okay on input line 20.
-LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 20.
-LaTeX Font Info:    ... okay on input line 20.
-LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 20.
-LaTeX Font Info:    ... okay on input line 20.
-LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 20.
-LaTeX Font Info:    ... okay on input line 20.
-LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 20.
-LaTeX Font Info:    ... okay on input line 20.
-LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 20.
-LaTeX Font Info:    ... okay on input line 20.
- (/usr/local/texlive/2020/texmf-dist/tex/context/base/mkii/supp-pdf.mkii
+LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 21.
+LaTeX Font Info:    ... okay on input line 21.
+LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 21.
+LaTeX Font Info:    ... okay on input line 21.
+LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 21.
+LaTeX Font Info:    ... okay on input line 21.
+LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 21.
+LaTeX Font Info:    ... okay on input line 21.
+LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 21.
+LaTeX Font Info:    ... okay on input line 21.
+LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 21.
+LaTeX Font Info:    ... okay on input line 21.
+LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 21.
+LaTeX Font Info:    ... okay on input line 21.
+
+(/usr/local/texlive/2020/texmf-dist/tex/context/base/mkii/supp-pdf.mkii
 [Loading MPS to PDF converter (version 2006.09.02).]
-\scratchcounter=\count297
-\scratchdimen=\dimen181
-\scratchbox=\box98
-\nofMPsegments=\count298
-\nofMParguments=\count299
-\everyMPshowfont=\toks28
-\MPscratchCnt=\count300
-\MPscratchDim=\dimen182
-\MPnumerator=\count301
-\makeMPintoPDFobject=\count302
-\everyMPtoPDFconversion=\toks29
+\scratchcounter=\count298
+\scratchdimen=\dimen188
+\scratchbox=\box100
+\nofMPsegments=\count299
+\nofMParguments=\count300
+\everyMPshowfont=\toks30
+\MPscratchCnt=\count301
+\MPscratchDim=\dimen189
+\MPnumerator=\count302
+\makeMPintoPDFobject=\count303
+\everyMPtoPDFconversion=\toks31
 ) (/usr/local/texlive/2020/texmf-dist/tex/latex/epstopdf-pkg/epstopdf-base.sty
 Package: epstopdf-base 2020-01-24 v2.11 Base part for package epstopdf
 Package epstopdf-base Info: Redefining graphics rule for `.eps' on input line 4
@@ -346,26 +365,34 @@ Package epstopdf-base Info: Redefining graphics rule for `.eps' on input line 4
 File: epstopdf-sys.cfg 2010/07/13 v1.3 Configuration of (r)epstopdf for TeX Liv
 e
 ))
-LaTeX Font Info:    Trying to load font information for U+msa on input line 38.
+LaTeX Font Info:    Trying to load font information for U+msa on input line 39.
 
 
 (/usr/local/texlive/2020/texmf-dist/tex/latex/amsfonts/umsa.fd
 File: umsa.fd 2013/01/14 v3.01 AMS symbols A
 )
-LaTeX Font Info:    Trying to load font information for U+msb on input line 38.
+LaTeX Font Info:    Trying to load font information for U+msb on input line 39.
 
 
 (/usr/local/texlive/2020/texmf-dist/tex/latex/amsfonts/umsb.fd
 File: umsb.fd 2013/01/14 v3.01 AMS symbols B
 )
-Overfull \hbox (1.7742pt too wide) in paragraph at lines 42--45
-\OT1/cmr/m/n/9 de-ter-min-is-tic; demand-robust op-ti-miza-tion con-sid-ers un-
-cer-tainty in \OT1/cmr/m/it/9 which
+Overfull \hbox (1.35214pt too wide) in paragraph at lines 43--46
+\OT1/cmr/m/n/9 in \OT1/cmr/m/it/9 which con-straints \OT1/cmr/m/n/9 must be sat
+-is-fied, mak-ing it ap-pro-pri-ate for practical-
  []
 
 
-LaTeX Warning: Citation ` zhang2023robust' on page 1 undefined on input line 62
+LaTeX Warning: Citation ` zhang2023robust' on page 1 undefined on input line 60
 .
+
+
+Overfull \hbox (85.79211pt too wide) in paragraph at lines 67--108
+ [][] 
+ []
+
+
+LaTeX Warning: Float too large for page by 62.88763pt on input line 108.
 
 [1
 
@@ -373,167 +400,23 @@ LaTeX Warning: Citation ` zhang2023robust' on page 1 undefined on input line 62
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
  [2]
-Overfull \hbox (85.79211pt too wide) in paragraph at lines 70--111
- [][] 
- []
-
-
-LaTeX Warning: Float too large for page by 62.88763pt on input line 111.
-
-
-Overfull \hbox (77.88583pt too wide) detected at line 145
+Overfull \hbox (77.88583pt too wide) detected at line 142
 []
  []
 
+(./submission.bbl [3] [4]) [5] (./submission.aux)
 
-Underfull \vbox (badness 10000) has occurred while \output is active []
-
- [3]
-[4]
-Underfull \vbox (badness 10000) has occurred while \output is active []
-
- [5]
-Underfull \hbox (badness 10000) in paragraph at lines 152--156
-
- []
-
-[6]
-Underfull \hbox (badness 10000) in paragraph at lines 187--188
-
- []
-
-[7] [8]
-Overfull \hbox (48.40799pt too wide) in paragraph at lines 245--246
-\OML/cmm/m/it/10 M[]\OT1/cmr/m/n/10 2[])$\OT1/cmr/m/it/10 , and the worst case 
-time com-plex-ity of MIP is $\OML/cmm/m/it/10 O\OT1/cmr/m/n/10 (\OML/cmm/m/it/1
-0 M[]\OT1/cmr/m/n/10 2[])$\OT1/cmr/m/it/10 . 
- []
-
-[9]
-Overfull \hbox (16.67639pt too wide) in paragraph at lines 258--259
-[]\OT1/cmr/m/n/10 The ra-tio of the dom-i-nat-ing terms of $\OML/cmm/m/it/10 O\
-OT1/cmr/m/n/10 (\OML/cmm/m/it/10 M[]\OT1/cmr/m/n/10 2[])$ and $\OML/cmm/m/it/10
- O\OT1/cmr/m/n/10 (\OML/cmm/m/it/10 W[]Tm \OT1/cmr/m/n/10 +
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 283--287
-
- []
-
-[10]
-
-LaTeX Warning: No positions in optional float specifier.
-               Default added (so using `htbp') on input line 290.
-
-
-LaTeX Warning: No positions in optional float specifier.
-               Default added (so using `htbp') on input line 310.
-
-
-LaTeX Warning: No positions in optional float specifier.
-               Default added (so using `htbp') on input line 330.
-
-
-LaTeX Warning: No positions in optional float specifier.
-               Default added (so using `htbp') on input line 350.
-
-
-LaTeX Warning: No positions in optional float specifier.
-               Default added (so using `htbp') on input line 370.
-
-
-LaTeX Warning: No positions in optional float specifier.
-               Default added (so using `htbp') on input line 391.
-
-
-LaTeX Warning: No positions in optional float specifier.
-               Default added (so using `htbp') on input line 411.
-
-
-LaTeX Warning: No positions in optional float specifier.
-               Default added (so using `htbp') on input line 431.
-
-
-LaTeX Warning: No positions in optional float specifier.
-               Default added (so using `htbp') on input line 451.
-
-
-LaTeX Warning: No positions in optional float specifier.
-               Default added (so using `htbp') on input line 471.
-
-[11] [12] [13] [14] [15] [16]
-Package epstopdf Info: Source file: <fig1.eps>
-(epstopdf)                    date: 2023-12-04 04:03:52
-(epstopdf)                    size: 357553 bytes
-(epstopdf)             Output file: <fig1-eps-converted-to.pdf>
-(epstopdf)                    date: 2023-12-04 14:42:31
-(epstopdf)                    size: 26206 bytes
-(epstopdf)             Command: <repstopdf --outfile=fig1-eps-converted-to.pdf 
-fig1.eps>
-(epstopdf)             \includegraphics on input line 536.
-Package epstopdf Info: Output file is already uptodate.
-<fig1-eps-converted-to.pdf, id=76, 345.29pt x 142.5325pt>
-File: fig1-eps-converted-to.pdf Graphic file (type pdf)
-<use fig1-eps-converted-to.pdf>
-Package pdftex.def Info: fig1-eps-converted-to.pdf  used on input line 536.
-(pdftex.def)             Requested size: 347.12354pt x 143.29115pt.
-
-
-LaTeX Warning: Citation `ref_article1' on page 17 undefined on input line 559.
-
-
-LaTeX Warning: Citation `ref_lncs1' on page 17 undefined on input line 559.
-
-
-LaTeX Warning: Citation `ref_book1' on page 17 undefined on input line 560.
-
-
-LaTeX Warning: Citation `ref_proc1' on page 17 undefined on input line 560.
-
-
-LaTeX Warning: Citation `ref_url1' on page 17 undefined on input line 561.
-
-
-LaTeX Warning: Citation `ref_article1' on page 17 undefined on input line 562.
-
-
-LaTeX Warning: Citation `ref_lncs1' on page 17 undefined on input line 562.
-
-
-LaTeX Warning: Citation `ref_book1' on page 17 undefined on input line 562.
-
-
-LaTeX Warning: Citation `ref_article1' on page 17 undefined on input line 563.
-
-
-LaTeX Warning: Citation `ref_book1' on page 17 undefined on input line 563.
-
-
-LaTeX Warning: Citation `ref_proc1' on page 17 undefined on input line 563.
-
-
-LaTeX Warning: Citation `ref_url1' on page 17 undefined on input line 563.
-
-(./submission.bbl [17] [18 <./fig1-eps-converted-to.pdf>]
-Underfull \hbox (badness 4036) in paragraph at lines 66--68
-[]\OT1/cmr/m/n/9 Gurobi Op-ti-miza-tion, LLC: Gurobi Op-ti-mizer Ref-er-ence Ma
-n-ual (2023),
- []
-
-) [19] (./submission.aux)
-
-LaTeX Warning: There were multiply-defined labels.
+LaTeX Warning: Label(s) may have changed. Rerun to get cross-references right.
 
  ) 
 Here is how much of TeX's memory you used:
- 3474 strings out of 480608
- 46104 string characters out of 5903631
- 367478 words of memory out of 5000000
- 19326 multiletter control sequences out of 15000+600000
- 540160 words of font info for 54 fonts, out of 8000000 for 9000
+ 3495 strings out of 480608
+ 45825 string characters out of 5903631
+ 310106 words of memory out of 5000000
+ 19345 multiletter control sequences out of 15000+600000
+ 539814 words of font info for 53 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
- 32i,12n,31p,1529b,309s stack positions out of 5000i,500n,10000p,200000b,80000s
+ 32i,12n,31p,1529b,226s stack positions out of 5000i,500n,10000p,200000b,80000s
 {/usr/local/texlive/2020/texmf-dist/fonts/enc/dvips/cm-super/cm-super-ts1.enc
 }</usr/local/texlive/2020/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx10.pfb>
 </usr/local/texlive/2020/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx12.pfb><
@@ -545,23 +428,21 @@ ocal/texlive/2020/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi6.pfb></usr/loc
 al/texlive/2020/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi7.pfb></usr/local
 /texlive/2020/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi9.pfb></usr/local/t
 exlive/2020/texmf-dist/fonts/type1/public/amsfonts/cm/cmr10.pfb></usr/local/tex
-live/2020/texmf-dist/fonts/type1/public/amsfonts/cm/cmr5.pfb></usr/local/texliv
-e/2020/texmf-dist/fonts/type1/public/amsfonts/cm/cmr6.pfb></usr/local/texlive/2
-020/texmf-dist/fonts/type1/public/amsfonts/cm/cmr7.pfb></usr/local/texlive/2020
-/texmf-dist/fonts/type1/public/amsfonts/cm/cmr9.pfb></usr/local/texlive/2020/te
-xmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb></usr/local/texlive/2020/tex
-mf-dist/fonts/type1/public/amsfonts/cm/cmsy6.pfb></usr/local/texlive/2020/texmf
--dist/fonts/type1/public/amsfonts/cm/cmsy7.pfb></usr/local/texlive/2020/texmf-d
-ist/fonts/type1/public/amsfonts/cm/cmsy9.pfb></usr/local/texlive/2020/texmf-dis
-t/fonts/type1/public/amsfonts/cm/cmti10.pfb></usr/local/texlive/2020/texmf-dist
-/fonts/type1/public/amsfonts/cm/cmti9.pfb></usr/local/texlive/2020/texmf-dist/f
-onts/type1/public/amsfonts/cm/cmtt9.pfb></usr/local/texlive/2020/texmf-dist/fon
-ts/type1/public/amsfonts/symbols/msbm10.pfb></usr/local/texlive/2020/texmf-dist
-/fonts/type1/public/cm-super/sfrm0900.pfb>
-Output written on submission.pdf (19 pages, 342815 bytes).
+live/2020/texmf-dist/fonts/type1/public/amsfonts/cm/cmr6.pfb></usr/local/texliv
+e/2020/texmf-dist/fonts/type1/public/amsfonts/cm/cmr7.pfb></usr/local/texlive/2
+020/texmf-dist/fonts/type1/public/amsfonts/cm/cmr9.pfb></usr/local/texlive/2020
+/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb></usr/local/texlive/2020/
+texmf-dist/fonts/type1/public/amsfonts/cm/cmsy6.pfb></usr/local/texlive/2020/te
+xmf-dist/fonts/type1/public/amsfonts/cm/cmsy7.pfb></usr/local/texlive/2020/texm
+f-dist/fonts/type1/public/amsfonts/cm/cmsy9.pfb></usr/local/texlive/2020/texmf-
+dist/fonts/type1/public/amsfonts/cm/cmti9.pfb></usr/local/texlive/2020/texmf-di
+st/fonts/type1/public/amsfonts/cm/cmtt9.pfb></usr/local/texlive/2020/texmf-dist
+/fonts/type1/public/amsfonts/symbols/msbm10.pfb></usr/local/texlive/2020/texmf-
+dist/fonts/type1/public/cm-super/sfrm0900.pfb>
+Output written on submission.pdf (5 pages, 224983 bytes).
 PDF statistics:
- 172 PDF objects out of 1000 (max. 8388607)
- 121 compressed objects within 2 object streams
+ 105 PDF objects out of 1000 (max. 8388607)
+ 76 compressed objects within 1 object stream
  0 named destinations out of 1000 (max. 500000)
- 6 words of extra memory for PDF output out of 10000 (max. 10000000)
+ 1 words of extra memory for PDF output out of 10000 (max. 10000000)
 
