@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.14159265-2.6-1.40.21 (TeX Live 2020) (preloaded format=pdflatex 2020.4.7)  4 DEC 2023 21:32
+This is pdfTeX, Version 3.14159265-2.6-1.40.21 (TeX Live 2020) (preloaded format=pdflatex 2020.4.7)  5 DEC 2023 15:29
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -380,9 +380,9 @@ LaTeX Font Info:    Trying to load font information for U+msb on input line 39.
 (/usr/local/texlive/2020/texmf-dist/tex/latex/amsfonts/umsb.fd
 File: umsb.fd 2013/01/14 v3.01 AMS symbols B
 )
-Overfull \hbox (1.35214pt too wide) in paragraph at lines 43--46
-\OT1/cmr/m/n/9 in \OT1/cmr/m/it/9 which con-straints \OT1/cmr/m/n/9 must be sat
--is-fied, mak-ing it ap-pro-pri-ate for practical-
+Overfull \hbox (1.52652pt too wide) in paragraph at lines 43--46
+\OT1/cmr/m/n/9 in which con-straints must be sat-is-fied, mak-ing it ap-pro-pri
+-ate for practical-
  []
 
 
@@ -429,70 +429,65 @@ Underfull \vbox (badness 10000) has occurred while \output is active []
 
  [7]
 [8]
-Overfull \hbox (48.40799pt too wide) in paragraph at lines 236--237
-\OML/cmm/m/it/10 M[]\OT1/cmr/m/n/10 2[])$\OT1/cmr/m/it/10 , and the worst case 
-time com-plex-ity of MIP is $\OML/cmm/m/it/10 O\OT1/cmr/m/n/10 (\OML/cmm/m/it/1
-0 M[]\OT1/cmr/m/n/10 2[])$\OT1/cmr/m/it/10 . 
+Overfull \hbox (10.36035pt too wide) in paragraph at lines 236--237
+[]\OT1/cmr/m/it/10 The asymp-totic time com-plex-i-ties of DR-WSC and MIP are $
+\OML/cmm/m/it/10 O\OT1/cmr/m/n/10 (\OML/cmm/m/it/10 W[]Tm \OT1/cmr/m/n/10 +
  []
 
-
-Overfull \hbox (16.67639pt too wide) in paragraph at lines 249--250
+[9]
+Overfull \hbox (16.67639pt too wide) in paragraph at lines 252--253
 []\OT1/cmr/m/n/10 The ra-tio of the dom-i-nat-ing terms of $\OML/cmm/m/it/10 O\
 OT1/cmr/m/n/10 (\OML/cmm/m/it/10 M[]\OT1/cmr/m/n/10 2[])$ and $\OML/cmm/m/it/10
  O\OT1/cmr/m/n/10 (\OML/cmm/m/it/10 W[]Tm \OT1/cmr/m/n/10 +
  []
 
-[9]
-Underfull \hbox (badness 10000) in paragraph at lines 274--278
+
+Underfull \hbox (badness 10000) in paragraph at lines 277--281
 
  []
 
 [10]
 
 LaTeX Warning: No positions in optional float specifier.
-               Default added (so using `htbp') on input line 281.
+               Default added (so using `htbp') on input line 284.
 
 
 LaTeX Warning: No positions in optional float specifier.
-               Default added (so using `htbp') on input line 301.
+               Default added (so using `htbp') on input line 304.
 
 
 LaTeX Warning: No positions in optional float specifier.
-               Default added (so using `htbp') on input line 321.
+               Default added (so using `htbp') on input line 324.
 
 
 LaTeX Warning: No positions in optional float specifier.
-               Default added (so using `htbp') on input line 341.
+               Default added (so using `htbp') on input line 344.
 
 
 LaTeX Warning: No positions in optional float specifier.
-               Default added (so using `htbp') on input line 361.
+               Default added (so using `htbp') on input line 364.
 
 
 LaTeX Warning: No positions in optional float specifier.
-               Default added (so using `htbp') on input line 382.
+               Default added (so using `htbp') on input line 385.
 
 
 LaTeX Warning: No positions in optional float specifier.
-               Default added (so using `htbp') on input line 402.
+               Default added (so using `htbp') on input line 405.
 
 
 LaTeX Warning: No positions in optional float specifier.
-               Default added (so using `htbp') on input line 422.
+               Default added (so using `htbp') on input line 425.
 
 
 LaTeX Warning: No positions in optional float specifier.
-               Default added (so using `htbp') on input line 442.
+               Default added (so using `htbp') on input line 445.
 
 
 LaTeX Warning: No positions in optional float specifier.
-               Default added (so using `htbp') on input line 462.
+               Default added (so using `htbp') on input line 465.
 
-(./submission.bbl
-Underfull \vbox (badness 3635) has occurred while \output is active []
-
- [11]
-[12] [13] [14] [15] [16]
+[11] (./submission.bbl [12] [13] [14] [15] [16]
 Underfull \hbox (badness 4036) in paragraph at lines 66--68
 []\OT1/cmr/m/n/9 Gurobi Op-ti-miza-tion, LLC: Gurobi Op-ti-mizer Ref-er-ence Ma
 n-ual (2023),
@@ -504,13 +499,13 @@ LaTeX Warning: There were multiply-defined labels.
 
  ) 
 Here is how much of TeX's memory you used:
- 3564 strings out of 480608
- 47127 string characters out of 5903631
- 369774 words of memory out of 5000000
- 19413 multiletter control sequences out of 15000+600000
- 540160 words of font info for 54 fonts, out of 8000000 for 9000
+ 3562 strings out of 480608
+ 47108 string characters out of 5903631
+ 370140 words of memory out of 5000000
+ 19412 multiletter control sequences out of 15000+600000
+ 539815 words of font info for 53 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
- 32i,12n,31p,1527b,310s stack positions out of 5000i,500n,10000p,200000b,80000s
+ 32i,12n,31p,1545b,308s stack positions out of 5000i,500n,10000p,200000b,80000s
 {/usr/local/texlive/2020/texmf-dist/fonts/enc/dvips/cm-super/cm-super-ts1.enc
 }</usr/local/texlive/2020/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx10.pfb>
 </usr/local/texlive/2020/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx12.pfb><
@@ -531,14 +526,13 @@ mf-dist/fonts/type1/public/amsfonts/cm/cmsy6.pfb></usr/local/texlive/2020/texmf
 -dist/fonts/type1/public/amsfonts/cm/cmsy7.pfb></usr/local/texlive/2020/texmf-d
 ist/fonts/type1/public/amsfonts/cm/cmsy9.pfb></usr/local/texlive/2020/texmf-dis
 t/fonts/type1/public/amsfonts/cm/cmti10.pfb></usr/local/texlive/2020/texmf-dist
-/fonts/type1/public/amsfonts/cm/cmti9.pfb></usr/local/texlive/2020/texmf-dist/f
-onts/type1/public/amsfonts/cm/cmtt9.pfb></usr/local/texlive/2020/texmf-dist/fon
-ts/type1/public/amsfonts/symbols/msbm10.pfb></usr/local/texlive/2020/texmf-dist
-/fonts/type1/public/cm-super/sfrm0900.pfb>
-Output written on submission.pdf (18 pages, 310398 bytes).
+/fonts/type1/public/amsfonts/cm/cmtt9.pfb></usr/local/texlive/2020/texmf-dist/f
+onts/type1/public/amsfonts/symbols/msbm10.pfb></usr/local/texlive/2020/texmf-di
+st/fonts/type1/public/cm-super/sfrm0900.pfb>
+Output written on submission.pdf (18 pages, 301850 bytes).
 PDF statistics:
- 156 PDF objects out of 1000 (max. 8388607)
- 111 compressed objects within 2 object streams
+ 152 PDF objects out of 1000 (max. 8388607)
+ 108 compressed objects within 2 object streams
  0 named destinations out of 1000 (max. 500000)
  1 words of extra memory for PDF output out of 10000 (max. 10000000)
 
