@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.14159265-2.6-1.40.21 (TeX Live 2020) (preloaded format=pdflatex 2020.4.7)  4 DEC 2023 17:20
+This is pdfTeX, Version 3.14159265-2.6-1.40.21 (TeX Live 2020) (preloaded format=pdflatex 2020.4.7)  4 DEC 2023 17:58
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -364,120 +364,110 @@ cer-tainty in \OT1/cmr/m/it/9 which
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 51--54
+LaTeX Warning: Citation ` zhang2023robust' on page 1 undefined on input line 62
+.
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 51--67
 
  []
 
 [1
 
 {/usr/local/texlive/2020/texmf-var/fonts/map/pdftex/updmap/pdftex.map}]
-Underfull \hbox (badness 10000) in paragraph at lines 55--57
+Underfull \vbox (badness 10000) has occurred while \output is active []
 
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 58--59
-
- []
-
-
-LaTeX Warning: Citation ` bustos2022drayage' on page 2 undefined on input line 
-62.
-
-
-LaTeX Warning: Citation ` zhang2023robust' on page 2 undefined on input line 63
-.
-
-[2]
-Overfull \hbox (85.79211pt too wide) in paragraph at lines 78--119
+ [2]
+Overfull \hbox (85.79211pt too wide) in paragraph at lines 71--112
  [][] 
  []
 
 
-LaTeX Warning: Float too large for page by 62.88763pt on input line 119.
+LaTeX Warning: Float too large for page by 62.88763pt on input line 112.
 
-[3] [4]
-Overfull \hbox (77.88583pt too wide) detected at line 153
+
+Overfull \hbox (77.88583pt too wide) detected at line 146
 []
  []
 
 
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
- [5]
+ [3]
+[4]
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
- [6]
-Underfull \hbox (badness 10000) in paragraph at lines 160--164
+ [5]
+Underfull \hbox (badness 10000) in paragraph at lines 153--157
 
  []
 
-[7]
-Underfull \hbox (badness 10000) in paragraph at lines 195--196
+[6]
+Underfull \hbox (badness 10000) in paragraph at lines 188--189
 
  []
 
-[8] [9]
-Overfull \hbox (48.40799pt too wide) in paragraph at lines 253--254
+[7] [8]
+Overfull \hbox (48.40799pt too wide) in paragraph at lines 246--247
 \OML/cmm/m/it/10 M[]\OT1/cmr/m/n/10 2[])$\OT1/cmr/m/it/10 , and the worst case 
 time com-plex-ity of MIP is $\OML/cmm/m/it/10 O\OT1/cmr/m/n/10 (\OML/cmm/m/it/1
 0 M[]\OT1/cmr/m/n/10 2[])$\OT1/cmr/m/it/10 . 
  []
 
-[10]
-Overfull \hbox (16.67639pt too wide) in paragraph at lines 266--267
+[9]
+Overfull \hbox (16.67639pt too wide) in paragraph at lines 259--260
 []\OT1/cmr/m/n/10 The ra-tio of the dom-i-nat-ing terms of $\OML/cmm/m/it/10 O\
 OT1/cmr/m/n/10 (\OML/cmm/m/it/10 M[]\OT1/cmr/m/n/10 2[])$ and $\OML/cmm/m/it/10
  O\OT1/cmr/m/n/10 (\OML/cmm/m/it/10 W[]Tm \OT1/cmr/m/n/10 +
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 291--295
+Underfull \hbox (badness 10000) in paragraph at lines 284--288
 
  []
 
-[11]
+[10]
 
 LaTeX Warning: No positions in optional float specifier.
-               Default added (so using `htbp') on input line 298.
-
-
-LaTeX Warning: No positions in optional float specifier.
-               Default added (so using `htbp') on input line 318.
+               Default added (so using `htbp') on input line 291.
 
 
 LaTeX Warning: No positions in optional float specifier.
-               Default added (so using `htbp') on input line 338.
+               Default added (so using `htbp') on input line 311.
 
 
 LaTeX Warning: No positions in optional float specifier.
-               Default added (so using `htbp') on input line 358.
+               Default added (so using `htbp') on input line 331.
 
 
 LaTeX Warning: No positions in optional float specifier.
-               Default added (so using `htbp') on input line 378.
+               Default added (so using `htbp') on input line 351.
 
 
 LaTeX Warning: No positions in optional float specifier.
-               Default added (so using `htbp') on input line 399.
+               Default added (so using `htbp') on input line 371.
 
 
 LaTeX Warning: No positions in optional float specifier.
-               Default added (so using `htbp') on input line 419.
+               Default added (so using `htbp') on input line 392.
 
 
 LaTeX Warning: No positions in optional float specifier.
-               Default added (so using `htbp') on input line 439.
+               Default added (so using `htbp') on input line 412.
 
 
 LaTeX Warning: No positions in optional float specifier.
-               Default added (so using `htbp') on input line 459.
+               Default added (so using `htbp') on input line 432.
 
 
 LaTeX Warning: No positions in optional float specifier.
-               Default added (so using `htbp') on input line 479.
+               Default added (so using `htbp') on input line 452.
 
-[12] [13] [14] [15] [16] [17]
+
+LaTeX Warning: No positions in optional float specifier.
+               Default added (so using `htbp') on input line 472.
+
+[11] [12] [13] [14] [15] [16]
 Package epstopdf Info: Source file: <fig1.eps>
 (epstopdf)                    date: 2023-12-04 04:03:52
 (epstopdf)                    size: 357553 bytes
@@ -486,69 +476,69 @@ Package epstopdf Info: Source file: <fig1.eps>
 (epstopdf)                    size: 26206 bytes
 (epstopdf)             Command: <repstopdf --outfile=fig1-eps-converted-to.pdf 
 fig1.eps>
-(epstopdf)             \includegraphics on input line 544.
+(epstopdf)             \includegraphics on input line 537.
 Package epstopdf Info: Output file is already uptodate.
-<fig1-eps-converted-to.pdf, id=79, 345.29pt x 142.5325pt>
+<fig1-eps-converted-to.pdf, id=76, 345.29pt x 142.5325pt>
 File: fig1-eps-converted-to.pdf Graphic file (type pdf)
 <use fig1-eps-converted-to.pdf>
-Package pdftex.def Info: fig1-eps-converted-to.pdf  used on input line 544.
+Package pdftex.def Info: fig1-eps-converted-to.pdf  used on input line 537.
 (pdftex.def)             Requested size: 347.12354pt x 143.29115pt.
 
 
-LaTeX Warning: Citation `ref_article1' on page 18 undefined on input line 567.
+LaTeX Warning: Citation `ref_article1' on page 17 undefined on input line 560.
 
 
-LaTeX Warning: Citation `ref_lncs1' on page 18 undefined on input line 567.
+LaTeX Warning: Citation `ref_lncs1' on page 17 undefined on input line 560.
 
 
-LaTeX Warning: Citation `ref_book1' on page 18 undefined on input line 568.
+LaTeX Warning: Citation `ref_book1' on page 17 undefined on input line 561.
 
 
-LaTeX Warning: Citation `ref_proc1' on page 18 undefined on input line 568.
+LaTeX Warning: Citation `ref_proc1' on page 17 undefined on input line 561.
 
 
-LaTeX Warning: Citation `ref_url1' on page 18 undefined on input line 569.
+LaTeX Warning: Citation `ref_url1' on page 17 undefined on input line 562.
 
 
-LaTeX Warning: Citation `ref_article1' on page 18 undefined on input line 570.
+LaTeX Warning: Citation `ref_article1' on page 17 undefined on input line 563.
 
 
-LaTeX Warning: Citation `ref_lncs1' on page 18 undefined on input line 570.
+LaTeX Warning: Citation `ref_lncs1' on page 17 undefined on input line 563.
 
 
-LaTeX Warning: Citation `ref_book1' on page 18 undefined on input line 570.
+LaTeX Warning: Citation `ref_book1' on page 17 undefined on input line 563.
 
 
-LaTeX Warning: Citation `ref_article1' on page 18 undefined on input line 571.
+LaTeX Warning: Citation `ref_article1' on page 17 undefined on input line 564.
 
 
-LaTeX Warning: Citation `ref_book1' on page 18 undefined on input line 571.
+LaTeX Warning: Citation `ref_book1' on page 17 undefined on input line 564.
 
 
-LaTeX Warning: Citation `ref_proc1' on page 18 undefined on input line 571.
+LaTeX Warning: Citation `ref_proc1' on page 17 undefined on input line 564.
 
 
-LaTeX Warning: Citation `ref_url1' on page 18 undefined on input line 571.
+LaTeX Warning: Citation `ref_url1' on page 17 undefined on input line 564.
 
-(./submission.bbl [18] [19 <./fig1-eps-converted-to.pdf>]
-Underfull \hbox (badness 4036) in paragraph at lines 60--62
+(./submission.bbl [17] [18 <./fig1-eps-converted-to.pdf>]
+Underfull \hbox (badness 4036) in paragraph at lines 66--68
 []\OT1/cmr/m/n/9 Gurobi Op-ti-miza-tion, LLC: Gurobi Op-ti-mizer Ref-er-ence Ma
 n-ual (2023),
  []
 
-) [20] (./submission.aux)
+) [19] (./submission.aux)
 
 LaTeX Warning: There were multiply-defined labels.
 
  ) 
 Here is how much of TeX's memory you used:
- 3480 strings out of 480608
- 46204 string characters out of 5903631
- 367506 words of memory out of 5000000
- 19332 multiletter control sequences out of 15000+600000
+ 3474 strings out of 480608
+ 46104 string characters out of 5903631
+ 367478 words of memory out of 5000000
+ 19326 multiletter control sequences out of 15000+600000
  540160 words of font info for 54 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
- 32i,12n,31p,1552b,312s stack positions out of 5000i,500n,10000p,200000b,80000s
+ 32i,12n,31p,1529b,309s stack positions out of 5000i,500n,10000p,200000b,80000s
 {/usr/local/texlive/2020/texmf-dist/fonts/enc/dvips/cm-super/cm-super-ts1.enc
 }</usr/local/texlive/2020/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx10.pfb>
 </usr/local/texlive/2020/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx12.pfb><
@@ -573,10 +563,10 @@ t/fonts/type1/public/amsfonts/cm/cmti10.pfb></usr/local/texlive/2020/texmf-dist
 onts/type1/public/amsfonts/cm/cmtt9.pfb></usr/local/texlive/2020/texmf-dist/fon
 ts/type1/public/amsfonts/symbols/msbm10.pfb></usr/local/texlive/2020/texmf-dist
 /fonts/type1/public/cm-super/sfrm0900.pfb>
-Output written on submission.pdf (20 pages, 345209 bytes).
+Output written on submission.pdf (19 pages, 343117 bytes).
 PDF statistics:
- 175 PDF objects out of 1000 (max. 8388607)
- 123 compressed objects within 2 object streams
+ 172 PDF objects out of 1000 (max. 8388607)
+ 121 compressed objects within 2 object streams
  0 named destinations out of 1000 (max. 500000)
  6 words of extra memory for PDF output out of 10000 (max. 10000000)
 
