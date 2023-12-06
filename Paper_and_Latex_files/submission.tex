@@ -184,7 +184,7 @@ The first phase approximates a solution to the Fleet Size Problem with Time Wind
 \begin{problem} \textbf{Fleet Size Problem with Time Windows}\\
 \textbf{Input}: $G^t_k$ \\
 \textbf{Output}: Routes for each agent, $r^{t,p}_{k}$, which service all customers within the time window.\\
-\textbf{Objective}: Minimize the number of agents/routes $|S^t_k|$.\\
+\textbf{Objective}: Minimize the number of agents (routes) $|S^t_k|$.\\
 \end{problem}
 We adopt an insertion heuristic, while simultaneously ensuring time-feasibility using approaches in \cite{solomon1987algorithms}.\\
 The formal description is as follows: For a given agent type $t$ for a single scenario $k$, we construct routes for entries $G^t_k$ starting with an initial feasible route with a single customer (in our computational results, we chose the customer with $\min l_i$).  We then iterate over compatible customers $i$, and all possible insertion locations.  In what follows in this section, we use $j$ to denote the customer immediately after the proposed insertion location of customer $i$.  For each possible customer/location, we compute an objective, shown in equation \ref{eq:savings_objective} that measures the time disruption to the current route, and how compatible the newly inserted customer is with other agent types. Customers are inserted in this manner until either no more customers may be added without violating the time window constraints, or all customers for the current scenario that are compatible with the selected agent type have been inserted into a route.\\
@@ -194,7 +194,7 @@ The objective described is
 & \min_{i}   && \min_{j} \qquad f(j, i)   \label{eq:savings_objective}
 \end{alignat}
 \end{subequations}
-where $f=(1-\phi)(t'_j - t_j)+\phi(l_i-t_i)$ is the time window objective which measures how urgent it is to service the inserted customer $i$, and the delay in the customer $j$ immediately before $i$ in current route. $\phi$ is the parameter to control the tradeoff between these two time window objectives.  The routes are generated using this objective independently for each scenario as described in algorithm \ref{alg:generate_routes}, where lines \ref{start} through \ref{end} are an approximation for the \textbf{Fleet Size Vehicle Routing Problem with Time Windows}.
+where $f=(1-\phi)(t'_j - t_j)+\phi(l_i-t_i)$ is the time window objective which measures how urgent it is to service the inserted customer $i$, and the delay in the customer $j$ immediately before $i$ in current route. $\phi$ is the parameter to control the tradeoff between these two time window objectives.  The routes are generated using this objective independently for each scenario as described in algorithm \ref{alg:generate_routes}, where lines \ref{start} through \ref{end} are an approximation for the \textbf{Fleet Size Problem with Time Windows}.
 \begin{algorithm}
 \caption{GenerateRoutes}\label{alg:generate_routes}
 \begin{algorithmic}[1]
@@ -218,12 +218,12 @@ where $f=(1-\phi)(t'_j - t_j)+\phi(l_i-t_i)$ is the time window objective which 
 \subsection{Construct Route Sets}
 We introduce a greedy heuristic which constructs sets of routes for a single agent type, by maximizing its coverage of the compatible customers for each scenario.  These \textit{route sets} become inputs to the demand robust weighted set cover problem.\\
 \begin{definition}[route]
-A \textit{route} $r^{t,p}_k$ for agent $p$ of type $t$ for scenario $k$ is a realization of $\{x^{t,p}_{i,j}\}_{i,j}$ and $\{t^{t,p}_i\}_i$ variables which satisfy the time windows and compatibility constraints for a subset of entries in  $G_{t,p,l,k} \subseteq G_k$.
+A \textit{route} $r^{t,p}_k$ for agent $p$ of type $t$ for scenario $k$ is a realization of $\{x^{t,p}_{i,j}\}_{i,j}$ and $\{t^{t,p}_i\}_i$ variables which satisfy the time windows and compatibility constraints for a subset of entries in $G^t_k$.
 \end{definition}
 \begin{definition}[route set]
 A \textit{route set} $S^t_l$ (indexed by $l$) for agent of type $t$ is a set of $m$ routes $\{r^{t,p}_1,...r^{t,p}_k,...r^{t,p}_m\}$ one for each scenario $k$.
 \end{definition}
-We generate the route sets $S^t_l$ in a greedy fashion:  For each agent type, we add select routes that maximize coverage of uncovered elements of the current time table, and add them to the current route set.  This process is repeated until for all entries in all time tables  $G_k$, there exists a route set containing it.  This ensures that the resulting demand robust weighted set cover problem is well-posed. The procedure is described in algorithm \ref{alg:construct_route_sets}.
+We generate the route sets $S^t_l$ in a greedy fashion:  For each agent type, we add select routes that maximize coverage of uncovered elements of the current time table, and add them to the current route set.  This process is repeated until for each entries in all time tables  $G_k$, there exists a route set containing it.  This ensures that the resulting demand robust weighted set cover problem is well-posed. The procedure is described in algorithm \ref{alg:construct_route_sets}.
 %\begin{itemize}
 %\item The fleet size tells us the minimum number of collections $|S^t|$ we need for each type, for scenario $k$.  Since the sets $S^t_l$ span all of the scenarios, then we need to generate at least $m^{t^*}=\max_k \sum_p x^{t,p}*_{0,k}$ sets $S^t_p$ for type $t$.
 %\item Furthermore, for each type, the union of those sets $S^t_p$, must cover all of the routes for type $t$ and scenario $k$.
@@ -247,7 +247,7 @@ We generate the route sets $S^t_l$ in a greedy fashion:  For each agent type, we
 \end{algorithmic}
 \end{algorithm}
 \subsection{Demand-Robust Weighted Set Cover}
-Demand-Robust Weighted Set Cover is the following:
+In the third phase, \textit{Demand-Robust Weighted Set Cover (DRWSC)}, the route sets become parameters in solving Demand-Robust Weighted Set Cover problem.  The MILP formulation for this problem is the following:
 \begin{subequations} \label{eq:demand_robust_weighted_set_cover}
 \begin{alignat}{2}
 & \min_{x^{0}_{S}, x^k_{S}}   && z   \label{eq:obj_demand_robust_weighted_set_cover}
@@ -259,8 +259,8 @@ Demand-Robust Weighted Set Cover is the following:
 & &  &  x^{0}_{S}, x^k_{S} \in \{0,1\}, \,\, \forall k, S \label{eq:domain}
 \end{alignat}
 \end{subequations}
-Constraint \ref{eq:coverage_demand_robust_weighted_set_cover} ensures that all entries in all elements in all scenarios are covered either in first stage or second stage purchases, constraint \ref{eq:obj_demand_robust_weighted_set_cover} minimizes the maximum over all scenarios, and objective \ref{eq:domain} is the constraint on the domains of the decision variables.\\
-We map to demand-robust weighted set cover above using the \textit{route sets} introduced earlier:  Each entry in the time table $G_k$ becomes an element $e$ in the problem \ref{eq:demand_robust_weighted_set_cover}. The union of the entries in all of the time tables $\cup_{k=1} G_k$ becomes the universe $\mathcal{U}$. The route sets $S^t_l$ span across all scenarios, and become the sets $S$ available for purchase. The elements in each scenario $A_k$ map 1:1 to the entries in time table $G_k$.  The costs $c_0(S), \sigma_k c_0(S)$ for first and second stage, respectively are given by the cost of the agent type $t$ corresponding to the route set $S^t$. 
+Constraint (\ref{eq:coverage_demand_robust_weighted_set_cover}) ensures that all entries in all elements in all scenarios are covered either in first stage or second stage purchases, constraint (\ref{eq:obj_demand_robust_weighted_set_cover}) minimizes the maximum over all scenarios, and objective (\ref{eq:domain}) is the constraint on the domains of the decision variables.\\
+We map to demand-robust weighted set cover above using the \textit{route sets} introduced earlier:  Each entry in the time table $G_k$ becomes an element $e$ in the problem (\ref{eq:demand_robust_weighted_set_cover}). The union of the entries in all of the time tables $\cup_{k=1} G_k$ becomes the universe $\mathcal{U}$. The route sets $S^t_l$ span across all scenarios, and become the sets $S$ available for purchase. The elements in each scenario $A_k$ map 1:1 to the entries in time table $G_k$.  The costs $c_0(S), \sigma_k c_0(S)$ for first and second stage, respectively are given by the cost of the agent type $t$ corresponding to the route set $S^t$. 
 \section{Analysis}
 \subsection{Time Complexity Analysis}
 We refer to the proposed algorithm as DRWSC throughout our analysis, and we refer to applying Gurobi directly for solving problem \ref{eq:milp_demand_robust} as MIP.   Since by default Gurobi is using branch-and-bound \cite{gurobi}, wherever Gurobi is applied, we assume a standard branch-and-bound algorithm. In branch-and-bound a divide-and-conquer approach is used to solve integer programs: a subproblem for a subset of the feasible region is solved at each node, and an upper bound on the objective value for that subproblem is obtained.  If it is worse compared to the current best solution, the subproblem is eliminated,  otherwise the feasible region is further divided, creating new subproblems.  This is repeated until all subproblems are solved.  We use an oracle argument for comparing the time complexities of the sub-problems solved at each node in the branch-and-bound tree for DRWSC and MIP.  The time complexity of this standard branch-and-bound algorithm is $O(Mb^d)$, where $M$ is an upper bound on the time it takes to explore a subproblem at a node in the branch-and-bound tree, and $b,d$ are the number of branches and depth of the branch-and-bound tree\cite{morrison2016branch}. We assume each subproblem is solved via linear relaxation, and that a simple rounding procedure is used to obtain its integer bounds (the time complexity of the rounding procedure is negligible). Let $M_X$ denote the time complexity of the oracle for solving problem $X$, and $W$ denote $\max_k |G_k|$.
