@@ -5,6 +5,7 @@
 \documentclass[runningheads]{llncs}
 %
 \usepackage{graphicx}
+\usepackage{amssymb}
 \usepackage{booktabs}
 \usepackage{amsmath}
 \usepackage{amssymb}
@@ -50,6 +51,38 @@ Traditionally, the objective in vehicle routing problems is to minimize some var
 Yet, even solving the fleet size problem alone has practical limitations. Its solutions determine the fleet size for a fixed set of routing constraints.  However, in any practical routing problem, requirements change frequently:  time-windows change, connections in a network become unavailable, new ones appear, etc.  Motivated by this need to address uncertainty in routing requirements when determining a fleet size and mix, we sstudy the Demand-Robust Fleet Size Problem with Time Windows and Compatibility Constraints (DRFSPTWCC) by considering a finite number of scenarios, and determining fleet size by minimizing the maximum fleet cost over all scenarios.\\
 % What problem we are solving (NOT the problem formulation yet - just informal description)
 In the DRFSPTWCC we are given a finite number of scenarios, each with a set of customers which must be serviced. For each scenario the set of customers to be serviced has an associated time window in which the service must begin.  There may be several types of agents and only certain agents may service certain customers for each scenario.  If agents of a particular type may service a particular customer, the agent type and customer are "compatible".  There are 2 stages of decision-making in this problem; agents may be purchased in the first stage, or in the second stage at an inflated cost, specific to the agent type and the scenario. Each agents' path must start and end at a distinguished depot denoted $0$. The objective is to determine the number and type of agents to purchase in each stage, for each scenario, while minimizing the maximum sum of first and second stage costs, for any one scenario.\\
+%
+%\begin{table}[]
+%\caption{}
+%\label{tab:my-table}
+%\end{table}
+%
+% Please add the following required packages to your document preamble:
+% \usepackage{booktabs}
+\begin{table}[]
+\caption{Timetables for two scenarios, and their routes}
+\begin{tabular}{@{}lllllll@{}}
+\toprule
+i & $e_i$  & $l_i$  & $T_i$ & $r^{A,0}_0$ & $r^{A,1}_0$ & $r^{B,0}_0$\\ \midrule
+2 & 0.0   & 960.0 & A &  \checkmark &   &\\
+3 & 673.0 & 793.0 & A &             & \checkmark & \\
+4 & 152.0 & 272.0 & A &  \checkmark &  & \\
+7 & 644.0 & 764.0 & B &   &  &\checkmark  \\
+8 & 73.0  & 193.0 & AB&  \checkmark & &\checkmark \\ \bottomrule
+\end{tabular}
+\qquad \qquad
+% Please add the following required packages to your document preamble:
+% \usepackage{booktabs}
+\begin{tabular}{@{}llllll@{}}
+\toprule
+i & $e_i$  & $l_i$  & $T_i$ &  $r^{A,0}_1$ & $r^{B,0}_1$\\ \midrule
+1 & 0.0   & 960.0 & A  & \checkmark&  \\
+2 & 73.0  & 193.0 & B  &  & \checkmark\\
+4 & 644.0 & 764.0 & B  &  & \checkmark\\
+5 & 73.0  & 193.0 & AB & \checkmark & \checkmark \\
+9 & 371.0 & 491.0 & AB & \checkmark & \checkmark\\ \bottomrule
+\end{tabular}
+\end{table}
 % This explains why the problem is not interesting without compatibility constraints
 %\begin{remark} \label{re:no_TW}
 %If the problem had only time windows, and no compatibility constraints, then given the set of scenarios, one could find the optimal fleet size  simply by solving the nominal problem for each scenario.  Since agents are always cheaper in the first round, and the objective is to minimize the maximum cost over all scenarios, then the solution would just be the maximum number of agents required over all scenarios, and they would all be purchased in the first round.  This is because the solution to the scenario requiring the fleet size and mix with the largest cost in the first round can always be used to cover any other scenario since more agents will always be able to cover a scenario requiring fewer agents.  The heterogeneous fleet and compatibility constraints make this problem a perfect candidate for demand-robust optimization.  \\
