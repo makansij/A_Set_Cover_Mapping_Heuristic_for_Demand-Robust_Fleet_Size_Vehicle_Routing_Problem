@@ -288,7 +288,7 @@ The ratio of the dominating terms of  $O(M_{MIP}2^{2mTPW^2 +TP})$ and $O(W^3 T m
 This analysis confirms the exponential difference in solution times seen in the computational results, as $W, T, P, m$ increase.
 \begin{remark} In comparing performance of branch-and-bound algorithms, a linear relaxation of the subproblem is typically used in the analysis \cite{wolsey1980heuristic}, hence we believe this assumption to be modest. 
 \end{remark}
-\begin{remark}  The presence of big-M constraints \ref{eq:consistent_demand_robust} in problem \ref{eq:milp_demand_robust} leads to a weak linear relaxation.  While the strength of the linear relaxation may not affect its worst-case running time, it will have a large effect on the quality of the integer bounds.  Thus, more of the $2^{2mTPW^2 +TP}$ nodes will be explored in the branch and bound tree, which, in addition to computation time is a typical metric used for measuring time complexity in comparing two branch-and-bound algorithms \cite{morrison2016branch}. $DRWSC$ does not suffer from these big-M constraints.  
+\begin{remark}  The presence of big-M constraints \ref{eq:consistent_demand_robust} in problem \ref{eq:milp_demand_robust} leads to a weak linear relaxation.  While the strength of the linear relaxation may not affect its worst-case running time, it will have a large effect on the quality of the integer bounds.  Thus, more of the $2^{2mTPW^2 +TP}$ nodes will be explored in the branch and bound tree, which, in addition to computation time is a typical metric used for measuring time complexity in comparing two branch-and-bound algorithms \cite{morrison2016branch}. DRWSC does not suffer from these big-M constraints.  
 \end{remark}
 %\subsection{Optimality Analysis}
 %We analyze each of the subproblems solved by \textit{Generate Routes} and \textit{Solve Demand Robust Weighted Set Cover} separately.
@@ -308,19 +308,20 @@ This analysis confirms the exponential difference in solution times seen in the 
 \section{Computational Results}
 \subsection{Methodology} We evaluate the performance of our proposed algorithm using Solomon's benchmark instances \cite{solomon1987algorithms}, briefly described as: three types of instances $R,C, $and $RC$ for random, clustered, and a mixture of both, and $101$/$201$ indicates narrow/wide time windows resp. We modify an instance to suit our problem as follows: for a given number of customers, types, and scenarios (denoted  $N$-$T$-$m$), we randomly sample $N$ customers with replacement for each of the $m$ scenarios.  For each number of types, we assign a probability that a particular customer is compatible with an agent (except for the depot, which is compatible with all types).  This probability is used to generate the entries in all of the time tables $G_k$.  The probabilities for each number of types are $10\%,40\%,$ and $80\%$ for $T=2,4,8$, respectively.  We select problems of practical size for applications such as freight transportation \cite{zak2011multiple}.  For all examples, $\sigma_k=2$, and for each Solomon instance and $N$-$T$-$m$ tuple, we construct 10 examples independently, and aggregate their statistics in the tables.
 \subsection{Simulation Conditions}
-The MIP model requires $P$ for solving problem \ref{eq:milp_demand_robust} - the maximum number of agents for any type.  We set $P$ sufficiently large such that DRWSC can find a solution, and use the same $P$ for solving using Gurobi.  All computation was done on USC's CARC high performance computing cluster, using Python 3.9.11, Gurobi 10.0.0, using 40G of RAM, running at 2.6GHz. We set a time limit of 10 minutes for Gurobi. \\
-For a comprehensive comparison with Gurobi, we investigate the performance from two perspectives:  First, we leave Gurobi's default settings, and let it solve to optimality, or terminate at 10 minutes - whichever happens first.   In our second set of results, we seek the Gurobi settings under which it returns a similar computation time as DRWSC, and we compare the results in terms of optimality.\\
+The MIP model requires $P$ for solving problem \ref{eq:milp_demand_robust} - the maximum number of agents for any type.  We set $P$ sufficiently large such that ALG can find a solution, and use the same $P$ for solving using Gurobi.  All computation was done on USC's CARC high performance computing cluster, using Python 3.9.11, Gurobi 10.0.0, using 40G of RAM, running at 2.6GHz. We set a time limit of 10 minutes for Gurobi. \\
+For a comprehensive comparison with Gurobi, we investigate the performance from two perspectives:  First, we leave Gurobi's default settings, and let it solve to optimality, or terminate at 10 minutes - whichever happens first.   In our second set of results, we seek the Gurobi settings under which it returns a similar computation time as ALG, and we compare the results in terms of solution quality.\\
 By setting MIPFocus and MIPGap to $1$, and $1.0$, resp., Gurobi emphasizes finding many feasible solutions quickly, rather than exploring a single branch to full depth.  MIPGap causes Gurobi to terminate when the primal-dual gap is below the given value.  In our computational experiments, increasing the MIPGap beyond $1.0$ caused Gurobi to terminate prematurely with the trivial lower bound $0$.\\
-In the tables below, aggregated over 10 examples, the examples when Gurobi either exceeded the time limit, or reported a trivial lower bound of $0$, were removed before computing the mean and spread since they would be considered outliers.  In the table columns, time\% is the average percent reduction in time from MIP to DRWSC, i.e. $\frac{\text{time}_{MIP}-\text{time}_{DRWSC}}{\text{time}_{MIP}}*100$,  $\bar{\alpha_{lb}}, \bar{\alpha_{ub}}$ is the average ratio of the DRWSC objective value to MIP lower/upper bounds, resp., time\%std is the standard deviation of the percent reduction in time, $\sigma_{\alpha_{lb}}$ , $\sigma_{\alpha_{ub}}$ is the standard deviation of the average ratios for lower/upper bound respectively, TO is the number of times out of the 10 examples that Gurobi exceeded the time limit,  lb zero is the number of times that Gurobi reported a trivial lower bound of $0$, $\bar{t}_{DRWSC}$ is the average computation time taken by DRWSC, and T is the number of types. Missing data indicates the value could not be computed due to the  number of timeouts by MIP.\\
+In the tables below, aggregated over 10 examples, the examples when Gurobi either exceeded the time limit, or reported a trivial lower bound of $0$, were removed before computing the mean and spread since they would be considered outliers.  In the table columns, time\% is the average percent reduction in time from MIP to ALG, i.e. $\frac{\text{time}_{MIP}-\text{time}_{ALG}}{\text{time}_{MIP}}*100$,  $\bar{\alpha}_{lb}, \bar{\alpha}_{ub}$ is the average ratio of the ALG objective value to MIP lower/upper bounds, resp., time\%std is the standard deviation of the percent reduction in time, $\sigma_{\alpha_{lb}}$ , $\sigma_{\alpha_{ub}}$ is the standard deviation of the average ratios for lower/upper bound respectively, TO is the number of times out of the 10 examples that Gurobi exceeded the time limit,  lb zero is the number of times that Gurobi reported a trivial lower bound of $0$, $\bar{t}_{ALG}$ is the average computation time taken by ALG, and T is the number of types. Missing data indicates the value could not be computed due to the  number of timeouts by MIP.\\
 \subsection{Observations}
-For the default Gurobi parameters, for all of the Solomon instances tried, we see both the average percent time difference, and the number of time outs TO, increase with both the problem size, and the higher levels of compatibility.  For small problem sizes, although MIP finds a solution faster than DRWSC, the average time for DRWSC still remains on the order of a few seconds.  It is also worth noting that examples with 35, and 50 customers were tried for all levels of compatibility, and Gurobi ran out of memory in all of those examples, while DRWSC still finished computing in less than 10 seconds.  These observations confirm the exponential time difference in our time complexity analysis.  Finally, for all of the default Gurobi parameters, the empirical approximation ratio of DRWSC never exceeds 2.0.\\
-For the gurobi settings MIPFocus=1, and MIPGap=1.0 in tables \ref{tab:r101} and \ref{tab:rc101}, DRWSC still finds a solution with a significantly lower $\bar{\alpha_{ub}}$ than Gurobi, and $\bar{\alpha_{lb}}$ never exceeds $4.5$.  Interestingly when solving instances with wide time windows R201 and RC201, MIP seems to either timeout, or almost immediately find a worse solution than DRWSC.  So, even when MIP approximates the solution in a similar amount of time as DRWSC, emprically its approximation ratios are notably worse. 
+For the default Gurobi parameters, for all of the Solomon instances tried, we see both the average percent time difference, and the number of time outs TO, increase with both the problem size, and the higher levels of compatibility (tables \ref{tab:r101_default}, through \ref{tab:rc201_default}).
+  For small problem sizes, although MIP finds a solution faster than ALG, the average time for ALG still remains on the order of a few seconds.  It is also worth noting that examples with 35, and 50 customers were tried for all levels of compatibility, and Gurobi ran out of memory in all of those examples, while ALG still finished computing in less than 10 seconds.  These observations are consistent with the exponential time difference in our time complexity analysis.  Finally, for all of the default Gurobi parameters, the empirical approximation ratio of ALG never exceeds 2.0.\\
+For the gurobi settings MIPFocus=1, and MIPGap=1.0 in tables \ref{tab:r101} through \ref{tab:rc201}, ALG still finds a solution with a significantly lower $\bar{\alpha}_{ub}$ than Gurobi, and $\bar{\alpha}_{lb}$ never exceeds $4.5$.  Interestingly when solving instances with wide time windows R201 and RC201, MIP seems to either timeout, or almost immediately find a worse solution than ALG.  So, even when MIP approximates the solution in a similar amount of time as ALG, emprically its approximation ratios are notably worse. 
 \begin{table}[]
 \caption{Solomon instance R101, for various sizes and number of types, using default Gurobi settings.}
 \label{tab:r101_default}
 \begin{tabular}{@{}lllllllllllll@{}}
 \toprule
-  & N  & m & time\% & $\bar{\alpha_{lb}}$ & $\bar{\alpha_{ub}}$ & $\bar{t}_{DRWSC}$ & time\%std & $\sigma_{\alpha_{lb}}$ & $\sigma_{\alpha_{ub}}$ & TO & lb zero & T \\ \midrule
+  & N  & m & time\% & $\bar{\alpha}_{lb}$ & $\bar{\alpha}_{ub}$ & $\bar{t}_{DRWSC}$ & time\%std & $\sigma_{\alpha_{lb}}$ & $\sigma_{\alpha_{ub}}$ & TO & lb zero & T \\ \midrule
 0 & 5  & 2 & -96.06       & 1.02        & 1.02        & 2.62          & 162.82          & 0.08       & 0.08       & 0       & 0      & 2 \\
 0 & 10 & 3 & -149.21      & 1.14        & 1.14        & 2.98          & 162.66          & 0.1        & 0.1        & 0       & 0      & 2 \\
 0 & 15 & 5 & 41.11        & 1.14        & 1.14        & 2.99          & 64.13           & 0.1        & 0.1        & 0       & 0      & 2 \\
@@ -340,7 +341,7 @@ For the gurobi settings MIPFocus=1, and MIPGap=1.0 in tables \ref{tab:r101} and 
 \label{tab:r201_default}
 \begin{tabular}{@{}lllllllllllll@{}}
 \toprule
-  & N  & m & time\% & $\bar{\alpha_{lb}}$ & $\bar{\alpha_{ub}}$ & $\bar{t}_{DRWSC}$ & time\%std & $\sigma_{\alpha_{lb}}$ & $\sigma_{\alpha_{ub}}$ & TO & lb zero & T \\ \midrule
+  & N  & m & time\% & $\bar{\alpha}_{lb}$ & $\bar{\alpha}_{ub}$ & $\bar{t}_{DRWSC}$ & time\%std & $\sigma_{\alpha_{lb}}$ & $\sigma_{\alpha_{ub}}$ & TO & lb zero & T \\ \midrule
 0 & 5  & 2 & -190.13      & 1.0         & 1.0         & 2.95          & 136.18          & 0.0        & 0.0        & 0       & 0      & 2 \\
 0 & 10 & 3 & -258.01      & 1.0         & 1.0         & 3.82          & 158.4           & 0.0        & 0.0        & 0       & 0      & 2 \\
 0 & 15 & 5 & -43.45       & 1.2         & 1.2         & 2.6           & 100.7           & 0.26       & 0.26       & 0       & 0      & 2 \\
@@ -360,7 +361,7 @@ For the gurobi settings MIPFocus=1, and MIPGap=1.0 in tables \ref{tab:r101} and 
 \label{tab:c101_default}
 \begin{tabular}{@{}lllllllllllll@{}}
 \toprule
-  & N  & m & time\% & $\bar{\alpha_{lb}}$ & $\bar{\alpha_{ub}}$ & $\bar{t}_{DRWSC}$ & time\%std & $\sigma_{\alpha_{lb}}$ & $\sigma_{\alpha_{ub}}$ & TO & lb zero & T \\ \midrule
+  & N  & m & time\% & $\bar{\alpha}_{lb}$ & $\bar{\alpha}_{ub}$ & $\bar{t}_{DRWSC}$ & time\%std & $\sigma_{\alpha_{lb}}$ & $\sigma_{\alpha_{ub}}$ & TO & lb zero & T \\ \midrule
 0 & 5  & 2 & -368.02      & 1.02        & 1.02        & 5.14          & 238.4           & 0.08       & 0.08       & 0       & 0      & 2 \\
 0 & 10 & 3 & -82.12       & 1.0         & 1.0         & 1.68          & 88.44           & 0.0        & 0.0        & 0       & 0      & 2 \\
 0 & 15 & 5 & -61.81       & 0.92        & 0.92        & 2.39          & 140.86          & 0.25       & 0.25       & 0       & 0      & 2 \\
@@ -380,7 +381,7 @@ For the gurobi settings MIPFocus=1, and MIPGap=1.0 in tables \ref{tab:r101} and 
 \label{tab:rc101_default}
 \begin{tabular}{@{}lllllllllllll@{}}
 \toprule
-  & N  & m & time\% & $\bar{\alpha_{lb}}$ & $\bar{\alpha_{ub}}$ & $\bar{t}_{DRWSC}$ & time\%std & $\sigma_{\alpha_{lb}}$ & $\sigma_{\alpha_{ub}}$ & TO & lb zero & T \\ \midrule
+  & N  & m & time\% & $\bar{\alpha}_{lb}$ & $\bar{\alpha}_{ub}$ & $\bar{t}_{DRWSC}$ & time\%std & $\sigma_{\alpha_{lb}}$ & $\sigma_{\alpha_{ub}}$ & TO & lb zero & T \\ \midrule
 0 & 5  & 2 & -115.59      & 1.05        & 1.05        & 2.16          & 192.63          & 0.16       & 0.16       & 0       & 0      & 2 \\
 0 & 10 & 3 & -75.56       & 1.1         & 1.1         & 1.94          & 103.92          & 0.17       & 0.17       & 0       & 0      & 2 \\
 0 & 15 & 5 & 17.35        & 1.48        & 1.48        & 2.55          & 77.77           & 0.19       & 0.19       & 0       & 0      & 2 \\
@@ -400,7 +401,7 @@ For the gurobi settings MIPFocus=1, and MIPGap=1.0 in tables \ref{tab:r101} and 
 \label{tab:rc201_default}
 \begin{tabular}{@{}lllllllllllll@{}}
 \toprule
-  & N  & m & time\% & $\bar{\alpha_{lb}}$ & $\bar{\alpha_{ub}}$ & $\bar{t}_{DRWSC}$ & time\%std & $\sigma_{\alpha_{lb}}$ & $\sigma_{\alpha_{ub}}$ & TO & lb zero & T \\ \midrule
+  & N  & m & time\% & $\bar{\alpha}_{lb}$ & $\bar{\alpha}_{ub}$ & $\bar{t}_{DRWSC}$ & time\%std & $\sigma_{\alpha_{lb}}$ & $\sigma_{\alpha_{ub}}$ & TO & lb zero & T \\ \midrule
 0 & 5  & 2 & -138.71      & 1.0         & 1.0         & 2.1           & 117.13          & 0.0        & 0.0        & 0       & 0      & 2 \\
 0 & 10 & 3 & -54.29       & 1.1         & 1.1         & 2.05          & 73.67           & 0.21       & 0.21       & 0       & 0      & 2 \\
 0 & 15 & 5 & -51.46       & 1.15        & 1.15        & 1.9           & 71.49           & 0.34       & 0.34       & 0       & 0      & 2 \\
@@ -421,7 +422,7 @@ For the gurobi settings MIPFocus=1, and MIPGap=1.0 in tables \ref{tab:r101} and 
 \label{tab:r101}
 \begin{tabular}{@{}lllllllllllll@{}}
 \toprule
-  & N  & m & time\% & $\bar{\alpha_{lb}}$ & $\bar{\alpha_{ub}}$ & $\bar{t}_{DRWSC}$ & time\%std & $\sigma_{\alpha_{lb}}$ & $\sigma_{\alpha_{ub}}$ & TO & lb zero & T \\ \midrule
+  & N  & m & time\% & $\bar{\alpha}_{lb}$ & $\bar{\alpha}_{ub}$ & $\bar{t}_{DRWSC}$ & time\%std & $\sigma_{\alpha_{lb}}$ & $\sigma_{\alpha_{ub}}$ & TO & lb zero & T \\ \midrule
 0 & 5  & 2 & -243.59      & 1.4         & 0.75        & 2.62          & 164.42          & 0.33       & 0.23       & 0       & 0      & 2 \\
 0 & 10 & 3 & -306.58      & 1.37        & 0.69        & 2.98          & 162.15          & 0.19       & 0.23       & 0       & 0      & 2 \\
 0 & 15 & 5 & -169.79      & 1.56        & 0.51        & 2.99          & 134.75          & 0.28       & 0.16       & 0       & 0      & 2 \\
@@ -441,7 +442,7 @@ For the gurobi settings MIPFocus=1, and MIPGap=1.0 in tables \ref{tab:r101} and 
 \label{tab:r201}
 \begin{tabular}{@{}lllllllllllll@{}}
 \toprule
-  & N  & m & time\% & $\bar{\alpha_{lb}}$ & $\bar{\alpha_{ub}}$ & $\bar{t}_{DRWSC}$ & time\%std & $\sigma_{\alpha_{lb}}$ & $\sigma_{\alpha_{ub}}$ & TO & lb zero & T \\ \midrule
+  & N  & m & time\% & $\bar{\alpha}_{lb}$ & $\bar{\alpha}_{ub}$ & $\bar{t}_{DRWSC}$ & time\%std & $\sigma_{\alpha_{lb}}$ & $\sigma_{\alpha_{ub}}$ & TO & lb zero & T \\ \midrule
 0 & 5  & 2 & -434.39      & 1.5         & 0.54        & 2.95          & 264.41          & 0.53       & 0.18       & 0       & 0      & 2 \\
 0 & 10 & 3 &              &             &             & 3.82          &                 &            &            & 10      & 0      & 2 \\
 0 & 15 & 5 &              &             &             & 2.6           &                 &            &            & 10      & 0      & 2 \\
@@ -461,7 +462,7 @@ For the gurobi settings MIPFocus=1, and MIPGap=1.0 in tables \ref{tab:r101} and 
 \label{tab:c101}
 \begin{tabular}{@{}lllllllllllll@{}}
 \toprule
-  & N  & m & time\% & $\bar{\alpha_{lb}}$ & $\bar{\alpha_{ub}}$ & $\bar{t}_{DRWSC}$ & time\%std & $\sigma_{\alpha_{lb}}$ & $\sigma_{\alpha_{ub}}$ & TO & lb zero & T \\ \midrule
+  & N  & m & time\% & $\bar{\alpha}_{lb}$ & $\bar{\alpha}_{ub}$ & $\bar{t}_{DRWSC}$ & time\%std & $\sigma_{\alpha_{lb}}$ & $\sigma_{\alpha_{ub}}$ & TO & lb zero & T \\ \midrule
 0 & 5  & 2 & -742.31      & 1.52        & 0.81        & 5.14          & 368.14          & 1.07       & 0.13       & 0       & 0      & 2 \\
 0 & 10 & 3 & -173.29      & 1.0         & 0.88        & 1.68          & 104.19          & 0.0        & 0.23       & 0       & 0      & 2 \\
 0 & 15 & 5 & -169.58      & 1.03        & 0.84        & 2.39          & 128.41          & 0.23       & 0.29       & 0       & 0      & 2 \\
@@ -481,7 +482,7 @@ For the gurobi settings MIPFocus=1, and MIPGap=1.0 in tables \ref{tab:r101} and 
 \label{tab:rc101}
 \begin{tabular}{@{}lllllllllllll@{}}
 \toprule
-  & N  & m & time\% & $\bar{\alpha_{lb}}$ & $\bar{\alpha_{ub}}$ & $\bar{t}_{DRWSC}$ & time\%std & $\sigma_{\alpha_{lb}}$ & $\sigma_{\alpha_{ub}}$ & TO & lb zero & T \\ \midrule
+  & N  & m & time\% & $\bar{\alpha}_{lb}$ & $\bar{\alpha}_{ub}$ & $\bar{t}_{DRWSC}$ & time\%std & $\sigma_{\alpha_{lb}}$ & $\sigma_{\alpha_{ub}}$ & TO & lb zero & T \\ \midrule
 0 & 5  & 2 & -162.78      & 1.8         & 0.49        & 2.16          & 123.63          & 0.79       & 0.06       & 0       & 0      & 2 \\
 0 & 10 & 3 & -181.42      & 1.63        & 0.52        & 1.94          & 62.17           & 0.54       & 0.22       & 0       & 0      & 2 \\
 0 & 15 & 5 & -156.89      & 1.68        & 0.55        & 2.55          & 87.75           & 0.29       & 0.18       & 0       & 0      & 2 \\
@@ -501,7 +502,7 @@ For the gurobi settings MIPFocus=1, and MIPGap=1.0 in tables \ref{tab:r101} and 
 \label{tab:rc201}
 \begin{tabular}{@{}lllllllllllll@{}}
 \toprule
-  & N  & m & time\% & $\bar{\alpha_{lb}}$ & $\bar{\alpha_{ub}}$ & $\bar{t}_{DRWSC}$ & time\%std & $\sigma_{\alpha_{lb}}$ & $\sigma_{\alpha_{ub}}$ & TO & lb zero & T \\ \midrule
+  & N  & m & time\% & $\bar{\alpha}_{lb}$ & $\bar{\alpha}_{ub}$ & $\bar{t}_{DRWSC}$ & time\%std & $\sigma_{\alpha_{lb}}$ & $\sigma_{\alpha_{ub}}$ & TO & lb zero & T \\ \midrule
 0 & 5  & 2 & -224.83      & 1.7         & 0.6         & 2.1           & 140.17          & 0.48       & 0.28       & 0       & 0      & 2 \\
 0 & 10 & 3 &              &             &             & 2.05          &                 &            &            & 10      & 0      & 2 \\
 0 & 15 & 5 &              &             &             & 1.9           &                 &            &            & 10      & 0      & 2 \\
@@ -518,7 +519,7 @@ For the gurobi settings MIPFocus=1, and MIPGap=1.0 in tables \ref{tab:r101} and 
 \end{table}
 %N & MaxE & m & TW & time red. & $\bar{\alpha}$ lb & $\bar{\alpha}$ ub & time red.\_median & $\bar{\alpha}$ lb\_median & $\bar{\alpha}$ ub\_median & time red.\_std & $\bar{\alpha}$ lb\_std & $\bar{\alpha}$ ub\_std \\ \midrule
 \section{Conclusions and Future Work}
-This paper presents an approximation algorithm solving the demand robust fleet size problem with time windows and compatibility constraints.  The proposed algorithm performs comparable to Gurobi in exponentially less time.  Future work will involve formally determining the approximation ratio for the proposed algorithm.  This might provide insight into a broader class of large-scale practical problems for which mappings to set cover perform remarkably well.
+This paper presents a heuristic algorithm solving the demand robust fleet size problem with time windows and compatibility constraints.  The proposed 3-phase heuristic performs comparable to Gurobi inan exponential difference in asymptotic time complexity, in both theory and simulation.  Future work will involve formally determining the approximation ratio for the proposed algorithm.  This might provide insight into a broader class of large-scale practical problems for which mappings to set cover perform remarkably well.
 %\subsection{A Subsection Sample}
 %Please note that the first paragraph of a section or subsection is
 %not indented. The first paragraph that follows a table, figure,
