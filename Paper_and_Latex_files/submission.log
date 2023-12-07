@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.14159265-2.6-1.40.21 (TeX Live 2020) (preloaded format=pdflatex 2020.4.7)  6 DEC 2023 16:22
+This is pdfTeX, Version 3.14159265-2.6-1.40.21 (TeX Live 2020) (preloaded format=pdflatex 2020.4.7)  6 DEC 2023 17:08
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -442,43 +442,43 @@ Underfull \hbox (badness 10000) in paragraph at lines 311--315
 [10]
 
 LaTeX Warning: No positions in optional float specifier.
-               Default added (so using `htbp') on input line 318.
+               Default added (so using `htbp') on input line 319.
 
 
 LaTeX Warning: No positions in optional float specifier.
-               Default added (so using `htbp') on input line 338.
+               Default added (so using `htbp') on input line 339.
 
 
 LaTeX Warning: No positions in optional float specifier.
-               Default added (so using `htbp') on input line 358.
+               Default added (so using `htbp') on input line 359.
 
 
 LaTeX Warning: No positions in optional float specifier.
-               Default added (so using `htbp') on input line 378.
+               Default added (so using `htbp') on input line 379.
 
 
 LaTeX Warning: No positions in optional float specifier.
-               Default added (so using `htbp') on input line 398.
+               Default added (so using `htbp') on input line 399.
 
 
 LaTeX Warning: No positions in optional float specifier.
-               Default added (so using `htbp') on input line 419.
+               Default added (so using `htbp') on input line 420.
 
 
 LaTeX Warning: No positions in optional float specifier.
-               Default added (so using `htbp') on input line 439.
+               Default added (so using `htbp') on input line 440.
 
 
 LaTeX Warning: No positions in optional float specifier.
-               Default added (so using `htbp') on input line 459.
+               Default added (so using `htbp') on input line 460.
 
 
 LaTeX Warning: No positions in optional float specifier.
-               Default added (so using `htbp') on input line 479.
+               Default added (so using `htbp') on input line 480.
 
 
 LaTeX Warning: No positions in optional float specifier.
-               Default added (so using `htbp') on input line 499.
+               Default added (so using `htbp') on input line 500.
 
 [11] (./submission.bbl [12] [13] [14] [15] [16]
 Underfull \hbox (badness 4036) in paragraph at lines 62--64
@@ -497,11 +497,11 @@ LaTeX Warning: There were multiply-defined labels.
 Here is how much of TeX's memory you used:
  3649 strings out of 480608
  48202 string characters out of 5903631
- 370918 words of memory out of 5000000
+ 370882 words of memory out of 5000000
  19496 multiletter control sequences out of 15000+600000
  539815 words of font info for 53 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
- 32i,12n,31p,1674b,312s stack positions out of 5000i,500n,10000p,200000b,80000s
+ 32i,12n,31p,1693b,308s stack positions out of 5000i,500n,10000p,200000b,80000s
 {/usr/local/texlive/2020/texmf-dist/fonts/enc/dvips/cm-super/cm-super-ts1.enc
 }</usr/local/texlive/2020/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx10.pfb>
 </usr/local/texlive/2020/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx12.pfb><
@@ -526,7 +526,7 @@ t/fonts/type1/public/amsfonts/cm/cmti10.pfb></usr/local/texlive/2020/texmf-dist
 onts/type1/public/amsfonts/symbols/msam10.pfb></usr/local/texlive/2020/texmf-di
 st/fonts/type1/public/amsfonts/symbols/msbm10.pfb></usr/local/texlive/2020/texm
 f-dist/fonts/type1/public/cm-super/sfrm0900.pfb>
-Output written on submission.pdf (18 pages, 310292 bytes).
+Output written on submission.pdf (18 pages, 308877 bytes).
 PDF statistics:
  156 PDF objects out of 1000 (max. 8388607)
  111 compressed objects within 2 object streams
