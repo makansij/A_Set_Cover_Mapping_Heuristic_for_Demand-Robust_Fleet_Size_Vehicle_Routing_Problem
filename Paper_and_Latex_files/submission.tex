@@ -181,7 +181,10 @@ Constraint (\ref{eq:min_max_demand_robust}) is for the min-max objective, constr
 \section{Compatibility Savings Heuristic and Set Cover}
 The proposed solution method has 3 phases:First, we solve the Fleet Size Problem with Time Windows (FSPTW) separately for each scenario, using an insertion heuristic. In the second phase, the routes given as output from FSPTW are used to construct "route sets".  In the third phase these "route sets" become an input to solve a demand robust weighted set cover problem to obtain the desired solution.  We refer to these three phases as \textit{Generate Routes}, \textit{Construct Route Sets}, and \textit{Solve Demand Robust Weighted Set Cover}, respectively.
 \subsection{Generate Routes}
-The first phase approximates a solution to the Fleet Size Problem with Time Windows, for each agent type $t$ and each scenario $k$.
+The first phase approximates a solution to the Fleet Size Problem with Time Windows, for each agent type $t$ and each scenario $k$, and outputs $S^t_k$, set of all routes for scenario $k$ for agent of type $t$.\\
+\begin{definition}[route]
+A \textit{route} $r^{t,p}_k$ for agent $p$ of type $t$ for scenario $k$ is a realization of $\{x^{t,p}_{i,j}\}_{i,j}$ and $\{t^{t,p}_i\}_i$ variables which satisfy the time windows and compatibility constraints for a subset of entries in $G^t_k$.
+\end{definition}
 \begin{problem} \textbf{Fleet Size Problem with Time Windows}\\
 \textbf{Input}: $G^t_k$ \\
 \textbf{Output}: Routes for each agent, $r^{t,p}_{k}$, which service all customers within the time window.\\
@@ -217,14 +220,12 @@ which is a weighted combination of the delay in the customer $j$ immediately bef
 \end{algorithmic}
 \end{algorithm}
 \subsection{Construct Route Sets}
-We introduce a greedy heuristic which constructs sets of routes for a single agent type, by maximizing its coverage of the compatible customers for each scenario.  These \textit{route sets} become inputs to the demand robust weighted set cover problem.\\
-\begin{definition}[route]
-A \textit{route} $r^{t,p}_k$ for agent $p$ of type $t$ for scenario $k$ is a realization of $\{x^{t,p}_{i,j}\}_{i,j}$ and $\{t^{t,p}_i\}_i$ variables which satisfy the time windows and compatibility constraints for a subset of entries in $G^t_k$.
-\end{definition}
+We introduce a greedy heuristic which constructs sets of routes for each agent type, by maximizing its coverage of the compatible customers for each scenario.  These \textit{route sets} become inputs to the demand robust weighted set cover problem.
 \begin{definition}[route set]
 A \textit{route set} $S^t_l$ (indexed by $l$) for agent of type $t$ is a set of $m$ routes $\{r^{t,p}_1,...r^{t,p}_k,...r^{t,p}_m\}$ one for each scenario $k$.
 \end{definition}
-We generate the route sets $S^t_l$ in a greedy fashion:  For each agent type, we add select routes that maximize coverage of uncovered elements of the current timetable, and add them to the current route set.  This process is repeated until for each entries in all timetables  $G_k$, there exists a route set containing it.  This ensures that the resulting demand robust weighted set cover problem is well-posed. The procedure is described in algorithm \ref{alg:construct_route_sets}.
+We generate the route sets $S^t_l$ in a greedy fashion:  For each agent type, we add select routes that maximize coverage of uncovered elements of the current timetable, and add them to the current route set.  This process is repeated until for each entries in all timetables  $G_k$, there exists a route set containing it. We use $S^t=\{S^t_l \}^{L^t}_{l}$ to denote the collection of "route sets" for agent type $t$, and $L^t=|S^t|$ is the cardinality of the collection of route sets for agent type $t$ ($L^t \le \max_k |G^t_k|$)\\
+  This ensures that the resulting demand robust weighted set cover problem is well-posed. The procedure is described in algorithm \ref{alg:construct_route_sets}.
 %\begin{itemize}
 %\item The fleet size tells us the minimum number of collections $|S^t|$ we need for each type, for scenario $k$.  Since the sets $S^t_l$ span all of the scenarios, then we need to generate at least $m^{t^*}=\max_k \sum_p x^{t,p}*_{0,k}$ sets $S^t_p$ for type $t$.
 %\item Furthermore, for each type, the union of those sets $S^t_p$, must cover all of the routes for type $t$ and scenario $k$.
@@ -248,7 +249,8 @@ We generate the route sets $S^t_l$ in a greedy fashion:  For each agent type, we
 \end{algorithmic}
 \end{algorithm}
 \subsection{Demand-Robust Weighted Set Cover}
-In the third phase, \textit{Demand-Robust Weighted Set Cover (DRWSC)}, the route sets become parameters in solving Demand-Robust Weighted Set Cover problem.  The MILP formulation for this problem is the following:
+In the third phase, \textit{Demand-Robust Weighted Set Cover (DRWSC)}, the route sets become parameters in solving Demand-Robust Weighted Set Cover problem, which is described as follows: We are given a universe $\mathcal{U}$, and a finite number of scenarios $A_k$, each of which is a subset of $\mathcal{U}$.  We are also given sets $S$, which may be purchased at a cost of $c_0(S)$ during the first stage, or at a cost $\sigma_k c_0(S)$ in the second stage.  All elements $e \in \mathcal{U}$ must be covered either in the first stage, or in the second stage for all scenarios containing it.  The objective is to minimize the maximum sum of first and second stage costs over all scenarios.
+In the MILP formulation below, $x^{0}_{S}\in \{0,1\}$ are variables indicating set $S$ was purchased in first stage, and $x^{k}_{S}\in \{0,1\}$ are variables indicating set $S$ was purchased in second stage for scenario $k$.\\
 \begin{subequations} \label{eq:demand_robust_weighted_set_cover}
 \begin{alignat}{2}
 & \min_{x^{0}_{S}, x^k_{S}}   && z   \label{eq:obj_demand_robust_weighted_set_cover}
@@ -261,7 +263,7 @@ In the third phase, \textit{Demand-Robust Weighted Set Cover (DRWSC)}, the route
 \end{alignat}
 \end{subequations}
 Constraint (\ref{eq:coverage_demand_robust_weighted_set_cover}) ensures that all entries in all elements in all scenarios are covered either in first stage or second stage purchases, constraint (\ref{eq:obj_demand_robust_weighted_set_cover}) minimizes the maximum over all scenarios, and objective (\ref{eq:domain}) is the constraint on the domains of the decision variables.\\
-We map to demand-robust weighted set cover above using the \textit{route sets} introduced earlier:  Each entry in the timetable $G_k$ becomes an element $e$ in the problem (\ref{eq:demand_robust_weighted_set_cover}). The union of the entries in all of the timetables $\cup_{k=1} G_k$ becomes the universe $\mathcal{U}$. The route sets $S^t_l$ span across all scenarios, and become the sets $S$ available for purchase. The elements in each scenario $A_k$ map 1:1 to the entries in timetable $G_k$.  The costs $c_0(S), \sigma_k c_0(S)$ for first and second stage, respectively are given by the cost of the agent type $t$ corresponding to the route set $S^t$. 
+We map to demand-robust weighted set cover above using the \textit{route sets} introduced earlier:  Each entry in the timetable $G_k$ becomes an element $e$ in the problem (\ref{eq:demand_robust_weighted_set_cover}). The union of the entries in all of the timetables $\cup_{k=1} G_k$ becomes the universe $\mathcal{U}$. The route sets $S^t_l$ span across all scenarios, and become the sets $S$ available for purchase. The elements in each scenario $A_k$ map 1:1 to the entries in timetable $G_k$.  The costs $c_0(S), \sigma_k c_0(S)$ for first and second stage, respectively are given by the cost of the agent type $t$ corresponding to the collecion of route sets $S^t$. 
 \section{Analysis}
 \subsection{Time Complexity Analysis}
 We refer to our 3-phased set cover mapping  heuristic as SCM throughout our analysis, and we refer to applying Gurobi directly for solving problem (\ref{eq:milp_demand_robust}) as MIP.  Since by default Gurobi is using branch-and-bound (BnB), wherever Gurobi is applied, we assume a standard branch-and-bound algorithm \cite{gurobi}. In BnB a divide-and-conquer approach is used to solve integer programs: The feasible region is divided into subregions, each of which corresponds to a node in the BnB tree.  A subproblem is solved, and an upper bound on the objective value for that subproblem is obtained.  If it is worse compared to the current best solution, the subproblem is eliminated,  otherwise the feasible region is further divided, creating new subproblems.  This is repeated until all subproblems are solved.  We use an oracle argument for comparing the time complexities of the sub-problems solved at each node in the BnB tree for SCM and MIP.  The time complexity of this standard branch-and-bound algorithm is $O(Mb^d)$, where $M$ is an upper bound on the time it takes to explore a subproblem at a node in the branch-and-bound tree, and $b,d$ are the number of branches and depth of the branch-and-bound tree\cite{morrison2016branch}. We assume each subproblem is solved via linear relaxation, and that a simple rounding procedure is used to obtain its integer bounds (the time complexity of the rounding procedure is negligible). Let $M_X$ denote the time complexity of the oracle for solving problem $X$, $W$ to denote $\max_k |G_k|$, and DRWSC to denote solving the Demand-Robust Weighted Set Cover problem in the third phase of SCM.
