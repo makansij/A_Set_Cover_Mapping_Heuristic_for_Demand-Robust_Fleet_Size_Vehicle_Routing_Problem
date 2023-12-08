@@ -50,7 +50,7 @@ We study the demand-robust fleet size vehicle routing problem with time windows 
 \end{abstract}
 \section{Introduction}
 Traditionally, the objective in vehicle routing problems is to minimize some variation of the total cost.  While minimizing the cost is practical in the short term, the number of agents (fleet size) is assumed to be given during the routing phase.  A lesser-studied but perhaps more practical problem for long-term planning is the problem of determining the fleet size and mix of agents to purchase by stakeholders, so that they are available to service any routing problems that may arise \cite{corberan2021arc}.  \\
-Yet, even solving the fleet size problem alone has practical limitations. Its solutions determine the fleet size for a fixed set of routing constraints.  However, in any practical routing problem, requirements change frequently:  time-windows change, connections in a network become unavailable, new ones appear, etc.  Motivated by this need to address uncertainty in routing requirements when determining a fleet size and mix, we study the Demand-Robust Fleet Size Problem with Time Windows and Compatibility Constraints (DRFSP) by considering a finite number of scenarios, and determining fleet size by minimizing the maximum fleet cost over all scenarios. DRFSP iss NP-Hard since the special case, fleet size and mix problem is NP-Hard \cite{FSM-Golden-1984}.\\
+Yet, even solving the fleet size problem alone has practical limitations. Its solutions determine the fleet size for a fixed set of routing constraints.  However, in any practical routing problem, requirements change frequently:  time-windows change, connections in a network become unavailable, new ones appear, etc.  Motivated by this need to address uncertainty in routing requirements when determining a fleet size and mix, we study the Demand-Robust Fleet Size Problem with Time Windows and Compatibility Constraints (DRFSP) by considering a finite number of scenarios, and determining fleet size by minimizing the maximum fleet cost over all scenarios. DRFSP is NP-Hard since the special case, fleet size and mix problem is NP-Hard \cite{FSM-Golden-1984}.\\
 % What problem we are solving (NOT the problem formulation yet - just informal description)
 In the DRFSP we are given a finite number of scenarios, each with a set of customers which must be serviced. For each scenario the set of customers to be serviced has an associated time window in which the service must begin.  There may be several types of agents and only certain agents may service certain customers for each scenario.  If agents of a particular type may service a particular customer, the agent type and customer are "compatible".  There are 2 stages of decision-making in this problem; agents may be purchased in the first stage, or in the second stage at an inflated cost, specific to the agent type and the scenario. Each agents' path must start and end at a distinguished depot denoted $0$. The objective is to determine the number and type of agents to purchase in each stage, for each scenario, while minimizing the maximum sum of first and second stage costs, over all scenarios.\\
 %
@@ -64,6 +64,7 @@ In the DRFSP we are given a finite number of scenarios, each with a set of custo
 \begin{table}[]
 \caption{Timetables for two scenarios, and their routes}
 \begin{tabular}{@{}lllllll@{}}
+\multicolumn{3}{c}{\underline{Scenario 0}}\\
 \toprule
 i & $e_i$  & $l_i$  & $T_i$ & $r^{A,0}_0$ & $r^{A,1}_0$ & $r^{B,0}_0$\\ \midrule
 2 & 0.0   & 960.0 & A &  \checkmark &   &\\
@@ -76,6 +77,7 @@ i & $e_i$  & $l_i$  & $T_i$ & $r^{A,0}_0$ & $r^{A,1}_0$ & $r^{B,0}_0$\\ \midrule
 % Please add the following required packages to your document preamble:
 % \usepackage{booktabs}
 \begin{tabular}{@{}llllll@{}}
+\multicolumn{3}{c}{\underline{Scenario 1}}\\
 \toprule
 i & $e_i$  & $l_i$  & $T_i$ &  $r^{A,0}_1$ & $r^{B,0}_1$\\ \midrule
 1 & 0.0   & 960.0 & A  & \checkmark&  \\
@@ -84,6 +86,9 @@ i & $e_i$  & $l_i$  & $T_i$ &  $r^{A,0}_1$ & $r^{B,0}_1$\\ \midrule
 5 & 73.0  & 193.0 & AB & \checkmark & \checkmark \\
 9 & 371.0 & 491.0 & AB & \checkmark & \checkmark\\ \bottomrule
 \end{tabular}
+\begin{equation}
+S^A_0=\{r^{A,0}_0, r^{A,0}_1\},\, S^A_1=\{r^{A,1}_0, r^{A,0}_1\},\, S^B_0=\{r^{B,0}_0, r^{B,0}_1\}
+\end{equation}
 \end{table}
 % This explains why the problem is not interesting without compatibility constraints
 %\begin{remark} \label{re:no_TW}
@@ -312,7 +317,7 @@ This analysis is consistent with the relative difference in solution times seen 
 %Solving the linear relaxation of \ref{eq:demand_robust_weighted_set_cover}, and using a simple rounding procedure admits a $O(\ln (WTm))$-approximation.
 %\end{remark}
 \section{Computational Results}
-\subsection{Methodology} We evaluate the performance of our proposed algorithm using Solomon's benchmark instances \cite{solomon1987algorithms}, briefly described as: three types of instances $R,C, $and $RC$ for random, clustered, and a mixture of both, and $101$/$201$ indicates narrow/wide time windows resp. We modify an instance to suit our problem as follows: for a given number of customers, types, and scenarios (denoted  $N$-$T$-$m$), we randomly sample $N$ customers with replacement for each of the $m$ scenarios.  For each number of types, we assign a probability that a particular customer is compatible with an agent (except for the depot, which is compatible with all types).  This probability is used to generate the entries in all of the timetables $G_k$.  The probabilities for each number of types are $10\%,40\%,$ and $80\%$ for $T=2,4,8$, respectively.  We select problems of practical size for applications such as freight transportation \cite{zak2011multiple}.  For all examples, $\sigma_k=2$, and for each Solomon instance and $N$-$T$-$m$ tuple, we construct 10 examples independently, and aggregate their statistics in the tables.
+\subsection{Methodology} We evaluate the performance of our proposed algorithm using Solomon's benchmark instances \cite{solomon1987algorithms}, briefly described as: three types of instances $R,C, $and $RC$ for random, clustered, and a mixture of both, and $101$/$201$ indicates narrow/wide time windows resp. We modify an instance to suit our problem as follows: for a given number of customers, types, and scenarios (denoted  $N$-$T$-$m$), we randomly sample $N$ customers with replacement for each of the $m$ scenarios.  For each number of types, we assign a probability that a particular customer is compatible with an agent (except for the depot, which is compatible with all types).  This probability is used to generate the entries in all of the timetables $G_k$.  The probabilities for each number of types are $10\%,40\%,$ and $80\%$ for $T=2,4,8$, respectively.  We select problems of practical size for applications such as freight transportation \cite{zak2011multiple}.  For all examples, $\sigma_k=2$, $\phi=0.5$, and for each Solomon instance and $N$-$T$-$m$ tuple, we construct 10 examples independently, and aggregate their statistics in the tables.
 \subsection{Simulation Conditions}
 The MIP model requires $P$ for solving problem \ref{eq:milp_demand_robust} - the maximum number of agents for any type.  We set $P$ sufficiently large such that SCM can find a solution, and use the same $P$ for solving using Gurobi.  All computation was done on USC's CARC high performance computing cluster, using Python 3.9.11, Gurobi 10.0.0, using 40G of RAM, running at 2.6GHz. We set a time limit of 10 minutes for Gurobi. \\
 For a comprehensive comparison with Gurobi, we investigate the performance from two perspectives:  First, we leave Gurobi's default settings, and let it solve to optimality, or terminate at 10 minutes - whichever happens first.   In our second set of results, we seek the Gurobi settings under which it returns a similar computation time as SCM, and we compare the results in terms of solution quality.\\
