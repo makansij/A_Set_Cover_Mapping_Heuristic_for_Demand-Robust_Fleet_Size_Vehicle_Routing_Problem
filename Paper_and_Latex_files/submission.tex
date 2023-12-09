@@ -12,8 +12,12 @@
 \usepackage{cite}
 \usepackage{algorithm}
 \usepackage{algpseudocode}
+\usepackage{multirow}
 \usepackage{tabularx}
 \usepackage{amsmath,array,booktabs}
+\usepackage{array} % for '\extrarowheight' macro
+\setlength\extrarowheight{2pt} % for a less cramped "look"
+\newcommand\mc[1]{\multicolumn{1}{c}{#1}} % handy shortcut macro
 
 \usepackage[utf8]{inputenc}
 \usepackage{mathtools}
@@ -229,8 +233,8 @@ which is a weighted combination of the delay in the customer $j$ immediately bef
 %    \end{tabularx}
 %\end{table}
 \begin{center}
-\caption{Sample calculations for evaluating inserting customer i=3 along the initial route $r^{A,0}_0= \{0,2,0\}$}
 \begin{tabular}{@{} ll >{$}l<{$} lll @{}}
+%\caption{Sample calculations for evaluating inserting customer i=3 along the initial route $r^{A,0}_0= \{0,2,0\}$}
 \toprule
 j & route  & t'_j - t_j  & $l_i - t_i$ & TW Feasible & Objective \\ \midrule
 2 & \{0,3,2,0\}   
@@ -246,16 +250,12 @@ j & route  & t'_j - t_j  & $l_i - t_i$ & TW Feasible & Objective \\ \midrule
 \bottomrule   
 \end{tabular}
 \end{center}
-%\begin{center}
-%\begin{tabular}{@{} ll >{$}l<{$} lll @{}}
-%\toprule
-%i & $route$  & $t'_j - t_j$  & l_i - t_i & TW Feasible & Objective  \\ \midrule
-%2 & \{0,3,2,0\}   & \begin{aligned}[t]
-%                     t_j&=100 \\
-%                     t'_j&=\max \{500,673\} + 10 + 200
-%                   \end{aligned}                     & $793 - \max\{500,673\}$ & Infeasible. t'_j > l_j &   N/A \\
-%\end{tabular}
-%\end{center}
+$\begin{array}{*{6}{c|}}
+\mc{} & \multicolumn{5}{c}{Distances}\\[1ex]
+\mc{} & \mc{0} & \mc{2} & \mc{3}& \mc{4} & \mc{8}  \\ \cline{2-6}
+0     & 0      & 100    & 500   & 100    & 100     \\ \cline{2-6}
+2     & 100    & 0      & 200   & 200    & 200     \\ \cline{2-6}
+\end{array}$
 % algorithm
 \begin{algorithm}
 \caption{GenerateRoutes}\label{alg:generate_routes}
