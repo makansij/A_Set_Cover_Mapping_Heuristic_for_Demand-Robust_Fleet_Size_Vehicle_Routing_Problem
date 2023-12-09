@@ -229,14 +229,20 @@ which is a weighted combination of the delay in the customer $j$ immediately bef
 %    \end{tabularx}
 %\end{table}
 \begin{center}
+\caption{Sample calculations for evaluating inserting customer i=3 along the initial route $r^{A,0}_0= \{0,2,0\}$}
 \begin{tabular}{@{} ll >{$}l<{$} lll @{}}
 \toprule
-i & route  & t'_j - t_j  & $l_i - t_i$ & TW Feasible & Objective \\ \midrule
-0 & \{0,3,2,0\}   
+j & route  & t'_j - t_j  & $l_i - t_i$ & TW Feasible & Objective \\ \midrule
+2 & \{0,3,2,0\}   
   & \begin{aligned}[t]
                      t_j&=100 \\
                      t'_j&=\max \{500,673\} + 10 + 200
-                   \end{aligned} & $793-\max \{500,673\}$ &  Infeasible. $t'_j > l_j$ &  N/A \\ 
+                   \end{aligned} & $793-\max \{500,673\}$ &  No since $t'_2 > l_2$ &  N/A \\ 
+0 & \{0,2,3,0\}
+  & \begin{aligned}[t]
+                     t_j&=210 \\
+                     t'_j&=100 + 10 + 200 + 10 + 500
+                   \end{aligned} & $793-\max \{310,673\}$ &  Yes &  0.5(820-210) + 0.5(120) \\ 
 \bottomrule   
 \end{tabular}
 \end{center}
