@@ -13,6 +13,14 @@
 \usepackage{algorithm}
 \usepackage{algpseudocode}
 \usepackage{tabularx}
+\usepackage{amsmath,array,booktabs}
+
+\usepackage[utf8]{inputenc}
+\usepackage{mathtools}
+\usepackage{makecell}
+\renewcommand\theadfont{\small\bfseries}
+\usepackage{geometry}
+
 \newtheorem{prop}{proposition}
 \allowdisplaybreaks
 % Used for displaying a sample figure. If possible, figure files should
@@ -65,7 +73,7 @@ In the DRFSP we are given a finite number of scenarios, each with a set of custo
 \begin{table}[]
 \caption{Timetables for two scenarios, and their routes}
 \begin{tabular}{@{}lllllll@{}}
-\multicolumn{3}{c}{\underline{Scenario 0}}\\
+\multicolumn{3}{c}{Scenario 0}\\
 \toprule
 i & $e_i$  & $l_i$  & $T_i$ & $r^{A,0}_0$ & $r^{A,1}_0$ & $r^{B,0}_0$\\ \midrule
 2 & 0.0   & 960.0 & A &  \checkmark &   &\\
@@ -78,7 +86,7 @@ i & $e_i$  & $l_i$  & $T_i$ & $r^{A,0}_0$ & $r^{A,1}_0$ & $r^{B,0}_0$\\ \midrule
 % Please add the following required packages to your document preamble:
 % \usepackage{booktabs}
 \begin{tabular}{@{}llllll@{}}
-\multicolumn{3}{c}{\underline{Scenario 1}}\\
+\multicolumn{3}{c}{Scenario 1}\\
 \toprule
 i & $e_i$  & $l_i$  & $T_i$ &  $r^{A,0}_1$ & $r^{B,0}_1$\\ \midrule
 1 & 0.0   & 960.0 & A  & \checkmark&  \\
@@ -206,6 +214,43 @@ The objective described is
 \end{alignat}
 \end{subequations}
 which is a weighted combination of the delay in the customer $j$ immediately before $i$ in current route, and how urgent it is to service the inserted customer $i$. $\phi \in [0,1]$ is an algorithmic parameter that controls the tradeoff between these two time window objectives.  The routes are generated using this objective independently for each scenario as described in algorithm \ref{alg:generate_routes}, where lines \ref{start} through \ref{end} are an approximation for the \textbf{Fleet Size Problem with Time Windows}.
+%\begin{table}
+%\setlength\tabcolsep{4pt}
+%\setcellgapes{3pt}
+%\makegapedcells
+%    \begin{tabularx}{\textwidth}{|l|X|c|l|l|l|}
+%        \hline
+%\thead{Customer $j$ following inserted customer $i$} & \thead{Resulting route} & \thead{$t'_j - t_j$} & \thead{$l_i - t_i$}& \thead{TW feasible} & \thead{Objective $f(i,j)$}\\
+%        \hline
+%$j=2$ & {0,3,2,0} & $t_j=100$, $t'_j=\max{500,673} +10+200$ & $0$ & Infeasible, $t'_j > l_j$ for customer $j=2$ & N/A \\
+%%        \hline
+%%Rosenbrock & $f_2(\vec{x}) = \sum\limits_{i=1}^{D-1} (100 (x_{i+1} - x_i^2)^2 + (x_i - 1)^2) $ & $[-2.048, 2.048]^D$ & $f_2(\vec{1}) = 0$\\
+%        \hline
+%    \end{tabularx}
+%\end{table}
+\begin{center}
+\begin{tabular}{@{} ll >{$}l<{$} lll @{}}
+\toprule
+i & route  & t'_j - t_j  & $l_i - t_i$ & TW Feasible & Objective \\ \midrule
+0 & \{0,3,2,0\}   
+  & \begin{aligned}[t]
+                     t_j&=100 \\
+                     t'_j&=\max \{500,673\} + 10 + 200
+                   \end{aligned} & $793-\max \{500,673\}$ &  Infeasible. $t'_j > l_j$ &  N/A \\ 
+\bottomrule   
+\end{tabular}
+\end{center}
+%\begin{center}
+%\begin{tabular}{@{} ll >{$}l<{$} lll @{}}
+%\toprule
+%i & $route$  & $t'_j - t_j$  & l_i - t_i & TW Feasible & Objective  \\ \midrule
+%2 & \{0,3,2,0\}   & \begin{aligned}[t]
+%                     t_j&=100 \\
+%                     t'_j&=\max \{500,673\} + 10 + 200
+%                   \end{aligned}                     & $793 - \max\{500,673\}$ & Infeasible. t'_j > l_j &   N/A \\
+%\end{tabular}
+%\end{center}
+% algorithm
 \begin{algorithm}
 \caption{GenerateRoutes}\label{alg:generate_routes}
 \begin{algorithmic}[1]
