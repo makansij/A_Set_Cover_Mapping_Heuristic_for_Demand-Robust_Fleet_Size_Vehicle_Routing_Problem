@@ -1,12 +1,12 @@
 # Fdb version 3
-["bibtex submission"] 1702247287 "submission.aux" "submission.bbl" "submission" 1702247293
+["bibtex submission"] 1702250839 "submission.aux" "submission.bbl" "submission" 1702250844
   "./splncs04.bst" 1701691432 32146 ee21ae2a29028dc8ad842a97200982c7 ""
   "refs.bib" 1702000564 44952 7891ff92afcf126dbb939ae3058405a8 ""
-  "submission.aux" 1702247288 7472 923419cffc1b597e7c6e0b81b1c7919f "pdflatex"
+  "submission.aux" 1702250840 7301 1664dfa1f356ced0ee1ada5d5df3cf2e "pdflatex"
   (generated)
   "submission.bbl"
   "submission.blg"
-["pdflatex"] 1702247287 "submission.tex" "submission.pdf" "submission" 1702247293
+["pdflatex"] 1702250839 "submission.tex" "submission.pdf" "submission" 1702250844
   "/usr/local/texlive/2020/texmf-dist/fonts/enc/dvips/cm-super/cm-super-ts1.enc" 1136849721 2900 1537cc8184ad1792082cd229ecc269f4 ""
   "/usr/local/texlive/2020/texmf-dist/fonts/map/fontname/texfonts.map" 1577235249 3524 cb3e574dea2d1052e39280babc910dc8 ""
   "/usr/local/texlive/2020/texmf-dist/fonts/tfm/jknappen/ec/tcrm0900.tfm" 1136768653 1536 c4f439db76ef96a9c53bc437f35ffe20 ""
@@ -78,6 +78,7 @@
   "/usr/local/texlive/2020/texmf-dist/tex/latex/booktabs/booktabs.sty" 1579038678 6078 f1cb470c9199e7110a27851508ed7a5c ""
   "/usr/local/texlive/2020/texmf-dist/tex/latex/caption/caption.sty" 1578175482 57350 70b0c251b0022f1db12ad7dd4c1aa547 ""
   "/usr/local/texlive/2020/texmf-dist/tex/latex/caption/caption3.sty" 1578175482 62012 5e9d40ecd926a6f500919e4c7e1480de ""
+  "/usr/local/texlive/2020/texmf-dist/tex/latex/caption/subcaption.sty" 1579816624 5937 3a338c8462fea6d5e61cecda091f49cf ""
   "/usr/local/texlive/2020/texmf-dist/tex/latex/cite/cite.sty" 1425427964 26218 19edeff8cdc2bcb704e8051dc55eb5a7 ""
   "/usr/local/texlive/2020/texmf-dist/tex/latex/epstopdf-pkg/epstopdf-base.sty" 1579991033 13886 d1306dcf79a944f6988e688c1785f9ce ""
   "/usr/local/texlive/2020/texmf-dist/tex/latex/float/float.sty" 1137110151 6749 16d2656a1984957e674b149555f1ea1d ""
@@ -95,7 +96,6 @@
   "/usr/local/texlive/2020/texmf-dist/tex/latex/mathtools/mhsetup.sty" 1585083035 5437 39f2bba90502a381bd48d78339c1a5f0 ""
   "/usr/local/texlive/2020/texmf-dist/tex/latex/multirow/multirow.sty" 1559339157 5486 a1d954b09782ba0acd8a8abfd98e1028 ""
   "/usr/local/texlive/2020/texmf-dist/tex/latex/oberdiek/aliascnt.sty" 1575152444 2652 813491e2bc95c1dafbb39cd7c54b380b ""
-  "/usr/local/texlive/2020/texmf-dist/tex/latex/subfig/subfig.sty" 1158586182 21369 9ef165ca6df8815c92e693146a376c92 ""
   "/usr/local/texlive/2020/texmf-dist/tex/latex/tools/array.sty" 1580683321 12560 ce3f59ceae9d9a27bfe037d6bf1d903c ""
   "/usr/local/texlive/2020/texmf-dist/tex/latex/tools/calc.sty" 1580683321 10216 5efd55f2010055e7b7875afd6a75be82 ""
   "/usr/local/texlive/2020/texmf-dist/tex/latex/tools/multicol.sty" 1580683321 31532 04852e45d7c17cb384689d2f83b628d3 ""
@@ -105,9 +105,9 @@
   "/usr/local/texlive/2020/texmf-var/web2c/pdftex/pdflatex.fmt" 1586288259 2432462 fd0fa20e9a3cb5f8169fd0ba1c955158 ""
   "/usr/local/texlive/2020/texmf.cnf" 1586288231 577 d60164b4589a341208aff7a667fbbdcb ""
   "llncs.cls" 1701691432 42249 b08ec23e994470d7d8fc268d245cf555 ""
-  "submission.aux" 1702247288 7472 923419cffc1b597e7c6e0b81b1c7919f "pdflatex"
-  "submission.bbl" 1702247287 4813 dd5538bbdf46ff9fb9f19ef13066f268 "bibtex submission"
-  "submission.tex" 1702247281 71275 46719678543c7c32ef7373613559f304 ""
+  "submission.aux" 1702250840 7301 1664dfa1f356ced0ee1ada5d5df3cf2e "pdflatex"
+  "submission.bbl" 1702250839 4813 dd5538bbdf46ff9fb9f19ef13066f268 "bibtex submission"
+  "submission.tex" 1702250834 71417 0cac8b95efc215793cb51ad86b3328a5 ""
   (generated)
   "submission.aux"
   "submission.log"
