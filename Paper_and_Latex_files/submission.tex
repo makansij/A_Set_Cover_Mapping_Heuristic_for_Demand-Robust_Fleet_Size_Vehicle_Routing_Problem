@@ -75,30 +75,31 @@ In the DRFSP we are given a finite number of scenarios, each with a set of custo
 %
 % Please add the following required packages to your document preamble:
 % \usepackage{booktabs}
-\begin{table}[]
+\begin{table}[] 
 \caption{Timetables for two scenarios, and their routes}
-\begin{tabular}{@{}lllllll@{}}
+\label{tab:timetable_examples}
+\begin{tabular}{@{}llllllll@{}}
 \multicolumn{3}{c}{Scenario 0}\\
 \toprule
-i & $e_i$  & $l_i$  & $T_i$ & $r^{A,0}_0$ & $r^{A,1}_0$ & $r^{B,0}_0$\\ \midrule
-2 & 0.0   & 960.0 & A &  \checkmark &   &\\
-3 & 673.0 & 793.0 & A &             & \checkmark & \\
-4 & 152.0 & 272.0 & A &  \checkmark &  & \\
-7 & 644.0 & 764.0 & B &   &  &\checkmark  \\
-8 & 73.0  & 193.0 & AB&  \checkmark & &\checkmark \\ \bottomrule
+i & $e_i$  & $l_i$ & $s_i$  & $T_i$ & $r^{A,0}_0$ & $r^{A,1}_0$ & $r^{B,0}_0$\\ \midrule
+2 & 0.0  & 193.0   & 10.0 & A &  \checkmark &   &\\
+3 & 673.0& 793.0   & 10.0 & A &             & \checkmark & \\
+4 & 152.0& 272.0   & 10.0 & A &  \checkmark &  & \\
+7 & 644.0& 764.0   & 10.0 & B &   &  &\checkmark  \\
+8 & 73.0 & 193.0   & 10.0 & AB&  \checkmark & &\checkmark \\ \bottomrule
 \end{tabular}
 \qquad \qquad
 % Please add the following required packages to your document preamble:
 % \usepackage{booktabs}
-\begin{tabular}{@{}llllll@{}}
+\begin{tabular}{@{}lllllll@{}}
 \multicolumn{3}{c}{Scenario 1}\\
 \toprule
-i & $e_i$  & $l_i$  & $T_i$ &  $r^{A,0}_1$ & $r^{B,0}_1$\\ \midrule
-1 & 0.0   & 960.0 & A  & \checkmark&  \\
-2 & 73.0  & 193.0 & B  &  & \checkmark\\
-4 & 644.0 & 764.0 & B  &  & \checkmark\\
-5 & 73.0  & 193.0 & AB & \checkmark & \checkmark \\
-9 & 371.0 & 491.0 & AB & \checkmark & \checkmark\\ \bottomrule
+i & $e_i$  & $l_i$& $s_i$ & $T_i$ &  $r^{A,0}_1$ & $r^{B,0}_1$\\ \midrule
+1 & 0.0   & 960.0 & 10.0 &A  & \checkmark&  \\
+2 & 73.0  & 193.0 & 10.0 &B  &  & \checkmark\\
+4 & 644.0 & 764.0 & 10.0 &B  &  & \checkmark\\
+5 & 73.0  & 193.0 & 10.0 &AB & \checkmark & \checkmark \\
+9 & 371.0 & 491.0 & 10.0 &AB & \checkmark & \checkmark\\ \bottomrule
 \end{tabular}
 \begin{equation}
 S^A_0=\{r^{A,0}_0, r^{A,0}_1\},\, S^A_1=\{r^{A,1}_0, r^{A,0}_1\},\, S^B_0=\{r^{B,0}_0, r^{B,0}_1\}
@@ -218,25 +219,24 @@ The objective described is
 & \min_{i}   && \min_{j} \qquad (1-\phi)(t'_j - t_j)+\phi(l_i-t_i)   \label{eq:savings_objective}
 \end{alignat}
 \end{subequations}
-which is a weighted combination of the delay in the customer $j$ immediately before $i$ in current route, and how urgent it is to service the inserted customer $i$. $\phi \in [0,1]$ is an algorithmic parameter that controls the tradeoff between these two time window objectives.  The routes are generated using this objective independently for each scenario as described in algorithm \ref{alg:generate_routes}, where lines \ref{start} through \ref{end} are an approximation for the \textbf{Fleet Size Problem with Time Windows}.
-\begin{figure}[b]
-\begin{table}[b]
+which is a weighted combination of the delay in the customer $j$ immediately before $i$ in current route, and how urgent it is to service the inserted customer $i$. $\phi \in [0,1]$ is an algorithmic parameter that controls the tradeoff between these two time window objectives.  The example shown in table \ref{tab:sample_calc} illustrates the  procedure for line \ref{insertion} in algorithm \ref{alg:generate_routes}; evaluating possible insertions of customer $i=3$ in the initial route for the timetable scenario 0 from table \ref{tab:timetable_examples}.  This would be repeated for customers $i=4,7,8$, and the best feasible insertion is made.  Since service can only start within $[e_i, l_i]$, the service start time of a feasible insertion is the maximum of the arrival time, and $e_i$.   The routes are generated using this objective independently for each scenario as described in algorithm \ref{alg:generate_routes}, where lines \ref{start} through \ref{end} are an approximation for the \textbf{Fleet Size Problem with Time Windows}.
+%\begin{figure}[b]
+\begin{table}[b] 
 \caption{Sample calculations for evaluating inserting customer i=3 along the initial route $r^{A,0}_0= \{0,2,0\}$}
-%\begin{center}
+\label{tab:sample_calc}
 \begin{tabular}{@{} ll >{$}l<{$} lll @{}}
-%{Sample calculations for evaluating inserting customer i=3 along the initial route $r^{A,0}_0= \{0,2,0\}$}
 \toprule
 j & route  & t'_j - t_j  & $l_i - t_i$ & TW Feasible & Objective \\ \midrule
 2 & \{0,3,2,0\}   
   & \begin{aligned}[t]
                      t_j&=100 \\
                      t'_j&=\max \{500,673\} + 10 + 200
-                   \end{aligned} & $793-\max \{500,673\}$ &  No since $t'_2 > l_2$ &  N/A \\ 
+                   \end{aligned} & $793-\max \{500,673\}$ &  No, $t'_2 > l_2$ &  N/A \\ 
 0 & \{0,2,3,0\}
   & \begin{aligned}[t]
                      t_j&=210 \\
-                     t'_j&=100 + 10 + 200 + 10 + 500
-                   \end{aligned} & $793-\max \{310,673\}$ &  Yes &  0.5(820-210) + 0.5(120) \\ 
+                     t'_j&=\max \{ \max \{100,0\} + 10 + 200, 673\} + 10 + 500
+                   \end{aligned} & $793-\max \{310,673\}$ &  Yes &  0.5(1183-210) + 0.5(120) \\ 
 \bottomrule
 \end{tabular}
 \end{table}
@@ -246,7 +246,7 @@ $\begin{array}{*{6}{c|}}
 0     & 0      & 100    & 500   & 100    & 100     \\ \cline{2-6}
 2     & 100    & 0      & 200   & 200    & 200     \\ \cline{2-6}
 \end{array}$
-\end{figure}
+%\end{figure}
 % algorithm
 \begin{algorithm}
 \caption{GenerateRoutes}\label{alg:generate_routes}
@@ -258,7 +258,7 @@ $\begin{array}{*{6}{c|}}
     \State $\bar{G}^t_k \gets G^t_k$ \Comment Create copy of $G^t_k$
     \While {$\bar{G}^t_k \cap S^t_k  \neq \emptyset$} \label{start}
       \While {exists an entry $\{i, (e_i, l_i), T_i \}_i$ that may be inserted feasibly}
-        \State Insert entry $\{i, (e_i, l_i), T_i \}_i$ into route $r^{t,p}_{k}$ in a location that minimizes objective \ref{eq:savings_objective}
+        \State Insert entry $\{i, (e_i, l_i), T_i \}_i$ into route $r^{t,p}_{k}$ in a location that minimizes objective \ref{eq:savings_objective} \label{insertion}
         \State $\bar{G}^t_k \gets \bar{G}^t_k \setminus \{i, (e_i, l_i), T_i \}_i$ \Comment Remove entry from $\bar{G}^t_k$
       \EndWhile
       \State $S^t_k \gets  S^t_k \cup  \{r^{t,p}_{k}\}$ 
