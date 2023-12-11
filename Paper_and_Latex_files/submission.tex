@@ -223,10 +223,10 @@ The objective described is
 which is a weighted combination of the delay in the customer $j$ immediately before $i$ in current route, and how urgent it is to service the inserted customer $i$. $\phi \in [0,1]$ is an algorithmic parameter that controls the tradeoff between these two time window objectives.  The example shown in table \ref{tab:sample_calc} illustrates the  procedure for line \ref{insertion} in algorithm \ref{alg:generate_routes}; evaluating possible insertions of customer $i=3$ in the initial route for the timetable scenario 0 from table \ref{tab:timetable_examples}.  This would be repeated for customers $i=4,7,8$, and the best feasible insertion is made.  Since service can only start within $[e_i, l_i]$, the service start time of a feasible insertion is the maximum of the arrival time, and $e_i$.   The routes are generated using this objective independently for each scenario as described in algorithm \ref{alg:generate_routes}, where lines \ref{start} through \ref{end} are an approximation for the \textbf{Fleet Size Problem with Time Windows}.
 %\begin{figure}[b]
 \begin{table} %[b] 
-\begin{subtable}[t]{0.48\textwidth}
-%\caption{Sample calculations for inserting customer for i=3 and initial route $r^{A,0}_0= \{0,2,0\}$}
-%\label{tab:sample_calc}
-\begin{tabular}{@{} ll >{$}l<{$} lll @{}}
+\begin{subtable}[t]{5.48\textwidth}
+\caption{Sample calculations for inserting customer for i=3 and initial route $r^{A,0}_0= \{0,2,0\}$}
+\label{tab:sample_calc}
+\begin{tabular}[t]{@{} ll >{$}l<{$} lll @{}}
 \toprule
 j & route  & t'_j - t_j  & $l_i - t_i$ & TW Feasible & Objective \\ \midrule
 2 & \{0,3,2,0\}   
@@ -242,7 +242,7 @@ j & route  & t'_j - t_j  & $l_i - t_i$ & TW Feasible & Objective \\ \midrule
 \bottomrule
 \end{tabular}
 \end{subtable}
-\begin{subtable}[t]{0.48\textwidth}
+\begin{subtable}[t]{5.48\textwidth}
 \caption{Distances}
 \label{tab:distances}
 $\begin{array}{*{6}{c|}}

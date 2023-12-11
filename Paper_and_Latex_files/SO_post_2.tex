@@ -1,0 +1,46 @@
+% This is samplepaper.tex, a sample chapter demonstrating the
+% LLNCS macro package for Springer Computer Science proceedings;
+% Version 2.20 of 2017/10/04
+%
+\documentclass[runningheads]{llncs}
+%
+%\usepackage{tabularray}
+\usepackage{subcaption}
+\usepackage{graphicx}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{cite}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{tabularx}
+\usepackage{amsmath,array,booktabs}
+%\UseTblrLibrary{amsmath, booktabs, counter}
+\newtheorem{prop}{proposition}
+\setlength\extrarowheight{2pt} % for a less cramped "look"
+\newcommand\mc[1]{\multicolumn{1}{c}{#1}} % handy shortcut macro
+\begin{document}
+\begin{table} %[b] 
+\begin{subtable}[t]{5.48\textwidth}
+\caption{Sample}
+\label{tab:mylab}
+\begin{tabular}[t]{@{} ll >{$}l<{$} lll @{}}
+\toprule
+x & r & $t$  & $l$ & mycol  \\ \midrule
+2 & \{0,3,2,0\}   & $234$ & $77$ &  $2$  \\ 
+\bottomrule
+\end{tabular}
+\end{subtable}
+\begin{subtable}[t]{5.48\textwidth}
+\caption{Distances}
+\label{tab:distances}
+$\begin{array}{*{4}{c|}}
+\mc{} & \multicolumn{3}{c}{P}\\[1ex]
+\mc{} & \mc{A} & \mc{B} & \mc{C} \\ \cline{2-4}
+A     & 0      & 5    & 5    \\ \cline{2-4}
+D     & 1  &2   & 2  \\ \cline{2-4}
+\end{array}$
+\end{subtable}
+\end{table}
+\end{document}
