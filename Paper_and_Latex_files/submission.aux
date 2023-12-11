@@ -21,7 +21,7 @@
 \newlabel{eq:milp_demand_robust}{{2}{3}}
 \newlabel{eq:milp_obj_demand_robust}{{2a}{3}}
 \newlabel{eq:min_max_demand_robust}{{2b}{3}}
-\newlabel{eq:cover_req_arcs_demand_robust}{{2c}{4}}
+\newlabel{eq:cover_req_arcs_demand_robust}{{2c}{3}}
 \newlabel{eq:leave_original_depot_once_demand_robust}{{2d}{4}}
 \newlabel{eq:compatibility_first_stage_demand_robust}{{2e}{4}}
 \newlabel{eq:flow_conservation_demand_robust}{{2f}{4}}
@@ -49,12 +49,12 @@
 \newlabel{insertion}{{6}{6}}
 \newlabel{end}{{11}{6}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {3.2}Construct Route Sets}{6}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.3}Demand-Robust Weighted Set Cover}{6}\protected@file@percent }
+\@writefile{loa}{\contentsline {algorithm}{\numberline {2}{\ignorespaces ConstructRouteSets\relax }}{6}\protected@file@percent }
+\newlabel{alg:construct_route_sets}{{2}{6}}
 \citation{gurobi}
 \citation{morrison2016branch}
 \citation{spielman2004smoothed}
-\@writefile{loa}{\contentsline {algorithm}{\numberline {2}{\ignorespaces ConstructRouteSets\relax }}{7}\protected@file@percent }
-\newlabel{alg:construct_route_sets}{{2}{7}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.3}Demand-Robust Weighted Set Cover}{7}\protected@file@percent }
 \newlabel{eq:demand_robust_weighted_set_cover}{{4}{7}}
 \newlabel{eq:obj_demand_robust_weighted_set_cover}{{4a}{7}}
 \newlabel{eq:min_max_demand_robust_weighted_set_cover}{{4b}{7}}
@@ -67,9 +67,27 @@
 \citation{morrison2016branch}
 \citation{solomon1987algorithms}
 \citation{zak2011multiple}
-\@writefile{toc}{\contentsline {section}{\numberline {5}Computational Results}{9}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {5}Computational Results}{8}\protected@file@percent }
 \bibstyle{splncs04}
 \bibdata{refs.bib}
+\@writefile{lot}{\contentsline {table}{\numberline {3}{\ignorespaces Solomon instance R101, for various sizes and number of types, using default Gurobi settings.\relax }}{10}\protected@file@percent }
+\newlabel{tab:r101_default}{{3}{10}}
+\@writefile{lot}{\contentsline {table}{\numberline {4}{\ignorespaces Solomon instance R201, for various sizes and number of types, using default Gurobi settings.\relax }}{10}\protected@file@percent }
+\newlabel{tab:r201_default}{{4}{10}}
+\@writefile{lot}{\contentsline {table}{\numberline {5}{\ignorespaces Solomon instance C101, for various sizes and number of types, using default Gurobi settings.\relax }}{10}\protected@file@percent }
+\newlabel{tab:c101_default}{{5}{10}}
+\@writefile{lot}{\contentsline {table}{\numberline {6}{\ignorespaces Solomon instance RC101, for various sizes and number of types, using default Gurobi settings.\relax }}{11}\protected@file@percent }
+\newlabel{tab:rc101_default}{{6}{11}}
+\@writefile{lot}{\contentsline {table}{\numberline {7}{\ignorespaces Solomon instance RC201, for various sizes and number of types, using default Gurobi settings.\relax }}{11}\protected@file@percent }
+\newlabel{tab:rc201_default}{{7}{11}}
+\@writefile{lot}{\contentsline {table}{\numberline {8}{\ignorespaces Solomon instance R101, for various sizes and number of types, using Gurobi settings MIPFocus=1, MIPGap=1.0.\relax }}{11}\protected@file@percent }
+\newlabel{tab:r101}{{8}{11}}
+\@writefile{lot}{\contentsline {table}{\numberline {9}{\ignorespaces Solomon instance R201, for various sizes and number of types using Gurobi settings MIPFocus=1, MIPGap=1.0\relax }}{12}\protected@file@percent }
+\newlabel{tab:r201}{{9}{12}}
+\@writefile{lot}{\contentsline {table}{\numberline {10}{\ignorespaces Solomon instance C101, for various sizes and number of types using Gurobi settings MIPFocus=1, MIPGap=1.0\relax }}{12}\protected@file@percent }
+\newlabel{tab:c101}{{10}{12}}
+\@writefile{lot}{\contentsline {table}{\numberline {11}{\ignorespaces Solomon instance RC101, for various sizes and number of types using Gurobi settings MIPFocus=1, MIPGap=1.0\relax }}{12}\protected@file@percent }
+\newlabel{tab:rc101}{{11}{12}}
 \bibcite{bouman2011recoverable}{1}
 \bibcite{bustos2022drayage}{2}
 \bibcite{campbell2004efficient}{3}
@@ -78,6 +96,9 @@
 \bibcite{desrochers1991new}{6}
 \bibcite{dhamdhere2005pay}{7}
 \bibcite{el2021power}{8}
+\@writefile{lot}{\contentsline {table}{\numberline {12}{\ignorespaces Solomon instance RC201, for various sizes and number of types using Gurobi settings MIPFocus=1, MIPGap=1.0.\relax }}{13}\protected@file@percent }
+\newlabel{tab:rc201}{{12}{13}}
+\@writefile{toc}{\contentsline {section}{\numberline {6}Conclusions and Future Work}{13}\protected@file@percent }
 \bibcite{gheysens1986new}{9}
 \bibcite{ghiani2005waste}{10}
 \bibcite{FSM-Golden-1984}{11}
@@ -85,27 +106,6 @@
 \bibcite{liu1999fleet}{13}
 \bibcite{morrison2016branch}{14}
 \bibcite{shen2022robust}{15}
-\@writefile{toc}{\contentsline {section}{\numberline {6}Conclusions and Future Work}{10}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {3}{\ignorespaces Solomon instance R101, for various sizes and number of types, using default Gurobi settings.\relax }}{11}\protected@file@percent }
-\newlabel{tab:r101_default}{{3}{11}}
-\@writefile{lot}{\contentsline {table}{\numberline {4}{\ignorespaces Solomon instance R201, for various sizes and number of types, using default Gurobi settings.\relax }}{11}\protected@file@percent }
-\newlabel{tab:r201_default}{{4}{11}}
-\@writefile{lot}{\contentsline {table}{\numberline {5}{\ignorespaces Solomon instance C101, for various sizes and number of types, using default Gurobi settings.\relax }}{11}\protected@file@percent }
-\newlabel{tab:c101_default}{{5}{11}}
-\@writefile{lot}{\contentsline {table}{\numberline {6}{\ignorespaces Solomon instance RC101, for various sizes and number of types, using default Gurobi settings.\relax }}{12}\protected@file@percent }
-\newlabel{tab:rc101_default}{{6}{12}}
-\@writefile{lot}{\contentsline {table}{\numberline {7}{\ignorespaces Solomon instance RC201, for various sizes and number of types, using default Gurobi settings.\relax }}{12}\protected@file@percent }
-\newlabel{tab:rc201_default}{{7}{12}}
-\@writefile{lot}{\contentsline {table}{\numberline {8}{\ignorespaces Solomon instance R101, for various sizes and number of types, using Gurobi settings MIPFocus=1, MIPGap=1.0.\relax }}{12}\protected@file@percent }
-\newlabel{tab:r101}{{8}{12}}
-\@writefile{lot}{\contentsline {table}{\numberline {9}{\ignorespaces Solomon instance R201, for various sizes and number of types using Gurobi settings MIPFocus=1, MIPGap=1.0\relax }}{12}\protected@file@percent }
-\newlabel{tab:r201}{{9}{12}}
-\@writefile{lot}{\contentsline {table}{\numberline {10}{\ignorespaces Solomon instance C101, for various sizes and number of types using Gurobi settings MIPFocus=1, MIPGap=1.0\relax }}{12}\protected@file@percent }
-\newlabel{tab:c101}{{10}{12}}
-\@writefile{lot}{\contentsline {table}{\numberline {11}{\ignorespaces Solomon instance RC101, for various sizes and number of types using Gurobi settings MIPFocus=1, MIPGap=1.0\relax }}{12}\protected@file@percent }
-\newlabel{tab:rc101}{{11}{12}}
-\@writefile{lot}{\contentsline {table}{\numberline {12}{\ignorespaces Solomon instance RC201, for various sizes and number of types using Gurobi settings MIPFocus=1, MIPGap=1.0.\relax }}{12}\protected@file@percent }
-\newlabel{tab:rc201}{{12}{12}}
 \bibcite{solomon1987algorithms}{16}
 \bibcite{spielman2004smoothed}{17}
 \bibcite{wolsey1980heuristic}{18}

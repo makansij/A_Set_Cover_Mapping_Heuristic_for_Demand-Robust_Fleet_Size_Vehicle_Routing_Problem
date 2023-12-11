@@ -494,6 +494,8 @@ For the gurobi settings MIPFocus=1, and MIPGap=1.0 in tables \ref{tab:r101} thro
 0 & 15 & 5 & 39.88        & 3.13        & 0.45        & 2.85          & 39.89           & 0.69       & 0.16       & 0       & 0      & 8 \\
 0 & 25 & 3 & 78.51        & 2.89        & 0.4         & 3.13          & 10.34           & 0.6        & 0.14       & 0       & 0      & 8 \\ \bottomrule
 \end{tabular}
+\end{table}
+\begin{table}
 \caption{Solomon instance R201, for various sizes and number of types using Gurobi settings MIPFocus=1, MIPGap=1.0}
 \label{tab:r201}
 \begin{tabular}{@{}lllllllllllll@{}}
@@ -548,6 +550,8 @@ For the gurobi settings MIPFocus=1, and MIPGap=1.0 in tables \ref{tab:r101} thro
 0 & 15 & 5 & 12.4         & 3.2         & 0.18        & 2.94          & 29.6            & 0.42       & 0.03       & 0       & 0      & 8 \\
 0 & 25 & 3 & 73.95        & 4.07        & 0.28        & 2.75          & 7.49            & 1.14       & 0.12       & 0       & 0      & 8 \\ \bottomrule
 \end{tabular}
+\end{table}
+\begin{table}
 \caption{Solomon instance RC201, for various sizes and number of types using Gurobi settings MIPFocus=1, MIPGap=1.0.}
 \label{tab:rc201}
 \begin{tabular}{@{}lllllllllllll@{}}
@@ -566,8 +570,8 @@ For the gurobi settings MIPFocus=1, and MIPGap=1.0 in tables \ref{tab:r101} thro
 0 & 15 & 5 &              &             &             & 2.73          &                 &            &            & 10      & 0      & 8 \\
 0 & 25 & 3 & 43.65        & 4.25        & 0.21        & 2.98          & 22.35           & 0.71       & 0.24       & 2       & 2      & 8 \\ \bottomrule
 \end{tabular}
-\end{table}
 %N & MaxE & m & TW & time red. & $\bar{\alpha}$ lb & $\bar{\alpha}$ ub & time red.\_median & $\bar{\alpha}$ lb\_median & $\bar{\alpha}$ ub\_median & time red.\_std & $\bar{\alpha}$ lb\_std & $\bar{\alpha}$ ub\_std \\ \midrule
+\end{table}
 \section{Conclusions and Future Work}
 This paper presents a heuristic algorithm solving the demand robust fleet size problem with time windows and compatibility constraints.  The proposed 3-phase heuristic performs comparable to Gurobi while the reduction in computation time scales exponentially with the size of the problem, in both theory and simulation.  Natural directions for future work will involve determining the approximation ratio for the proposed heuristic, and also comparing the heuristic with approaches from constraint programming.  This will provide insight into a broader class of large-scale practical problems for which mappings to set cover perform remarkably well.
 %\subsection{A Subsection Sample}
