@@ -217,7 +217,7 @@ A \textit{route} $r^{t,p}_k$ for agent $p$ of type $t$ for scenario $k$ is a rea
 \textbf{Output}: Routes for each agent, $r^{t,p}_{k}$, which service all customers within the time window.\\
 \textbf{Objective}: Minimize the number of agents (routes) $|S^t_k|$.
 \end{problem}
-\setlength{\floatsep}{1pt}
+\setlength{\floatsep}{0.1pt}
 %\lipsum[1]
 \begin{table}
 \caption{Example of customer insertion heuristic}
@@ -253,7 +253,7 @@ $\begin{array}{*{6}{c|}}
 \end{array}$
 \end{subtable}
 \end{table}
-We approximately solve \ref{prob:FSPTW} for each $t,k$ by an insertion heuristic, while simultaneously ensuring time-feasibility using approaches in \cite{solomon1987algorithms}. In what follows in this section, we use $j$ to denote the customer immediately after the proposed insertion location of customer $i$, $t_j$ and $ t'_j$ to denote the original service time, and the new service time after inserting customer $i$ along the route.
+We approximately solve  \textbf{Fleet Size Problem with Time Windows} shown in \textit{Problem \ref{prob:FSPTW}} for each $t,k$ by an insertion heuristic, while simultaneously ensuring time-feasibility using approaches in \cite{solomon1987algorithms}. In what follows in this section, we use $j$ to denote the customer immediately after the proposed insertion location of customer $i$, $t_j$ and $ t'_j$ to denote the original service time, and the new service time after inserting customer $i$ along the route.
 The heuristic works as follows: For a given agent type $t$ for a single scenario $k$, we construct routes for entries $G^t_k$ starting with an initial feasible route with a single customer (in our implementation, we chose the customer with $\min l_i$).  We then iterate over compatible customers $i$, and all possible insertion locations.  For each possible customer/location, we compute an objective, shown in (\ref{eq:savings_objective}) that measures the time disruption to the current route.  Customers are inserted in this manner until no more customers may be inserted without violating the time window constraints, and a new route is generated.  This repeats until all customers for the current scenario that are compatible with the selected agent type have been inserted into a route.
 The objective described is 
 \begin{subequations} \label{eq:savings_objective}
@@ -327,7 +327,7 @@ In the MILP formulation below, $x^{0}_{S}\in \{0,1\}$ are variables indicating s
 \end{alignat}
 \end{subequations}
 Constraint (\ref{eq:coverage_demand_robust_weighted_set_cover}) ensures that all entries in all elements in all scenarios are covered either in first stage or second stage purchases, constraint (\ref{eq:obj_demand_robust_weighted_set_cover}) minimizes the maximum over all scenarios, and objective (\ref{eq:domain}) is the constraint on the domains of the decision variables.\\
-We map to demand-robust weighted set cover above using the \textit{route sets} introduced earlier:  Each entry in the timetable $G_k$ becomes an element $e$ in the problem (\ref{eq:demand_robust_weighted_set_cover}). The union of the entries in all of the timetables $\cup_{k=1} G_k$ becomes the universe $\mathcal{U}$. The route sets $S^t_l$ span across all scenarios, and become the sets $S$ available for purchase. The elements in each scenario $A_k$ map 1:1 to the entries in timetable $G_k$.  The costs $c_0(S), \sigma_k c_0(S)$ for first and second stage, respectively are given by the cost of the agent type $t$ corresponding to the collecion of route sets $S^t$. 
+We map to DRWSC above using the \textit{route sets} introduced earlier:  Each entry in the timetable $G_k$ becomes an element $e$ in the problem (\ref{eq:demand_robust_weighted_set_cover}). The union of the entries in all of the timetables $\cup_{k=1} G_k$ becomes the universe $\mathcal{U}$. The route sets $S^t_l$ span across all scenarios, and become the sets $S$ available for purchase. The elements in each scenario $A_k$ map 1:1 to the entries in timetable $G_k$.  The costs $c_0(S), \sigma_k c_0(S)$ for first and second stage, respectively are given by the cost of the agent type $t$ corresponding to the collecion of route sets $S^t_l$. 
 \section{Analysis}
 \subsection{Time Complexity Analysis}
 We refer to our 3-phased set cover mapping heuristic as SCM throughout our analysis, and we refer to applying Gurobi directly for solving problem (\ref{eq:milp_demand_robust}) as MIP.  Since by default Gurobi is using branch-and-bound (BnB), wherever Gurobi is applied, we assume a standard BnB algorithm \cite{gurobi}. In BnB a divide-and-conquer approach is used to solve integer programs: The feasible region is divided into subregions, each of which corresponds to a node in the BnB tree.  A subproblem is solved, and an upper bound on the objective value for that subproblem is obtained.  If it is worse compared to the current best solution, the subproblem is eliminated,  otherwise the feasible region is further divided, creating new subproblems.  This is repeated until all subproblems are solved.  The time complexity of this standard BnB algorithm is $O(Mb^d)$, where $M$ is an upper bound on the time it takes to explore a subproblem at a node in the BnB tree, and $b,d$ are the number of branches and depth of the BnB tree\cite{morrison2016branch}. We assume each subproblem is solved via linear relaxation.  Gurobi uses simplex method to solve the linear relaxation, which is exponential in worst case, but in practice it is frequently polynomial in the number of variables and constraints \cite{spielman2004smoothed}.  So, in our worst case analysis, we are only concerned with the size of the BnB tree, $O(b^d)$.  Let $W$ to denote $\max_k |G_k|$, and DRWSC to denote solving the Demand-Robust Weighted Set Cover problem in the third phase of SCM.
@@ -349,7 +349,7 @@ The number of binary variables in solving problem \ref{eq:milp_demand_robust} is
 %\end{lemma}
 %\begin{proof}  For the same problem parameters $W,m,P,T$, both the number of constraints, and the number of variables is larger for $M_{MIP}$.  The number of constraints in problem (\ref{eq:milp_demand_robust}) is determined by constraint (\ref{eq:consistent_demand_robust}) and is $O(W^2 PTm)$, and the number of constraints in DRWSC is $O(Wm)$.  The number of variables in problem (\ref{eq:milp_demand_robust}) is $ 2mTPW + 2mTPW^2 +TP$, and the number of variables in problem (\ref{eq:demand_robust_weighted_set_cover}) is $WT(m+1)$.  Since both the number of variables and number of constraints is larger for MIP, $M_{MIP} \ge M_{DRWSC}$.
 %\end{proof}
-\begin{lemma} The relative difference in computation time between MIP and DRWSC increase at a rate of $O(2^{2mTPW^2})$.
+\begin{lemma} The relative difference in computation time between MIP and DRWSC increases at a rate of $O(2^{2mTPW^2})$.
 \end{lemma}
 \begin{proof}
 The ratio of $O(2^{2mTPW^2 +TP})$ and $O(W^3 T m + WT + 2^{WT(m+1)})$ is $O(2^{2mTPW^2 +TP})/O(2^{WT(m+1)}) = O(2^{2mTPW^2})$.
@@ -375,16 +375,17 @@ This analysis is consistent with the relative difference in solution times seen 
 %Solving the linear relaxation of \ref{eq:demand_robust_weighted_set_cover}, and using a simple rounding procedure admits a $O(\ln (WTm))$-approximation.
 %\end{remark}
 \section{Computational Results}
-\subsection{Methodology} We evaluate the performance of our proposed algorithm using Solomon's benchmark instances \cite{solomon1987algorithms}, briefly described as: three types of instances $R,C, $and $RC$ for random, clustered, and a mixture of both, and $101$/$201$ indicates narrow/wide time windows resp. We modify an instance to suit our problem as follows: for a given number of customers, types, and scenarios (denoted  $N$-$T$-$m$), we randomly sample $N$ customers with replacement for each of the $m$ scenarios.  For each number of types, we assign a probability that a particular customer is compatible with an agent (except for the depot, which is compatible with all types).  This probability is used to generate the entries in all of the timetables $G_k$.  The probabilities for each number of types are $10\%,40\%,$ and $80\%$ for $T=2,4,8$, respectively.  We select problems of practical size for applications such as road freight transportation \cite{zak2011multiple}.  For all examples, $\sigma_k=2$, $\phi=0.5$, and for each Solomon instance and $N$-$T$-$m$ tuple, we construct 10 examples independently, and aggregate their statistics.
+\subsection{Methodology} We evaluate the performance of our proposed algorithm using Solomon's benchmark instances \cite{solomon1987algorithms}, briefly described as: three types of instances $R,C, $and $RC$ for random, clustered, and mixed. $101$/$201$ indicates narrow/wide time windows resp. We modify an instance to suit our problem as follows: for a given number of customers, types, and scenarios (denoted  $N$-$T$-$m$), we randomly sample $N$ customers with replacement for each of the $m$ scenarios.  For each number of types, we assign a probability that a particular customer is compatible with an agent (except for the depot, which is compatible with all types).  This probability is used to generate the entries in all of the timetables $G_k$.  The probabilities for each number of types are $10\%,40\%,$ and $80\%$ for $T=2,4,8$, respectively.  We select problems of practical size for applications such as road freight transportation \cite{zak2011multiple}.  For all examples, $\sigma_k=2$, $\phi=0.5$, and for each Solomon instance and $N$-$T$-$m$ tuple, we construct 10 examples independently, and aggregate their statistics.
 \subsection{Simulation Conditions}
 The MIP model requires $P$ for solving problem \ref{eq:milp_demand_robust} - the maximum number of agents for any type.  We set $P$ sufficiently large such that SCM can find a solution, and use the same $P$ for solving using Gurobi.  All computation was done on USC's CARC high performance computing cluster, using Python 3.9.11, Gurobi 10.0.0, using 40G of RAM, running at 2.6GHz. We set a time limit of 10 minutes for Gurobi. \\
 For a comprehensive comparison with Gurobi, we investigate the performance from two perspectives:  First, we leave Gurobi's default settings, and let it solve to optimality, or terminate at 10 minutes - whichever happens first.   In our second set of results, we seek the Gurobi settings under which it returns a similar computation time as SCM, and we compare the results in terms of solution quality.\\
 By setting MIPFocus and MIPGap to $1$, and $1.0$, resp., Gurobi emphasizes finding many feasible solutions quickly, rather than exploring a single branch to full depth.  MIPGap causes Gurobi to terminate when the primal-dual gap is below the given value.  In our computational experiments, increasing the MIPGap beyond $1.0$ caused Gurobi to terminate prematurely with the trivial lower bound $0$.\\
 In the tables below, aggregated over 10 examples, the examples when Gurobi either exceeded the time limit, or reported a trivial lower bound of $0$, were removed before computing the mean and spread since they would be considered outliers.  In the table columns, time\% is the average percent reduction in time from MIP to SCM, i.e. $\frac{\text{time}_{MIP}-\text{time}_{SCM}}{\text{time}_{MIP}}*100$,  $\bar{\alpha}_{lb}, \bar{\alpha}_{ub}$ is the average ratio of the SCM objective value to MIP lower/upper bounds, resp., time\%std is the standard deviation of the percent reduction in time, $\sigma_{\alpha_{lb}}$ , $\sigma_{\alpha_{ub}}$ is the standard deviation of the average ratios for lower/upper bound respectively, TO is the number of times out of the 10 examples that Gurobi exceeded the time limit,  lb zero is the number of times that Gurobi reported a trivial lower bound of $0$, $\bar{t}_{SCM}$ is the average computation time taken by SCM, and T is the number of types. Missing data indicates the value could not be computed due to the  number of timeouts by MIP.\\
 \subsection{Observations}
-For the default Gurobi parameters, for all of the Solomon instances tried, we see both the average percent time difference, and the number of time outs TO, increase with both the problem size, and the higher levels of compatibility (tables \ref{tab:r101_default}, through \ref{tab:rc201_default}).
+For the default Gurobi parameters, for all of the Solomon instances tried, we see both the average percent relative time difference, and the number of time outs TO, increase with both the problem size, and the higher levels of compatibility (tables \ref{tab:r101_default}, through \ref{tab:rc201_default}).
   For small problem sizes, although MIP finds a solution faster than SCM, the average time for SCM still remains on the order of a few seconds.  It is also worth noting that examples with 35, and 50 customers were tried for all levels of compatibility, and Gurobi ran out of memory in all of those examples, while SCM still finished computing in less than 10 seconds.  These observations are consistent with the exponential time difference in our time complexity analysis.  Finally, for all of the default Gurobi parameters, the empirical approximation ratio of SCM never exceeds 2.0.\\
 For the gurobi settings MIPFocus=1, and MIPGap=1.0 in tables \ref{tab:r101} through \ref{tab:rc201}, SCM still finds a solution with a significantly lower $\bar{\alpha}_{ub}$ than Gurobi, and $\bar{\alpha}_{lb}$ never exceeds $4.5$.  Interestingly when solving instances with wide time windows R201 and RC201, MIP seems to either timeout, or almost immediately find a worse solution than SCM.  So, even when MIP approximates the solution in a similar amount of time as SCM, emprically its approximation ratios are notably worse. 
+\setlength{\floatsep}{0.1pt}
 \begin{table}[]
 \caption{Solomon instance R101, for various sizes and number of types, using default Gurobi settings.}
 \label{tab:r101_default}
@@ -404,8 +405,6 @@ For the gurobi settings MIPFocus=1, and MIPGap=1.0 in tables \ref{tab:r101} thro
 0 & 15 & 5 & 98.39        & 1.52        & 1.52        & 2.53          & 1.76            & 0.23       & 0.23       & 5       & 0      & 8 \\
 0 & 25 & 3 & 97.73        & 1.62        & 1.62        & 2.37          &                 &            &            & 9       & 0      & 8 \\ \bottomrule
 \end{tabular}
-\end{table}
-\begin{table}[]
 \caption{Solomon instance R201, for various sizes and number of types, using default Gurobi settings.}
 \label{tab:r201_default}
 \begin{tabular}{@{}lllllllllllll@{}}
@@ -424,8 +423,6 @@ For the gurobi settings MIPFocus=1, and MIPGap=1.0 in tables \ref{tab:r101} thro
 0 & 15 & 5 & 97.13        & 1.96        & 1.96        & 5.29          & 1.0             & 0.29       & 0.29       & 2       & 0      & 8 \\
 0 & 25 & 3 &              &             &             & 6.65          &                 &            &            & 10      & 2      & 8 \\ \bottomrule
 \end{tabular}
-\end{table}
-\begin{table}[]
 \caption{Solomon instance C101, for various sizes and number of types, using default Gurobi settings.}
 \label{tab:c101_default}
 \begin{tabular}{@{}lllllllllllll@{}}
@@ -464,8 +461,6 @@ For the gurobi settings MIPFocus=1, and MIPGap=1.0 in tables \ref{tab:r101} thro
 0 & 15 & 5 & 99.23        & 1.78        & 1.78        & 3.34          & 0.21            & 0.19       & 0.19       & 7       & 0      & 8 \\
 0 & 25 & 3 &              &             &             & 2.75          &                 &            &            & 10      & 0      & 8 \\ \bottomrule
 \end{tabular}
-\end{table}
-\begin{table}[]
 \caption{Solomon instance RC201, for various sizes and number of types, using default Gurobi settings.}
 \label{tab:rc201_default}
 \begin{tabular}{@{}lllllllllllll@{}}
@@ -484,9 +479,7 @@ For the gurobi settings MIPFocus=1, and MIPGap=1.0 in tables \ref{tab:r101} thro
 0 & 15 & 5 & 98.12        & 1.81        & 1.81        & 2.73          & 1.54            & 0.46       & 0.46       & 2       & 0      & 8 \\
 0 & 25 & 3 &              &             &             & 2.86          &                 &            &            & 10      & 2      & 8 \\ \bottomrule
 \end{tabular}
-\end{table}
 % ------------ Below here are the tables for Gurobi settings MIPFocus=1, MIPGap=1.0 ------- 
-\begin{table}[]
 \caption{Solomon instance R101, for various sizes and number of types, using Gurobi settings MIPFocus=1, MIPGap=1.0.}
 \label{tab:r101}
 \begin{tabular}{@{}lllllllllllll@{}}
@@ -505,8 +498,6 @@ For the gurobi settings MIPFocus=1, and MIPGap=1.0 in tables \ref{tab:r101} thro
 0 & 15 & 5 & 39.88        & 3.13        & 0.45        & 2.85          & 39.89           & 0.69       & 0.16       & 0       & 0      & 8 \\
 0 & 25 & 3 & 78.51        & 2.89        & 0.4         & 3.13          & 10.34           & 0.6        & 0.14       & 0       & 0      & 8 \\ \bottomrule
 \end{tabular}
-\end{table}
-\begin{table}[]
 \caption{Solomon instance R201, for various sizes and number of types using Gurobi settings MIPFocus=1, MIPGap=1.0}
 \label{tab:r201}
 \begin{tabular}{@{}lllllllllllll@{}}
@@ -525,8 +516,6 @@ For the gurobi settings MIPFocus=1, and MIPGap=1.0 in tables \ref{tab:r101} thro
 0 & 15 & 5 & -306.68      & 2.5         & 0.22        & 5.24          & 330.62          & 0.0        & 0.03       & 8       & 0      & 8 \\
 0 & 25 & 3 & -71.94       & 4.5         & 0.13        & 6.75          & 53.23           & 0.76       & 0.03       & 2       & 2      & 8 \\ \bottomrule
 \end{tabular}
-\end{table}
-\begin{table}[]
 \caption{Solomon instance C101, for various sizes and number of types using Gurobi settings MIPFocus=1, MIPGap=1.0}
 \label{tab:c101}
 \begin{tabular}{@{}lllllllllllll@{}}
@@ -545,8 +534,6 @@ For the gurobi settings MIPFocus=1, and MIPGap=1.0 in tables \ref{tab:r101} thro
 0 & 15 & 5 & 34.92        & 1.36        & 1.1         & 2.36          & 17.93           & 0.3        & 0.39       & 0       & 0      & 8 \\
 0 & 25 & 3 & 65.35        & 1.41        & 1.21        & 3.27          & 18.55           & 0.16       & 0.27       & 0       & 0      & 8 \\ \bottomrule
 \end{tabular}
-\end{table}
-\begin{table}[]
 \caption{Solomon instance RC101, for various sizes and number of types using Gurobi settings MIPFocus=1, MIPGap=1.0}
 \label{tab:rc101}
 \begin{tabular}{@{}lllllllllllll@{}}
@@ -565,8 +552,6 @@ For the gurobi settings MIPFocus=1, and MIPGap=1.0 in tables \ref{tab:r101} thro
 0 & 15 & 5 & 12.4         & 3.2         & 0.18        & 2.94          & 29.6            & 0.42       & 0.03       & 0       & 0      & 8 \\
 0 & 25 & 3 & 73.95        & 4.07        & 0.28        & 2.75          & 7.49            & 1.14       & 0.12       & 0       & 0      & 8 \\ \bottomrule
 \end{tabular}
-\end{table}
-\begin{table}[]
 \caption{Solomon instance RC201, for various sizes and number of types using Gurobi settings MIPFocus=1, MIPGap=1.0.}
 \label{tab:rc201}
 \begin{tabular}{@{}lllllllllllll@{}}
@@ -588,7 +573,7 @@ For the gurobi settings MIPFocus=1, and MIPGap=1.0 in tables \ref{tab:r101} thro
 \end{table}
 %N & MaxE & m & TW & time red. & $\bar{\alpha}$ lb & $\bar{\alpha}$ ub & time red.\_median & $\bar{\alpha}$ lb\_median & $\bar{\alpha}$ ub\_median & time red.\_std & $\bar{\alpha}$ lb\_std & $\bar{\alpha}$ ub\_std \\ \midrule
 \section{Conclusions and Future Work}
-This paper presents a heuristic algorithm solving the demand robust fleet size problem with time windows and compatibility constraints.  The proposed 3-phase heuristic performs comparable to Gurobi while the reduction in computation time scales exponentially with the size of the problem, in both theory and simulation.  Natural directions for future work will involve determining the approximation ratio for the proposed heuristic, and also comparing the heuristic with constraint programming.  This directions provide insight into a broader class of large-scale practical problems for which mappings to set cover perform remarkably well for two-stage problems.
+This paper presents a heuristic algorithm solving the demand robust fleet size problem with time windows and compatibility constraints.  The proposed 3-phase heuristic performs comparable to Gurobi while the reduction in computation time scales exponentially with the size of the problem, in both theory and simulation.  Natural directions for future work will involve determining the approximation ratio for the proposed heuristic, and also comparing the heuristic with approaches from constraint programming.  This directions provide insight into a broader class of large-scale practical problems for which mappings to set cover perform remarkably well for two-stage problems.
 %\subsection{A Subsection Sample}
 %Please note that the first paragraph of a section or subsection is
 %not indented. The first paragraph that follows a table, figure,
