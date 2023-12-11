@@ -81,10 +81,6 @@ State of the art for VRP problems is the set-partitioning approach, and then sol
   \item Why do we need to duplicate the depot node with $N$? \textit{Duplicating it allows us to express the flow constraints, while also allowing for a vehicle to not leave the depot at all if it is unused (i.e. $x^{t,p}_{0,j}=0$)}
   \item Why no elementary paths constraint? \textit{Elementary paths constraint does not eliminate subtours unless you have a constraint that all vehicles leave the depot.  For a fleet size/mix problem where the objective is incentivized to set $x^{t,p}_{0,j}=0$, it doesn't make sense to have a constraint that forces all agents to leave the depot, since some agents may not be used.  To prevent isolated cycles you either:
   \item How is our problem DRFSMARPTWCC different from the problems in \cite{dhamdhere2005pay}?  \textit{In Robust Min-Cut etc., in Dhamdhere's paper, first stages purchases/decisions are used the same way in all scenarios, e.g. an edge that is purchased always connects the same 2 vertices in all of the scenarios in Demand Robust Min-Cut.  HOwever, in DRFSMARPTWCC an agent purchased in the first stage can be used to cover a different route depending on the scenario realized in the second stage}.
-\begin{enumerate}
-\item Force all vehicles to leave the depot, and traverse elementary paths.  OR
-\item Use subtour elimination constraints.
-\end{enumerate}}
 %  \item Why is the subtour elimination constraint $\forall S \subset W$ instead of  $\forall S \subseteq W$? \textit{We already have flow constraints to say "if agent leaves depot then it must go all the way to N", so there's no need to include $0$ or $N$ in subtour elimination.  It would be redundant.}
 \end{enumerate}
 %\section{Updates}
@@ -96,9 +92,11 @@ State of the art for VRP problems is the set-partitioning approach, and then sol
 \item Use "customer" instead of node/arc wherever possible.
 \item Use "DRFSP" to abreviate the \textit{problem} you are solving.
 \item Use "SCM" to abreviate the 3-phase heuristic \textit{algorithm} you are using.
+\item Use "3-phase heuristic algorithm" whenever referring to the entire algorithm, before you introduce SCM.
 \item Use "DRWSC" to abreviate the problem solved in the 3rd phase.
 \item Use "agent" instead of vehicle wherever possible.
 \item Use "FSPTW" for subproblem in phase 1.
 \item Use "Fleet Size Problem with Time Windows" for subproblem in phase 1.
 \item Use "Fleet Size Problem" instead of FSMARP/FSMVRP since the solution methods can easily be used for either, so we generalize to "routing problem".
+\item Use "relative difference in time" when referring to how much faster DRWSC is.
 \end{enumerate}
