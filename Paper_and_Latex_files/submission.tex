@@ -19,13 +19,17 @@
 \usepackage{array} % for '\extrarowheight' macro
 \setlength\extrarowheight{2pt} % for a less cramped "look"
 \newcommand\mc[1]{\multicolumn{1}{c}{#1}} % handy shortcut macro
-
 \usepackage{subcaption}
 \usepackage[utf8]{inputenc}
 \usepackage{mathtools}
 \usepackage{makecell}
 \renewcommand\theadfont{\small\bfseries}
 \usepackage{geometry}
+
+%  for reducing whitespaces
+\usepackage{lipsum}% http://ctan.org/pkg/lipsum
+\setlength{\textfloatsep}{0.1cm}
+\addtolength{\parskip}{-0.5mm}
 
 \newtheorem{prop}{proposition}
 \allowdisplaybreaks
@@ -213,18 +217,10 @@ A \textit{route} $r^{t,p}_k$ for agent $p$ of type $t$ for scenario $k$ is a rea
 \textbf{Output}: Routes for each agent, $r^{t,p}_{k}$, which service all customers within the time window.\\
 \textbf{Objective}: Minimize the number of agents (routes) $|S^t_k|$.
 \end{problem}
-We approximately solve \ref{prob:FSPTW} for each $t,k$ by an insertion heuristic, while simultaneously ensuring time-feasibility using approaches in \cite{solomon1987algorithms}. In what follows in this section, we use $j$ to denote the customer immediately after the proposed insertion location of customer $i$, $t_j$ and $ t'_j$ to denote the original service time, and the new service time after inserting customer $i$ along the route.
-The heuristic works as follows: For a given agent type $t$ for a single scenario $k$, we construct routes for entries $G^t_k$ starting with an initial feasible route with a single customer (in our implementation, we chose the customer with $\min l_i$).  We then iterate over compatible customers $i$, and all possible insertion locations.  For each possible customer/location, we compute an objective, shown in (\ref{eq:savings_objective}) that measures the time disruption to the current route.  Customers are inserted in this manner until no more customers may be inserted without violating the time window constraints, and a new route is generated.  This repeats until all customers for the current scenario that are compatible with the selected agent type have been inserted into a route.
-The objective described is 
-\begin{subequations} \label{eq:savings_objective}
-\begin{alignat}{2}
-& \min_{i}   && \min_{j} \qquad (1-\phi)(t'_j - t_j)+\phi(l_i-t_i)   \label{eq:savings_objective}
-\end{alignat}
-\end{subequations}
-which is a weighted combination of the delay in the customer $j$ immediately before $i$ in current route, and how urgent it is to service the inserted customer $i$. $\phi \in [0,1]$ is an algorithmic parameter that controls the tradeoff between these two time window objectives.  The example shown in table \ref{tab:sample_calc} illustrates the  procedure for line \ref{insertion} in algorithm \ref{alg:generate_routes}; evaluating possible insertions of customer $i=3$ in the initial route for the timetable scenario 0 from table \ref{tab:timetable_examples}, introduced earlier.  This would be repeated for customers $i=4,7,8$, and the best feasible insertion is made.  Since service can only start within $[e_i, l_i]$, the service start time of a feasible insertion is the maximum of the arrival time, and $e_i$.  The entire \textit{Generate Routes} phase is shown in algorithm \ref{alg:generate_routes}, where lines \ref{start} through \ref{end} are the insertion heuristic described.
-%\begin{figure}[b]
+\setlength{\floatsep}{1pt}
+%\lipsum[1]
 \begin{table}
-\caption{Illustration of customer insertion heuristic}
+\caption{Example of customer insertion heuristic}
 \begin{subtable}[b]{1.48\textwidth}
 \captionsetup{singlelinecheck=false,justification=justified}
 \caption{Calculations for inserting customer i=3 into initial route $r^{A,0}_0= \{0,2,0\}$}
@@ -247,6 +243,7 @@ j & route  & t'_j - t_j  & $l_i - t_i$ & TW Feasible? & Objective \\ \midrule
 \end{tabular}
 \end{subtable}
 \begin{subtable}[b]{1.48\textwidth}
+\captionsetup{singlelinecheck=false,justification=justified}
 \caption{Matrix of travel times $d_{i,j}$ for customers used for routing customer $i=3$}
 \label{tab:distances}
 $\begin{array}{*{6}{c|}}
@@ -256,8 +253,19 @@ $\begin{array}{*{6}{c|}}
 \end{array}$
 \end{subtable}
 \end{table}
-%\end{figure}
+We approximately solve \ref{prob:FSPTW} for each $t,k$ by an insertion heuristic, while simultaneously ensuring time-feasibility using approaches in \cite{solomon1987algorithms}. In what follows in this section, we use $j$ to denote the customer immediately after the proposed insertion location of customer $i$, $t_j$ and $ t'_j$ to denote the original service time, and the new service time after inserting customer $i$ along the route.
+The heuristic works as follows: For a given agent type $t$ for a single scenario $k$, we construct routes for entries $G^t_k$ starting with an initial feasible route with a single customer (in our implementation, we chose the customer with $\min l_i$).  We then iterate over compatible customers $i$, and all possible insertion locations.  For each possible customer/location, we compute an objective, shown in (\ref{eq:savings_objective}) that measures the time disruption to the current route.  Customers are inserted in this manner until no more customers may be inserted without violating the time window constraints, and a new route is generated.  This repeats until all customers for the current scenario that are compatible with the selected agent type have been inserted into a route.
+The objective described is 
+\begin{subequations} \label{eq:savings_objective}
+\begin{alignat}{2}
+& \min_{i}   && \min_{j} \qquad (1-\phi)(t'_j - t_j)+\phi(l_i-t_i)   \label{eq:savings_objective}
+\end{alignat}
+\end{subequations}
+which is a weighted combination of the delay in the customer $j$ immediately before $i$ in current route, and how urgent it is to service the inserted customer $i$. $\phi \in [0,1]$ is an algorithmic parameter that controls the tradeoff between these two time window objectives.  The example shown in table \ref{tab:sample_calc} illustrates the  procedure for line \ref{insertion} in algorithm \ref{alg:generate_routes}; evaluating possible insertions of customer $i=3$ in the initial route for the timetable scenario 0 from table \ref{tab:timetable_examples}, introduced earlier.  This would be repeated for customers $i=4,7,8$, and the best feasible insertion is made according to the objective.  Since service can only start within $[e_i, l_i]$, the service start time of a feasible insertion is the maximum of the arrival time, and $e_i$.  The entire \textit{Generate Routes} phase is shown in algorithm \ref{alg:generate_routes}, where lines \ref{start} through \ref{end} are the insertion heuristic for the \textbf{Fleet Size Problem with Time Windows}.
+%\lipsum[2]
 % algorithm
+\setlength{\floatsep}{1pt}
+%\lipsum[1]
 \begin{algorithm}
 \caption{GenerateRoutes}\label{alg:generate_routes}
 \begin{algorithmic}[1]
@@ -278,17 +286,14 @@ $\begin{array}{*{6}{c|}}
 \EndFor
 \end{algorithmic}
 \end{algorithm}
+%\lipsum[2]
 \subsection{Construct Route Sets}
 We introduce a greedy heuristic which constructs sets of routes for each agent type, by maximizing its coverage of the compatible customers for each scenario.  These \textit{route sets} become inputs to the demand robust weighted set cover problem.
 \begin{definition}[route set]
 A \textit{route set} $S^t_l$ (indexed by $l$) for agent of type $t$ is a set of $m$ routes $\{r^{t,p}_1,...r^{t,p}_k,...r^{t,p}_m\}$ one for each scenario $k$.
 \end{definition}
-We generate the route sets $S^t_l$ in a greedy fashion:  For each agent type, we add select routes that maximize coverage of uncovered elements of the current timetable, and add them to the current route set.  This process is repeated until for each entries in all timetables  $G_k$, there exists a route set containing it. We use $S^t=\{S^t_l \}^{L^t}_{l}$ to denote the collection of "route sets" for agent type $t$, and $L^t=|S^t|$ is the cardinality of the collection of route sets for agent type $t$ ($L^t \le \max_k |G^t_k|$).\\
+We generate the route sets $S^t_l$ in a greedy fashion:  For each agent type, we add select routes that maximize coverage of uncovered elements of the current timetable, and add them to the current route set.  This process is repeated until for each entries in all timetables  $G_k$, there exists a route set containing it. We use $S^t=\{S^t_l \}^{L^t}_{l}$ to denote the collection of "route sets" for agent type $t$, and $L^t=|S^t|$ is the cardinality of the collection of route sets for agent type $t$ ($L^t \le \max_k |G^t_k|$).
   This ensures that the resulting demand robust weighted set cover problem is well-posed. The procedure is described in algorithm \ref{alg:construct_route_sets}.
-%\begin{itemize}
-%\item The fleet size tells us the minimum number of collections $|S^t|$ we need for each type, for scenario $k$.  Since the sets $S^t_l$ span all of the scenarios, then we need to generate at least $m^{t^*}=\max_k \sum_p x^{t,p}*_{0,k}$ sets $S^t_p$ for type $t$.
-%\item Furthermore, for each type, the union of those sets $S^t_p$, must cover all of the routes for type $t$ and scenario $k$.
-%\end{itemize}
 \begin{algorithm}
 \caption{ConstructRouteSets}\label{alg:construct_route_sets}
 \begin{algorithmic}[1]
@@ -335,7 +340,7 @@ The asymptotic time complexities of SCM and MIP are $O(W^3 T m + WT + 2^{WT(m+1)
 \end{lemma}
 \begin{proof}
 %DRWSC 
-The worst case time complexity of algorithm \ref{alg:generate_routes} is $O(W^3 T m)$. For a fixed type and scenario, for each routes, all customers, and all locations are evaluated - leading to $O(W^3)$ \cite{campbell2004efficient}.  The complexity of algorithm \ref{alg:construct_route_sets} is $O(W T)$.  After algorithm \ref{alg:construct_route_sets} completes we have mapped the problem to demand-robust weighted set cover in polynomial time.
+The worst case time complexity of algorithm \ref{alg:generate_routes} is $O(W^3 T m)$. In \textit{Generate Routes} all routes, all customers, and all locations are evaluated - leading to $O(W^3)$ for a fixed type and scenario \cite{campbell2004efficient}.  The complexity of algorithm \ref{alg:construct_route_sets} is $O(W T)$.  After algorithm \ref{alg:construct_route_sets} completes we have mapped the problem to demand-robust weighted set cover in polynomial time.
 DRWSC shown in equation \ref{eq:demand_robust_weighted_set_cover} is solved by BnB.  The maximum number of sets as input to problem \ref{eq:demand_robust_weighted_set_cover} is $WT$, and there are $m+1$ variables for each set $S$, leading to $WT(m+1)$ binary variables. The time complexity of DRWSC is $O(W^3 T m + WT + 2^{WT(m+1)})$.
 % MIP
 The number of binary variables in solving problem \ref{eq:milp_demand_robust} is $2mTPW^2 +TP$.  Since problem \ref{eq:milp_demand_robust} is directly given to Gurobi, the time complexity of MIP is $O(2^{2mTPW^2 +TP})$.
@@ -370,7 +375,7 @@ This analysis is consistent with the relative difference in solution times seen 
 %Solving the linear relaxation of \ref{eq:demand_robust_weighted_set_cover}, and using a simple rounding procedure admits a $O(\ln (WTm))$-approximation.
 %\end{remark}
 \section{Computational Results}
-\subsection{Methodology} We evaluate the performance of our proposed algorithm using Solomon's benchmark instances \cite{solomon1987algorithms}, briefly described as: three types of instances $R,C, $and $RC$ for random, clustered, and a mixture of both, and $101$/$201$ indicates narrow/wide time windows resp. We modify an instance to suit our problem as follows: for a given number of customers, types, and scenarios (denoted  $N$-$T$-$m$), we randomly sample $N$ customers with replacement for each of the $m$ scenarios.  For each number of types, we assign a probability that a particular customer is compatible with an agent (except for the depot, which is compatible with all types).  This probability is used to generate the entries in all of the timetables $G_k$.  The probabilities for each number of types are $10\%,40\%,$ and $80\%$ for $T=2,4,8$, respectively.  We select problems of practical size for applications such as freight transportation \cite{zak2011multiple}.  For all examples, $\sigma_k=2$, $\phi=0.5$, and for each Solomon instance and $N$-$T$-$m$ tuple, we construct 10 examples independently, and aggregate their statistics in the tables.
+\subsection{Methodology} We evaluate the performance of our proposed algorithm using Solomon's benchmark instances \cite{solomon1987algorithms}, briefly described as: three types of instances $R,C, $and $RC$ for random, clustered, and a mixture of both, and $101$/$201$ indicates narrow/wide time windows resp. We modify an instance to suit our problem as follows: for a given number of customers, types, and scenarios (denoted  $N$-$T$-$m$), we randomly sample $N$ customers with replacement for each of the $m$ scenarios.  For each number of types, we assign a probability that a particular customer is compatible with an agent (except for the depot, which is compatible with all types).  This probability is used to generate the entries in all of the timetables $G_k$.  The probabilities for each number of types are $10\%,40\%,$ and $80\%$ for $T=2,4,8$, respectively.  We select problems of practical size for applications such as road freight transportation \cite{zak2011multiple}.  For all examples, $\sigma_k=2$, $\phi=0.5$, and for each Solomon instance and $N$-$T$-$m$ tuple, we construct 10 examples independently, and aggregate their statistics.
 \subsection{Simulation Conditions}
 The MIP model requires $P$ for solving problem \ref{eq:milp_demand_robust} - the maximum number of agents for any type.  We set $P$ sufficiently large such that SCM can find a solution, and use the same $P$ for solving using Gurobi.  All computation was done on USC's CARC high performance computing cluster, using Python 3.9.11, Gurobi 10.0.0, using 40G of RAM, running at 2.6GHz. We set a time limit of 10 minutes for Gurobi. \\
 For a comprehensive comparison with Gurobi, we investigate the performance from two perspectives:  First, we leave Gurobi's default settings, and let it solve to optimality, or terminate at 10 minutes - whichever happens first.   In our second set of results, we seek the Gurobi settings under which it returns a similar computation time as SCM, and we compare the results in terms of solution quality.\\

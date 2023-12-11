@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.14159265-2.6-1.40.21 (TeX Live 2020) (preloaded format=pdflatex 2020.4.7)  10 DEC 2023 22:47
+This is pdfTeX, Version 3.14159265-2.6-1.40.21 (TeX Live 2020) (preloaded format=pdflatex 2020.4.7)  11 DEC 2023 10:18
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -435,13 +435,28 @@ Package: iftex 2020/03/06 v1.0d TeX engine tests
 \Gm@layoutvoffset=\dimen270
 \Gm@dimlist=\toks34
 )
-\c@prop=\count310
+(/usr/local/texlive/2020/texmf-dist/tex/latex/lipsum/lipsum.sty
+(/usr/local/texlive/2020/texmf-dist/tex/latex/l3kernel/expl3.sty
+Package: expl3 2020-03-06 L3 programming layer (loader) 
 
 (/usr/local/texlive/2020/texmf-dist/tex/latex/l3backend/l3backend-pdfmode.def
 File: l3backend-pdfmode.def 2020-03-12 L3 backend support: PDF mode
-\l__kernel_color_stack_int=\count311
+\l__kernel_color_stack_int=\count310
 \l__pdf_internal_box=\box100
+)) (/usr/local/texlive/2020/texmf-dist/tex/latex/l3packages/xparse/xparse.sty
+Package: xparse 2020-03-06 L3 Experimental document command parser
+\l__xparse_current_arg_int=\count311
+\g__xparse_grabber_int=\count312
+\l__xparse_m_args_int=\count313
+\l__xparse_v_nesting_int=\count314
 )
+Package: lipsum 2019/01/02 v2.2 150 paragraphs of Lorem Ipsum dummy text
+
+(/usr/local/texlive/2020/texmf-dist/tex/latex/lipsum/lipsum.ltd.tex
+File: lipsum.ltd.tex 2019/01/02 v2.2 The Lorem ipsum dummy text
+))
+\c@prop=\count315
+
 (./submission.aux
 
 LaTeX Warning: Label `eq:savings_objective' multiply defined.
@@ -449,32 +464,32 @@ LaTeX Warning: Label `eq:savings_objective' multiply defined.
 )
 \openout1 = `submission.aux'.
 
-LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 39.
-LaTeX Font Info:    ... okay on input line 39.
-LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 39.
-LaTeX Font Info:    ... okay on input line 39.
-LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 39.
-LaTeX Font Info:    ... okay on input line 39.
-LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 39.
-LaTeX Font Info:    ... okay on input line 39.
-LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 39.
-LaTeX Font Info:    ... okay on input line 39.
-LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 39.
-LaTeX Font Info:    ... okay on input line 39.
-LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 39.
-LaTeX Font Info:    ... okay on input line 39.
+LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 43.
+LaTeX Font Info:    ... okay on input line 43.
+LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 43.
+LaTeX Font Info:    ... okay on input line 43.
+LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 43.
+LaTeX Font Info:    ... okay on input line 43.
+LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 43.
+LaTeX Font Info:    ... okay on input line 43.
+LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 43.
+LaTeX Font Info:    ... okay on input line 43.
+LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 43.
+LaTeX Font Info:    ... okay on input line 43.
+LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 43.
+LaTeX Font Info:    ... okay on input line 43.
  (/usr/local/texlive/2020/texmf-dist/tex/context/base/mkii/supp-pdf.mkii
 [Loading MPS to PDF converter (version 2006.09.02).]
-\scratchcounter=\count312
+\scratchcounter=\count316
 \scratchdimen=\dimen271
 \scratchbox=\box101
-\nofMPsegments=\count313
-\nofMParguments=\count314
+\nofMPsegments=\count317
+\nofMParguments=\count318
 \everyMPshowfont=\toks35
-\MPscratchCnt=\count315
+\MPscratchCnt=\count319
 \MPscratchDim=\dimen272
-\MPnumerator=\count316
-\makeMPintoPDFobject=\count317
+\MPnumerator=\count320
+\makeMPintoPDFobject=\count321
 \everyMPtoPDFconversion=\toks36
 ) (/usr/local/texlive/2020/texmf-dist/tex/latex/epstopdf-pkg/epstopdf-base.sty
 Package: epstopdf-base 2020-01-24 v2.11 Base part for package epstopdf
@@ -522,12 +537,12 @@ Package caption Info: End \AtBeginDocument code.
 * \@reversemarginfalse
 * (1in=72.27pt=25.4mm, 1cm=28.453pt)
 
-LaTeX Font Info:    Trying to load font information for U+msa on input line 57.
+LaTeX Font Info:    Trying to load font information for U+msa on input line 61.
 
 (/usr/local/texlive/2020/texmf-dist/tex/latex/amsfonts/umsa.fd
 File: umsa.fd 2013/01/14 v3.01 AMS symbols A
 )
-LaTeX Font Info:    Trying to load font information for U+msb on input line 57.
+LaTeX Font Info:    Trying to load font information for U+msb on input line 61.
 
 
 (/usr/local/texlive/2020/texmf-dist/tex/latex/amsfonts/umsb.fd
@@ -535,110 +550,109 @@ File: umsb.fd 2013/01/14 v3.01 AMS symbols B
 )
 
 LaTeX Warning: No positions in optional float specifier.
-               Default added (so using `htbp') on input line 79.
+               Default added (so using `htbp') on input line 83.
 
 [1
 
 {/usr/local/texlive/2020/texmf-var/fonts/map/pdftex/updmap/pdftex.map}]
 [2]
-Underfull \hbox (badness 10000) in paragraph at lines 165--167
+Underfull \hbox (badness 10000) in paragraph at lines 169--171
 
  []
 
 [3]
-Underfull \hbox (badness 10000) in paragraph at lines 207--208
+Underfull \hbox (badness 10000) in paragraph at lines 211--212
 
  []
 
-
-Underfull \vbox (badness 1924) has occurred while \output is active []
-
- [4]
+[4]
 LaTeX Font Info:    Trying to load font information for OMS+cmr on input line 2
-35.
-
-(/usr/local/texlive/2020/texmf-dist/tex/latex/base/omscmr.fd
+31.
+ (/usr/local/texlive/2020/texmf-dist/tex/latex/base/omscmr.fd
 File: omscmr.fd 2019/12/16 v2.5j Standard LaTeX font definitions
 )
 LaTeX Font Info:    Font shape `OMS/cmr/m/n' in size <9> not available
-(Font)              Font shape `OMS/cmsy/m/n' tried instead on input line 235.
+(Font)              Font shape `OMS/cmsy/m/n' tried instead on input line 231.
 
-Overfull \hbox (206.40038pt too wide) in paragraph at lines 228--258
+Overfull \hbox (206.40038pt too wide) in paragraph at lines 224--255
 [][]
  []
 
 
-Overfull \hbox (206.40038pt too wide) in paragraph at lines 228--258
+Overfull \hbox (206.40038pt too wide) in paragraph at lines 224--255
 [] 
  []
 
-[5] [6] [7] [8]
-Overfull \hbox (33.86957pt too wide) in paragraph at lines 350--351
+[5] [6] [7]
+Overfull \hbox (33.86957pt too wide) in paragraph at lines 355--356
 []\OT1/cmr/m/n/10 The ra-tio of $\OML/cmm/m/it/10 O\OT1/cmr/m/n/10 (2[])$ and $
 \OML/cmm/m/it/10 O\OT1/cmr/m/n/10 (\OML/cmm/m/it/10 W[]Tm \OT1/cmr/m/n/10 + \OM
 L/cmm/m/it/10 WT \OT1/cmr/m/n/10 + 2[])$ is $\OML/cmm/m/it/10 O\OT1/cmr/m/n/10 
 (2[])\OML/cmm/m/it/10 =O\OT1/cmr/m/n/10 (2[]) =
  []
 
-
-Underfull \hbox (badness 10000) in paragraph at lines 375--379
+[8]
+Underfull \hbox (badness 10000) in paragraph at lines 380--384
 
  []
 
-[9]
 
 LaTeX Warning: No positions in optional float specifier.
-               Default added (so using `htbp') on input line 383.
-
-
-LaTeX Warning: No positions in optional float specifier.
-               Default added (so using `htbp') on input line 403.
+               Default added (so using `htbp') on input line 388.
 
 
 LaTeX Warning: No positions in optional float specifier.
-               Default added (so using `htbp') on input line 423.
+               Default added (so using `htbp') on input line 408.
 
 
 LaTeX Warning: No positions in optional float specifier.
-               Default added (so using `htbp') on input line 443.
+               Default added (so using `htbp') on input line 428.
 
 
 LaTeX Warning: No positions in optional float specifier.
-               Default added (so using `htbp') on input line 463.
+               Default added (so using `htbp') on input line 448.
 
 
 LaTeX Warning: No positions in optional float specifier.
-               Default added (so using `htbp') on input line 484.
+               Default added (so using `htbp') on input line 468.
 
 
 LaTeX Warning: No positions in optional float specifier.
-               Default added (so using `htbp') on input line 504.
+               Default added (so using `htbp') on input line 489.
 
 
 LaTeX Warning: No positions in optional float specifier.
-               Default added (so using `htbp') on input line 524.
+               Default added (so using `htbp') on input line 509.
 
 
 LaTeX Warning: No positions in optional float specifier.
-               Default added (so using `htbp') on input line 544.
+               Default added (so using `htbp') on input line 529.
 
 
 LaTeX Warning: No positions in optional float specifier.
-               Default added (so using `htbp') on input line 564.
+               Default added (so using `htbp') on input line 549.
 
-(./submission.bbl [10] [11] [12] [13] [14] [15]) [16] (./submission.aux)
+
+LaTeX Warning: No positions in optional float specifier.
+               Default added (so using `htbp') on input line 569.
+
+[9] (./submission.bbl
+Underfull \vbox (badness 2626) has occurred while \output is active []
+
+ [10]
+[11] [12] [13] [14] [15]) [16] (./submission.aux)
 
 LaTeX Warning: There were multiply-defined labels.
 
  ) 
 Here is how much of TeX's memory you used:
- 6134 strings out of 480608
- 89793 string characters out of 5903631
- 420777 words of memory out of 5000000
- 21937 multiletter control sequences out of 15000+600000
+ 6698 strings out of 480608
+ 105876 string characters out of 5903631
+ 613582 words of memory out of 5000000
+ 22487 multiletter control sequences out of 15000+600000
  539815 words of font info for 53 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
- 48i,18n,46p,1604b,487s stack positions out of 5000i,500n,10000p,200000b,80000s
+ 48i,17n,46p,1604b,458s stack positions out of 5000i,500n,10000p,200000b,80000s
 {/usr/local/texlive/2020/texmf-dist/fonts/enc/dvips/cm-super/cm-super-ts1.enc
 }</usr/local/texlive/2020/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx10.pfb>
 </usr/local/texlive/2020/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx12.pfb><
@@ -663,7 +677,7 @@ t/fonts/type1/public/amsfonts/cm/cmti10.pfb></usr/local/texlive/2020/texmf-dist
 onts/type1/public/amsfonts/symbols/msam10.pfb></usr/local/texlive/2020/texmf-di
 st/fonts/type1/public/amsfonts/symbols/msbm10.pfb></usr/local/texlive/2020/texm
 f-dist/fonts/type1/public/cm-super/sfrm0900.pfb>
-Output written on submission.pdf (16 pages, 304302 bytes).
+Output written on submission.pdf (16 pages, 305024 bytes).
 PDF statistics:
  150 PDF objects out of 1000 (max. 8388607)
  107 compressed objects within 2 object streams
