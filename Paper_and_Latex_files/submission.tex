@@ -360,21 +360,21 @@ This analysis is consistent with the relative difference in solution times seen 
 \end{remark}
 \begin{remark}  The presence of big-M constraints \ref{eq:consistent_demand_robust} in problem (\ref{eq:milp_demand_robust}) leads to a weak linear relaxation.  While the strength of the linear relaxation may not affect its worst-case running time, it will have a large effect on the quality of the integer bounds.  Thus, more of the $2^{2mTPW^2 +TP}$ nodes will be explored in the BnB tree, which, in addition to computation time is a typical metric used for measuring time complexity in comparing two branch-and-bound algorithms \cite{morrison2016branch}. DRWSC does not suffer from these big-M constraints.  
 \end{remark}
-%\subsection{Optimality Analysis}
-%We analyze each of the subproblems solved by \textit{Generate Routes} and \textit{Solve Demand Robust Weighted Set Cover} separately.
-%\begin{lemma}
-%Solving \textbf{Fleet Size and Mix Vehicle Routing Problem with Time Windows}, using customer insertion heuristic has an approximation ratio which cannot be bounded by $O(\log (|W|))$.
-%\end{lemma}
-%\begin{proof}
-%The proof follows directly from \cite{solomon1986worst}.
-%\end{proof}
-%We believe part of the reason Gurobi finds difficulty solving problem \ref{eq:milp_demand_robust} is because the big-M constraints \ref{eq:time_window_a_demand_robust} and \ref{eq:time_window_b_demand_robust} emit a weak linear relaxation.  DRWSC on the other hand, generates routes iteratively in polynomial time, instead of solving a relaxation. In general, the approximation ratio .\\
-%Furthermore, by subsesquently mapping to the demand robust set cover problem, any subroutine that solves using a linear relaxation, may take advantage of the strong lower bounds for the linear relaxation of set cover.  We suspect that the  minimal loss in optimality of DRWSC is due to this strong relaxation of demand robust set cover.\\
-%The ability for branch and bound to converge quickly on a solution depends crucially on its ability to obtain good approximations of its sub-problems.  Since typically the subproblems of branch and bound are solved by linear relaxation, we conduct our analysis from that perspective.\\
-%Existing results have shown that if a $\rho$-approximation algorithm for a single stage covering problem exists, then a $2\rho$-approximation for the 2-stage problem can be obtained by a simple rounding procedure of the linear relaxation \cite{DRO-1}.  Since deterministic weighted set cover has an $O(\ln(n))$ approximation \cite{vazirani2001approximation}, we make the following observation:
-%\begin{remark}
-%Solving the linear relaxation of \ref{eq:demand_robust_weighted_set_cover}, and using a simple rounding procedure admits a $O(\ln (WTm))$-approximation.
-%\end{remark}
+\section{Optimality Analysis}
+We analyze each of the subproblems solved by \textit{Generate Routes} and \textit{Solve Demand Robust Weighted Set Cover} separately.
+\begin{lemma}
+Solving \textbf{Fleet Size and Mix Vehicle Routing Problem with Time Windows}, using customer insertion heuristic has an approximation ratio which cannot be bounded by $O(\log (|W|))$.
+\end{lemma}
+\begin{proof}
+The proof follows directly from \cite{solomon1986worst}.
+\end{proof}
+We believe part of the reason Gurobi finds difficulty solving problem \ref{eq:milp_demand_robust} is because the big-M constraints \ref{eq:time_window_a_demand_robust} and \ref{eq:time_window_b_demand_robust} emit a weak linear relaxation.  DRWSC on the other hand, generates routes iteratively in polynomial time, instead of solving a relaxation. In general, the approximation ratio .\\
+Furthermore, by subsesquently mapping to the demand robust set cover problem, any subroutine that solves using a linear relaxation, may take advantage of the strong lower bounds for the linear relaxation of set cover.  We suspect that the  minimal loss in optimality of DRWSC is due to this strong relaxation of demand robust set cover.\\
+The ability for branch and bound to converge quickly on a solution depends crucially on its ability to obtain good approximations of its sub-problems.  Since typically the subproblems of branch and bound are solved by linear relaxation, we conduct our analysis from that perspective.\\
+Existing results have shown that if a $\rho$-approximation algorithm for a single stage covering problem exists, then a $2\rho$-approximation for the 2-stage problem can be obtained by a simple rounding procedure of the linear relaxation \cite{DRO-1}.  Since deterministic weighted set cover has an $O(\ln(n))$ approximation \cite{vazirani2001approximation}, we make the following observation:
+\begin{remark}
+Solving the linear relaxation of \ref{eq:demand_robust_weighted_set_cover}, and using a simple rounding procedure admits a $O(\ln (WTm))$-approximation.
+\end{remark}
 \section{Computational Results}
 We evaluate the performance of our proposed algorithm using Solomon's benchmark instances \cite{solomon1987algorithms}, briefly described as: three types of instances $R,C, $and $RC$ for random, clustered, and mixed. $101$/$201$ indicates narrow/wide time windows resp. We modify an instance to suit our problem as follows: for a given number of customers, types, and scenarios (denoted  $N$-$T$-$m$), we randomly sample $N$ customers with replacement for each of the $m$ scenarios.  For each number of types, we assign a probability that a particular customer is compatible with an agent (except for the depot, which is compatible with all types).  This probability is used to generate the entries in all of the timetables $G_k$.  The probabilities for each number of types are $10\%,40\%,$ and $80\%$ for $T=2,4,8$, respectively.  We select problems of practical size for applications such as road freight transportation \cite{zak2011multiple}.  For all examples, $\sigma_k=2$, $\phi=0.5$, and for each Solomon instance and $N$-$T$-$m$ tuple, we construct 10 examples independently, and aggregate their statistics.
 The MIP model requires $P$ for solving problem \ref{eq:milp_demand_robust} - the maximum number of agents for any type.  We set $P$ sufficiently large such that SCM can find a solution, and use the same $P$ for solving using Gurobi.  All computation was done on USC's CARC high performance computing cluster, using Python 3.9.11, Gurobi 10.0.0, using 40G of RAM, running at 2.6GHz. We set a time limit of 10 minutes for Gurobi. \\
