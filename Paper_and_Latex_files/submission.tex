@@ -381,8 +381,25 @@ For the default Gurobi parameters, for all of the Solomon instances tried, we se
   For small problem sizes, although MIP finds a solution faster than SCM, the average time for SCM still remains on the order of a few seconds.  It is also worth noting that examples with 35, and 50 customers were tried for all levels of compatibility, and Gurobi ran out of memory in all of those examples, while SCM still finished computing in less than 10 seconds.  These observations are consistent with the exponential time difference in our time complexity analysis.  Finally, for all of the default Gurobi parameters, the empirical approximation ratio of SCM never exceeds 2.0.\\
 For the gurobi settings MIPFocus=1, and MIPGap=1.0 in tables \ref{tab:r101} through \ref{tab:rc201}, SCM still finds a solution with a significantly lower $\bar{\alpha}_{ub}$ than Gurobi, and $\bar{\alpha}_{lb}$ never exceeds $4.25$.  Interestingly when solving instances with wide time windows R201 and RC201, MIP seems to either timeout, or almost immediately find a worse solution than SCM.  So, even when MIP approximates the solution in a similar amount of time as SCM, emprically its approximation ratios are notably worse. 
 \setlength{\floatsep}{0.1pt}
+%===== two tables one line
+%\begin{table}[] 
+%\caption{Timetables and routes for two scenarios}
+%\label{tab:R101_R201}
+%\begin{tabular}{@{}lll|lllllllll@{}}
+%\multicolumn{7}{c}{R101 - default parameters}\\
+%\toprule
+%   N  & m &T & time\% & $\bar{\alpha}_{lb}$ & $\bar{\alpha}_{ub}$ & $\bar{t}_{SCM}$ & time\%std & $\sigma_{\alpha_{lb}}$ & $\sigma_{\alpha_{ub}}$ & TO & lb zero \\ \midrule
+%  5  & 2 & 2 & -96.06       & 1.02        & 1.02        & 2.62          & 162.82          & 0.08       & 0.08       & 0       & 0       \\ \bottomrule
+%\end{tabular}
+%\begin{tabular}{@{}lllllllll@{}}
+%\multicolumn{5}{c}{R201 - default parameters}\\
+%\toprule
+% time\% & $\bar{\alpha}_{lb}$ & $\bar{\alpha}_{ub}$ & $\bar{t}_{SCM}$ & time\%std & $\sigma_{\alpha_{lb}}$ & $\sigma_{\alpha_{ub}}$ & TO & lb zero  \\ \midrule
+% -190.13      & 1.0         & 1.0         & 2.95          & 136.18          & 0.0        & 0.0        & 0       & 0     \\ \bottomrule
+%\end{tabular}
+%\end{table}
 \begin{table}[]
-\caption{Solomon instance R101, for various sizes and number of types, using default Gurobi settings.}
+\caption{R101, default Gurobi settings.}
 \label{tab:r101_default}
 \begin{tabular}{@{}llllllllllll@{}}
 \toprule
@@ -400,7 +417,7 @@ For the gurobi settings MIPFocus=1, and MIPGap=1.0 in tables \ref{tab:r101} thro
   15 & 5 & 98.39        & 1.52        & 1.52        & 2.53          & 1.76            & 0.23       & 0.23       & 5       & 0      & 8 \\
   25 & 3 & 97.73        & 1.62        & 1.62        & 2.37          &                 &            &            & 9       & 0      & 8 \\ \bottomrule
 \end{tabular}
-\caption{Solomon instance R201, for various sizes and number of types, using default Gurobi settings.}
+\caption{R201, default Gurobi settings.}
 \label{tab:r201_default}
 \begin{tabular}{@{}llllllllllll@{}}
 \toprule
@@ -418,7 +435,7 @@ For the gurobi settings MIPFocus=1, and MIPGap=1.0 in tables \ref{tab:r101} thro
  15 & 5 & 97.13        & 1.96        & 1.96        & 5.29          & 1.0             & 0.29       & 0.29       & 2       & 0      & 8 \\
  25 & 3 &              &             &             & 6.65          &                 &            &            & 10      & 2      & 8 \\ \bottomrule
 \end{tabular}
-\caption{Solomon instance C101, for various sizes and number of types, using default Gurobi settings.}
+\caption{C101, default Gurobi settings.}
 \label{tab:c101_default}
 \begin{tabular}{@{}lllllllllllll@{}}
 \toprule
@@ -438,7 +455,7 @@ N  & m & time\% & $\bar{\alpha}_{lb}$ & $\bar{\alpha}_{ub}$ & $\bar{t}_{SCM}$ & 
 \end{tabular}
 \end{table}
 \begin{table}[]
-\caption{Solomon instance RC101, for various sizes and number of types, using default Gurobi settings.}
+\caption{RC101, default Gurobi settings.}
 \label{tab:rc101_default}
 \begin{tabular}{@{}llllllllllll@{}}
 \toprule
@@ -456,7 +473,7 @@ N  & m & time\% & $\bar{\alpha}_{lb}$ & $\bar{\alpha}_{ub}$ & $\bar{t}_{SCM}$ & 
 15 & 5 & 99.23        & 1.78        & 1.78        & 3.34          & 0.21            & 0.19       & 0.19       & 7       & 0      & 8 \\
 25 & 3 &              &             &             & 2.75          &                 &            &            & 10      & 0      & 8 \\ \bottomrule
 \end{tabular}
-\caption{Solomon instance RC201, for various sizes and number of types, using default Gurobi settings.}
+\caption{RC201, default Gurobi settings.}
 \label{tab:rc201_default}
 \begin{tabular}{@{}llllllllllll@{}}
 \toprule
@@ -475,7 +492,7 @@ N  & m & time\% & $\bar{\alpha}_{lb}$ & $\bar{\alpha}_{ub}$ & $\bar{t}_{SCM}$ & 
 25 & 3 &              &             &             & 2.86          &                 &            &            & 10      & 2      & 8 \\ \bottomrule
 \end{tabular}
 % ------------ Below here are the tables for Gurobi settings MIPFocus=1, MIPGap=1.0 ------- 
-\caption{Solomon instance R101, for various sizes and number of types, using Gurobi settings MIPFocus=1, MIPGap=1.0.}
+\caption{R101,  Gurobi settings MIPFocus=1, MIPGap=1.0.}
 \label{tab:r101}
 \begin{tabular}{@{}llllllllllll@{}}
 \toprule
@@ -495,7 +512,7 @@ N  & m & time\% & $\bar{\alpha}_{lb}$ & $\bar{\alpha}_{ub}$ & $\bar{t}_{SCM}$ & 
 \end{tabular}
 \end{table}
 \begin{table}
-\caption{Solomon instance R201, for various sizes and number of types using Gurobi settings MIPFocus=1, MIPGap=1.0}
+\caption{R201, Gurobi settings MIPFocus=1, MIPGap=1.0}
 \label{tab:r201}
 \begin{tabular}{@{}llllllllllll@{}}
 \toprule
@@ -513,7 +530,7 @@ N  & m & time\% & $\bar{\alpha}_{lb}$ & $\bar{\alpha}_{ub}$ & $\bar{t}_{SCM}$ & 
 15 & 5 & -306.68      & 2.5         & 0.22        & 5.24          & 330.62          & 0.0        & 0.03       & 8       & 0      & 8 \\
 25 & 3 & -71.94       & 4.5         & 0.13        & 6.75          & 53.23           & 0.76       & 0.03       & 2       & 2      & 8 \\ \bottomrule
 \end{tabular}
-\caption{Solomon instance C101, for various sizes and number of types using Gurobi settings MIPFocus=1, MIPGap=1.0}
+\caption{C101, Gurobi settings MIPFocus=1, MIPGap=1.0}
 \label{tab:c101}
 \begin{tabular}{@{}llllllllllll@{}}
 \toprule
@@ -531,7 +548,7 @@ N  & m & time\% & $\bar{\alpha}_{lb}$ & $\bar{\alpha}_{ub}$ & $\bar{t}_{SCM}$ & 
  15 & 5 & 34.92        & 1.36        & 1.1         & 2.36          & 17.93           & 0.3        & 0.39       & 0       & 0      & 8 \\
  25 & 3 & 65.35        & 1.41        & 1.21        & 3.27          & 18.55           & 0.16       & 0.27       & 0       & 0      & 8 \\ \bottomrule
 \end{tabular}
-\caption{Solomon instance RC101, for various sizes and number of types using Gurobi settings MIPFocus=1, MIPGap=1.0}
+\caption{RC101, Gurobi settings MIPFocus=1, MIPGap=1.0}
 \label{tab:rc101}
 \begin{tabular}{@{}llllllllllll@{}}
 \toprule
@@ -551,7 +568,7 @@ N  & m & time\% & $\bar{\alpha}_{lb}$ & $\bar{\alpha}_{ub}$ & $\bar{t}_{SCM}$ & 
 \end{tabular}
 \end{table}
 \begin{table}
-\caption{Solomon instance RC201, for various sizes and number of types using Gurobi settings MIPFocus=1, MIPGap=1.0.}
+\caption{RC201, Gurobi settings MIPFocus=1, MIPGap=1.0.}
 \label{tab:rc201}
 \begin{tabular}{@{}llllllllllll@{}}
 \toprule
