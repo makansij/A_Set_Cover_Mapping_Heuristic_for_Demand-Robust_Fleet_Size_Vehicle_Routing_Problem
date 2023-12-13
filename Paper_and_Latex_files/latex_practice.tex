@@ -3,13 +3,20 @@
 \usepackage{booktabs}
 \begin{document}
 \lipsum[1]
-\begin{table}[t] 
+\begin{table}[] 
 \caption{Numerical results with $m=3$}
 %\label{tab:timetable_examples}
-\begin{tabular}{*{4}l}
-\multicolumn{2}{c}{Country List}{2}{c}{Country List}\\
+\begin{tabular}{*{12}r}
 \toprule
-3 & 4 & 5 & 6 \\
+ & & \multicolumn{4}{c}{MIP} & \multicolumn{4}{c}{BCP} & \multicolumn{2}{c}{Approx.}\\
+\cmidrule(lr){3-6}\cmidrule(lr){7-10}\cmidrule(lr){11-12}
+Type & n & LB & UB & Gap & Time(s) & LB & UB & Gap & Time(s) & Obj & Time(s)\\
+\toprule
+RC101 & 10 & 87.0 & 87.0 & 0.00 & 0.15  & 87.0 & 87.0 & 0.00 & 0.15 & 87.00 & 0.16 \\
+RC101 & 10 & 87.0 & 87.0 & 0.00 & 0.15  & 87.0 & 87.0 & 0.00 & 0.15 & 87.00 & 0.16 \\
+\toprule
+RC101 & 10 & 87.0 & 87.0 & 0.00 & 0.15  & 87.0 & 87.0 & 0.00 & 0.15 & 87.00 & 0.16 \\
+RC101 & 10 & 87.0 & 87.0 & 0.00 & 0.15  & 87.0 & 87.0 & 0.00 & 0.15 & 87.00 & 0.16 \\
 \end{tabular}
 \end{table}
 \lipsum[4]
