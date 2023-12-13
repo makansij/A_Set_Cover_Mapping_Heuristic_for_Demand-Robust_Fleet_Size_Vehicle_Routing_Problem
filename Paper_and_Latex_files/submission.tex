@@ -23,7 +23,7 @@
 \usepackage{mathtools}
 \usepackage{makecell}
 %\renewcommand\theadfont{\small\bfseries}
-\usepackage{geometry}
+%\usepackage{geometry}
 
 %  for reducing whitespaces
 \usepackage{lipsum}% http://ctan.org/pkg/lipsum
@@ -135,8 +135,11 @@ We make the following contributions: (i) we propose the first application of dem
 %\end{tabular}
 %\end{table}
 \section{Problem Formulation}
-We are given a finite number of scenarios $k=1...m$, and for each scenario a "timetable", denoted $G_k$.  The timetable with only entries for a particular agent type is $G^t_k \subseteq G_k$.  Each entry in the timetable contains a customer $i$ and a time window $[e_i, l_i]$ within which the service of that customer must start, and the set of types of agents $T_i$ which are allowed to service that customer.  Note that not all customers need appear in the timetable, and also note that a customer may appear more than once in a timetable, with a different time window or a different set of agent types $T_i$.  Each customer also has an associated service time  $s_i$, which is how long it takes to service. An example of timetables for 2 scenarios can be seen in table \ref{tab:timetable_examples}, and will be used throughout the paper.
+We are given a finite number of scenarios $k=1...m$, and for each scenario a "timetable", denoted $G_k$.  The timetable with only entries for a particular agent type is $G^t_k \subseteq G_k$.  Each entry in the timetable contains a customer $i$ and a time window $[e_i, l_i]$ within which the service of that customer must start, and the set of types of agents $T_i$ which are allowed to service that customer.  Note that not all customers need appear in the timetable, and also note that a customer may appear more than once in a timetable, with a different time window or a different set of agent types $T_i$.  Each customer also has an associated service time  $s_i$, which is how long it takes to service. Example \ref{ex:eample_1} will be used throughout.
   There are 2 stages of decision-making in this problem.  We are given the cost per agent per type in the first stage $c^t$, and an inflation factor for the cost of agents in the second stage $c^t_k = \sigma_k c^t$, $\sigma_k>1$ for each scenario $k$.  In the first stage, the decision-maker is blind to which scenario will be realized, and purchases agents at price $c^t$ for type $t$.  In the second stage, the scenario $k$ is realized, and the decision-maker purchases the remaining agents at a cost of $\sigma_k c^t$ required to service all of the arcs in the timetable.  Each agents' path must start and end at a distinguished depot denoted vertex $0$.  The objective is to determine the number and type of agents to purchase in the first stage and second stage for each scenario,  to minimize the maximum cost required over all of the scenarios. \\
+\begin{example} \label{ex:example_1}
+Example with 2 scenarios, 2 types, and 9 customers.
+\end{example}
 \begin{table}[] 
 \caption{Timetables and routes for two scenarios}
 \label{tab:timetable_examples}
@@ -218,9 +221,10 @@ A \textit{route} $r^{t,p}_k$ for agent $p$ of type $t$ for scenario $k$ is a rea
 \end{problem}
 %\setlength{\floatsep}{0.1pt}
 %\lipsum[1]
-%\begin{example}
-%The example shown in table \ref{tab:sample_calc} illustrates the  procedure for line \ref{insertion} in algorithm \ref{alg:generate_routes}; evaluating possible insertions of customer $i=3$ in the initial route for the timetable scenario 0 from table \ref{tab:timetable_examples}, introduced earlier.  This would be repeated for customers $i=4,7,8$, and the best feasible insertion is made according to the objective.  Since service can only start within $[e_i, l_i]$, the service start time of a feasible insertion is the maximum of the arrival time, and $e_i$.
-%\end{example}
+\begin{example} \label{ex:example_2}
+Continuing Example \ref{ex:example_1}, we generate routes for agents of type $A$ in scenario 0 shown in Table \ref{tab:timetable_examples}. The initial route is $r^{A,0}_0= \{0,2,0\}$. We evaluate inserting customer $i=3$ before customer $j=2$, given the distance matrix shown in Table \ref{tab:distances}.  Route $\{0,3,2,0\}$ is not feasible (calculations shown in Table \ref{tab:sample_calc}). Route $\{0,2,3,0\}$ is evaluated, and its objective is $0.5(1183-210)+0.5(120)$.  This is repeated for customers $i=4,7,8$, and the best insertion is made according to objective (\ref{eq:savings_objective}).
+%  illustrates the  procedure for line \ref{insertion} in algorithm \ref{alg:generate_routes}; evaluating possible insertions of customer $i=3$ in the initial route for the timetable scenario 0 from table \ref{tab:timetable_examples}, introduced earlier.  This would be repeated for customers $i=4,7,8$, and the best feasible insertion is made according to the objective.  Since service can only start within $[e_i, l_i]$, the service start time of a feasible insertion is the maximum of the arrival time, and $e_i$.
+\end{example}
 \begin{table}
 \captionsetup{labelfont=bf,
               justification=raggedright,
@@ -230,20 +234,20 @@ A \textit{route} $r^{t,p}_k$ for agent $p$ of type $t$ for scenario $k$ is a rea
 \captionsetup{singlelinecheck=false,justification=justified}
 \caption{Calculations for inserting customer i=3 into initial route $r^{A,0}_0= \{0,2,0\}$}
 \label{tab:sample_calc}                                                                        
-\begin{tabular}[b]{@{} ll >{$}l<{$} lll @{}}                                                   
+\begin{tabular}[b]{@{} ll >{$}l<{$} ll @{}}                                                   
 \toprule
-j & route  & t'_j - t_j  & $l_i - t_i$ & TW Feasible & Objective \\ \midrule
+j & route  & t'_j - t_j  & $l_i - t_i$ & TW Feasible  \\ \midrule
 2 & \{0,3,2,0\}   
   & \begin{aligned}[t]
                      t_j&=100 \\
                      t'_j&=\max \{500, 673\} + 10 + 200
-                   \end{aligned} & $793-\max \{500, 673\}$ &  No, $t'_2 > l_2$ &  N/A \\ 
+                   \end{aligned} & $793-\max \{500, 673\}$ &  No, $t'_2 > l_2$  \\ 
 0 & \{0,2,3,0\}
   & \begin{aligned}[t]
                      t_j&=210 \\
                      t'_j&=\max \{ \max \{100,0\} + 10 + 200, 673\} \\
                          & + 10 + 500\\
-                   \end{aligned} & $793-\max \{310,673\}$ &  Yes &  0.5(1183-210) + 0.5(120) \\ 
+                   \end{aligned} & $793-\max \{310,673\}$ &  Yes \\ 
 \bottomrule
 \end{tabular}
 \end{subtable}
@@ -263,10 +267,10 @@ The heuristic works as follows: For a given agent type $t$ for a single scenario
 The objective described is 
 \begin{subequations} \label{eq:savings_objective}
 \begin{alignat}{2}
-& \min_{i}   && \min_{j} \qquad (1-\phi)(t'_j - t_j)+\phi(l_i-t_i)   \label{eq:savings_objective}
+& \min_{i}   && \min_{j} \qquad (1-\phi)(t'_j - t_j)+\phi(l_i-t_i)   
 \end{alignat}
 \end{subequations}
-which is a weighted combination of the delay in the customer $j$ immediately before $i$ in current route, and how urgent it is to service the inserted customer $i$. $\phi \in [0,1]$ is an algorithmic parameter that controls the tradeoff between these two time window objectives.  The example shown in table \ref{tab:sample_calc} illustrates the insertion heuristic, evaluating possible insertions of customer $i=3$ in the initial route for the timetable scenario 0 from table \ref{tab:timetable_examples}, introduced earlier.  Since service can only start within $[e_i, l_i]$, the service start time of a feasible insertion is the maximum of the arrival time, and $e_i$.  The computations for the two time window objectives, as well as time window feasibility (TW Feasible) are shown. This is repeated for customers $i=4,7,8$, and the best feasible insertion is made according to the objective. The entire \textit{Generate Routes} phase is shown in algorithm \ref{alg:generate_routes}, where lines \ref{start} through \ref{end} are the insertion heuristic for solving the \textbf{Fleet Size Problem with Time Windows}.\\
+which is a weighted combination of the delay in the customer $j$ immediately before $i$ in current route, and how urgent it is to service the inserted customer $i$. $\phi \in [0,1]$ is an algorithmic parameter that controls the tradeoff between these two time window objectives.  Since service can only start within $[e_i, l_i]$, the service start time of a feasible insertion is the maximum of the arrival time, and $e_i$.  We apply this procedure to our running example in Example \ref{ex:example_2}. The entire \textit{Generate Routes} phase is shown in algorithm \ref{alg:generate_routes}, where lines \ref{start} through \ref{end} are the insertion heuristic for solving the \textbf{Fleet Size Problem with Time Windows}.\\
 % algorithm
 \setlength{\floatsep}{1pt}
 \begin{algorithm}
@@ -378,10 +382,10 @@ This analysis is consistent with the relative difference in solution times seen 
 \section{Computational Results}
 We evaluate the performance of our proposed algorithm using Solomon's benchmark instances \cite{solomon1987algorithms}, briefly described as: three types of instances $R,C, $and $RC$ for random, clustered, and mixed. $101$/$201$ indicates narrow/wide time windows resp. We modify an instance to suit our problem as follows: for a given number of customers, types, and scenarios (denoted  $N$-$T$-$m$), we randomly sample $N$ customers with replacement for each of the $m$ scenarios.  For each number of types, we assign a probability that a particular customer is compatible with an agent (except for the depot, which is compatible with all types).  This probability is used to generate the entries in all of the timetables $G_k$.  The probabilities for each number of types are $10\%,40\%,$ and $80\%$ for $T=2,4,8$, respectively.  We select problems of practical size for applications such as road freight transportation \cite{zak2011multiple}.  For all examples, $\sigma_k=2$, $\phi=0.5$, and for each Solomon instance and $N$-$T$-$m$ tuple, we construct 10 examples independently, and aggregate their statistics.
 The MIP model requires $P$ for solving problem \ref{eq:milp_demand_robust} - the maximum number of agents for any type.  We set $P$ sufficiently large such that SCM can find a solution, and use the same $P$ for solving using Gurobi.  All computation was done on USC's CARC high performance computing cluster, using Python 3.9.11, Gurobi 10.0.0, using 40G of RAM, running at 2.6GHz. We set a time limit of 10 minutes for Gurobi. \\
-For a comprehensive comparison with Gurobi, we investigate the performance from two perspectives:  First, we leave Gurobi's default settings, and let it solve to optimality, or terminate at 10 minutes - whichever happens first.   In our second set of results, we seek the Gurobi settings under which it returns a similar computation time as SCM, and we compare the results in terms of solution quality.  By setting MIPFocus and MIPGap to $1$, and $1.0$, resp., Gurobi emphasizes finding many feasible solutions quickly, rather than exploring a single branch to full depth.  MIPGap causes Gurobi to terminate when the primal-dual gap is below the given value.  In our computational experiments, increasing the MIPGap beyond $1.0$ caused Gurobi to terminate prematurely with the trivial lower bound $0$.\\
+For a comprehensive comparison with Gurobi, we investigate the performance from two perspectives:  First, we leave Gurobi's default settings, and set a time limit of 10 minutes.  Second, we seek the Gurobi settings under which it returns a similar computation time as SCM, and we compare the results in terms of solution quality.  By setting MIPFocus and MIPGap to $1$, and $1.0$, resp., Gurobi emphasizes finding many feasible solutions quickly, rather than exploring a single branch to full depth.  Gurobi terminates when the primal-dual gap is below MIPGap.  In our computational experiments, increasing the MIPGap beyond $1.0$ caused Gurobi to terminate prematurely with the trivial lower bound $0$.\\
 In the tables below, aggregated over 10 examples, the examples when Gurobi either exceeded the time limit, or reported a trivial lower bound of $0$, were removed before computing the mean and spread since they would be considered outliers.  In the table columns, time\% is the average percent reduction in time from MIP to SCM, i.e. $\frac{\text{time}_{MIP}-\text{time}_{SCM}}{\text{time}_{MIP}}*100$.  $\bar{\alpha}_{lb}, \bar{\alpha}_{ub}$ are the average values for $\frac{{OBJ}_{SCM}}{{MIP}_{LB}}$ and $\frac{{OBJ}_{SCM}}{{MIP}_{UB}}$, where ${OBJ}_{SCM}$ is the objective found by SCM, and ${MIP}_{LB},{MIP}_{UB}$ are the lower and upper bounds given by MIP. time\%std is the standard deviation of time\%. $\sigma_{\alpha_{lb}}$ , $\sigma_{\alpha_{ub}}$ are the standard deviations of $\bar{\alpha}_{lb},$ and $\bar{\alpha}_{ub}$ resp. TO is the number of times out of the 10 examples that Gurobi exceeded the time limit, and lb zero is the number of times that Gurobi reported a trivial lower bound of $0$. $\bar{t}_{SCM}$ is the average computation time taken by SCM, and T is the number of types. Missing data indicates the value could not be computed due to the  number of timeouts by MIP.\\
 For the default Gurobi parameters, for all of the Solomon instances tried, we see both the average percent relative time difference, and the number of time outs TO, increase with both the problem size, and the higher levels of compatibility (tables \ref{tab:r101_default}, through \ref{tab:rc201_default}).
-  For small problem sizes, although MIP finds a solution faster than SCM, the average time for SCM still remains on the order of a few seconds.  With the exception of instance $C101$, when $N=25$ for the cases when MIP does not timeout for all 10 examples, time\% approaches $100\%$.  This trend is amplified as $T$ increases.  It is also worth noting that examples with 35, and 50 customers were tried for all levels of compatibility, and Gurobi ran out of memory in all of those examples, while SCM still finished computing in less than 10 seconds.  These observations are consistent with the exponential time difference in our time complexity analysis.  Finally, for all instances with default Gurobi parameters, the empirical approximation ratio of SCM never exceeds 2.0.\\
+  For small problem sizes, although MIP finds a solution faster than SCM, the average time for SCM still remains on the order of a few seconds.  With the exception of instance $C101$, when $N=25$ for the cases when MIP does not timeout for all 10 examples, time\% approaches $100\%$.  This trend is amplified as $T$ increases.  It is also worth noting that examples with 35, and 50 customers were tried for all levels of compatibility, and MIP ran out of memory in all of those examples, while SCM still finished computing in less than 10 seconds.  These observations are consistent with the exponential time difference in our time complexity analysis.  Finally, for all instances with default Gurobi parameters, the empirical approximation ratio of SCM never exceeds 2.0.\\
 For the gurobi settings MIPFocus=1, and MIPGap=1.0 in tables \ref{tab:r101} through \ref{tab:rc201}, again with the exception of instance $C101$, SCM still finds a solution with a significantly lower upper bound (as indicated by  $\bar{\alpha}_{ub} <1$). Across all instances with settings MIPFocus=1, and MIPGap=1.0, $\bar{\alpha}_{lb}$ never exceeds $4.5$.  Interestingly when solving instances with wide time windows $R201$ and $RC201$, MIP seems to either timeout, or almost immediately find a worse solution than SCM.  So, even when MIP approximates the solution in a similar amount of time as SCM, empirically its approximation ratios are notably worse. 
 \setlength{\floatsep}{0.1pt}
 %===== two tables one line
@@ -423,6 +427,11 @@ For the gurobi settings MIPFocus=1, and MIPGap=1.0 in tables \ref{tab:r101} thro
   15 & 5 & 98.39        & 1.52        & 1.52        & 2.53          & 1.76            & 0.23       & 0.23       & 5       & 0      & 8 \\
   25 & 3 & 97.73        & 1.62        & 1.62        & 2.37          &                 &            &            & 9       & 0      & 8 \\ \bottomrule
 \end{tabular}
+\end{table}
+\begin{table}[H]
+\captionsetup{labelfont=bf,
+              justification=raggedright,
+              singlelinecheck=false}
 \caption{R201, default Gurobi settings.}
 \label{tab:r201_default}
 \begin{tabular}{@{}llllllllllll@{}}
@@ -441,6 +450,11 @@ For the gurobi settings MIPFocus=1, and MIPGap=1.0 in tables \ref{tab:r101} thro
  15 & 5 & 97.13        & 1.96        & 1.96        & 5.29          & 1.0             & 0.29       & 0.29       & 2       & 0      & 8 \\
  25 & 3 &              &             &             & 6.65          &                 &            &            & 10      & 2      & 8 \\ \bottomrule
 \end{tabular}
+\end{table}
+\begin{table}[H]
+\captionsetup{labelfont=bf,
+              justification=raggedright,
+              singlelinecheck=false}
 \caption{C101, default Gurobi settings.}
 \label{tab:c101_default}
 \begin{tabular}{@{}lllllllllllll@{}}
@@ -482,6 +496,11 @@ N  & m & time\% & $\bar{\alpha}_{lb}$ & $\bar{\alpha}_{ub}$ & $\bar{t}_{SCM}$ & 
 15 & 5 & 99.23        & 1.78        & 1.78        & 3.34          & 0.21            & 0.19       & 0.19       & 7       & 0      & 8 \\
 25 & 3 &              &             &             & 2.75          &                 &            &            & 10      & 0      & 8 \\ \bottomrule
 \end{tabular}
+\end{table}
+\begin{table}[H]
+\captionsetup{labelfont=bf,
+              justification=raggedright,
+              singlelinecheck=false}
 \caption{RC201, default Gurobi settings.}
 \label{tab:rc201_default}
 \begin{tabular}{@{}llllllllllll@{}}
@@ -501,6 +520,11 @@ N  & m & time\% & $\bar{\alpha}_{lb}$ & $\bar{\alpha}_{ub}$ & $\bar{t}_{SCM}$ & 
 25 & 3 &              &             &             & 2.86          &                 &            &            & 10      & 2      & 8 \\ \bottomrule
 \end{tabular}
 % ------------ Below here are the tables for Gurobi settings MIPFocus=1, MIPGap=1.0 ------- 
+\end{table}
+\begin{table}[H]
+\captionsetup{labelfont=bf,
+              justification=raggedright,
+              singlelinecheck=false}
 \caption{R101,  Gurobi settings MIPFocus=1, MIPGap=1.0.}
 \label{tab:r101}
 \begin{tabular}{@{}llllllllllll@{}}
@@ -542,6 +566,11 @@ N  & m & time\% & $\bar{\alpha}_{lb}$ & $\bar{\alpha}_{ub}$ & $\bar{t}_{SCM}$ & 
 15 & 5 & -306.68      & 2.5         & 0.22        & 5.24          & 330.62          & 0.0        & 0.03       & 8       & 0      & 8 \\
 25 & 3 & -71.94       & 4.5         & 0.13        & 6.75          & 53.23           & 0.76       & 0.03       & 2       & 2      & 8 \\ \bottomrule
 \end{tabular}
+\end{table}
+\begin{table}[H]
+\captionsetup{labelfont=bf,
+              justification=raggedright,
+              singlelinecheck=false}
 \caption{C101, Gurobi settings MIPFocus=1, MIPGap=1.0}
 \label{tab:c101}
 \begin{tabular}{@{}llllllllllll@{}}
@@ -560,6 +589,11 @@ N  & m & time\% & $\bar{\alpha}_{lb}$ & $\bar{\alpha}_{ub}$ & $\bar{t}_{SCM}$ & 
  15 & 5 & 34.92        & 1.36        & 1.1         & 2.36          & 17.93           & 0.3        & 0.39       & 0       & 0      & 8 \\
  25 & 3 & 65.35        & 1.41        & 1.21        & 3.27          & 18.55           & 0.16       & 0.27       & 0       & 0      & 8 \\ \bottomrule
 \end{tabular}
+\end{table}
+\begin{table}[H]
+\captionsetup{labelfont=bf,
+              justification=raggedright,
+              singlelinecheck=false}
 \caption{RC101, Gurobi settings MIPFocus=1, MIPGap=1.0}
 \label{tab:rc101}
 \begin{tabular}{@{}llllllllllll@{}}

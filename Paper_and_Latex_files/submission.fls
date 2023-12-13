@@ -74,12 +74,6 @@ INPUT /usr/local/texlive/2020/texmf-dist/tex/latex/mathtools/mhsetup.sty
 INPUT /usr/local/texlive/2020/texmf-dist/tex/latex/mathtools/mhsetup.sty
 INPUT /usr/local/texlive/2020/texmf-dist/tex/latex/makecell/makecell.sty
 INPUT /usr/local/texlive/2020/texmf-dist/tex/latex/makecell/makecell.sty
-INPUT /usr/local/texlive/2020/texmf-dist/tex/latex/geometry/geometry.sty
-INPUT /usr/local/texlive/2020/texmf-dist/tex/latex/geometry/geometry.sty
-INPUT /usr/local/texlive/2020/texmf-dist/tex/generic/iftex/ifvtex.sty
-INPUT /usr/local/texlive/2020/texmf-dist/tex/generic/iftex/ifvtex.sty
-INPUT /usr/local/texlive/2020/texmf-dist/tex/generic/iftex/iftex.sty
-INPUT /usr/local/texlive/2020/texmf-dist/tex/generic/iftex/iftex.sty
 INPUT /usr/local/texlive/2020/texmf-dist/tex/latex/lipsum/lipsum.sty
 INPUT /usr/local/texlive/2020/texmf-dist/tex/latex/lipsum/lipsum.sty
 INPUT /usr/local/texlive/2020/texmf-dist/tex/latex/l3kernel/expl3.sty
@@ -133,8 +127,8 @@ INPUT /usr/local/texlive/2020/texmf-dist/fonts/tfm/public/cm/cmr12.tfm
 INPUT /usr/local/texlive/2020/texmf-dist/fonts/tfm/public/cm/cmbx12.tfm
 OUTPUT submission.pdf
 INPUT /usr/local/texlive/2020/texmf-var/fonts/map/pdftex/updmap/pdftex.map
-INPUT /usr/local/texlive/2020/texmf-dist/fonts/tfm/public/cm/cmti10.tfm
 INPUT /usr/local/texlive/2020/texmf-dist/fonts/tfm/public/cm/cmbx10.tfm
+INPUT /usr/local/texlive/2020/texmf-dist/fonts/tfm/public/cm/cmti10.tfm
 INPUT /usr/local/texlive/2020/texmf-dist/tex/latex/base/omscmr.fd
 INPUT /usr/local/texlive/2020/texmf-dist/tex/latex/base/omscmr.fd
 INPUT submission.bbl
