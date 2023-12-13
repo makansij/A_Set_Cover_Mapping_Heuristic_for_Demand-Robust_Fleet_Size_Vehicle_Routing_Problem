@@ -136,7 +136,7 @@ We make the following contributions: (i) we propose the first application of dem
 %\end{tabular}
 %\end{table}
 \section{Problem Formulation}
-We are given a finite number of scenarios $k=1...m$, and for each scenario a "timetable", denoted $G_k$.  The timetable with only entries for a particular agent type is $G^t_k \subseteq G_k$.  Each entry in the timetable contains a customer $i$ and a time window $[e_i, l_i]$ within which the service of that customer must start, and the set of types of agents $T_i$ which are allowed to service that customer.  Note that not all customers need appear in the timetable, and also note that a customer may appear more than once in a timetable, with a different time window or a different set of agent types $T_i$.  Each customer also has an associated service time  $s_i$, which is how long it takes to service. Example \ref{ex:eample_1} will be used throughout.
+We are given a finite number of scenarios $k=1...m$, and for each scenario a "timetable", denoted $G_k$.  The timetable with only entries for a particular agent type is $G^t_k \subseteq G_k$.  Each entry in the timetable contains a customer $i$ and a time window $[e_i, l_i]$ within which the service of that customer must start, and the set of types of agents $T_i$ which are allowed to service that customer.  Note that not all customers need appear in the timetable, and also note that a customer may appear more than once in a timetable, with a different time window or a different set of agent types $T_i$.  Each customer also has an associated service time  $s_i$, which is how long it takes to service.  An example is in Example \ref{ex:example_1} and will be used throughout this paper.
   There are 2 stages of decision-making in this problem.  We are given the cost per agent per type in the first stage $c^t$, and an inflation factor for the cost of agents in the second stage $c^t_k = \sigma_k c^t$, $\sigma_k>1$ for each scenario $k$.  In the first stage, the decision-maker is blind to which scenario will be realized, and purchases agents at price $c^t$ for type $t$.  In the second stage, the scenario $k$ is realized, and the decision-maker purchases the remaining agents at a cost of $\sigma_k c^t$ required to service all of the arcs in the timetable.  Each agents' path must start and end at a distinguished depot denoted vertex $0$.  The objective is to determine the number and type of agents to purchase in the first stage and second stage for each scenario,  to minimize the maximum cost required over all of the scenarios. \\
 \begin{example} \label{ex:example_1}
 Example with 2 scenarios, 2 types, and 9 customers.
@@ -346,8 +346,8 @@ The asymptotic time complexities of SCM and MIP are $O(W^3 T m + WT + 2^{WT(m+1)
 \end{lemma}
 \begin{proof}
 %DRWSC 
-The worst case time complexity of algorithm \ref{alg:generate_routes} is $O(W^3 T m)$. In \textit{Generate Routes} all routes, all customers, and all locations are evaluated - leading to $O(W^3)$ for a fixed type and scenario \cite{campbell2004efficient}.  The complexity of algorithm \ref{alg:construct_route_sets} is $O(W T)$.  After algorithm \ref{alg:construct_route_sets} completes we have mapped the problem to demand-robust weighted set cover in polynomial time.
-DRWSC shown in equation \ref{eq:demand_robust_weighted_set_cover} is solved by BnB.  The maximum number of sets as input to problem \ref{eq:demand_robust_weighted_set_cover} is $WT$, and there are $m+1$ variables for each set $S$, leading to $WT(m+1)$ binary variables. The time complexity of DRWSC is $O(W^3 T m + WT + 2^{WT(m+1)})$.
+The worst case time complexity of Algorithm \ref{alg:generate_routes} is $O(W^3 T m)$. In \textit{Generate Routes} all routes, all customers, and all locations are evaluated - leading to $O(W^3)$ for a fixed type and scenario \cite{campbell2004efficient}.  The complexity of Algorithm \ref{alg:construct_route_sets} is $O(W T)$.  After Algorithm \ref{alg:construct_route_sets} completes we have mapped the problem to demand-robust weighted set cover in polynomial time.
+DRWSC shown in equation \ref{eq:demand_robust_weighted_set_cover} is solved by BnB.  The maximum number of sets as input to problem (\ref{eq:demand_robust_weighted_set_cover}) is $WT$, and there are $m+1$ variables for each set $S$, leading to $WT(m+1)$ binary variables. The time complexity of DRWSC is $O(W^3 T m + WT + 2^{WT(m+1)})$.
 % MIP
 The number of binary variables in solving problem (\ref{eq:milp_demand_robust}) is $2mTPW^2 +TP$.  Since problem (\ref{eq:milp_demand_robust}) is directly given to Gurobi, the time complexity of MIP is $O(2^{2mTPW^2 +TP})$.
 \end{proof}
@@ -428,11 +428,11 @@ For the gurobi settings MIPFocus=1, and MIPGap=1.0 in tables \ref{tab:r101} thro
   15 & 5 & 98.39        & 1.52        & 1.52        & 2.53          & 1.76            & 0.23       & 0.23       & 5       & 0      & 8 \\
   25 & 3 & 97.73        & 1.62        & 1.62        & 2.37          &                 &            &            & 9       & 0      & 8 \\ \bottomrule
 \end{tabular}
-\end{table}
-\begin{table}
-\captionsetup{labelfont=bf,
-              justification=raggedright,
-              singlelinecheck=false}
+%\end{table}
+%\begin{table}
+%\captionsetup{labelfont=bf,
+%              justification=raggedright,
+%              singlelinecheck=false}
 \caption{R201, default Gurobi settings.}
 \label{tab:r201_default}
 \begin{tabular}{@{}llllllllllll@{}}
@@ -451,11 +451,11 @@ For the gurobi settings MIPFocus=1, and MIPGap=1.0 in tables \ref{tab:r101} thro
  15 & 5 & 97.13        & 1.96        & 1.96        & 5.29          & 1.0             & 0.29       & 0.29       & 2       & 0      & 8 \\
  25 & 3 &              &             &             & 6.65          &                 &            &            & 10      & 2      & 8 \\ \bottomrule
 \end{tabular}
-\end{table}
-\begin{table}
-\captionsetup{labelfont=bf,
-              justification=raggedright,
-              singlelinecheck=false}
+%\end{table}
+%\begin{table}
+%\captionsetup{labelfont=bf,
+%              justification=raggedright,
+%              singlelinecheck=false}
 \caption{C101, default Gurobi settings.}
 \label{tab:c101_default}
 \begin{tabular}{@{}lllllllllllll@{}}
@@ -497,11 +497,11 @@ N  & m & time\% & $\bar{\alpha}_{lb}$ & $\bar{\alpha}_{ub}$ & $\bar{t}_{SCM}$ & 
 15 & 5 & 99.23        & 1.78        & 1.78        & 3.34          & 0.21            & 0.19       & 0.19       & 7       & 0      & 8 \\
 25 & 3 &              &             &             & 2.75          &                 &            &            & 10      & 0      & 8 \\ \bottomrule
 \end{tabular}
-\end{table}
-\begin{table}
-\captionsetup{labelfont=bf,
-              justification=raggedright,
-              singlelinecheck=false}
+%\end{table}
+%\begin{table}
+%\captionsetup{labelfont=bf,
+%              justification=raggedright,
+%              singlelinecheck=false}
 \caption{RC201, default Gurobi settings.}
 \label{tab:rc201_default}
 \begin{tabular}{@{}llllllllllll@{}}
@@ -521,11 +521,11 @@ N  & m & time\% & $\bar{\alpha}_{lb}$ & $\bar{\alpha}_{ub}$ & $\bar{t}_{SCM}$ & 
 25 & 3 &              &             &             & 2.86          &                 &            &            & 10      & 2      & 8 \\ \bottomrule
 \end{tabular}
 % ------------ Below here are the tables for Gurobi settings MIPFocus=1, MIPGap=1.0 ------- 
-\end{table}
-\begin{table}
-\captionsetup{labelfont=bf,
-              justification=raggedright,
-              singlelinecheck=false}
+%\end{table}
+%\begin{table}
+%\captionsetup{labelfont=bf,
+%              justification=raggedright,
+%              singlelinecheck=false}
 \caption{R101,  Gurobi settings MIPFocus=1, MIPGap=1.0.}
 \label{tab:r101}
 \begin{tabular}{@{}llllllllllll@{}}
@@ -567,11 +567,11 @@ N  & m & time\% & $\bar{\alpha}_{lb}$ & $\bar{\alpha}_{ub}$ & $\bar{t}_{SCM}$ & 
 15 & 5 & -306.68      & 2.5         & 0.22        & 5.24          & 330.62          & 0.0        & 0.03       & 8       & 0      & 8 \\
 25 & 3 & -71.94       & 4.5         & 0.13        & 6.75          & 53.23           & 0.76       & 0.03       & 2       & 2      & 8 \\ \bottomrule
 \end{tabular}
-\end{table}
-\begin{table}
-\captionsetup{labelfont=bf,
-              justification=raggedright,
-              singlelinecheck=false}
+%\end{table}
+%\begin{table}
+%\captionsetup{labelfont=bf,
+%              justification=raggedright,
+%              singlelinecheck=false}
 \caption{C101, Gurobi settings MIPFocus=1, MIPGap=1.0}
 \label{tab:c101}
 \begin{tabular}{@{}llllllllllll@{}}
@@ -590,11 +590,11 @@ N  & m & time\% & $\bar{\alpha}_{lb}$ & $\bar{\alpha}_{ub}$ & $\bar{t}_{SCM}$ & 
  15 & 5 & 34.92        & 1.36        & 1.1         & 2.36          & 17.93           & 0.3        & 0.39       & 0       & 0      & 8 \\
  25 & 3 & 65.35        & 1.41        & 1.21        & 3.27          & 18.55           & 0.16       & 0.27       & 0       & 0      & 8 \\ \bottomrule
 \end{tabular}
-\end{table}
-\begin{table}
-\captionsetup{labelfont=bf,
-              justification=raggedright,
-              singlelinecheck=false}
+%\end{table}
+%\begin{table}
+%\captionsetup{labelfont=bf,
+%              justification=raggedright,
+%              singlelinecheck=false}
 \caption{RC101, Gurobi settings MIPFocus=1, MIPGap=1.0}
 \label{tab:rc101}
 \begin{tabular}{@{}llllllllllll@{}}
