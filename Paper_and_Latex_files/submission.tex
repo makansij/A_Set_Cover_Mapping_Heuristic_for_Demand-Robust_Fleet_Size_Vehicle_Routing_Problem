@@ -24,7 +24,6 @@
 \usepackage{makecell}
 %\renewcommand\theadfont{\small\bfseries}
 %\usepackage{geometry}
-
 %  for reducing whitespaces
 \usepackage{lipsum}% http://ctan.org/pkg/lipsum
 \setlength{\textfloatsep}{0.1cm}
@@ -34,6 +33,8 @@
 \allowdisplaybreaks
 % Used for displaying a sample figure. If possible, figure files should
 % be included in EPS format.
+\setlength{\abovedisplayskip}{1pt}
+\setlength{\belowdisplayskip}{1pt}
 %
 % If you use the hyperref package, please uncomment the following line
 % to display URLs in blue roman font according to Springer's eBook style:
@@ -170,7 +171,7 @@ i & $e_i$  & $l_i$& $s_i$ & $T_i$ &  $r^{A,0}_1$ & $r^{B,0}_1$\\ \midrule
 %S^A_0=\{r^{A,0}_0, r^{A,0}_1\},\, S^A_1=\{r^{A,1}_0, r^{A,0}_1\},\, S^B_0=\{r^{B,0}_0, r^{B,0}_1\}
 %\end{equation}
 \end{table}
-\begin{remark} Without compatibility constraints, DRFSP has an obvious solution: Solve fleet size problem with time windows for each scenario independently, and purchase all agents in the first stage for the scenario requiring the most agents.  This solution is guaranteed to be feasible for all other scenarios since all the other scenarios require fewer agents, and optimal since agents are always cheaper in the first stage.  Therefore compatibility constraints are not adding unnecessary complexity - they make the problem appropriate for demand-robust optimization.
+\begin{remark} Without compatibility constraints, DRFSP has an obvious solution: Solve fleet size problem with time windows for each scenario independently, and purchase all agents in the first stage for the scenario requiring the most agents.  This solution is guaranteed to be feasible for all other scenarios since all the other scenarios require fewer agents, and optimal since agents are always cheaper in the first stage.  Compatibility constraints however may make this solution infeasible for other scenarios.
 \end{remark}
 The MILP formulation for this problem is shown in equation (\ref{eq:milp_demand_robust}). Indices $s,k,t,p$ are for stage, scenario, agent type, agent index, resp., and $i,j$ are for customers. Vectors $x,y,t$ are variables. $x^{s,k,t,p}_{i,j} \in \{0,1\}$ represents if customer $i$ was serviced immediately before customer $j$, $t^{s,k,t,p}_{i}$ is real-valued and represents the time when service to customer $i$ begins, $y^{t,p} \in \{0,1\}$ represents agent $p$ of type $t$ was purchased in the first stage.  $R^t_i=1$ if customer $i$ may be served by agent type $t$, 0 otherwise. $P$ is maximum supply of agents available for purchase. $s_i$ is the time it takes to service customer $i$. $W_k$ is the set of customers that must be serviced, and the inflation factor resp., for scenario $k$. $M$ is a sufficiently-large constant to ensure logical constraints are consistent.\\
 \begin{subequations} \label{eq:milp_demand_robust}
@@ -405,7 +406,7 @@ For the gurobi settings MIPFocus=1, and MIPGap=1.0 in tables \ref{tab:r101} thro
 % -190.13      & 1.0         & 1.0         & 2.95          & 136.18          & 0.0        & 0.0        & 0       & 0     \\ \bottomrule
 %\end{tabular}
 %\end{table}
-\begin{table}[H]
+\begin{table}
 \captionsetup{labelfont=bf,
               justification=raggedright,
               singlelinecheck=false}
@@ -428,7 +429,7 @@ For the gurobi settings MIPFocus=1, and MIPGap=1.0 in tables \ref{tab:r101} thro
   25 & 3 & 97.73        & 1.62        & 1.62        & 2.37          &                 &            &            & 9       & 0      & 8 \\ \bottomrule
 \end{tabular}
 \end{table}
-\begin{table}[H]
+\begin{table}
 \captionsetup{labelfont=bf,
               justification=raggedright,
               singlelinecheck=false}
@@ -451,7 +452,7 @@ For the gurobi settings MIPFocus=1, and MIPGap=1.0 in tables \ref{tab:r101} thro
  25 & 3 &              &             &             & 6.65          &                 &            &            & 10      & 2      & 8 \\ \bottomrule
 \end{tabular}
 \end{table}
-\begin{table}[H]
+\begin{table}
 \captionsetup{labelfont=bf,
               justification=raggedright,
               singlelinecheck=false}
@@ -474,7 +475,7 @@ N  & m & time\% & $\bar{\alpha}_{lb}$ & $\bar{\alpha}_{ub}$ & $\bar{t}_{SCM}$ & 
 25 & 3 & 59.1         & 1.41        & 1.41        & 3.27          & 27.56           & 0.16       & 0.16       & 0       & 0      & 8 \\ \bottomrule
 \end{tabular}
 \end{table}
-\begin{table}[H]
+\begin{table}
 \captionsetup{labelfont=bf,
               justification=raggedright,
               singlelinecheck=false}
@@ -497,7 +498,7 @@ N  & m & time\% & $\bar{\alpha}_{lb}$ & $\bar{\alpha}_{ub}$ & $\bar{t}_{SCM}$ & 
 25 & 3 &              &             &             & 2.75          &                 &            &            & 10      & 0      & 8 \\ \bottomrule
 \end{tabular}
 \end{table}
-\begin{table}[H]
+\begin{table}
 \captionsetup{labelfont=bf,
               justification=raggedright,
               singlelinecheck=false}
@@ -521,7 +522,7 @@ N  & m & time\% & $\bar{\alpha}_{lb}$ & $\bar{\alpha}_{ub}$ & $\bar{t}_{SCM}$ & 
 \end{tabular}
 % ------------ Below here are the tables for Gurobi settings MIPFocus=1, MIPGap=1.0 ------- 
 \end{table}
-\begin{table}[H]
+\begin{table}
 \captionsetup{labelfont=bf,
               justification=raggedright,
               singlelinecheck=false}
@@ -544,7 +545,7 @@ N  & m & time\% & $\bar{\alpha}_{lb}$ & $\bar{\alpha}_{ub}$ & $\bar{t}_{SCM}$ & 
 25 & 3 & 78.51        & 2.89        & 0.4         & 3.13          & 10.34           & 0.6        & 0.14       & 0       & 0      & 8 \\ \bottomrule
 \end{tabular}
 \end{table}
-\begin{table}[H]
+\begin{table}
 \captionsetup{labelfont=bf,
               justification=raggedright,
               singlelinecheck=false}
@@ -567,7 +568,7 @@ N  & m & time\% & $\bar{\alpha}_{lb}$ & $\bar{\alpha}_{ub}$ & $\bar{t}_{SCM}$ & 
 25 & 3 & -71.94       & 4.5         & 0.13        & 6.75          & 53.23           & 0.76       & 0.03       & 2       & 2      & 8 \\ \bottomrule
 \end{tabular}
 \end{table}
-\begin{table}[H]
+\begin{table}
 \captionsetup{labelfont=bf,
               justification=raggedright,
               singlelinecheck=false}
@@ -590,7 +591,7 @@ N  & m & time\% & $\bar{\alpha}_{lb}$ & $\bar{\alpha}_{ub}$ & $\bar{t}_{SCM}$ & 
  25 & 3 & 65.35        & 1.41        & 1.21        & 3.27          & 18.55           & 0.16       & 0.27       & 0       & 0      & 8 \\ \bottomrule
 \end{tabular}
 \end{table}
-\begin{table}[H]
+\begin{table}
 \captionsetup{labelfont=bf,
               justification=raggedright,
               singlelinecheck=false}
@@ -613,7 +614,7 @@ N  & m & time\% & $\bar{\alpha}_{lb}$ & $\bar{\alpha}_{ub}$ & $\bar{t}_{SCM}$ & 
  25 & 3 & 73.95        & 4.07        & 0.28        & 2.75          & 7.49            & 1.14       & 0.12       & 0       & 0      & 8 \\ \bottomrule
 \end{tabular}
 \end{table}
-\begin{table}[H]
+\begin{table}
 \captionsetup{labelfont=bf,
               justification=raggedright,
               singlelinecheck=false}
