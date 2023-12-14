@@ -1,0 +1,12 @@
+\vspace{-0.2in}
+\section{Quantum}
+\subsection{QUBO for TSP with Time Windows}
+There are two formulations generally: 1) node-based where $x^i_v$ denotes if node $v$ visited at position $i$. and 2)  edge-based formulation, where $x^i_{u,v}$ denotes arc $u,v$ was taken at position $i$.
+\cite{QVRP-2} uses edge-based. \cite{QVRP-4} presents formulations for both node-based and edge-based.
+It seems to be standard practice to convert inequalities 
+\cite{QVRP-4} has the best treatment of time windows I've seen so far.  It differs from \cite{QVRP-2} in the following ways:
+\begin{itemize}
+\item They add constraints to prevent subtours, which is a flaw in formulation by \cite{QVRP-2}.
+\item They use slack variables, but their slack variables are binary instead of one-hot encoding.  \cite{QVRP-2}, however, uses one-hot encoding.
+\item They allow for the more general case where $e_v \neq 0$.
+\end{itemize}
