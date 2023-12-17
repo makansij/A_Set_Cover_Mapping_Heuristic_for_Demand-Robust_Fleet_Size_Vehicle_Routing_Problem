@@ -25,3 +25,11 @@ However, for \textbf{QUBO}, I've seen other approaches.  For eliminating subtour
 \item They do not duplicate the depot. So, even though the arrival times are monotonic, it doesn't prevent subtours because there's no arrival time for the last time they get to the depot.
 \item They instead prevent subtours by ensuring that consecutive positions $i, i+1$  are consistent with the order in which vertices are visited.
 \end{itemize}
+\subsection{Notes on position-based versus no positions}
+Usually, we want to interpret the solution to be able to know which agent traversed which arc and in which order.  If we add position indices, obviously this is much easier.  If we don't, then we can still recover the solution, but it requires is to sort of traverse the path that the agent would take. 
+\begin{itemize}
+\item  QVRP-1 \cite{QVRP-1} Uses position-based indexing. (but they mess up their formulation by forgetting to eliminate subtours, as QVRP-4 \cite{QVRP-4} points out.
+\item  QVRP-2 \cite{QVRP-2} Uses time discretization, where a single variable $x^{(i)})_{\tau, a}$ indicates agent $i$ arrived at city $a$ sometime within interval $\tau$.  
+\item  QVRP-4  \cite{QVRP-4} also uses position-based, and corrects QVRP-1 \cite{QVRP-1} by eliminating subtours by ensuring that consecutive positions are consistent with the orer in which vertices are visited.
+\item  QVRP-5 \cite{QVRP-5} doesn't use position based indexing, but ensures that $k$ vehicles leave and arrive at the depot.
+\end{itemize}

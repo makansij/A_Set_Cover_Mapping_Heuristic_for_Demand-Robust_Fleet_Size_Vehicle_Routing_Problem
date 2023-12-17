@@ -1,13 +1,10 @@
 \begin{thebibliography}{1}
 
-\bibitem{QVRP-2}
-Hirotaka Irie, Goragot Wongpaisarnsin, Masayoshi Terabe, Akira Miki, and
-  Shinichirou Taguchi.
-\newblock Quantum annealing of vehicle routing problem with time, state and
-  capacity.
-\newblock In {\em Quantum Technology and Optimization Problems: First
-  International Workshop, QTOP 2019, Munich, Germany, March 18, 2019,
-  Proceedings 1}, pages 145--156. Springer, 2019.
+\bibitem{QVRP-1}
+Christos Papalitsas, Theodore Andronikos, Konstantinos Giannakis, Georgia
+  Theocharopoulou, and Sofia Fanarioti.
+\newblock A qubo model for the traveling salesman problem with time windows.
+\newblock {\em Algorithms}, 12(11):224, 2019.
 
 \bibitem{QVRP-4}
 {\"O}zlem Salehi, Adam Glos, and Jaros{\l}aw~Adam Miszczak.
@@ -20,5 +17,22 @@ Miao Yu, Viswanath Nagarajan, and Siqian Shen.
 \newblock An approximation algorithm for vehicle routing with compatibility
   constraints.
 \newblock {\em Operations Research Letters}, 46(6):579--584, 2018.
+
+\bibitem{QVRP-2}
+Hirotaka Irie, Goragot Wongpaisarnsin, Masayoshi Terabe, Akira Miki, and
+  Shinichirou Taguchi.
+\newblock Quantum annealing of vehicle routing problem with time, state and
+  capacity.
+\newblock In {\em Quantum Technology and Optimization Problems: First
+  International Workshop, QTOP 2019, Munich, Germany, March 18, 2019,
+  Proceedings 1}, pages 145--156. Springer, 2019.
+
+\bibitem{QVRP-5}
+Utkarsh Azad, Bikash~K. Behera, Emad~A. Ahmed, Prasanta~K. Panigrahi, and Ahmed
+  Farouk.
+\newblock Solving vehicle routing problem using quantum approximate
+  optimization algorithm.
+\newblock {\em IEEE Transactions on Intelligent Transportation Systems},
+  24(7):7564--7573, 2023.
 
 \end{thebibliography}

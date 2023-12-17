@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.14159265-2.6-1.40.21 (TeX Live 2020) (preloaded format=pdflatex 2020.4.7)  16 DEC 2023 17:31
+This is pdfTeX, Version 3.14159265-2.6-1.40.21 (TeX Live 2020) (preloaded format=pdflatex 2020.4.7)  17 DEC 2023 01:22
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -458,22 +458,22 @@ LaTeX Font Info:    Trying to load font information for U+msb on input line 13.
 (/usr/local/texlive/2020/texmf-dist/tex/latex/amsfonts/umsb.fd
 File: umsb.fd 2013/01/14 v3.01 AMS symbols B
 )
-(./notes_quantum.tex) [1
+(./notes_quantum.tex [1
 Non-PDF special ignored!
 <special> header=psfrag.pro
 
-{/usr/local/texlive/2020/texmf-var/fonts/map/pdftex/updmap/pdftex.map}]
-(./main_notes_quantum.bbl) [1
+{/usr/local/texlive/2020/texmf-var/fonts/map/pdftex/updmap/pdftex.map}])
+[2] (./main_notes_quantum.bbl) [1
 
 ] (./main_notes_quantum.aux) ) 
 Here is how much of TeX's memory you used:
- 8216 strings out of 480608
- 139291 string characters out of 5903631
- 509324 words of memory out of 5000000
- 23954 multiletter control sequences out of 15000+600000
+ 8218 strings out of 480608
+ 139307 string characters out of 5903631
+ 510324 words of memory out of 5000000
+ 23956 multiletter control sequences out of 15000+600000
  541180 words of font info for 58 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
- 40i,7n,39p,314b,204s stack positions out of 5000i,500n,10000p,200000b,80000s
+ 40i,7n,39p,354b,219s stack positions out of 5000i,500n,10000p,200000b,80000s
 {/usr/local/texlive/2020/texmf-dist/fonts/enc/dvi
 ps/cm-super/cm-super-ts1.enc}</usr/local/texlive/2020/texmf-dist/fonts/type1/pu
 blic/amsfonts/cm/cmbx10.pfb></usr/local/texlive/2020/texmf-dist/fonts/type1/pub
@@ -489,10 +489,10 @@ ts/cm/cmr17.pfb></usr/local/texlive/2020/texmf-dist/fonts/type1/public/amsfonts
 sy10.pfb></usr/local/texlive/2020/texmf-dist/fonts/type1/public/amsfonts/cm/cmt
 i9.pfb></usr/local/texlive/2020/texmf-dist/fonts/type1/public/cm-super/sfrm1000
 .pfb>
-Output written on main_notes_quantum.pdf (2 pages, 146228 bytes).
+Output written on main_notes_quantum.pdf (3 pages, 154490 bytes).
 PDF statistics:
- 64 PDF objects out of 1000 (max. 8388607)
- 46 compressed objects within 1 object stream
+ 67 PDF objects out of 1000 (max. 8388607)
+ 48 compressed objects within 1 object stream
  0 named destinations out of 1000 (max. 500000)
  1 words of extra memory for PDF output out of 10000 (max. 10000000)
 
