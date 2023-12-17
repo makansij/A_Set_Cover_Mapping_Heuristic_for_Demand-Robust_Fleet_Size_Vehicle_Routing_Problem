@@ -2,13 +2,13 @@
 \section{Quantum}
 \subsection{QUBO for TSP with Time Windows}
 There are two formulations generally: 1) node-based where $x^i_v$ denotes if node $v$ visited at position $i$. and 2)  edge-based formulation, where $x^i_{u,v}$ denotes arc $u,v$ was taken at position $i$.
-\cite{QVRP-2} uses edge-based. \cite{QVRP-4} presents formulations for both node-based and edge-based.
+\cite{QVRP-1} uses edge-based. \cite{QVRP-4} presents formulations for both node-based and edge-based.
 It seems to be standard practice to convert inequalities 
 \cite{QVRP-4} has the best treatment of time windows I've seen so far.  
 Key points from \cite{QVRP-4} :
 \begin{itemize}
-\item They add constraints to prevent subtours, which is a flaw in formulation by \cite{QVRP-2}.
-\item They use slack variables $\xi_{l,i}$, but their slack variables are binary instead of one-hot encoding.  \cite{QVRP-2}, however, uses one-hot encoding.
+\item They add constraints to prevent subtours, which is a flaw in formulation by \cite{QVRP-1}.
+\item They use slack variables $\xi_{l,i}$, but their slack variables are binary instead of one-hot encoding.  \cite{QVRP-1}, however, uses one-hot encoding.
 \item They use integer variables for $e_v, l_v,$ and $xi_{l,i}$, so they need to convert them into binary variables using some method $E_0^{\xi_{l,i}}$ where $0$ is lowerbound and $\xi_{l,i}$ is upper bound on the integer variables.
 \item They allow for the more general case where $e_v \neq 0$.
 \item They still assume zero service time however.
