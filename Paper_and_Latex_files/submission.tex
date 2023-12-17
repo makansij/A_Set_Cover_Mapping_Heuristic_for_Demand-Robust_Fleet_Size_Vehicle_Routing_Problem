@@ -208,6 +208,40 @@ The MILP formulation for this problem is shown in equation (\ref{eq:milp_demand_
 & &  &  t^{s,k,t,p}_{i} \in \mathbb{R^+}, \,\, \forall i \in W_k, \, \forall p , \forall t , \forall k ,\,\,s\in\{0,1\}
 \end{alignat}
 \end{subequations}
+%\section{Nominal Problem}
+%\begin{subequations} \label{eq:nominal_demand_robust}
+%\begin{alignat}{2}
+%& \min_{x^{t,p}_{i,j}, t^{t,p}_{i}}   && z   \label{eq:nominal_obj_demand_robust}
+%\\
+%& &  & \text{s.t. } \sum^T_{t=1} c^t \sum^P_{p=1}  (y^{t,p} + \sigma_k \sum_{j \in W_k} x^{s,k,t,p}_{i,j}) \le z , \,\, \forall k  \label{eq:min_max_nominal}
+%\\
+%& &  & \sum_t^T \sum_p^P \sum_{i \in \{0, W_k\}, i \neq j} ( x^{0,k,t,p}_{i,j} +  x^{1,k,t,p}_{i,j}) \ge 1, \,\, \forall j \in W_k, \,\, \forall k , \label{eq:cover_req_arcs_nominal}
+%\\
+%& &  &   \sum_{j \in \{W_k, N\}} x^{s,k,t,p}_{0,j,k} \le 1, \, \forall p, t, k, s \label{eq:leave_original_depot_once_nominal}
+%\\
+%& &  &   \sum_{i \in \{0, W_k\}, i \neq j} x^{s,k,t,p}_{i,j} \le R^t_{j,k} \,\,  \forall j \in W_k, \forall p, t, k, s  \label{eq:compatibility_first_stage_nominal}
+%\\
+%& &  &  \sum_{i \in \{0, W_k\}, i \neq j} x^{s,k,t,p}_{i,j}= \sum_{i \in \{W_k, N\}, i \neq j} x^{s,k,t,p}_{j,i}, \, \forall j \in \{W_k\} \,\forall p, t, k, s \label{eq:flow_conservation_nominal}
+%\\
+%& &  &   (t^{s,k,t,p}_{i} + s_i + d_{i,j,k}) \le t^{s,k,t,p}_{j} + M(1- x^{s,k,t,p}_{i,j}),  \,\,\, \forall i,j \in W_k,\, \forall p, t, k, s \label{eq:consistent_nominal}
+%\\
+%& &  &  (t^{s,k,t,p}_{i} - e_{i,k}) \geq 0 \,\, \forall i \in W_k,  \forall p, t, k, s \label{eq:time_window_a_nominal}
+%\\
+%& &  &  (t^{s,k,t,p}_{i} -  l_{i,k}) \leq 0 \,\, \forall i \in W_k, \forall p,t,k,s \label{eq:time_window_b_nominal}
+%\\
+%& &  &  x^{0,k,t,p}_{0,j} -   y^{t,p} \leq 0, \,\, \forall j \in W_k, \,\, \forall p , \forall t , \forall k  \label{eq:first_stage_purchases_nominal}
+%\\
+%& &  &  x^{s,k,t,p}_{i,j} =0 \,\, \forall i,j \in W_k, \, i=j, \,  \forall p , \forall t , \forall k ,\,\,s\in\{0,1\}  \label{eq:no_self_loop_nominal}
+%\\
+%& &  &  x^{s,k,t,p}_{i,0} =0 \,\, \forall i \in W_k, \, \,  \forall p , \forall t , \forall k ,\,\,s\in\{0,1\}  \label{eq:no_enter_original_depot_nominal}
+%\\
+%& &  &  x^{s,k,t,p}_{N,j} =0 \,\, \forall j \in W_k, \, j, \,  \forall p , \forall t , \forall k ,\,\,s\in\{0,1\}  \label{eq:no_leave_final_depot_nominal}
+%\\
+%& &  &  x^{s,k,t,p}_{i,j}, y^{t,p} \in \{0,1\}, \,\, \,\, \forall i,j \in W_k, \,  \forall p , \forall t , \forall k ,\,\,s\in\{0,1\}  
+%\\
+%& &  &  t^{s,k,t,p}_{i} \in \mathbb{R^+}, \,\, \forall i \in W_k, \, \forall p , \forall t , \forall k ,\,\,s\in\{0,1\}
+%\end{alignat}
+%\end{subequations}
 Constraint (\ref{eq:min_max_demand_robust}) is for the min-max objective. Constraint (\ref{eq:cover_req_arcs_demand_robust}) ensures that exactly one agent visits each required customer. Constraint (\ref{eq:leave_original_depot_once_demand_robust}) ensures each agent leaves the original depot only once. Constraint (\ref{eq:compatibility_first_stage_demand_robust}) ensures compatibility. Constraint (\ref{eq:flow_conservation_demand_robust}) ensures flow conservation. Constraint (\ref{eq:consistent_demand_robust}) ensures consistency between service times and travel times (and also eliminates subtours in conjunction with (\ref{eq:leave_original_depot_once_demand_robust}) and (\ref{eq:flow_conservation_demand_robust})). Constraints (\ref{eq:time_window_a_demand_robust}) and (\ref{eq:time_window_b_demand_robust}) ensure arcs serviced within the time window. Constraint (\ref{eq:first_stage_purchases_demand_robust}) ensures consistency between first and second stage purchases, and the remaining constraints are to ensure each used agent leaves the original depot $0$ and arrives at the final depot $N$, and for domain constraints.  
 \section{3-Phase Set Cover Mapping (SCM) Heuristic Algorithm}
 The proposed solution method has 3 phases:First, we solve the Fleet Size Problem with Time Windows (FSPTW) separately for each scenario, using an insertion heuristic. In the second phase, the routes given as output from FSPTW are used to construct "route sets" using a greedy approach.  In the third phase these "route sets" become an input to solve a demand robust weighted set cover problem to obtain the final solution.  We refer to these three phases as \textit{Generate Routes}, \textit{Construct Route Sets}, and \textit{Solve Demand Robust Weighted Set Cover}, respectively.

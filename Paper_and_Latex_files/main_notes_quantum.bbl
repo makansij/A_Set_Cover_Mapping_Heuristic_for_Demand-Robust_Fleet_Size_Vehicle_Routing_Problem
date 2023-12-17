@@ -15,4 +15,10 @@ Hirotaka Irie, Goragot Wongpaisarnsin, Masayoshi Terabe, Akira Miki, and
   variants for quantum optimization.
 \newblock {\em Quantum Information Processing}, 21(2):67, 2022.
 
+\bibitem{yu2018approximation}
+Miao Yu, Viswanath Nagarajan, and Siqian Shen.
+\newblock An approximation algorithm for vehicle routing with compatibility
+  constraints.
+\newblock {\em Operations Research Letters}, 46(6):579--584, 2018.
+
 \end{thebibliography}

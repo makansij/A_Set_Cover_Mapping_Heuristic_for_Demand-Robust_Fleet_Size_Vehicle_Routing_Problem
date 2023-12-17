@@ -13,3 +13,15 @@ Key points from \cite{QVRP-4} :
 \item They allow for the more general case where $e_v \neq 0$.
 \item They still assume zero service time however.
 \end{itemize}
+\subsection{Notes on Subtour Elimination Constraints}
+I usually see 2 ways of eliminating subtours in \textbf{MILP}:
+\begin{enumerate}
+\item For every possible subset of vertices, make sure number of arcs traversed is less than or equal to number of vertices minus 1.  E.g. see constraint (6) in VRPCC-(1), the conference version of \cite{yu2018approximation}.
+\item Ensure that the arrival time at vertices, or a similar quantity, is monotonic.  AND duplicate the depot, so that there's an arrival time for the depot that is different from the arrival time when we first service the depot.
+\end{enumerate}
+However, for \textbf{QUBO}, I've seen other approaches.  For eliminating subtours in QVRP-4 \cite{QVRP-4}:
+\begin{itemize}
+\item They use position-based indexing, because they only have ONE agent.  So, one agent covers all of the vertices.
+\item They do not duplicate the depot. So, even though the arrival times are monotonic, it doesn't prevent subtours because there's no arrival time for the last time they get to the depot.
+\item They instead prevent subtours by ensuring that consecutive positions $i, i+1$  are consistent with the order in which vertices are visited.
+\end{itemize}

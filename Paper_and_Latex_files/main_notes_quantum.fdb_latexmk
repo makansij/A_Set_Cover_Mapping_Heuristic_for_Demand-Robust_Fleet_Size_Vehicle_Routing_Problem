@@ -1,12 +1,12 @@
 # Fdb version 3
-["bibtex main_notes_quantum"] 1702694110 "main_notes_quantum.aux" "main_notes_quantum.bbl" "main_notes_quantum" 1702694114
+["bibtex main_notes_quantum"] 1702776701 "main_notes_quantum.aux" "main_notes_quantum.bbl" "main_notes_quantum" 1702776708
   "/usr/local/texlive/2020/texmf-dist/bibtex/bst/base/unsrt.bst" 1292289607 18030 1376b4b231b50c66211e47e42eda2875 ""
-  "main_notes_quantum.aux" 1702694111 406 4287b416f7c43f9fc8b9020689a56f39 "pdflatex"
+  "main_notes_quantum.aux" 1702776702 619 31bc699f768ed4c73a30fa9ca865ceda "pdflatex"
   "refs.bib" 1702519156 46449 2708e9d47bca28b5ae0b349503eaff43 ""
   (generated)
-  "main_notes_quantum.blg"
   "main_notes_quantum.bbl"
-["pdflatex"] 1702694110 "main_notes_quantum.tex" "main_notes_quantum.pdf" "main_notes_quantum" 1702694114
+  "main_notes_quantum.blg"
+["pdflatex"] 1702776701 "main_notes_quantum.tex" "main_notes_quantum.pdf" "main_notes_quantum" 1702776708
   "/usr/local/texlive/2020/texmf-dist/fonts/enc/dvips/cm-super/cm-super-ts1.enc" 1136849721 2900 1537cc8184ad1792082cd229ecc269f4 ""
   "/usr/local/texlive/2020/texmf-dist/fonts/map/fontname/texfonts.map" 1577235249 3524 cb3e574dea2d1052e39280babc910dc8 ""
   "/usr/local/texlive/2020/texmf-dist/fonts/tfm/jknappen/ec/tcrm1000.tfm" 1136768653 1536 e07581a4bb3136ece9eeb4c3ffab8233 ""
@@ -18,6 +18,7 @@
   "/usr/local/texlive/2020/texmf-dist/fonts/tfm/public/amsfonts/symbols/msbm10.tfm" 1246382020 908 2921f8a10601f252058503cc6570e581 ""
   "/usr/local/texlive/2020/texmf-dist/fonts/tfm/public/amsfonts/symbols/msbm5.tfm" 1246382020 940 75ac932a52f80982a9f8ea75d03a34cf ""
   "/usr/local/texlive/2020/texmf-dist/fonts/tfm/public/amsfonts/symbols/msbm7.tfm" 1246382020 940 228d6584342e91276bf566bcf9716b83 ""
+  "/usr/local/texlive/2020/texmf-dist/fonts/tfm/public/cm/cmbx10.tfm" 1136768653 1328 c834bbb027764024c09d3d2bf908b5f0 ""
   "/usr/local/texlive/2020/texmf-dist/fonts/tfm/public/cm/cmbx12.tfm" 1136768653 1324 c910af8c371558dc20f2d7822f66fe64 ""
   "/usr/local/texlive/2020/texmf-dist/fonts/tfm/public/cm/cmex10.tfm" 1136768653 992 662f679a0b3d2d53c1b94050fdaa3f50 ""
   "/usr/local/texlive/2020/texmf-dist/fonts/tfm/public/cm/cmmi12.tfm" 1136768653 1524 4414a8315f39513458b80dfc63bff03a ""
@@ -32,6 +33,7 @@
   "/usr/local/texlive/2020/texmf-dist/fonts/tfm/public/cm/cmsy6.tfm" 1136768653 1116 933a60c408fc0a863a92debe84b2d294 ""
   "/usr/local/texlive/2020/texmf-dist/fonts/tfm/public/cm/cmsy8.tfm" 1136768653 1120 8b7d695260f3cff42e636090a8002094 ""
   "/usr/local/texlive/2020/texmf-dist/fonts/tfm/public/cm/cmti9.tfm" 1136768653 1476 cccc6cc4935c18ec3d5623b77ecb8b74 ""
+  "/usr/local/texlive/2020/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx10.pfb" 1248133631 34811 78b52f49e893bcba91bd7581cdc144c0 ""
   "/usr/local/texlive/2020/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx12.pfb" 1248133631 32080 340ef9bf63678554ee606688e7b5339d ""
   "/usr/local/texlive/2020/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi10.pfb" 1248133631 36299 5f9df58c2139e7edcf37c8fca4bd384d ""
   "/usr/local/texlive/2020/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi5.pfb" 1248133631 37912 77d683123f92148345f3fc36a38d9ab1 ""
@@ -109,11 +111,11 @@
   "/usr/local/texlive/2020/texmf-var/web2c/pdftex/pdflatex.fmt" 1586288259 2432462 fd0fa20e9a3cb5f8169fd0ba1c955158 ""
   "/usr/local/texlive/2020/texmf.cnf" 1586288231 577 d60164b4589a341208aff7a667fbbdcb ""
   "config-pwice-quantum.tex" 1701737360 2377 b4186728150bb2b342e454ab560ecc7e ""
-  "main_notes_quantum.aux" 1702694111 406 4287b416f7c43f9fc8b9020689a56f39 "pdflatex"
-  "main_notes_quantum.bbl" 1702694110 694 ec77f8d2fe63b1a8049b875477d85141 "bibtex main_notes_quantum"
+  "main_notes_quantum.aux" 1702776702 619 31bc699f768ed4c73a30fa9ca865ceda "pdflatex"
+  "main_notes_quantum.bbl" 1702776701 930 a3a3b1d6639074ff7def0050ef352029 "bibtex main_notes_quantum"
   "main_notes_quantum.tex" 1702535750 890 82a8a619598c7f1ff569531ff2296f80 ""
-  "notes_quantum.tex" 1702694103 1182 1540d7d02ff16ef7468a5cc88cc7ea10 ""
+  "notes_quantum.tex" 1702776693 2321 6344aaadaa95464a7abb3bdaaab0bf2f ""
   (generated)
   "main_notes_quantum.log"
-  "main_notes_quantum.aux"
   "main_notes_quantum.pdf"
+  "main_notes_quantum.aux"
