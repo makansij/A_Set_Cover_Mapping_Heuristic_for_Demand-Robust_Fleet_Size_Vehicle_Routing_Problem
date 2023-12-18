@@ -18,6 +18,12 @@ Miao Yu, Viswanath Nagarajan, and Siqian Shen.
   constraints.
 \newblock {\em Operations Research Letters}, 46(6):579--584, 2018.
 
+\bibitem{QVRP-7}
+Stuart Harwood, Claudio Gambella, Dimitar Trenev, Andrea Simonetto, David
+  Bernal, and Donny Greenberg.
+\newblock Formulating and solving routing problems on quantum computers.
+\newblock {\em IEEE Transactions on Quantum Engineering}, 2:1--17, 2021.
+
 \bibitem{QVRP-2}
 Hirotaka Irie, Goragot Wongpaisarnsin, Masayoshi Terabe, Akira Miki, and
   Shinichirou Taguchi.

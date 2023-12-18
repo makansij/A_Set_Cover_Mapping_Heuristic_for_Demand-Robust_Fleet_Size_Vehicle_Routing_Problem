@@ -11,7 +11,7 @@ Key points from \cite{QVRP-4} :
 \item They use slack variables $\xi_{l,i}$, but their slack variables are binary instead of one-hot encoding.  \cite{QVRP-1}, however, uses one-hot encoding.
 \item They use integer variables for $e_v, l_v,$ and $xi_{l,i}$, so they need to convert them into binary variables using some method $E_0^{\xi_{l,i}}$ where $0$ is lowerbound and $\xi_{l,i}$ is upper bound on the integer variables.
 \item They allow for the more general case where $e_v \neq 0$.
-\item They still assume zero service time however.
+\item They still assume $s_i=0$ (i.e. 0 service time).
 \end{itemize}
 \subsection{Notes on Subtour Elimination Constraints}
 I usually see 2 ways of eliminating subtours in \textbf{MILP}:
@@ -25,7 +25,20 @@ However, for \textbf{QUBO}, I've seen other approaches.  For eliminating subtour
 \item They do not duplicate the depot. So, even though the arrival times are monotonic, it doesn't prevent subtours because there's no arrival time for the last time they get to the depot.
 \item They instead prevent subtours by ensuring that consecutive positions $i, i+1$  are consistent with the order in which vertices are visited.
 \end{itemize}
+\subsection{Formulating QUBO problems for Routing Problems with time}
+I've seen generally 4 approaches:
+\begin{enumerate}
+\item Arc-based, where each variable represents an agent traversing an arc, with discrete time. Since we know beforehand how much time it takes to traverse an arc, then we use that for ensuring time windows, etc.  see QVRP-7 \cite{QVRP-7}.
+\item Position-based, where each variable represents an agent visiting an arc at a certain position from 1 to n where $n=$ number of nodes.  This can be done with discrete or continuous time. see QVRP-7 \cite{QVRP-7}.
+\end{enumerate}
+In either of the above, if it is in continuous time, then it can't be handled by QUBO directly.  You need a hybrid approach, again see QVRP-7 \cite{QVRP-7}.\\
+\textbf{Number of variables for each}:
+\begin{itemize}
+\item Arc-based: $n^2 |T|^2$ where $n=$ number of vertices, $T$=discretizations.
+\item Position-based: $n^2 K$ where $K=$ number of agents.
+\end{itemize}
 \subsection{Notes on position-based versus no positions}
+\textit{Position-based} is same as \textit{Sequence-based} see QVRP-6, \cite{QVRP-7}.
 Usually, we want to interpret the solution to be able to know which agent traversed which arc and in which order.  If we add position indices, obviously this is much easier.  If we don't, then we can still recover the solution, but it requires is to sort of traverse the path that the agent would take. 
 \begin{itemize}
 \item  QVRP-1 \cite{QVRP-1} Uses position-based indexing. (but they mess up their formulation by forgetting to eliminate subtours, as QVRP-4 \cite{QVRP-4} points out.
