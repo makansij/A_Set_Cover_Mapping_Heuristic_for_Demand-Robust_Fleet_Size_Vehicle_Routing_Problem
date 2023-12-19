@@ -51,6 +51,11 @@ Usually, we want to interpret the solution to be able to know which agent traver
 \begin{itemize}
 \item For solving 2 separate QUBO problems, one for clustering, and one for routing, the clustering phase alone they struggled to find an appropriate value for the objective.  It needed to be tuned to the particular dataset,
 \item For a purely QUBO approach, since there were two objectives, one for clustering, and one for routing, the two objectives conflicted with each other.  Once a good penalty was found for one, it neglected the other, and vice versa.
-\item Hybrid approach was best:  Clustering done classically, TSP using QUBO.  They set the penalty for objective small enough such that constraints aren't violated.  
+\item Hybrid approach was best:  Clustering done classically, TSP using QUBO.  They set the penalty for objective small enough such that constraints aren't violated. As suggested by QC-1 \cite{QC-1}: $0 < B \max D_{ui} < A$.
+\end{itemize}
+They use default settings for DWave:
+\begin{itemize}
+\item minor embedding
+\item qbsolve
 \end{itemize}
 
