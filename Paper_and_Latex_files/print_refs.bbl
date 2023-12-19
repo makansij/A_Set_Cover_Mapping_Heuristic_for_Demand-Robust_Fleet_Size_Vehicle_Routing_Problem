@@ -8,12 +8,6 @@ Utkarsh Azad, Bikash~K. Behera, Emad~A. Ahmed, Prasanta~K. Panigrahi, and Ahmed
 \newblock {\em IEEE Transactions on Intelligent Transportation Systems},
   24(7):7564--7573, 2023.
 
-\bibitem{SCP-1}
-Sayan Bhattacharya, Monika Henzinger, and Danupon Nanongkai.
-\newblock A new deterministic algorithm for dynamic set cover.
-\newblock In {\em 2019 IEEE 60th Annual Symposium on Foundations of Computer
-  Science (FOCS)}, pages 406--423. IEEE, 2019.
-
 \bibitem{QVRP-7}
 Stuart Harwood, Claudio Gambella, Dimitar Trenev, Andrea Simonetto, David
   Bernal, and Donny Greenberg.
@@ -47,5 +41,12 @@ Tom{\'a}{\v{s}} Vysko{\v{c}}il, Scott Pakin, and Hristo~N Djidjev.
 \newblock In {\em Quantum Technology and Optimization Problems: First
   International Workshop, QTOP 2019, Munich, Germany, March 18, 2019,
   Proceedings 1}, pages 11--22. Springer, 2019.
+
+\bibitem{QVRP-6}
+Hanjing Xu, Hayato Ushijima-Mwesigwa, and Indradeep Ghosh.
+\newblock Scaling vehicle routing problem solvers with qubo-based specialized
+  hardware.
+\newblock In {\em 2022 IEEE/ACM 7th Symposium on Edge Computing (SEC)}, pages
+  381--386. IEEE, 2022.
 
 \end{thebibliography}

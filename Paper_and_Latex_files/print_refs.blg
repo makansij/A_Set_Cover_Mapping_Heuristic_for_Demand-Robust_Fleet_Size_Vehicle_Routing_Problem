@@ -3,15 +3,14 @@ Capacity: max_strings=200000, hash_size=200000, hash_prime=170003
 The top-level auxiliary file: print_refs.aux
 The style file: plain.bst
 Database file #1: print_refs.bib
-Warning--I didn't find a database entry for "QVRP-6"
 You've used 7 entries,
             2118 wiz_defined-function locations,
-            551 strings with 5646 characters,
-and the built_in function-call counts, 3078 in all, are:
+            549 strings with 5637 characters,
+and the built_in function-call counts, 3076 in all, are:
 = -- 302
 > -- 171
 < -- 3
-+ -- 69
++ -- 68
 - -- 60
 * -- 234
 := -- 501
@@ -35,7 +34,7 @@ purify$ -- 44
 quote$ -- 0
 skip$ -- 79
 stack$ -- 0
-substring$ -- 183
+substring$ -- 182
 swap$ -- 35
 text.length$ -- 3
 text.prefix$ -- 0
@@ -45,4 +44,3 @@ warning$ -- 0
 while$ -- 28
 width$ -- 8
 write$ -- 82
-(There was 1 warning)

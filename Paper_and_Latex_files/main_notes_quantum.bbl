@@ -48,4 +48,9 @@ Sebastian Feld, Christoph Roch, Thomas Gabor, Christian Seidel, Florian
   using a quantum annealer.
 \newblock {\em Frontiers in ICT}, 6:13, 2019.
 
+\bibitem{QC-1}
+Andrew Lucas.
+\newblock Ising formulations of many np problems.
+\newblock {\em Frontiers in Physics}, 2, 2014.
+
 \end{thebibliography}
