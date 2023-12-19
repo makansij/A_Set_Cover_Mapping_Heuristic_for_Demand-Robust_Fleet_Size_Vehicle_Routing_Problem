@@ -3,44 +3,46 @@ Capacity: max_strings=200000, hash_size=200000, hash_prime=170003
 The top-level auxiliary file: print_refs.aux
 The style file: plain.bst
 Database file #1: print_refs.bib
-You've used 5 entries,
+Warning--I didn't find a database entry for "QVRP-6"
+You've used 7 entries,
             2118 wiz_defined-function locations,
-            533 strings with 5132 characters,
-and the built_in function-call counts, 2219 in all, are:
-= -- 222
-> -- 110
+            551 strings with 5646 characters,
+and the built_in function-call counts, 3078 in all, are:
+= -- 302
+> -- 171
 < -- 3
-+ -- 45
-- -- 38
-* -- 157
-:= -- 351
-add.period$ -- 18
-call.type$ -- 5
-change.case$ -- 34
++ -- 69
+- -- 60
+* -- 234
+:= -- 501
+add.period$ -- 24
+call.type$ -- 7
+change.case$ -- 51
 chr.to.int$ -- 0
-cite$ -- 5
-duplicate$ -- 89
-empty$ -- 166
-format.name$ -- 38
-if$ -- 483
+cite$ -- 7
+duplicate$ -- 111
+empty$ -- 218
+format.name$ -- 60
+if$ -- 651
 int.to.chr$ -- 0
-int.to.str$ -- 5
-missing$ -- 5
-newline$ -- 28
-num.names$ -- 10
-pop$ -- 39
+int.to.str$ -- 7
+missing$ -- 7
+newline$ -- 38
+num.names$ -- 14
+pop$ -- 52
 preamble$ -- 1
-purify$ -- 29
+purify$ -- 44
 quote$ -- 0
-skip$ -- 65
+skip$ -- 79
 stack$ -- 0
-substring$ -- 130
-swap$ -- 33
+substring$ -- 183
+swap$ -- 35
 text.length$ -- 3
 text.prefix$ -- 0
 top$ -- 0
-type$ -- 20
+type$ -- 28
 warning$ -- 0
-while$ -- 21
-width$ -- 6
-write$ -- 60
+while$ -- 28
+width$ -- 8
+write$ -- 82
+(There was 1 warning)

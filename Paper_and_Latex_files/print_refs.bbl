@@ -1,10 +1,24 @@
 \begin{thebibliography}{1}
 
+\bibitem{QVRP-5}
+Utkarsh Azad, Bikash~K. Behera, Emad~A. Ahmed, Prasanta~K. Panigrahi, and Ahmed
+  Farouk.
+\newblock Solving vehicle routing problem using quantum approximate
+  optimization algorithm.
+\newblock {\em IEEE Transactions on Intelligent Transportation Systems},
+  24(7):7564--7573, 2023.
+
 \bibitem{SCP-1}
 Sayan Bhattacharya, Monika Henzinger, and Danupon Nanongkai.
 \newblock A new deterministic algorithm for dynamic set cover.
 \newblock In {\em 2019 IEEE 60th Annual Symposium on Foundations of Computer
   Science (FOCS)}, pages 406--423. IEEE, 2019.
+
+\bibitem{QVRP-7}
+Stuart Harwood, Claudio Gambella, Dimitar Trenev, Andrea Simonetto, David
+  Bernal, and Donny Greenberg.
+\newblock Formulating and solving routing problems on quantum computers.
+\newblock {\em IEEE Transactions on Quantum Engineering}, 2:1--17, 2021.
 
 \bibitem{QVRP-2}
 Hirotaka Irie, Goragot Wongpaisarnsin, Masayoshi Terabe, Akira Miki, and

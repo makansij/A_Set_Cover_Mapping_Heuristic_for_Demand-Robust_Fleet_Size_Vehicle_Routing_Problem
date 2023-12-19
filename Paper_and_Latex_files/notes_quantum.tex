@@ -1,5 +1,5 @@
 \vspace{-0.2in}
-\section{Quantum}
+\section{Notes on QUBO}
 \subsection{QUBO for TSP with Time Windows}
 There are two formulations generally: 1) node-based where $x^i_v$ denotes if node $v$ visited at position $i$. and 2)  edge-based formulation, where $x^i_{u,v}$ denotes arc $u,v$ was taken at position $i$.
 \cite{QVRP-1} uses edge-based. \cite{QVRP-4} presents formulations for both node-based and edge-based.
@@ -46,3 +46,11 @@ Usually, we want to interpret the solution to be able to know which agent traver
 \item  QVRP-4  \cite{QVRP-4} also uses position-based, and corrects QVRP-1 \cite{QVRP-1} by eliminating subtours by ensuring that consecutive positions are consistent with the orer in which vertices are visited.
 \item  QVRP-5 \cite{QVRP-5} doesn't use position based indexing, but ensures that $k$ vehicles leave and arrive at the depot.
 \end{itemize}
+\section{Papers}
+\textbf{QVRP-8}: One of the first and most cited papers for hybrid methods solves CVRP: QVRP-8\cite{QVRP-8}.  Main points:
+\begin{itemize}
+\item For solving 2 separate QUBO problems, one for clustering, and one for routing, the clustering phase alone they struggled to find an appropriate value for the objective.  It needed to be tuned to the particular dataset,
+\item For a purely QUBO approach, since there were two objectives, one for clustering, and one for routing, the two objectives conflicted with each other.  Once a good penalty was found for one, it neglected the other, and vice versa.
+\item Hybrid approach was best:  Clustering done classically, TSP using QUBO.  They set the penalty for objective small enough such that constraints aren't violated.  
+\end{itemize}
+

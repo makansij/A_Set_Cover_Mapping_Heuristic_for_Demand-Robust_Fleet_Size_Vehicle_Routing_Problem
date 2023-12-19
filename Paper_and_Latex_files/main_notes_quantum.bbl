@@ -41,4 +41,11 @@ Utkarsh Azad, Bikash~K. Behera, Emad~A. Ahmed, Prasanta~K. Panigrahi, and Ahmed
 \newblock {\em IEEE Transactions on Intelligent Transportation Systems},
   24(7):7564--7573, 2023.
 
+\bibitem{QVRP-8}
+Sebastian Feld, Christoph Roch, Thomas Gabor, Christian Seidel, Florian
+  Neukart, Isabella Galter, Wolfgang Mauerer, and Claudia Linnhoff-Popien.
+\newblock A hybrid solution method for the capacitated vehicle routing problem
+  using a quantum annealer.
+\newblock {\em Frontiers in ICT}, 6:13, 2019.
+
 \end{thebibliography}
