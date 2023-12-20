@@ -10,6 +10,8 @@ import pyomo.environ as pe
 import numpy as np
 import generate_constraints_demand_robust_weighted_set_cover as gen_constr
 import generate_objective_demand_robust_weighted_set_cover as gen_obj
+import generate_constraints_demand_robust_weighted_set_cover_dwave as gen_constr_dwave
+import generate_objective_demand_robust_weighted_set_cover_dwave as gen_obj_dwave
 
 def solve_demand_robust_weighted_set_cover(model, dwave=False):
     if dwave:

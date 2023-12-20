@@ -31,7 +31,7 @@ def generate_constraints(cqm_model):
         except:
             cqm_model.remove_constraint(label=coverage_label)
             cqm_model.add_constraint(robust_rule(cqm_model, a_ix), label=coverage_label)
-    return model
+    return cqm_model
 
 def coverage_rule(cqm_model, a_ix, elm):
     sum_first_stage = get_sum_first_stage(cqm_model, elm)
