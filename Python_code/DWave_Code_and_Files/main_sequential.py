@@ -148,7 +148,7 @@ def get_example(a, b, num_customers, min_wait_time, max_wait_time, max_num_entri
     example = Example(time_tables, full_distance_matrix, T, P)
     return example
 
-def solve_example_drwsc(example, phi=None, rho=None):
+def solve_example_drwsc(example, phi=None, rho=None, dwave=False):
     time_tables = []
     distance_matrices = []
     scenario_agent_types_routes_dict={}
@@ -181,7 +181,7 @@ def solve_example_drwsc(example, phi=None, rho=None):
     print('the size of S_sets is ', len(S_sets))
     print('the size of universe is ', len(universe))
     model = utils.setup_model_demand_robust_weighted_set_cover_2_2(S_sets, universe, time_tables, entry_to_id_dict)
-    result = solve_drwsc.solve_demand_robust_weighted_set_cover(model)
+    result = solve_drwsc.solve_demand_robust_weighted_set_cover(model, dwave)
     end_time = time.time()
     print('finished solve_demand_robust_weighted_set_cover, took ', end_time - start_time)
     print(result)

@@ -7,6 +7,7 @@ import networkx as nx
 import itertools
 import pandas as pd
 import functools
+import dimod
 
 def get_distance_matrix(time_table, distance_matrix_graph):
     distance_matrix = np.zeros((len(time_table['id'].values), len(time_table['id'].values)))
@@ -502,7 +503,50 @@ def setup_model_demand_robust_weighted_set_cover_2_2(S_sets, universe, time_tabl
   m.del_component('sigma_index')
   m.add_component('sigma', pe.Param(range(m.num_scenarios), mutable=True, initialize=sigma_init))
   
-  return m  
+  return m
+
+def setup_model_demand_robust_weighted_set_cover_dwave(S_sets, universe, time_tables, entry_to_id_dict):
+  # 2_2 means 2-scenarios and 2-types
+  # sanity check that all time_tables have the same length in "types" column
+  lengths = []
+  for time_table in time_tables:
+    if len(set([len(time_table.type[x]) for x in range(len(time_table))]))!=1:
+      print('number of types in all columns should be the same')
+      assert False
+    else:
+      length = list(set([len(time_table.type[x]) for x in range(len(time_table))]))[0]
+      lengths.append(length)
+  if len(set(lengths))!=1:
+    print('number of types in all time_tables should be the same')
+    assert False
+  cqm_model = dimod.ConstrainedQuadraticModel()
+  cqm_model.num_sets = len(S_sets)
+  cqm_model.num_types = len(time_tables[0].type[0])
+  cqm_model.num_scenarios = len(time_tables)
+  cqm_model.num_elements = len(universe)
+
+  cqm_model.S = S_sets
+  cqm_model.U = universe
+  
+  A = [[atuple[1] for atuple in entry_to_id_dict.items() if atuple[0][0]==scenario_ix] for scenario_ix in range(cqm_model.num_scenarios)]
+  cqm_model.A = A
+  max_num_elements = max([len(A_set) for A_set in A])
+  
+  cqm_model.z = dimod.Real('z')
+ 
+  # create binary variables
+  for k in range(cqm_model.num_scenarios+1):
+      for s in range(cqm_model.num_sets):
+          var_name_string='x_'+str(k)+'_'+str(s)
+          exec_string = 'cqm_model.x_'+str(k)+'_'+str(s)+ '=dimod.Binary(\''+var_name_string+'\')'
+          exec(exec_string)
+   
+  for s in range(cqm_model.num_sets):
+      exec_string = 'cqm_model.c_0_'+str(s)+ '=1'
+      exec(exec_string)
+    
+  cqm_model.sigma = 2
+  return cqm_model
 
 
 def setup_model_weighted_set_cover(first_stage, second_stage, model, k):
