@@ -1,5 +1,11 @@
 \begin{thebibliography}{1}
 
+\bibitem{QC-2}
+Akshay Ajagekar, Travis Humble, and Fengqi You.
+\newblock Quantum computing based hybrid solution strategies for large-scale
+  discrete-continuous optimization problems.
+\newblock {\em Computers \& Chemical Engineering}, 132:106630, 2020.
+
 \bibitem{QVRP-5}
 Utkarsh Azad, Bikash~K. Behera, Emad~A. Ahmed, Prasanta~K. Panigrahi, and Ahmed
   Farouk.
@@ -22,6 +28,11 @@ Hirotaka Irie, Goragot Wongpaisarnsin, Masayoshi Terabe, Akira Miki, and
 \newblock In {\em Quantum Technology and Optimization Problems: First
   International Workshop, QTOP 2019, Munich, Germany, March 18, 2019,
   Proceedings 1}, pages 145--156. Springer, 2019.
+
+\bibitem{QC-1}
+Andrew Lucas.
+\newblock Ising formulations of many np problems.
+\newblock {\em Frontiers in Physics}, 2, 2014.
 
 \bibitem{QVRP-1}
 Christos Papalitsas, Theodore Andronikos, Konstantinos Giannakis, Georgia

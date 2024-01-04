@@ -2,14 +2,17 @@
 \section{Notes on QUBO}
 \subsection{QUBO for TSP with Time Windows}
 There are two formulations generally: 1) node-based where $x^i_v$ denotes if node $v$ visited at position $i$. and 2)  edge-based formulation, where $x^i_{u,v}$ denotes arc $u,v$ was taken at position $i$.
-\cite{QVRP-1} uses edge-based. \cite{QVRP-4} presents formulations for both node-based and edge-based.
+QVRP-1 \cite{QVRP-1} uses edge-based. QVRP-4\cite{QVRP-4} presents formulations for both node-based and edge-based.
 It seems to be standard practice to convert inequalities 
-\cite{QVRP-4} has the best treatment of time windows I've seen so far.  
-Key points from \cite{QVRP-4} :
+QVRP-4 \cite{QVRP-4} has the best treatment of time windows I've seen so far.  
+Key points from QVRP-4 \cite{QVRP-4}:
 \begin{itemize}
 \item They add constraints to prevent subtours, which is a flaw in formulation by \cite{QVRP-1}.
 \item They use slack variables $\xi_{l,i}$, but their slack variables are binary instead of one-hot encoding.  \cite{QVRP-1}, however, uses one-hot encoding.
-\item They use integer variables for $e_v, l_v,$ and $xi_{l,i}$, so they need to convert them into binary variables using some method $E_0^{\xi_{l,i}}$ where $0$ is lowerbound and $\xi_{l,i}$ is upper bound on the integer variables.
+\item They have auxiliary varables for arrival time $A_i$ and waiting time $\omega_i$ at vertex $i$, which in the final formulation are expressed using binary variables $x^i_v$.
+\item They convert all inequalities to equalities using slack variables (which are also integer and must be converted to binary variables).
+\item They convert integer variables into binary variables using some method described in section 2.5, where $E_0^{\xi_{l,i}}$ where $0$ is lowerbound and $\xi_{l,i}$ is upper bound on the integer variables.
+\item They have "service constraints" to ensure TW are satisfied. See equation (14).
 \item They allow for the more general case where $e_v \neq 0$.
 \item They still assume $s_i=0$ (i.e. 0 service time).
 \end{itemize}
@@ -38,7 +41,7 @@ In either of the above, if it is in continuous time, then it can't be handled by
 \item Position-based: $n^2 K$ where $K=$ number of agents.
 \end{itemize}
 \subsection{Notes on position-based versus no positions}
-\textit{Position-based} is same as \textit{Sequence-based} see QVRP-6, \cite{QVRP-7}.
+\textit{Position-based} is same as \textit{Sequence-based} see QVRP-7, \cite{QVRP-7}.
 Usually, we want to interpret the solution to be able to know which agent traversed which arc and in which order.  If we add position indices, obviously this is much easier.  If we don't, then we can still recover the solution, but it requires is to sort of traverse the path that the agent would take. 
 \begin{itemize}
 \item  QVRP-1 \cite{QVRP-1} Uses position-based indexing. (but they mess up their formulation by forgetting to eliminate subtours, as QVRP-4 \cite{QVRP-4} points out.
