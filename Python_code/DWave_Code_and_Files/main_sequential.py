@@ -407,6 +407,7 @@ if __name__ == "__main__":
     parser.add_argument('--mipgap', type=str, default=None, help='what value for the mipgap')
     parser.add_argument('--solution_method', type=str, default=None, help='which solution method')
     parser.add_argument('--P', type=str, default=None, help='what value for P')
+    parser.add_argument('--dwave', default=False, action=argparse.BooleanOptionalAction)
     args = parser.parse_args()
     example_string = args.example
     phi = args.phi
@@ -416,6 +417,7 @@ if __name__ == "__main__":
     mipgap = args.mipgap
     solution_method = args.solution_method
     P = args.P
+    dwave = args.dwave
     if solution_method not in ['milp', 'drwsc']:
         raise ValueError('solution method must be either milp or drwsc')
 
@@ -431,7 +433,7 @@ if __name__ == "__main__":
         # === Solve using drwsc and save P
         print('solving example  ', example_string, ' using drwsc ')
         start_time = time.time()
-        model, result = solve_example_drwsc(example, phi, rho)
+        model, result = solve_example_drwsc(example, phi, rho, dwave)
         end_time = time.time()
         print('total time was ', end_time - start_time)
         result.time = end_time - start_time
