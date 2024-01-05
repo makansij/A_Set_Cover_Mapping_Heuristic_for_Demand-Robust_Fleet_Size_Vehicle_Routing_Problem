@@ -25,7 +25,7 @@ I usually see 2 ways of eliminating subtours in \textbf{MILP}:
 However, for \textbf{QUBO}, I've seen other approaches.  For eliminating subtours in QVRP-4 \cite{QVRP-4}:
 \begin{itemize}
 \item They use position-based indexing, because they only have ONE agent.  So, one agent covers all of the vertices.
-\item They do not duplicate the depot. So, even though the arrival times are monotonic, it doesn't prevent subtours because there's no arrival time for the last time they get to the depot.
+\item Even though the arrival times are increasing, that alone doesn't prevent subtours because it doesn't ensure that consecutive positions are consistent with the order in which vertices are visited.
 \item They instead prevent subtours by ensuring that consecutive positions $i, i+1$  are consistent with the order in which vertices are visited.
 \end{itemize}
 \subsection{Formulating QUBO problems for Routing Problems with time}
@@ -48,6 +48,7 @@ Usually, we want to interpret the solution to be able to know which agent traver
 \item  QVRP-2 \cite{QVRP-2} Uses time discretization, where a single variable $x^{(i)})_{\tau, a}$ indicates agent $i$ arrived at city $a$ sometime within interval $\tau$.  
 \item  QVRP-4  \cite{QVRP-4} also uses position-based, and corrects QVRP-1 \cite{QVRP-1} by eliminating subtours by ensuring that consecutive positions are consistent with the orer in which vertices are visited.
 \item  QVRP-5 \cite{QVRP-5} doesn't use position based indexing, but ensures that $k$ vehicles leave and arrive at the depot.
+\item  QVRP-7 \cite{QVRP-7} uses position based indexing (but calls it "sequence-based") .
 \end{itemize}
 \section{Papers}
 \textbf{QVRP-8}: One of the first and most cited papers for hybrid methods solves CVRP: QVRP-8\cite{QVRP-8}.  Main points:

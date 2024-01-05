@@ -1,12 +1,12 @@
 # Fdb version 3
-["bibtex print_refs"] 1703100425 "print_refs.aux" "print_refs.bbl" "print_refs" 1703100429
+["bibtex print_refs"] 1704425829 "print_refs.aux" "print_refs.bbl" "print_refs" 1704425833
   "/usr/local/texlive/2020/texmf-dist/bibtex/bst/base/plain.bst" 1292289607 20613 bd3fbfa9f64872b81ac57a0dd2ed855f ""
-  "print_refs.aux" 1703100426 485 eca775d34ae2258efa7ffdf5b0a2e581 "pdflatex"
+  "print_refs.aux" 1704425830 524 075c1103519fc38876abe7eca5dfbe0b "pdflatex"
   "print_refs.bib" 1703100421 47877 090e0b671376e4af51060d6a2a838761 ""
   (generated)
-  "print_refs.blg"
   "print_refs.bbl"
-["pdflatex"] 1703100425 "print_refs.tex" "print_refs.pdf" "print_refs" 1703100429
+  "print_refs.blg"
+["pdflatex"] 1704425829 "print_refs.tex" "print_refs.pdf" "print_refs" 1704425833
   "/usr/local/texlive/2020/texmf-dist/fonts/enc/dvips/cm-super/cm-super-ts1.enc" 1136849721 2900 1537cc8184ad1792082cd229ecc269f4 ""
   "/usr/local/texlive/2020/texmf-dist/fonts/map/fontname/texfonts.map" 1577235249 3524 cb3e574dea2d1052e39280babc910dc8 ""
   "/usr/local/texlive/2020/texmf-dist/fonts/tfm/jknappen/ec/tcrm1000.tfm" 1136768653 1536 e07581a4bb3136ece9eeb4c3ffab8233 ""
@@ -34,10 +34,10 @@
   "/usr/local/texlive/2020/texmf-var/fonts/map/pdftex/updmap/pdftex.map" 1586288239 4811913 0be9a7e86c70a26e5e3042966bcd7097 ""
   "/usr/local/texlive/2020/texmf-var/web2c/pdftex/pdflatex.fmt" 1586288259 2432462 fd0fa20e9a3cb5f8169fd0ba1c955158 ""
   "/usr/local/texlive/2020/texmf.cnf" 1586288231 577 d60164b4589a341208aff7a667fbbdcb ""
-  "print_refs.aux" 1703100426 485 eca775d34ae2258efa7ffdf5b0a2e581 "pdflatex"
-  "print_refs.bbl" 1703100425 2522 2615f2a5ec1e940449825fe7abb3ac4f "bibtex print_refs"
-  "print_refs.tex" 1703100375 1448 7a3aa79a83e039e4e121e5d497567df0 ""
+  "print_refs.aux" 1704425830 524 075c1103519fc38876abe7eca5dfbe0b "pdflatex"
+  "print_refs.bbl" 1704425829 2841 fd95ccd70c937cef3093b65d15603a20 "bibtex print_refs"
+  "print_refs.tex" 1704425824 1496 503aa66b65e4aed221b5a1e1b45d70aa ""
   (generated)
-  "print_refs.pdf"
   "print_refs.aux"
+  "print_refs.pdf"
   "print_refs.log"
