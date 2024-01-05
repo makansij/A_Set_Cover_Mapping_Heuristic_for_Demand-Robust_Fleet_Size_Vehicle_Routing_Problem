@@ -5,6 +5,8 @@ import sys
 sys.path.append('/usr/local/lib/python3.11/site-packages/')
 import time
 
+from dwave.system import LeapHybridCQMSampler
+
 import pyomo
 import pyomo.environ as pe
 import numpy as np
@@ -23,11 +25,16 @@ def solve_demand_robust_weighted_set_cover(model, dwave=False):
         model = gen_obj_dwave.generate_objective(model)
         end_time = time.time()
         print('finished adding objective for demand_robust_weighted_set_cover for solving using dwave, time was ', end_time - start_time)
+        #import pdb
+        #pdb.set_trace()
+        sampler = LeapHybridCQMSampler()
         start_time = time.time()
-        solver = pyomo.opt.SolverFactory('gurobi')
-        results = solver.solve(model)
+        sampleset = sampler.sample_cqm(model)                    
+        feasible_sampleset = sampleset.filter(lambda row: row.is_feasible)   
+        print("Number of feasible solutions: {}.  Number of samples: {}.".format(len(feasible_sampleset), len(sampleset)))
+        results = feasible_sampleset.first.sample
         end_time = time.time()
-        print('finished solving drwsc using gurobi, time was ', end_time - start_time)
+        print('finished solving drwsc using dwave, time was ', end_time - start_time)
     else:
         start_time = time.time()
         model = gen_constr.generate_constraints(model)

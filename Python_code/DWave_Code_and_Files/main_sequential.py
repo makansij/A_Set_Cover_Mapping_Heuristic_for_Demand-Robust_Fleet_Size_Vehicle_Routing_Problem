@@ -180,7 +180,10 @@ def solve_example_drwsc(example, phi=None, rho=None, dwave=False):
     S_sets = [atuple[0] for atuple in S_sets_tuples]
     print('the size of S_sets is ', len(S_sets))
     print('the size of universe is ', len(universe))
-    model = utils.setup_model_demand_robust_weighted_set_cover_2_2(S_sets, universe, time_tables, entry_to_id_dict)
+    if dwave:
+      model = utils.setup_model_demand_robust_weighted_set_cover_dwave(S_sets, universe, time_tables, entry_to_id_dict)
+    else:
+      model = utils.setup_model_demand_robust_weighted_set_cover_2_2(S_sets, universe, time_tables, entry_to_id_dict)
     result = solve_drwsc.solve_demand_robust_weighted_set_cover(model, dwave)
     end_time = time.time()
     print('finished solve_demand_robust_weighted_set_cover, took ', end_time - start_time)
