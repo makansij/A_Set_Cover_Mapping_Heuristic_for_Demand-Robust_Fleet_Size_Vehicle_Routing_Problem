@@ -20,6 +20,13 @@ import solve_milp
 import build_sets
 import solve_demand_robust_weighted_set_cover as solve_drwsc
 
+class Result:
+
+    def __init__(self, time, objective_val, data)
+        self.time = time
+        self.objective_val = objective_val
+        self.data = data
+
 class Example:
     
     def __init__(self, time_tables, full_distance_matrix, T, P):
@@ -354,17 +361,6 @@ def save_model_and_results(example_string, solution_method, model, result, phi=N
       with open(example_string  + '_phi='+str(phi)+'_rho='+str(rho)+ '_' + solution_method + '_result'+  '.pickle', 'wb') as f:
           cloudpickle.dump(result, f)
 
-      # write P
-      example_file_name = example_string  + '_phi='+str(phi)+'_rho='+str(rho)+ '_' + solution_method + '_P'+  '.pickle'
-      if os.path.isfile(example_file_name):
-        try:
-          os.remove(example_file_name)
-        except:
-          pass
-      with open(example_string  + '_phi='+str(phi)+'_rho='+str(rho)+ '_' + solution_method + '_P'+  '.pickle', 'wb') as f:
-          cloudpickle.dump(P, f)
-
-
 def get_max_num_agents_over_all_types(model):
     # for each agent type, get max over all scenarios
     agent_type_max={}
@@ -429,7 +425,6 @@ if __name__ == "__main__":
     parser.add_argument('--mipgap', type=str, default=None, help='what value for the mipgap')
     parser.add_argument('--solution_method', type=str, default=None, help='which solution method')
     parser.add_argument('--P', type=str, default=None, help='what value for P')
-    parser.add_argument('--save_P', default=True, action=argparse.BooleanOptionalAction)
     args = parser.parse_args()
     example_string = args.example
     phi = args.phi
@@ -439,7 +434,6 @@ if __name__ == "__main__":
     mipgap = args.mipgap
     solution_method = args.solution_method
     P = args.P
-    save_P = args.save_P
     if solution_method not in ['milp', 'drwsc', 'drwsc_dwave']:
         raise ValueError('solution method must be either milp, drwsc, or drwsc_dwave')
 
@@ -471,13 +465,13 @@ if __name__ == "__main__":
         dwave = True
         print('solving example  ', example_string, ' using drwsc ')
         start_time = time.time()
-        model, result = solve_example_drwsc(example, phi, rho, dwave)
+        model, result_dict = solve_example_drwsc(example, phi, rho, dwave)
         end_time = time.time()
         print('total time was ', end_time - start_time)
-        result.time = end_time - start_time
-        result.objective_val = model.objective_fn_expression.expr()
+        total_time = end_time - start_time
+        result = Result(total_time, result_dict['z'], result_dict) 
         # pickle the model and results
-        save_model_and_results(example_string, 'drwsc_dwave', model, result, phi=phi, rho=rho, P=P)
+        save_model_and_results(example_string, 'drwsc_dwave', model, result, phi=phi, rho=rho)
 
     elif solution_method=='milp':
 
