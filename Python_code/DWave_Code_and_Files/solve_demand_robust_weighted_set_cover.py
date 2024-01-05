@@ -15,11 +15,6 @@ import generate_objective_demand_robust_weighted_set_cover as gen_obj
 import generate_constraints_demand_robust_weighted_set_cover_dwave as gen_constr_dwave
 import generate_objective_demand_robust_weighted_set_cover_dwave as gen_obj_dwave
 
-class Result:
-    def __init__(time, objective_val, data)
-      self.time = time
-      self.objective_val = objective_val
-      self.data = data
 
 def solve_demand_robust_weighted_set_cover(model, dwave=False):
     if dwave:
