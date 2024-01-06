@@ -35,14 +35,22 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description='solve example given')
     parser.add_argument('--examples_list', type=str, default='', help='what examples_list? ')
     parser.add_argument('--out_file_name', type=str, default='results_lines.csv', help='what should the output csv be called? ')
+    parser.add_argument('--solution_method', type=str, default='', help='which solution method ')
 
     args = parser.parse_args()
     examples_list_file_name = args.examples_list
     out_file_name = args.out_file_name
+    solution_method = args.solution_method
+    if solution_method not in ['', 'milp', 'drwsc', 'drwsc_dwave']:
+        raise ValueError('solution method must be either [\'\', milp, drwsc, drwsc_dwave]')
+    if solution_method=='':
+        solution_method_list = ['milp', 'drwsc', 'drwsc_dwave']
+    else:
+        solution_method_list = [solution_method]
 
     # removing the new line characters
     with open(examples_list_file_name) as f:
-        lines = [line.rstrip() for line in f] 
+        lines = [line.rstrip() for line in f]
     # line sample:  "example_a=1_b=20_num_customers=5_max_num_entries=5_num_scenarios=1_num_agents=5_num_types=2_prob_compat=0.1_max_wait_time=10_min_wait_time=2_min_window_duration=1_i=2_milp_result_mipfocus=0_mipgap=0.0_timelimit=600.0.pickle"
 
     # drwsc params
@@ -82,80 +90,122 @@ if __name__ == "__main__":
 
         milp_time, timelimit, mipfocus, mipgap, milp_lower_bound, milp_upper_bound, maxTimeLimit = [None]*7
         # ======= get results for drwsc =======
-        solution_method = 'drwsc'
-        for drwsc_params in itertools.product(*drwsc_params_list):
-            phi, rho = drwsc_params
-
-            example_file_name = example_string  + '_phi='+str(phi)+'_rho='+str(rho)+ '_' + solution_method + '_result' +  '.pickle'
-            try:
-              result_drwsc = main_sequential.load_model_and_results(example_string, solution_method, phi=phi, rho=rho, timelimit=timelimit, mipfocus=mipfocus, mipgap=mipgap)
-              print('\nloading model and result for example ', example_file_name, ' for solution method ', solution_method, ' SUCCEEDED!')
-              drwsc_objective_val = result_drwsc.objective_val
-              drwsc_time = result_drwsc.time
-              print('objective is ', drwsc_objective_val)
-              print('time is ', drwsc_time)
-            except:
-              print('loading model and result for example ', example_file_name, ' for solution method ', solution_method, ' failed, inserting None')
-              drwsc_time = 'None'
-              drwsc_objective_val = 'None'
-
-            try:
-              job_ID_file_name = example_string + '_phi='+str(phi)+'_rho='+str(rho)+ '_' + solution_method + '_jobID' +  '.pickle'
-              with open(job_ID_file_name, 'rb') as f:
-                jobID = cloudpickle.load(f)
-              print('jobID is ', jobID)
-            except:
-              print('loading job ID failed')
-
-            ### create lines of results
-            TW_tightness = min_wait_time - min_window_duration
-            # report the objective values, and solution times.
-            if phi==None:
-              phi=1.0
-            if rho==None:
-              rho=0.5        
-
-            results_line = [str(item) for item in [num_customers, max_num_entries, num_scenarios, num_types, prob_compat, TW_tightness, i, solomon, solution_method,  phi, rho,  timelimit, mipfocus, mipgap, milp_lower_bound, milp_upper_bound, maxTimeLimit, drwsc_objective_val, milp_time, drwsc_time]]
-            results_lines.append(results_line)
-   
+        if 'drwsc' in solution_method_list:
+            solution_method = 'drwsc'
+            drwsc_jobs_list = []
+            for drwsc_params in itertools.product(*drwsc_params_list):
+                phi, rho = drwsc_params
+    
+                example_file_name = example_string  + '_phi='+str(phi)+'_rho='+str(rho)+ '_' + solution_method + '_result' +  '.pickle'
+                try:
+                  result_drwsc = main_sequential.load_model_and_results(example_string, solution_method, phi=phi, rho=rho, timelimit=timelimit, mipfocus=mipfocus, mipgap=mipgap)
+                  print('\nloading model and result for example ', example_file_name, ' for solution method ', solution_method, ' SUCCEEDED!')
+                  drwsc_objective_val = result_drwsc.objective_val
+                  drwsc_time = result_drwsc.time
+                  print('objective is ', drwsc_objective_val)
+                  print('time is ', drwsc_time)
+                except:
+                  print('loading model and result for example ', example_file_name, ' for solution method ', solution_method, ' failed, inserting None')
+                  drwsc_time = 'None'
+                  drwsc_objective_val = 'None'
+    
+                try:
+                  job_ID_file_name = example_string + '_phi='+str(phi)+'_rho='+str(rho)+ '_' + solution_method + '_jobID' +  '.pickle'
+                  with open(job_ID_file_name, 'rb') as f:
+                    jobID = cloudpickle.load(f)
+                  print('jobID is ', jobID)
+                except:
+                  print('loading job ID failed')
+    
+                ### create lines of results
+                TW_tightness = min_wait_time - min_window_duration
+                # report the objective values, and solution times.
+                if phi==None:
+                  phi=1.0
+                if rho==None:
+                  rho=0.5        
+    
+                results_line = [str(item) for item in [num_customers, max_num_entries, num_scenarios, num_types, prob_compat, TW_tightness, i, solomon, solution_method,  phi, rho,  timelimit, mipfocus, mipgap, milp_lower_bound, milp_upper_bound, maxTimeLimit, drwsc_objective_val, milp_time, drwsc_time]]
+                results_lines.append(results_line)
+       
+        # ======= get results for drwsc_dwave =======
+        if 'drwsc_dwave' in solution_method_list:
+            solution_method = 'drwsc_dwave'
+            drwsc_jobs_list = []
+            for drwsc_params in itertools.product(*drwsc_params_list):
+                phi, rho = drwsc_params
+    
+                example_file_name = example_string  + '_phi='+str(phi)+'_rho='+str(rho)+ '_' + solution_method + '_result' +  '.pickle'
+                try:
+                  result_drwsc = main_sequential.load_model_and_results(example_string, solution_method, phi=phi, rho=rho, timelimit=timelimit, mipfocus=mipfocus, mipgap=mipgap)
+                  print('\nloading model and result for example ', example_file_name, ' for solution method ', solution_method, ' SUCCEEDED!')
+                  drwsc_objective_val = result_drwsc.objective_val
+                  drwsc_time = result_drwsc.time
+                  print('objective is ', drwsc_objective_val)
+                  print('time is ', drwsc_time)
+                except:
+                  print('loading model and result for example ', example_file_name, ' for solution method ', solution_method, ' failed, inserting None')
+                  drwsc_time = 'None'
+                  drwsc_objective_val = 'None'
+    
+                try:
+                  job_ID_file_name = example_string + '_phi='+str(phi)+'_rho='+str(rho)+ '_' + solution_method + '_jobID' +  '.pickle'
+                  with open(job_ID_file_name, 'rb') as f:
+                    jobID = cloudpickle.load(f)
+                  print('jobID is ', jobID)
+                except:
+                  print('loading job ID failed')
+    
+                ### create lines of results
+                TW_tightness = min_wait_time - min_window_duration
+                # report the objective values, and solution times.
+                if phi==None:
+                  phi=1.0
+                if rho==None:
+                  rho=0.5        
+    
+                results_line = [str(item) for item in [num_customers, max_num_entries, num_scenarios, num_types, prob_compat, TW_tightness, i, solomon, solution_method,  phi, rho,  timelimit, mipfocus, mipgap, milp_lower_bound, milp_upper_bound, maxTimeLimit, drwsc_objective_val, milp_time, drwsc_time]]
+                results_lines.append(results_line)
+       
         # ====== get results for milp =======
-        solution_method = 'milp'
-        phi, rho, drwsc_time, drwsc_objective_val = [None]*4 
-        for milp_params in itertools.product(*milp_params_list):
-            timelimit, mipfocus, mipgap = milp_params
-            if 'num_customers=50' in str(example_string):
-                timelimit=3600
-     
-            example_file_name = example_string  +'_timelimit='+str(int(timelimit)) +  '_mipfocus='+str(int(mipfocus))+ '_mipgap='+str(mipgap) +  '_' + solution_method + '_result' +  '.pickle'
-            try: 
-              result_milp = main_sequential.load_model_and_results(example_string, solution_method, phi=phi, rho=rho, timelimit=timelimit, mipfocus=mipfocus, mipgap=mipgap)
-              print('loading model and result for example ', example_file_name, ' for solution method ', solution_method, ' SUCCEEDED!')
-              milp_time = result_milp['Solver'][0]['Time']
-              maxTimeLimit=False
-              if result_milp['Solver'][0]['Termination condition']=='maxTimeLimit':
-                  maxTimeLimit = True
-              milp_lower_bound = result_milp['Problem'][0]['Lower bound']
-              milp_upper_bound = result_milp['Problem'][0]['Upper bound']
-              print('milp_lower_bound is ', milp_lower_bound)
-              print('milp_upper_bound is ', milp_upper_bound)
-              print('time is ', milp_time)
-            except:
-              print('loading model and result for example ', example_file_name, ' for solution method ', solution_method, ' failed, inserting None')
-              milp_time = 'None'
-              maxTimeLimit='None'
-              milp_lower_bound = 'None'
-              milp_upper_bound = 'None'
-
-            try:
-              job_ID_file_name = example_string  + '_timelimit='+str(int(timelimit))+  '_mipfocus='+str(int(mipfocus))+ '_mipgap='+str(mipgap) + '_' + solution_method + '_jobID' +  '.pickle'
-              with open(job_ID_file_name, 'rb') as f:
-                jobID = cloudpickle.load(f)
-              print('jobID is ', jobID)
-            except:
-              print('loading job ID failed')
-
-            results_line = [str(item) for item in [num_customers, max_num_entries, num_scenarios, num_types, prob_compat, TW_tightness, i, solomon, solution_method,  phi, rho,  timelimit, mipfocus, mipgap, milp_lower_bound, milp_upper_bound, maxTimeLimit, drwsc_objective_val, milp_time, drwsc_time]]
-            results_lines.append(results_line)
+        if 'milp' in solution_method_list:
+            solution_method = 'milp'
+            phi, rho, drwsc_time, drwsc_objective_val = [None]*4 
+            for milp_params in itertools.product(*milp_params_list):
+                timelimit, mipfocus, mipgap = milp_params
+                if 'num_customers=50' in str(example_string):
+                    timelimit=3600
+         
+                example_file_name = example_string  +'_timelimit='+str(int(timelimit)) +  '_mipfocus='+str(int(mipfocus))+ '_mipgap='+str(mipgap) +  '_' + solution_method + '_result' +  '.pickle'
+                try: 
+                  result_milp = main_sequential.load_model_and_results(example_string, solution_method, phi=phi, rho=rho, timelimit=timelimit, mipfocus=mipfocus, mipgap=mipgap)
+                  print('loading model and result for example ', example_file_name, ' for solution method ', solution_method, ' SUCCEEDED!')
+                  milp_time = result_milp['Solver'][0]['Time']
+                  maxTimeLimit=False
+                  if result_milp['Solver'][0]['Termination condition']=='maxTimeLimit':
+                      maxTimeLimit = True
+                  milp_lower_bound = result_milp['Problem'][0]['Lower bound']
+                  milp_upper_bound = result_milp['Problem'][0]['Upper bound']
+                  print('milp_lower_bound is ', milp_lower_bound)
+                  print('milp_upper_bound is ', milp_upper_bound)
+                  print('time is ', milp_time)
+                except:
+                  print('loading model and result for example ', example_file_name, ' for solution method ', solution_method, ' failed, inserting None')
+                  milp_time = 'None'
+                  maxTimeLimit='None'
+                  milp_lower_bound = 'None'
+                  milp_upper_bound = 'None'
+        
+                try:
+                  job_ID_file_name = example_string  + '_timelimit='+str(int(timelimit))+  '_mipfocus='+str(int(mipfocus))+ '_mipgap='+str(mipgap) + '_' + solution_method + '_jobID' +  '.pickle'
+                  with open(job_ID_file_name, 'rb') as f:
+                    jobID = cloudpickle.load(f)
+                  print('jobID is ', jobID)
+                except:
+                  print('loading job ID failed')
+        
+                results_line = [str(item) for item in [num_customers, max_num_entries, num_scenarios, num_types, prob_compat, TW_tightness, i, solomon, solution_method,  phi, rho,  timelimit, mipfocus, mipgap, milp_lower_bound, milp_upper_bound, maxTimeLimit, drwsc_objective_val, milp_time, drwsc_time]]
+                results_lines.append(results_line)
 
 def func(astring):
     if '.' not in astring:
