@@ -81,7 +81,7 @@ if __name__ == "__main__":
                     total_var = total_var + '_'+ str(elt)
 
         milp_time, timelimit, mipfocus, mipgap, milp_lower_bound, milp_upper_bound, maxTimeLimit = [None]*7
-        # get results for drwsc
+        # ======= get results for drwsc =======
         solution_method = 'drwsc'
         for drwsc_params in itertools.product(*drwsc_params_list):
             phi, rho = drwsc_params
@@ -118,7 +118,7 @@ if __name__ == "__main__":
             results_line = [str(item) for item in [num_customers, max_num_entries, num_scenarios, num_types, prob_compat, TW_tightness, i, solomon, solution_method,  phi, rho,  timelimit, mipfocus, mipgap, milp_lower_bound, milp_upper_bound, maxTimeLimit, drwsc_objective_val, milp_time, drwsc_time]]
             results_lines.append(results_line)
    
-        # get results for milp
+        # ====== get results for milp =======
         solution_method = 'milp'
         phi, rho, drwsc_time, drwsc_objective_val = [None]*4 
         for milp_params in itertools.product(*milp_params_list):
