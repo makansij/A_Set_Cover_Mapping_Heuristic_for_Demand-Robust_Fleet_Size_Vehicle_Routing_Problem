@@ -15,7 +15,7 @@ import pandas as pd
 import pdb
 import main_sequential
 
-def create_slurm_run_example(example):
+def create_slurm_run_example(example, solution_method=''):
     fname='run_example_'+'_e='+str(example)+'.sh'
     if os.path.isfile(fname):
       try:
@@ -42,7 +42,7 @@ def create_slurm_run_example(example):
         'conda activate first_mamba_session \n',
         'module load gurobi/10.0.0 \n',
         'echo example = '+str(example) +' \n',
-        'python3 run_example.py --example '+str(example)]
+        'python3 run_example.py --example '+str(example)+ ' --solution_method ' + str(solution_method)]
 
     for i in range(len(Lines)):
         submit_file.write(Lines[i])
@@ -57,11 +57,15 @@ if __name__ == "__main__":
     ##'python3 computational_pipeline.py  --examples_list examples_list.txt'
     parser = argparse.ArgumentParser(description='solve example given')
     parser.add_argument('--examples_list', type=str, default='', help='what examples_list? ')
+    parser.add_argument('--solution_method', type=str, default='', help='what solution_method ')
 
     # recycle code from Python_generate_examples using zip, etc.
     #examples_list = ['example_a=1_b=20_num_customers=5_max_num_entries=5_num_scenarios=1_num_agents=5_num_types=2_prob_compat=0.1_max_wait_time=10_min_wait_time=2_min_window_duration=1_i=0_milp_result_mipfocus=1_mipgap=1.0_timelimit=10.0.pickle']
     args = parser.parse_args()
     examples_list_file_name = args.examples_list
+    solution_method = args.solution_method
+    if solution_method not in ['', 'milp', 'drwsc','drwsc_dwave']:
+        raise ValueError('solution method must be either [\'\', milp, drwsc, drwsc_dwave]')
 
     os.chdir('/home1/makansi/Quantum/Python_code/DWave_Code_and_Files')
     
@@ -96,7 +100,7 @@ if __name__ == "__main__":
     for example in lines: 
          
         print('creating slurm for example ', example)
-        fname = create_slurm_run_example(example)
+        fname = create_slurm_run_example(example, solution_method)
         # launch slurm job and get jobID
         result = subprocess.run(['sbatch', fname], stdout=subprocess.PIPE)
         output_string = str(result.stdout)

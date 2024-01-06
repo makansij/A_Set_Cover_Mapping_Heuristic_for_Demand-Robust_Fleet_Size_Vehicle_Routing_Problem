@@ -75,7 +75,7 @@ if __name__ == "__main__":
     example = args.example
     solution_method = args.solution_method
     if solution_method not in ['', 'milp', 'drwsc','drwsc_dwave']:
-        print('solution method must be either [\'\', milp, drwsc, drwsc_dwave]')
+        raise ValueError('solution method must be either [\'\', milp, drwsc, drwsc_dwave]')
     if solution_method=='':
         solution_method_list = ['milp', 'drwsc','drwsc_dwave']
     else:
