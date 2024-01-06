@@ -67,7 +67,6 @@ def robust_rule(cqm_model, a_ix):
         var_string_x_0 = 'x_0_'+str(s)
         var_string_x_A = 'x_'+str(a_ix)+'_'+str(s)
         exec_string='sum_list.append(cqm_model.' + var_string_c_0 +'*(cqm_model.' + var_string_x_0 + '+'+'cqm_model.'+var_string_sigma+'*cqm_model.'+var_string_x_A+'))'
-        print(exec_string)
         exec(exec_string)
     return sum(sum_list) - cqm_model.z <= 0
 
