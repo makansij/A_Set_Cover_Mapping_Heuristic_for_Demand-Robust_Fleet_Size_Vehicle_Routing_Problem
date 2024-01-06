@@ -22,7 +22,7 @@ import solve_demand_robust_weighted_set_cover as solve_drwsc
 
 class Result:
 
-    def __init__(self, time, objective_val, data)
+    def __init__(self, time, objective_val, data):
         self.time = time
         self.objective_val = objective_val
         self.data = data
@@ -195,27 +195,29 @@ def solve_example_drwsc(example, phi=None, rho=None, dwave=False):
     result = solve_drwsc.solve_demand_robust_weighted_set_cover(model, dwave)
     end_time = time.time()
     print('finished solve_demand_robust_weighted_set_cover, took ', end_time - start_time)
-    print(result)
 
-    # To recover the solution
-    # first stage purchases:
-    for k in range(1 + model.num_scenarios):
-        agent_types_purchased = {}
-        for s in range(model.num_sets):
-            if model.x[k,s].value==1.0:
-                print('k,s',(k,s))
-                agent_type_s = S_sets_tuples[s][1].agent_type
-                if k==0:
-                    print(' set s=',s, ' purchased in first stage(k=',k,'), agent type', agent_type_s)
-                else:
-                    print(' set s=',s, ' was purchased for scenario k=',k, ' agent type', agent_type_s)
-    #                 print('\t set s=', s, ' corresponds to ')
-                if agent_type_s in agent_types_purchased.keys():
-                    agent_types_purchased[agent_type_s] += 1
-                else:
-                    agent_types_purchased[agent_type_s] = 1    
-        scenarios_agent_types_purchased[k] = agent_types_purchased
-    model.scenarios_agent_types_purchased = scenarios_agent_types_purchased
+    if dwave:
+      print('the result from dwave is ', result)
+    else:
+      # To recover the solution
+      # first stage purchases:
+      for k in range(1 + model.num_scenarios):
+          agent_types_purchased = {}
+          for s in range(model.num_sets):
+              if model.x[k,s].value==1.0:
+                  print('k,s',(k,s))
+                  agent_type_s = S_sets_tuples[s][1].agent_type
+                  if k==0:
+                      print(' set s=',s, ' purchased in first stage(k=',k,'), agent type', agent_type_s)
+                  else:
+                      print(' set s=',s, ' was purchased for scenario k=',k, ' agent type', agent_type_s)
+      #                 print('\t set s=', s, ' corresponds to ')
+                  if agent_type_s in agent_types_purchased.keys():
+                      agent_types_purchased[agent_type_s] += 1
+                  else:
+                      agent_types_purchased[agent_type_s] = 1    
+          scenarios_agent_types_purchased[k] = agent_types_purchased
+      model.scenarios_agent_types_purchased = scenarios_agent_types_purchased
     return model, result
 
 def solve_example_MILP(example, P, timelimit=None, mipfocus=None, mipgap=None):
