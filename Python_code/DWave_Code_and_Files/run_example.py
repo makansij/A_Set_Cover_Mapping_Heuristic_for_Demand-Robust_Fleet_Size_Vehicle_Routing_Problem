@@ -68,14 +68,14 @@ def create_slurm(example, solution_method, phi=None, rho=None, timelimit=None, m
 if __name__ == "__main__":
     ##'python3 computational_pipeline.py  --examples_list examples_list.txt'
     parser = argparse.ArgumentParser(description='solve example given')
-    parser.add_argument('--example', type=str, default='', help='which example ')
+    parser.add_argument('--example', type=str, default='', help='which example')
     parser.add_argument('--solution_method', type=str, default='', help='which solution method ')
 
     args = parser.parse_args()
     example = args.example
     solution_method = args.solution_method
     if solution_method not in ['', 'milp', 'drwsc','drwsc_dwave']:
-        print('solution method must be either [\'\', milp, drwsc,drwsc_dwave]')
+        print('solution method must be either [\'\', milp, drwsc, drwsc_dwave]')
     if solution_method=='':
         solution_method_list = ['milp', 'drwsc','drwsc_dwave']
     else:
@@ -203,7 +203,7 @@ if __name__ == "__main__":
             if len(drwsc_jobs_completed)==len(drwsc_jobs_list) + 1:
                 break
         
-        print('all drwsc jobs are completed, getting max P')
+        print('all drwsc_dwave jobs are completed, getting max P')
         # remove .pickle from the end
         if '.pickle' ==example[-7:]:
             example_string=example[:-7]
