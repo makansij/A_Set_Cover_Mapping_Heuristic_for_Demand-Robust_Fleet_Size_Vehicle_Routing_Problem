@@ -26,9 +26,7 @@ def solve_demand_robust_weighted_set_cover(model, dwave=False):
         model = gen_obj_dwave.generate_objective(model)
         end_time = time.time()
         print('finished adding objective for demand_robust_weighted_set_cover for solving using dwave, time was ', end_time - start_time)
-        #import pdb
-        #pdb.set_trace()
-        sampler = LeapHybridCQMSampler()
+        sampler = LeapHybridCQMSampler(token='ISIN-38fedd42f95a637d5bfa9e846fbe0e15f8378b1a')
         start_time = time.time()
         sampleset = sampler.sample_cqm(model)                    
         feasible_sampleset = sampleset.filter(lambda row: row.is_feasible)   
