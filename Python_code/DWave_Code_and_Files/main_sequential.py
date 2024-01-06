@@ -199,6 +199,8 @@ def solve_example_drwsc(example, phi=None, rho=None, dwave=False):
     if dwave:
       print('the result from dwave is ', result)
     else:
+      print('objective value is ',  model.objective_fn_expression.expr())
+
       # To recover the solution
       # first stage purchases:
       for k in range(1 + model.num_scenarios):
