@@ -7,27 +7,29 @@ It seems to be standard practice to convert inequalities
 QVRP-4 \cite{QVRP-4} has the best treatment of time windows I've seen so far.  
 Key points from QVRP-4 \cite{QVRP-4}:
 \begin{itemize}
-\item They add constraints to prevent subtours, which is a flaw in formulation by \cite{QVRP-1}.
+\item They add constraints to prevent subtours (see below in section \ref{sec:subtour})  which is a flaw in formulation by QVRP-1 \cite{QVRP-1}.
 \item They use slack variables $\xi_{l,i}$, but their slack variables are binary instead of one-hot encoding.  \cite{QVRP-1}, however, uses one-hot encoding.
-\item They have auxiliary varables for arrival time $A_i$ and waiting time $\omega_i$ at vertex $i$, which in the final formulation are expressed using binary variables $x^i_v$.
-\item They convert all inequalities to equalities using slack variables (which are also integer and must be converted to binary variables).
+\item They have auxiliary integer varables for arrival time $A_i$ and waiting time $\omega_i$ at vertex $i$, which in the final formulation are expressed using binary variables $x^i_v$.
+\item They convert all inequalities to equalities using those slack variables (which are also integer and must be converted to binary variables).
 \item They convert integer variables into binary variables using some method described in section 2.5, where $E_0^{\xi_{l,i}}$ where $0$ is lowerbound and $\xi_{l,i}$ is upper bound on the integer variables.
 \item They have "service constraints" to ensure TW are satisfied. See equation (14).
 \item They allow for the more general case where $e_v \neq 0$.
 \item They still assume $s_i=0$ (i.e. 0 service time).
 \end{itemize}
-\subsection{Notes on Subtour Elimination Constraints}
+\subsection{Notes on Subtour Elimination Constraints} \label{sec:subtour}
 I usually see 2 ways of eliminating subtours in \textbf{MILP}:
 \begin{enumerate}
 \item For every possible subset of vertices, make sure number of arcs traversed is less than or equal to number of vertices minus 1.  E.g. see constraint (6) in VRPCC-(1), the conference version of \cite{yu2018approximation}.
-\item Ensure that the arrival time at vertices, or a similar quantity, is monotonic.  AND duplicate the depot, so that there's an arrival time for the depot that is different from the arrival time when we first service the depot.
+\item Ensure that the arrival time at vertices, or a similar quantity, is monotonic.  If there are no position indices then this is enough to prevent subtours, e.g. see FSM-1, \cite{FSM-1}. \label{mono_arr}
 \end{enumerate}
-However, for \textbf{QUBO}, I've seen other approaches.  For eliminating subtours in QVRP-4 \cite{QVRP-4}:
+However, for \textbf{QUBO}, I've seen other approaches.  Since many QUBO formulations have position-based indices, \ref{mono_arr} will not necessarily prevent subtours.\\
+For eliminating subtours in QVRP-4 \cite{QVRP-4}:
 \begin{itemize}
-\item They use position-based indexing, because they only have ONE agent.  So, one agent covers all of the vertices.
+\item They use position-based indexing, They prevent subtours by ensuring that consecutive positions $i, i+1$  are consistent with the order in which vertices are visited.
 \item Even though the arrival times are increasing, that alone doesn't prevent subtours because it doesn't ensure that consecutive positions are consistent with the order in which vertices are visited.
-\item They instead prevent subtours by ensuring that consecutive positions $i, i+1$  are consistent with the order in which vertices are visited.
 \end{itemize}
+\subsection{Notes on Fleet-Sizing Objective} \label{sec:fs}
+All of the routing problems we consider have some type of flow constraint.  To allow the flow constraint to be satisfied, if an agent \textit{is not used}, then we duplicate the depot.  This allows us to create the fleet size objective by simply counting the number of vehicles leaving the depot. E.g. see FSM-1, \cite{FSM-1}
 \subsection{Formulating QUBO problems for Routing Problems with time}
 I've seen generally 4 approaches:
 \begin{enumerate}
