@@ -9,6 +9,6 @@ module purge
 eval "$(conda shell.bash hook)"
 conda activate first_mamba_session
 echo "examples_list file is $examples_list"
-python3 results_analysis.py --examples_list examples_list_random_trunc.txt --out_file_name results_lines_random_trunc_drwsc_dwave.csv --solution_method drwsc_dwave
+python3 results_analysis.py --examples_list examples_list_solomon_trunc.txt --out_file_name results_lines_solomon_trunc_drwsc_dwave.csv --solution_method drwsc_dwave
 #python3 results_analysis.py --examples_list examples_list.txt --out_file_name results_lines_medium.csv
 #python3 results_analysis.py --examples_list examples_list_solomon_50_and_above.txt --out_file_name results_lines_solomon_50_and_above.csv
