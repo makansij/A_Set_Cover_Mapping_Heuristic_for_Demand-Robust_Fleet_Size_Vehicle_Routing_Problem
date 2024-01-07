@@ -316,8 +316,14 @@ def load_model_and_results(example_string, solution_method, phi=None, rho=None, 
       example_file_name = example_string  + '_phi='+str(phi)+'_rho='+str(rho)+ '_' + solution_method + '_result' +  '.pickle'
       with open(example_file_name, 'rb') as f:
           loaded_result = cloudpickle.load(f)
+
+    elif solution_method=='drwsc_dwave':
+      example_file_name = example_string  + '_phi='+str(phi)+'_rho='+str(rho)+ '_' + solution_method + '_result' +  '.pickle'
+      with open(example_file_name, 'rb') as f:
+          loaded_result = cloudpickle.load(f)
     else:
-      print('solution method must be either milp or drwsc')
+      print('solution method must be either milp, drwsc, or drwsc_dwave')
+
     return  loaded_result
 
 def save_model_and_results(example_string, solution_method, model, result, phi=None, rho=None, timelimit=None, mipfocus=None, mipgap=None, P=None):
