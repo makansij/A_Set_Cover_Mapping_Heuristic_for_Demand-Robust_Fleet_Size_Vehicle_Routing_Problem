@@ -25,6 +25,7 @@ import main_sequential
 results_milp_dict = {}
 results_drwsc_dict = {}
 results_lines = []
+# dummy comment
 #for size_of_problem in size_of_problem_tuples:
 #    for compat_tuple in compatibility_tuples:
 #        for time_window_tuple in time_window_tuples:
