@@ -1,4 +1,4 @@
-\begin{thebibliography}{1}
+\begin{thebibliography}{10}
 
 \bibitem{QVRP-1}
 Christos Papalitsas, Theodore Andronikos, Konstantinos Giannakis, Georgia
@@ -17,6 +17,13 @@ Miao Yu, Viswanath Nagarajan, and Siqian Shen.
 \newblock An approximation algorithm for vehicle routing with compatibility
   constraints.
 \newblock {\em Operations Research Letters}, 46(6):579--584, 2018.
+
+\bibitem{FSM-1}
+Gerhard Hiermann, Jakob Puchinger, Stefan Ropke, and Richard~F Hartl.
+\newblock The electric fleet size and mix vehicle routing problem with time
+  windows and recharging stations.
+\newblock {\em European Journal of Operational Research}, 252(3):995--1018,
+  2016.
 
 \bibitem{QVRP-7}
 Stuart Harwood, Claudio Gambella, Dimitar Trenev, Andrea Simonetto, David
@@ -52,5 +59,15 @@ Sebastian Feld, Christoph Roch, Thomas Gabor, Christian Seidel, Florian
 Andrew Lucas.
 \newblock Ising formulations of many np problems.
 \newblock {\em Frontiers in Physics}, 2, 2014.
+
+\bibitem{QVRP-9}
+Daniel Jaroszewski, Fabian Klos, and Benedikt Sturm.
+\newblock Ising formulations of routing optimization problems, 2020.
+
+\bibitem{QC-3}
+Vipul Jain and Ignacio~E Grossmann.
+\newblock Algorithms for hybrid milp/cp models for a class of optimization
+  problems.
+\newblock {\em INFORMS Journal on computing}, 13(4):258--276, 2001.
 
 \end{thebibliography}
