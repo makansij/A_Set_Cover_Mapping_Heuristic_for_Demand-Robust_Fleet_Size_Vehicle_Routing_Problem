@@ -36,6 +36,16 @@ Hirotaka Irie, Goragot Wongpaisarnsin, Masayoshi Terabe, Akira Miki, and
   International Workshop, QTOP 2019, Munich, Germany, March 18, 2019,
   Proceedings 1}, pages 145--156. Springer, 2019.
 
+\bibitem{QC-3}
+Vipul Jain and Ignacio~E Grossmann.
+\newblock Algorithms for hybrid milp/cp models for a class of optimization
+  problems.
+\newblock {\em INFORMS Journal on computing}, 13(4):258--276, 2001.
+
+\bibitem{QVRP-9}
+Daniel Jaroszewski, Fabian Klos, and Benedikt Sturm.
+\newblock Ising formulations of routing optimization problems, 2020.
+
 \bibitem{QC-1}
 Andrew Lucas.
 \newblock Ising formulations of many np problems.
@@ -66,5 +76,12 @@ Hanjing Xu, Hayato Ushijima-Mwesigwa, and Indradeep Ghosh.
   hardware.
 \newblock In {\em 2022 IEEE/ACM 7th Symposium on Edge Computing (SEC)}, pages
   381--386. IEEE, 2022.
+
+\bibitem{QC-4}
+Zhixia Zhong and Fengqi You.
+\newblock Globally convergent exact and inexact parametric algorithms for
+  solving large-scale mixed-integer fractional programs and applications in
+  process systems engineering.
+\newblock {\em Computers \& Chemical Engineering}, 61:90--101, 2014.
 
 \end{thebibliography}

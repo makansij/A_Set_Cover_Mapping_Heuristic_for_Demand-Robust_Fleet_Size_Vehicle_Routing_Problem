@@ -216,6 +216,15 @@ if __name__ == "__main__":
     # ==== solve using milp params
     if 'milp' in solution_method_list:
         solution_method = 'milp'
+        # ==== get max P
+        if '.pickle' ==example[-7:]:
+            example_string=example[:-7]
+        try:
+            P = main_sequential.get_max_P(example_string, drwsc_params_list)
+            print('max P is ', P)
+        except:
+            print('geting max P failed, filling with default values')
+
         milp_jobs_list = []
         for milp_params in itertools.product(*milp_params_list):
             timelimit, mipfocus, mipgap = milp_params
