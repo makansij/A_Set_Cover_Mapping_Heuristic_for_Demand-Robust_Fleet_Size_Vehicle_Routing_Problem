@@ -48,7 +48,7 @@ def solve_demand_robust_weighted_set_cover(model, dwave=False):
         results = solver.solve(model)
         end_time = time.time()
         print('finished solving drwsc using gurobi, time was ', end_time - start_time)
-    return results
+    return results, model
    
 def convert_to_S_sets(route_set_instances_agent_type_dict):
     S_sets_tuples = []
