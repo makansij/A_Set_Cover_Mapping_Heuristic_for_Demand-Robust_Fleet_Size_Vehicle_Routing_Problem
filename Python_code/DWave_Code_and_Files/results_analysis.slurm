@@ -9,9 +9,9 @@ module purge
 eval "$(conda shell.bash hook)"
 conda activate first_mamba_session
 echo "examples_list file is $examples_list"
-python3 results_analysis.py --examples_list examples_list_solomon_35_trunc.txt --out_file_name results_lines_solomon_35_trunc_milp.csv --solution_method milp
+python3 results_analysis.py --examples_list examples_list_solomon_35_trunc.txt --out_file_name results_lines_solomon_35_trunc_drwsc.csv --solution_method drwsc
 python3 results_analysis.py --examples_list examples_list_solomon_35_trunc.txt --out_file_name results_lines_solomon_35_trunc_drwsc_dwave.csv --solution_method drwsc_dwave
-python3 results_analysis.py --examples_list examples_list_solomon_50_trunc.txt --out_file_name results_lines_solomon_50_trunc_milp.csv --solution_method milp
+python3 results_analysis.py --examples_list examples_list_solomon_50_trunc.txt --out_file_name results_lines_solomon_50_trunc_drwsc.csv --solution_method drwsc
 python3 results_analysis.py --examples_list examples_list_solomon_50_trunc.txt --out_file_name results_lines_solomon_50_trunc_drwsc_dwave.csv --solution_method drwsc_dwave
 #python3 results_analysis.py --examples_list examples_list_solomon_huge_trunc.txt --out_file_name results_lines_solomon_huge_trunc_drwsc_dwave.csv --solution_method drwsc_dwave
 #python3 results_analysis.py --examples_list examples_list.txt --out_file_name results_lines_medium.csv
