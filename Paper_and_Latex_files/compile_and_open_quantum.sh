@@ -1,3 +1,3 @@
-latexmk -pdf main.tex
-open main.pdf
+latexmk -pdf main_quantum.tex
+open main_quantum.pdf
 

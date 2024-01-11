@@ -22,12 +22,13 @@ I usually see 2 ways of eliminating subtours in \textbf{MILP}:
 \item For every possible subset of vertices, make sure number of arcs traversed is less than or equal to number of vertices minus 1.  E.g. see constraint (6) in VRPCC-(1), the conference version of \cite{yu2018approximation}.
 \item Ensure that the arrival time at vertices, or a similar quantity, is monotonic.  If there are no position indices then this is enough to prevent subtours, e.g. see FSM-1, \cite{FSM-1}. \label{mono_arr}
 \end{enumerate}
+\subsubsection{Subtour Elimination in QUBO} \label{sec:subtour_qubo}
 However, for \textbf{QUBO}, I've seen other approaches.  Since many QUBO formulations have position-based indices, item \ref{mono_arr} above will not necessarily prevent subtours.\\
 For eliminating subtours in QVRP-4 \cite{QVRP-4}:
-\begin{itemize}
-\item They use position-based indexing, They prevent subtours by ensuring that consecutive positions $i, i+1$  are consistent with the order in which vertices are visited.
+\begin{enumerate}
+\item They use position-based indexing, They prevent subtours by ensuring that consecutive positions $i, i+1$  are consistent with the order in which vertices are visited.  This, combined with their other routing constraints that ensure all vertices have one incoming and one outgoing, and that the depot is in the first and last position, prevent subtours. \label{subtours_qvrp-4}
 \item Even though the arrival times are increasing, that alone doesn't prevent subtours because it doesn't ensure that consecutive positions are consistent with the order in which vertices are visited.
-\end{itemize}
+\end{enumerate}
 \subsection{Notes on Fleet-Sizing Objective} \label{sec:fs}
 All of the routing problems we consider have some type of flow constraint.  To allow the flow constraint to be satisfied, if an agent \textit{is not used}, then we duplicate the depot.  This allows us to create the fleet size objective by simply counting the number of vehicles leaving the depot. E.g. see FSM-1, \cite{FSM-1}
 \subsection{Formulating QUBO problems for Routing Problems with time}
@@ -67,8 +68,10 @@ They use default settings for DWave:
 \section{QUBO Formulation for DRFSP}
 First we start by finding a QUBO Formulation for the nominal problem: FSMTWCC.  In trying to borrow techniques from QVRP-4 \cite{QVRP-4} we discovered:
 \begin{enumerate}
-\item Because we have a fleet-size objective it's possible that some agents won't be used.  But, the constraints that prevent subtours would be violated by an unused agent, unless we modify them.
-\item Modifying them by just using a technique similar to QVRP-9 \cite{QVRP-9} doesn't work because the subtour elimination constraints involve a product of two different variables, so one of them can still be =1, and hence result in an isolated arc.
+\item Because we have a fleet-size objective it's possible that some agents won't be used.  But, the constraints that prevent subtours as in QVRP-4 \cite{QVRP-4} would be violated by an unused agent, unless we modify them.  Item number \ref{subtours_qvrp-4} in section \ref{sec:subtour_qubo} doesn't work when some agents don't visit all vertices, or need not be used at all.  
+\item We also noticed that the position-based indexing allowed for a closed form expression of the arrival times.  But, position-based indexing caused other problems with preventing subtours, etc., (see next point).
+\item In our paper, we found flow constraints allowed an agentto visit a subset of the vertices, or none at all. However, if instead of item number \ref{subtours_qvrp-4} in section \ref{sec:subtour_qubo}, we try to use flow constraints, as we did in our DRFSP paper, then we notice that they aren't compatible with the position-based indices that are required for a closed-form expression of the arrival times.  You can't set flow constraints for all vertices, for all agents, because some agents might only use a subset of the positions (not all $n$ of them).
+\item Modifying them by just using a technique similar to QVRP-9 \cite{QVRP-9},  doesn't work because the subtour elimination constraints involve a product of two different variables, so one of them can still be =1, and hence result in an isolated arc.
 \end{enumerate}
 \section{Novel Quantum Solutions}
 MILP/CP decomposition  QC-3 \cite{QC-3} works by:
