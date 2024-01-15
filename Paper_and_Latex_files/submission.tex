@@ -177,13 +177,13 @@ i & $e_i$  & $l_i$& $s_i$ & $T_i$ &  $r^{A,0}_1$ & $r^{B,0}_1$\\ \midrule
 The MILP formulation for this problem is shown in equation (\ref{eq:milp_demand_robust}). Indices $s,k,t,p$ are for stage, scenario, agent type, agent index, resp., and $i,j$ are for customers. Vectors $x,y,t$ are variables. $x^{s,k,t,p}_{i,j} \in \{0,1\}$ represents if customer $i$ was serviced immediately before customer $j$, $t^{s,k,t,p}_{i}$ is real-valued and represents the time when service to customer $i$ begins, $y^{t,p} \in \{0,1\}$ represents agent $p$ of type $t$ was purchased in the first stage.  $R^t_i=1$ if customer $i$ may be served by agent type $t$, 0 otherwise. $P$ is maximum supply of agents available for purchase. $s_i$ is the time it takes to service customer $i$. $W_k$ is the set of customers that must be serviced, and the inflation factor resp., for scenario $k$. $M$ is a sufficiently-large constant to ensure logical constraints are consistent.\\
 \begin{subequations} \label{eq:milp_demand_robust}
 \begin{alignat}{2}
-& \min_{x^{s,k,t,p}_{i,j}, t^{s,k,t,p}_{i}, y^{t,p}}   && z   \label{eq:milp_obj_demand_robust}
+& \min_{x^{s,k,t,p}_{i,j}, t^{s,k,t,p}_{i}, y^{t,p}, z}   && z   \label{eq:milp_obj_demand_robust}
 \\
-& &  & \text{s.t. } \sum^T_{t=1} c^t \sum^P_{p=1}  (y^{t,p} + \sigma_k \sum_{j \in W_k} x^{s,k,t,p}_{i,j}) \le z , \,\, \forall k  \label{eq:min_max_demand_robust}
+& &  & \text{s.t. } \sum^T_{t=1} c^t \sum^P_{p=1}  (y^{t,p} + \sigma_k \sum_{j \in W_k} x^{s,k,t,p}_{0,j}) \le z , \,\, \forall k  \label{eq:min_max_demand_robust}
 \\
 & &  & \sum_t^T \sum_p^P \sum_{i \in \{0, W_k\}, i \neq j} ( x^{0,k,t,p}_{i,j} +  x^{1,k,t,p}_{i,j}) \ge 1, \,\, \forall j \in W_k, \,\, \forall k , \label{eq:cover_req_arcs_demand_robust}
 \\
-& &  &   \sum_{j \in \{W_k, N\}} x^{s,k,t,p}_{0,j,k} \le 1, \, \forall p, t, k, s \label{eq:leave_original_depot_once_demand_robust}
+& &  &   \sum_{j \in \{W_k, N\}} x^{s,k,t,p}_{0,j} \le 1, \, \forall p, t, k, s \label{eq:leave_original_depot_once_demand_robust}
 \\
 & &  &   \sum_{i \in \{0, W_k\}, i \neq j} x^{s,k,t,p}_{i,j} \le R^t_{j,k} \,\,  \forall j \in W_k, \forall p, t, k, s  \label{eq:compatibility_first_stage_demand_robust}
 \\
@@ -205,7 +205,7 @@ The MILP formulation for this problem is shown in equation (\ref{eq:milp_demand_
 \\
 & &  &  x^{s,k,t,p}_{i,j}, y^{t,p} \in \{0,1\}, \,\, \,\, \forall i,j \in W_k, \,  \forall p , \forall t , \forall k ,\,\,s\in\{0,1\}  
 \\
-& &  &  t^{s,k,t,p}_{i} \in \mathbb{R^+}, \,\, \forall i \in W_k, \, \forall p , \forall t , \forall k ,\,\,s\in\{0,1\}
+& &  &  t^{s,k,t,p}_{i}, z \in \mathbb{R^+}, \,\, \forall i \in W_k, \, \forall p , \forall t , \forall k ,\,\,s\in\{0,1\}
 \end{alignat}
 \end{subequations}
 %\section{Nominal Problem}
