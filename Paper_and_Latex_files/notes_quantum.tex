@@ -80,4 +80,18 @@ MILP/CP decomposition  QC-3 \cite{QC-3} works by:
 \item We don't need linking constraints for $y$  because we don't fix it.  We fix $x$ and $v$ after solving MILP.  CP can't handle real variables $v$ so it can't optimize over them.
 \item We need a subset of binary variables to appear in the objective because if they all appeared in the objectvie, then there would be nothing for CP to solve - CP only solves for binary/integer solutions.
 \end{itemize}
+Many Hybrid Quantum/Classical solutions involve decomposing the original problem into an MILP containing a subset of the constraints, and a CP which identifies the violated constraints.  The CP is naturally a good candidate for a QUBO sub-problem.  Bender's decomposition is a good example of this.
+In \cite{QC-5}, the following procedure is used for applying Bender's decomposition to derive a hybrid Quantum/Classical algorithm:
+\begin{enumerate}
+\item Reformulate the original problem such that it has fewer variables, at the expense of more constraints:
+\begin{enumerate}
+\item Separate the original problem into a feasibility problem over the continuous variable (we'll call it the "decomposition variable"), parameterized by the binary variable.
+\item Form the dual of the parameterized optimization problem.  If original problem was an LP, then strong duality holds.
+\item Use strong duality to derive optimality conditions for the original problem, based on the dual problem.  E.g. the optimal value must be reached at an extreme point in the feasible region, and at that point, all of the extreme rays must point away from the constraints.  The result of this is a reformulation of the original problem which becomes the Master Problem (MP).  (Note that in Bertsimas book, page 256, section 6.5, some of the constraints do not involve their "decomposition variable" $y_{\omega}$, i.e. the $Ax=b$ constraint.  This constraint re-appears after finding the optimality conditions, etc.).  However, in QC-5 this doesn't happen because all of the constraints involve the decomposition variable $z$. 
+\end{enumerate}
+\item Solve  the MP with a subset of the constraints. \label{item:MP}
+\item Find a sub-problem that identifies violated constraints .
+\item Add them to the MP and repeat step \ref{item:MP}.
+\end{enumerate}
+
 
