@@ -62,11 +62,23 @@ Christos Papalitsas, Theodore Andronikos, Konstantinos Giannakis, Georgia
 \newblock A qubo model for the traveling salesman problem with time windows.
 \newblock {\em Algorithms}, 12(11):224, 2019.
 
+\bibitem{DT-2}
+Louis-Martin Rousseau, Michel Gendreau, Gilles Pesant, and Filippo Focacci.
+\newblock Solving vrptws with constraint programming based column generation.
+\newblock {\em Annals of Operations Research}, 130:199--216, 2004.
+
 \bibitem{QVRP-4}
 {\"O}zlem Salehi, Adam Glos, and Jaros{\l}aw~Adam Miszczak.
 \newblock Unconstrained binary models of the travelling salesman problem
   variants for quantum optimization.
 \newblock {\em Quantum Information Processing}, 21(2):67, 2022.
+
+\bibitem{DRO-1}
+David~B Shmoys and Chaitanya Swamy.
+\newblock Stochastic optimization is (almost) as easy as deterministic
+  optimization.
+\newblock In {\em 45th Annual IEEE Symposium on Foundations of Computer
+  Science}, pages 228--237. IEEE, 2004.
 
 \bibitem{QVRP-3}
 Tom{\'a}{\v{s}} Vysko{\v{c}}il, Scott Pakin, and Hristo~N Djidjev.
