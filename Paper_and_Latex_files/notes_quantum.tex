@@ -78,8 +78,9 @@ MILP/CP decomposition  QC-3 \cite{QC-3} works by:
 \begin{itemize}
 \item separate into constraints that are easy for MILP and easy for CP
 \item We don't need linking constraints for $y$  because we don't fix it.  We fix $x$ and $v$ after solving MILP.  CP can't handle real variables $v$ so it can't optimize over them.
-\item We need a subset of binary variables to appear in the objective because if they all appeared in the objectvie, then there would be nothing for CP to solve - CP only solves for binary/integer solutions.
+\item We need a subset of binary variables to appear in the objective because if they all appeared in the objective, then there would be nothing for CP to solve - CP only solves for binary/integer solutions.
 \end{itemize}
+\textit{The above decomposition was tried on our problem (see notability note "MILP_CP_Decomposition".  However, it doesn't work because there isn't a good way to separate the variables so that the CP has all discrete varaiables, and also the big-M constraints are part of the CP.  Obviously the big-M constraints are bad for the MILP, so they must be in the CP, but then that forces other continuous variables to be part of the CP.}
 Many Hybrid Quantum/Classical solutions involve decomposing the original problem into an MILP containing a subset of the constraints, and a CP which identifies the violated constraints.  The CP is naturally a good candidate for a QUBO sub-problem.  Bender's decomposition is a good example of this.
 In \cite{QC-5}, the following procedure is used for applying Bender's decomposition to derive a hybrid Quantum/Classical algorithm:
 \begin{enumerate}
