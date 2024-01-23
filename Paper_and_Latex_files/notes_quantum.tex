@@ -80,11 +80,11 @@ MILP/CP decomposition  QC-3 \cite{QC-3} works by:
 \item We don't need linking constraints for $y$  because we don't fix it.  We fix $x$ and $v$ after solving MILP.  CP can't handle real variables $v$ so it can't optimize over them.
 \item We need a subset of binary variables to appear in the objective because if they all appeared in the objective, then there would be nothing for CP to solve - CP only solves for binary/integer solutions.
 \end{itemize}
-\textit{The above decomposition was tried on our problem (see notability note "MILP_CP_Decomposition".  However, it doesn't work because there isn't a good way to separate the variables so that the CP has all discrete varaiables, and also the big-M constraints are part of the CP.  Obviously the big-M constraints are bad for the MILP, so they must be in the CP, but then that forces other continuous variables to be part of the CP.}
+\textit{We did this decomposition in notability note "MILP\_CP\_Decomposition".}
 Many Hybrid Quantum/Classical solutions involve decomposing the original problem into an MILP containing a subset of the constraints, and a CP which identifies the violated constraints.  The CP is naturally a good candidate for a QUBO sub-problem.  Bender's decomposition is a good example of this.
 In \cite{QC-5}, the following procedure is used for applying Bender's decomposition to derive a hybrid Quantum/Classical algorithm:
 \begin{enumerate}
-\item \textbf{Pre-processing (3 steps)}Reformulate the original problem such that it has fewer variables, at the expense of more constraints:
+\item \textbf{Pre-processing} Reformulate the original problem such that it has fewer variables, at the expense of more constraints:
 \begin{enumerate}
 \item Separate the original problem into a feasibility problem over the continuous variable (we'll call it the "decomposition variable"), parameterized by the binary variable.
 \item Form the dual of the parameterized optimization problem.  If original problem was an LP, then strong duality holds.
