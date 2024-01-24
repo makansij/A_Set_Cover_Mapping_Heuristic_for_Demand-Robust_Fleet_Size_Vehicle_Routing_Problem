@@ -69,6 +69,12 @@ Christos Papalitsas, Theodore Andronikos, Konstantinos Giannakis, Georgia
 \newblock A qubo model for the traveling salesman problem with time windows.
 \newblock {\em Algorithms}, 12(11):224, 2019.
 
+\bibitem{QC-6}
+Nikolaos~G Paterakis.
+\newblock Hybrid quantum-classical multi-cut benders approach with a power
+  system application.
+\newblock {\em Computers \& Chemical Engineering}, 172:108161, 2023.
+
 \bibitem{DT-2}
 Louis-Martin Rousseau, Michel Gendreau, Gilles Pesant, and Filippo Focacci.
 \newblock Solving vrptws with constraint programming based column generation.

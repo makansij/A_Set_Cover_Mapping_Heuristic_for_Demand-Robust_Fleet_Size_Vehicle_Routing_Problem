@@ -74,13 +74,77 @@ First we start by finding a QUBO Formulation for the nominal problem: FSMTWCC.  
 \item Modifying them by just using a technique similar to QVRP-9 \cite{QVRP-9},  doesn't work because the subtour elimination constraints involve a product of two different variables, so one of them can still be =1, and hence result in an isolated arc.
 \end{enumerate}
 \section{Novel Quantum Solutions}
-MILP/CP decomposition  QC-3 \cite{QC-3} works by:
+\subsection{MILP/CP decomposition}
+MILP/CP decomposition QC-3 \cite{QC-3} works by:
 \begin{itemize}
 \item separate into constraints that are easy for MILP and easy for CP
 \item We don't need linking constraints for $y$  because we don't fix it.  We fix $x$ and $v$ after solving MILP.  CP can't handle real variables $v$ so it can't optimize over them.
 \item We need a subset of binary variables to appear in the objective because if they all appeared in the objective, then there would be nothing for CP to solve - CP only solves for binary/integer solutions.
 \end{itemize}
-\textit{We did this decomposition in notability note "MILP\_CP\_Decomposition".}
+\textit{We did this decomposition in notability note "MILP\_CP\_Decomposition", also shown below.}
+\begin{subequations} \label{eq:milp}
+\begin{alignat}{2}
+& \min_{x^{1,k,t,p}_{i,j}, t^{s,k,t,p}_{i}, y^{t,p}, z}   && z   \label{eq:milp_obj_demand_robust}
+\\
+& &  & \text{s.t. } \sum^T_{t=1} c^t \sum^P_{p=1}  (y^{t,p} + \sigma_k \sum_{j \in W_k} x^{1,k,t,p}_{0,j}) \le z , \,\, \forall k  \label{eq:min_max_demand_robust}
+\\
+& &  & \sum_t^T \sum_p^P \sum_{i \in \{0, W_k\}, i \neq j} ( x^{0,k,t,p}_{i,j} +  x^{1,k,t,p}_{i,j}) \ge 1, \,\, \forall j \in W_k, \,\, \forall k , \label{eq:cover_req_arcs_demand_robust}
+\\
+& &  &   \sum_{j \in \{W_k, N\}} x^{1,k,t,p}_{0,j} \le 1, \, \forall p, t, k \label{eq:leave_original_depot_once_demand_robust}
+\\
+& &  &   \sum_{i \in \{0, W_k\}, i \neq j} x^{1,k,t,p}_{i,j} \le R^t_{j,k} \,\,  \forall j \in W_k, \forall p, t, k  \label{eq:compatibility_first_stage_demand_robust}
+\\
+& &  &  \sum_{i \in \{0, W_k\}, i \neq j} x^{1,k,t,p}_{i,j}= \sum_{i \in \{W_k, N\}, i \neq j} x^{1,k,t,p}_{j,i}, \, \forall j \in \{W_k\} \,\forall p, t, k \label{eq:flow_conservation_demand_robust}
+\\
+& &  &   (t^{s,k,t,p}_{i} + s_i + d_{i,j,k}) \le t^{s,k,t,p}_{j} + M(1- x^{1,k,t,p}_{i,j}),  \,\,\, \forall i,j \in W_k,\, \forall p, t, k \label{eq:consistent_demand_robust}
+\\
+& &  &  (t^{s,k,t,p}_{i} - e_{i,k}) \geq 0 \,\, \forall i \in W_k,  \forall k,t,p \label{eq:time_window_a_demand_robust}
+\\
+& &  &  (t^{s,k,t,p}_{i} -  l_{i,k}) \leq 0 \,\, \forall i \in W_k, \forall k,t,p \label{eq:time_window_b_demand_robust}
+\\
+& &  &  x^{1,k,t,p}_{i,j} =0 \,\, \forall i,j \in W_k, \, i=j, \,  \forall k,t,p   \label{eq:no_self_loop_demand_robust}
+\\
+& &  &  x^{1,k,t,p}_{i,0} =0 \,\, \forall i \in W_k, \, \,  \forall k,t,p  \label{eq:no_enter_original_depot_demand_robust}
+\\
+& &  &  x^{1,k,t,p}_{N,j} =0 \,\, \forall j \in W_k, \,\,  \forall k,t,p  \label{eq:no_leave_final_depot_demand_robust}
+\\
+& &  &  x^{1,k,t,p}_{i,j}, y^{t,p} \in \{0,1\}, \,\, \,\, \forall i,j \in W_k, \,  \forall k,t,p  
+\\
+& &  &  t^{s,k,t,p}_{i}, z \in \mathbb{R^+}, \,\, \forall i \in W_k, \, \forall k,t,p
+\end{alignat}
+\end{subequations}
+\begin{subequations} \label{eq:cp}
+\begin{alignat}{2}
+& \min_{x^{0,k,t,p}_{i,j}}   && 0   \label{eq:cp_obj_demand_robust}
+\\
+& &  & \text{s.t. } \sum_t^T \sum_p^P \sum_{i \in \{0, W_k\}, i \neq j} ( x^{0,k,t,p}_{i,j} +  x^{1,k,t,p}_{i,j}) \ge 1, \,\, \forall j \in W_k, \,\, \forall k , \label{eq:cover_req_arcs_demand_robust}
+\\
+& &  &   \sum_{j \in \{W_k, N\}} x^{s,k,t,p}_{0,j} \le 1, \, \forall p, t, k, s \label{eq:leave_original_depot_once_demand_robust}
+\\
+& &  &   \sum_{i \in \{0, W_k\}, i \neq j} x^{s,k,t,p}_{i,j} \le R^t_{j,k} \,\,  \forall j \in W_k, \forall p, t, k, s  \label{eq:compatibility_first_stage_demand_robust}
+\\
+& &  &  \sum_{i \in \{0, W_k\}, i \neq j} x^{s,k,t,p}_{i,j}= \sum_{i \in \{W_k, N\}, i \neq j} x^{s,k,t,p}_{j,i}, \, \forall j \in \{W_k\} \,\forall p, t, k, s \label{eq:flow_conservation_demand_robust}
+\\
+& &  &   (t^{s,k,t,p}_{i} + s_i + d_{i,j,k}) \le t^{s,k,t,p}_{j} + M(1- x^{s,k,t,p}_{i,j}),  \,\,\, \forall i,j \in W_k,\, \forall p, t, k, s \label{eq:consistent_demand_robust}
+\\
+& &  &  (t^{s,k,t,p}_{i} - e_{i,k}) \geq 0 \,\, \forall i \in W_k,  \forall p, t, k, s \label{eq:time_window_a_demand_robust}
+\\
+& &  &  (t^{s,k,t,p}_{i} -  l_{i,k}) \leq 0 \,\, \forall i \in W_k, \forall p,t,k,s \label{eq:time_window_b_demand_robust}
+\\
+& &  &  x^{0,k,t,p}_{0,j} -   y^{t,p} \leq 0, \,\, \forall j \in W_k, \,\, \forall p , \forall t , \forall k  \label{eq:first_stage_purchases_demand_robust}
+\\
+& &  &  x^{s,k,t,p}_{i,j} =0 \,\, \forall i,j \in W_k, \, i=j, \,  \forall p , \forall t , \forall k ,\,\,s\in\{0,1\}  \label{eq:no_self_loop_demand_robust}
+\\
+& &  &  x^{s,k,t,p}_{i,0} =0 \,\, \forall i \in W_k, \, \,  \forall p , \forall t , \forall k ,\,\,s\in\{0,1\}  \label{eq:no_enter_original_depot_demand_robust}
+\\
+& &  &  x^{s,k,t,p}_{N,j} =0 \,\, \forall j \in W_k, \,\,  \forall p , \forall t , \forall k ,\,\,s\in\{0,1\}  \label{eq:no_leave_final_depot_demand_robust}
+\\
+& &  &  x^{s,k,t,p}_{i,j}, y^{t,p} \in \{0,1\}, \,\, \,\, \forall i,j \in W_k, \,  \forall p , \forall t , \forall k ,\,\,s\in\{0,1\}  
+\\
+& &  &  t^{s,k,t,p}_{i}, z \in \mathbb{R^+}, \,\, \forall i \in W_k, \, \forall p , \forall t , \forall k ,\,\,s\in\{0,1\}
+\end{alignat}
+\end{subequations}
+\subsection{Hybrid Bender's Decomposition}
 Many Hybrid Quantum/Classical solutions involve decomposing the original problem into an MILP containing a subset of the constraints, and a CP which identifies the violated constraints.  The CP is naturally a good candidate for a QUBO sub-problem.  Bender's decomposition is a good example of this.
 In \cite{QC-5}, the following procedure is used for applying Bender's decomposition to derive a hybrid Quantum/Classical algorithm:
 \begin{enumerate}
@@ -94,5 +158,6 @@ In \cite{QC-5}, the following procedure is used for applying Bender's decomposit
 \item Find a sub-problem that identifies violated constraints .
 \item Add them to the MP and repeat step \ref{item:MP}.
 \end{enumerate}
+
 
 
