@@ -145,7 +145,7 @@ The Constraint Program is:
 \\
 & &  &  \sum_{i \in \{0, W_k\}, i \neq j} x^{0,k,t,p}_{i,j}= \sum_{i \in \{W_k, N\}, i \neq j} x^{0,k,t,p}_{j,i}, \, \forall j \in \{W_k\} \,\forall p, t, k \label{eq:flow_conservation_cp}
 \\
-& &  &   (\bar{t}^{1,k,t,p}_{i} + s_i + d_{i,j,k}) \le \bar{t}^{1,k,t,p}_{j} + M(1- x^{0,k,t,p}_{i,j}),  \,\,\, \forall i,j \in W_k,\, \forall p, t, k \label{eq:consistent_cp}
+& &  &   (\bar{t}^{0,k,t,p}_{i} + s_i + d_{i,j,k}) \le \bar{t}^{0,k,t,p}_{j} + M(1- x^{0,k,t,p}_{i,j}),  \,\,\, \forall i,j \in W_k,\, \forall p, t, k \label{eq:consistent_cp}
 \\
 & &  &  x^{0,k,t,p}_{0,j} -   \bar{y}^{t,p} \leq 0, \,\, \forall j \in W_k, \,\, \forall p , \forall t , \forall k  \label{eq:first_stage_purchases_cp}
 \\
