@@ -1,12 +1,12 @@
 # Fdb version 3
-["bibtex main_notes_quantum"] 1706078037 "main_notes_quantum.aux" "main_notes_quantum.bbl" "main_notes_quantum" 1706078044
+["bibtex main_notes_quantum"] 1706078955 "main_notes_quantum.aux" "main_notes_quantum.bbl" "main_notes_quantum" 1706079069
   "/usr/local/texlive/2020/texmf-dist/bibtex/bst/base/unsrt.bst" 1292289607 18030 1376b4b231b50c66211e47e42eda2875 ""
-  "main_notes_quantum.aux" 1706078038 6315 04649f2f383615f7b5bb949405a0151f "pdflatex"
+  "main_notes_quantum.aux" 1706079069 5688 87a903b854c4e329c35f6a6b6b122b1d "pdflatex"
   "refs.bib" 1706076776 49329 52e6df64f6eb1ff52407d6cd65c87862 ""
   (generated)
   "main_notes_quantum.blg"
   "main_notes_quantum.bbl"
-["pdflatex"] 1706078037 "main_notes_quantum.tex" "main_notes_quantum.pdf" "main_notes_quantum" 1706078044
+["pdflatex"] 1706079068 "main_notes_quantum.tex" "main_notes_quantum.pdf" "main_notes_quantum" 1706079069
   "/usr/local/texlive/2020/texmf-dist/fonts/enc/dvips/cm-super/cm-super-ts1.enc" 1136849721 2900 1537cc8184ad1792082cd229ecc269f4 ""
   "/usr/local/texlive/2020/texmf-dist/fonts/map/fontname/texfonts.map" 1577235249 3524 cb3e574dea2d1052e39280babc910dc8 ""
   "/usr/local/texlive/2020/texmf-dist/fonts/tfm/jknappen/ec/tcrm1000.tfm" 1136768653 1536 e07581a4bb3136ece9eeb4c3ffab8233 ""
@@ -104,11 +104,11 @@
   "/usr/local/texlive/2020/texmf-var/web2c/pdftex/pdflatex.fmt" 1586288259 2432462 fd0fa20e9a3cb5f8169fd0ba1c955158 ""
   "/usr/local/texlive/2020/texmf.cnf" 1586288231 577 d60164b4589a341208aff7a667fbbdcb ""
   "config-pwice-quantum.tex" 1701737360 2377 b4186728150bb2b342e454ab560ecc7e ""
-  "main_notes_quantum.aux" 1706078038 6315 04649f2f383615f7b5bb949405a0151f "pdflatex"
-  "main_notes_quantum.bbl" 1706078037 3017 3bab86319820c5c2b61014430bf4ca1d "bibtex main_notes_quantum"
+  "main_notes_quantum.aux" 1706079069 5688 87a903b854c4e329c35f6a6b6b122b1d "pdflatex"
+  "main_notes_quantum.bbl" 1706078955 3017 3bab86319820c5c2b61014430bf4ca1d "bibtex main_notes_quantum"
   "main_notes_quantum.tex" 1704935692 913 d450ee54ce4f4faa320e087a7f2f08e5 ""
-  "notes_quantum.tex" 1706078029 15266 1f9090eb961dd567613943b875b2c03d ""
+  "notes_quantum.tex" 1706079066 14590 0847ee69d95c95710587e42b16545aed ""
   (generated)
-  "main_notes_quantum.pdf"
   "main_notes_quantum.aux"
   "main_notes_quantum.log"
+  "main_notes_quantum.pdf"
