@@ -101,8 +101,9 @@ Two strategies for adding these cuts are:
 Note that this isn't ideal for 2 reasons:
 \begin{enumerate}
 \item These cuts will eliminate other feasible integer solutions, potentially eliminating the optimal solution.
-\item The big-M constraints still appear in the MILP.  Ideally the constraints with poor relaxations should appear in the CP.
+\item Some of the big-M constraints still appear in the MILP.  Ideally the constraints with poor relaxations should appear in the CP.
 \end{enumerate}
+Also note that we could make $z$ integral, and require that $\sigma_k$ and $c^t$ be integers, and put constraint \ref{eq:min_max_demand_robust} in the CP, but then when converting into a QUBO formulation, we would need many extra qubits to convert integer to binary.
 \begin{subequations} \label{eq:milp}
 \begin{alignat}{2}
 & \min_{x^{1,k,t,p}_{i,j}, t^{s,k,t,p}_{i}, y^{t,p}, z}   && z   \label{eq:milp_obj_demand_robust}
@@ -158,6 +159,12 @@ The Constraint Program is:
 & &  &  x^{0,k,t,p}_{i,j} \in \{0,1\}, \,\, \,\, \forall i,j \in W_k, \,  \forall p , \forall t , \forall k ,\,\,  
 \end{alignat}
 \end{subequations}
+\subsection{Hybrid Bender's Decomposition}
+\textbf{Questions}
+\begin{itemize}
+\item If we have the timing constraints anyway, it seems to me like we will need the big-M constraints anyway, so I went ahead and used them for the subtour elimination.  I.e. even if I were to use DFJ, I would still need these big-M constraints anyway, so I might as well use them for subtour elimination. but obviously big M is bad. Is there any other wayto eliminate subtours that I'm missing? 
+\item Is it okay to add cuts that might eliminate the optimal solution?  How else to come up with valid cuts? 
+\end{itemize}
 \subsection{Hybrid Bender's Decomposition}
 Many Hybrid Quantum/Classical solutions involve decomposing the original problem into an MILP containing a subset of the constraints, and a CP which identifies the violated constraints.  The CP is naturally a good candidate for a QUBO sub-problem.  Bender's decomposition is a good example of this.
 In \cite{QC-5}, the following procedure is used for applying Bender's decomposition to derive a hybrid Quantum/Classical algorithm:
