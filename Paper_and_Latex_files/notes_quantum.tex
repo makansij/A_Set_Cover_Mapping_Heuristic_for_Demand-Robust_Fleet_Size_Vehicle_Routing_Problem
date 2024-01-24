@@ -83,13 +83,26 @@ MILP/CP decomposition QC-3 \cite{QC-3} works by:
 \end{itemize}
 \textit{We did this decomposition in notability note "MILP\_CP\_Decomposition", also shown below.}\\
 Interpretation:
-\begin{itemize}
-\item MILP solves for second stage routes $x^{1,k,t,p}_{i,j}$ and schedules $t^{1,k,t,p}_{i}$ for all scenarios.
+\begin{enumerate}
+\item MILP solves for second stage routes $x^{1,k,t,p}_{i,j}$ and schedules $t^{1,k,t,p}_{i}$ for all scenarios.\label{milp_solve}
 \item A guess at the initial fleet size $y^{t,p}$.
 \item And a schedule of $t^{0,k,t,p}_{i}$ for the first stage, that obeys the time windows.
-\item Then, CP tests to see if the initial fleet size, and the proposed schedule, will allow a feasible initial route $x^{0,k,t,p}_{i,j}$.
-\item If not, then we add a cut.
-\end{itemize}
+\item Then, CP tests to see if the initial fleet size, and the proposed schedule, will allow a feasible initial route $x^{0,k,t,p}_{i,j}$ for all scenarios $k$. (Note that this can be solved in parallel since the constraints for scenarios are independent).
+\item If feasible, then terminate and return current solution. If not, then we add a cut (see below), and repeat step \ref{milp_solve}.
+\end{enumerate}
+\textbf{Cutting Plane:} Problem \ref{eq:cp} shown below, if infeasible, will tell us for each scenario $k$, the types $t$,  for which a feasible route $x^{0,k,t,p}_{i,j}$ could not be found. For each of the infeasible types, we could increase the first-stage fleet size by 1 by adding the following cut:  
+$$\sum^P_p y^{t,p} \ge |C^t| +1$$
+where $C^t$ is the set of agents of type $t$ in the first stage: $C^t=\{p| y^{t,p}=1\}$.\\
+Two strategies for adding these cuts are:
+\begin{enumerate}
+\item Add cuts for ALL types that violate.
+\item Add 1 cut for the most commonly violated type across all scenarios.
+\end{enumerate}
+Note that this isn't ideal for 2 reasons:
+\begin{enumerate}
+\item These cuts will eliminate other feasible integer solutions, potentially eliminating the optimal solution.
+\item The big-M constraints still appear in the MILP.  Ideally the constraints with poor relaxations should appear in the CP.
+\end{enumerate}
 \begin{subequations} \label{eq:milp}
 \begin{alignat}{2}
 & \min_{x^{1,k,t,p}_{i,j}, t^{s,k,t,p}_{i}, y^{t,p}, z}   && z   \label{eq:milp_obj_demand_robust}
