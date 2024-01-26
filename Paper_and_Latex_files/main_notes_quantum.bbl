@@ -70,6 +70,12 @@ Vipul Jain and Ignacio~E Grossmann.
   problems.
 \newblock {\em INFORMS Journal on computing}, 13(4):258--276, 2001.
 
+\bibitem{QC-2}
+Akshay Ajagekar, Travis Humble, and Fengqi You.
+\newblock Quantum computing based hybrid solution strategies for large-scale
+  discrete-continuous optimization problems.
+\newblock {\em Computers \& Chemical Engineering}, 132:106630, 2020.
+
 \bibitem{QC-5}
 Chin-Yao Chang, Eric Jones, Yiyun Yao, Peter Graf, and Rishabh Jain.
 \newblock On hybrid quantum and classical computing algorithms for

@@ -159,6 +159,17 @@ The Constraint Program is:
 & &  &  x^{0,k,t,p}_{i,j} \in \{0,1\}, \,\, \,\, \forall i,j \in W_k, \,  \forall p , \forall t , \forall k ,\,\,  
 \end{alignat}
 \end{subequations}
+\subsubsection{MILP/CP in QC-2 \cite{QC-2}}
+\begin{itemize}
+\item In QC-3, they prove convergence in a finite number of iterations for :
+\begin{itemize}
+\item MILP optimizes ONLY over the binary variables
+\item It uses the Hooker "No good cuts" which only eliminate one infeasible solution at a time
+\end{itemize}
+\item In QC-2 however, they use cts variables $ts$ in the MILp, and they use more general cuts.
+\end{itemize}
+In the QC-step in QC-2, for each pair of $i,j$ assigned to the same machine, the QC step ensures BOTH: 1) $y_{ij}$, XOR $y_{ji}$, AND 2) If $i$ is before $j$, i.e. $y_{ij}=1$, then cannot have $ts_i > ts_j$.
+\textit{However, the objective of QC-step is \textbf{still negative}  when $ts_i < ts_j$, but there isn't enough time to process job $i$, i.e. $ts_i + \sum_m P_{im} x{im} > ts_j$}. See notability note "Example" for an example of this.
 %\textbf{Questions}
 %\begin{itemize}
 %\item Since we have timing constraints, it seems to me like we will need the big-M constraints anyway. So I went ahead and used them for the subtour elimination, instead of using DFJ.  Because even if I were to use DFJ, I would still need these big-M constraints anyway, so I might as well use them for subtour elimination. Is there any other way to eliminate subtours that I'm missing? 
