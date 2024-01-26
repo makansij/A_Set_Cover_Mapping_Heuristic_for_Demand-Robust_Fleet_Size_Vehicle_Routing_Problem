@@ -51,10 +51,7 @@ def setup_job_shop_model(num_jobs, num_machines):
   model.del_component('C')
   model.del_component('C_index')
   model.add_component('C', pe.Param(range(num_jobs), range(num_machines), mutable=True, initialize=C_init))
-  
-  
-  # In[81]:
-  
+ 
   # variables
   # ts
   def ts_init(model, i):
