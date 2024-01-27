@@ -11,13 +11,14 @@ import itertools
 from itertools import chain, combinations
 
 def generate_constraints(model):
-    model = generate_constraint_release_time(model)
+    model = generate_constraint_release_time(model) 
     model = generate_constraint_due_time(model)
     model = generate_constraint_assignment(model)
     model = generate_constraint_assignment_and_sequencing(model)
-    model = generate_constraint_times_consistent(model)
+    model = generate_constraint_times_consistent(model) 
     model = generate_constraint_job_sequence(model)
     model = generate_constraint_different_machines(model)
+    model = generate_constraint_time_domain(model)
     return model
 
 def release_time_rule(model, i):
@@ -81,6 +82,13 @@ def different_machines_rule(model, i, m, n):
 
 def generate_constraint_different_machines(model):
     model.constraint_different_machines = pe.Constraint(range(model.num_jobs-1), range(model.num_machines), range(model.num_machines), rule = different_machines_rule)
+    return model
+
+def time_domain_rule(model, i):
+    return model.ts[i] >= 0
+
+def generate_constraint_time_domain(model):
+    model.constraint_time_domain = pe.Constraint(range(model.num_jobs), rule = time_domain_rule)
     return model
 
 
