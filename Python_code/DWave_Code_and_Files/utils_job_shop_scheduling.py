@@ -97,5 +97,8 @@ def setup_job_shop_model(num_jobs, num_machines):
   model.del_component('f')
   model.add_component('f', pe.Objective(rule=f, sense=pe.minimize))
 
+  # for now set to 1000, later fix
+  model.U = 1000
+
   return model
    
