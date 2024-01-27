@@ -107,3 +107,9 @@ def get_relaxed_MILP(model):
         new_str = '_'.join(str_list)
         model.del_component(constr+'_index_'+new_str)
   return model
+
+def solve_job_shop_scheduling(model):
+  solver = pyomo.opt.SolverFactory('gurobi')
+  results = solver.solve(model)
+  return results, model
+ 
