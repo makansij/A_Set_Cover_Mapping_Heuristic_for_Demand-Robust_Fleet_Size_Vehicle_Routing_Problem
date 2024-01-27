@@ -21,10 +21,27 @@ def generate_constraints(model):
     return model
 
 def release_time_rule(model, i):
-    return model.ts[0,i] >= model.R[0,i]
+    return model.ts[i] >= model.R[i]
 
 def generate_constraint_release_time(model):
     model.constraint_release_time = pe.Constraint(range(model.num_jobs), rule = release_time_rule)
+    return model
+
+def due_time_rule(model, i):
+    return model.ts[i] >= model.D[i]
+
+def generate_constraint_due_time(model):
+    model.constraint_due_time = pe.Constraint(range(model.num_jobs), rule = due_time_rule)
+    return model
+
+def assignment_rule(model, i):
+    sum_list = []
+    for m in range(m.num_machines):
+        sum_list.append(m.x[i, m].value]) 
+    return pe.quicksum(sum_list)
+
+def generate_constraint_assignment_time(model):
+    model.constraint_assignment = pe.Constraint(range(model.num_jobs), rule = assignment_rule)
     return model
 
 
