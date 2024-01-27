@@ -36,12 +36,20 @@ def generate_constraint_due_time(model):
 
 def assignment_rule(model, i):
     sum_list = []
-    for m in range(m.num_machines):
-        sum_list.append(m.x[i, m].value]) 
-    return pe.quicksum(sum_list)
+    for m in range(model.num_machines):
+        sum_list.append(model.x[i, m]) 
+    return pe.quicksum(sum_list) == 1
 
-def generate_constraint_assignment_time(model):
+def generate_constraint_assignment(model):
     model.constraint_assignment = pe.Constraint(range(model.num_jobs), rule = assignment_rule)
+    return model
+
+def assignment_and_sequencing_rule(model, i, m):
+    j = i+1
+    return model.y[i,j] + model.y[j,i] >= model.x[i,m] + model.x[j,m] - 1
+
+def generate_constraint_assignment_and_sequencing(model):
+    model.constraint_assignment_and_sequencing = pe.Constraint(range(model.num_jobs-1), range(model.num_machines), rule = assignment_and_sequencing_rule)
     return model
 
 
