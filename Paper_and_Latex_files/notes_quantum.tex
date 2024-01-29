@@ -177,9 +177,9 @@ In the QC-step in QC-2, for each pair of $i,j$ assigned to the same machine, the
 %\item What useful properties should I try to prove in creating an MILP/CP decomposition like this?
 %\item Any suggestions for how to find valid/effective cuts? 
 %\end{itemize}
-\subsection{Hybrid Bender's Decomposition}
+\subsection{Hybrid Bender's Decomposition (BD)}
 Many Hybrid Quantum/Classical solutions involve decomposing the original problem into an MILP containing a subset of the constraints, and a CP which identifies the violated constraints.  The CP is naturally a good candidate for a QUBO sub-problem.  Bender's decomposition is a good example of this.
-In \cite{QC-5}, the following procedure is used for applying Bender's decomposition to derive a Hybrid Quantum/Classical algorithm:
+In QC-5\cite{QC-5}, the following procedure is used for applying Bender's decomposition to derive a Hybrid Quantum/Classical algorithm:
 \begin{enumerate}
 \item \textbf{Pre-processing} Reformulate the original problem such that it has fewer variables, at the expense of more constraints:
 \begin{enumerate}
@@ -191,6 +191,44 @@ In \cite{QC-5}, the following procedure is used for applying Bender's decomposit
 \item Find a sub-problem that identifies violated constraints .
 \item Add them to the MP and repeat step \ref{item:MP}.
 \end{enumerate}
+\textbf{Notes on Bertsimas' book, example in section 6.5}:\\
+For our problem, their scenario-based decomposition doesn't exactly apply because: \textit{to be continued...}\\
+\textbf{Cutting Plane method idea}:\\
+\begin{enumerate}
+\item Try to find routes for a subset of the customers.
+\item If no feasible solution found, add a cut that moves some of the customers from second to first stage, and thus increasing the first stage fleet size...?  
+\end{enumerate}
+In QC-5\cite{QC-5}, they present 2 Hybrid BD's.\\
+The first one (Algorithm 1)  does the following:
+\begin{itemize}
+\item It *only* applies to problems with ONLY binary variables in the objective function. (If it had cts variables, then those would appear in the master problem and you would need to either: \textbf{1)} use Algorithm 2 for that) or \textbf{2)} approximate using binary expansion.
+\item It converts the master problem into a QUBO, using integer slack variables with binary expansion, and weights.
+\item It uses a Quantum Computer to solve the master problem.
+\end{itemize}
+The first one (Algorithm 2)  does the following:
+\begin{itemize}
+\item \textbf{To be completed...}
+\end{itemize}
+In the numerical results, they solve a "unit commitment problem".  It starts with cts variables in the objective, but they cheat and approximate using binary variables so that they can use Algorithm 1.  The problem is small enough that it doesn't affect the results much.\\
+Notice that if continuous variables appear in the objective, then the master problem must solve a continuous optimization problem. QC-5 simply approximates this continuous variable.\\
+\textbf{Does QC-5 apply to our problem DRFSP?}\\
+If we discretize $z$ in our objective, then yes, Algorithm 1 in QC-5 will "work" because the objective has only binary variables.  However, it would not be taking advantage of the "scenario" aspect that should lend itself to decomposing the problem. 
+\subsection{Computational Results and Success Metrics}
+Typical results include:
+\begin{itemize}
+\item Plotting some measure of optimality versus iterations.  E.g. QC-5 plots "deviations from the optimum" versus "iterations".
+\item I've seen several papers that implement their hybrid algorithm and comparing the results for 3 different implementations: 
+\begin{enumerate}
+\item Hybrid QC/CC algorithm, with the QC part solved on an actual quantum computer.
+\item Hybrid QC/CC algorithm, with the QC part solved on by a similar *classical* annealing algorithm, e.g. simulated annealing.
+\item Hybrid QC/CC algorithm, with the QC part solved on by a classical Binary program, e.g. PuLP or Pyomo.
+\end{enumerate} 
+\end{itemize}
+Problem sizes:
+\begin{enumerate}
+\item QC-5 solves problems of <= 135 binary variables, and <= 102 continuous variables. (number of constraints is also <= 100).
+\end{enumerate} 
+
 
 
 

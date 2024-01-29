@@ -26,6 +26,12 @@ Paul~C Bouman, J~Marjan Van Den~Akker, and JA~Hoogeveen.
   Saarbr{\"u}cken, Germany, September 5-9, 2011. Proceedings 19}, pages
   215--226. Springer, 2011.
 
+\bibitem{QC-8}
+Robin Brown, David E~Bernal Neira, Davide Venturelli, and Marco Pavone.
+\newblock A copositive framework for analysis of hybrid ising-classical
+  algorithms.
+\newblock {\em arXiv preprint arXiv:2207.13630}, 2022.
+
 \bibitem{QC-5}
 Chin-Yao Chang, Eric Jones, Yiyun Yao, Peter Graf, and Rishabh Jain.
 \newblock On hybrid quantum and classical computing algorithms for

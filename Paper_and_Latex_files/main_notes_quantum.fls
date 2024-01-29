@@ -46,10 +46,16 @@ INPUT /usr/local/texlive/2020/texmf-dist/tex/latex/subfigure/subfigure.sty
 INPUT /usr/local/texlive/2020/texmf-dist/tex/latex/subfigure/subfigure.sty
 INPUT /usr/local/texlive/2020/texmf-dist/tex/latex/subfigure/subfigure.cfg
 INPUT /usr/local/texlive/2020/texmf-dist/tex/latex/subfigure/subfigure.cfg
-INPUT /usr/local/texlive/2020/texmf-dist/tex/latex/mathtools/mathtools.sty
-INPUT /usr/local/texlive/2020/texmf-dist/tex/latex/mathtools/mathtools.sty
+INPUT /usr/local/texlive/2020/texmf-dist/tex/latex/geometry/geometry.sty
+INPUT /usr/local/texlive/2020/texmf-dist/tex/latex/geometry/geometry.sty
 INPUT /usr/local/texlive/2020/texmf-dist/tex/latex/graphics/keyval.sty
 INPUT /usr/local/texlive/2020/texmf-dist/tex/latex/graphics/keyval.sty
+INPUT /usr/local/texlive/2020/texmf-dist/tex/generic/iftex/ifvtex.sty
+INPUT /usr/local/texlive/2020/texmf-dist/tex/generic/iftex/ifvtex.sty
+INPUT /usr/local/texlive/2020/texmf-dist/tex/generic/iftex/iftex.sty
+INPUT /usr/local/texlive/2020/texmf-dist/tex/generic/iftex/iftex.sty
+INPUT /usr/local/texlive/2020/texmf-dist/tex/latex/mathtools/mathtools.sty
+INPUT /usr/local/texlive/2020/texmf-dist/tex/latex/mathtools/mathtools.sty
 INPUT /usr/local/texlive/2020/texmf-dist/tex/latex/tools/calc.sty
 INPUT /usr/local/texlive/2020/texmf-dist/tex/latex/tools/calc.sty
 INPUT /usr/local/texlive/2020/texmf-dist/tex/latex/mathtools/mhsetup.sty
@@ -70,8 +76,6 @@ INPUT /usr/local/texlive/2020/texmf-dist/tex/generic/infwarerr/infwarerr.sty
 INPUT /usr/local/texlive/2020/texmf-dist/tex/generic/infwarerr/infwarerr.sty
 INPUT /usr/local/texlive/2020/texmf-dist/tex/generic/ltxcmds/ltxcmds.sty
 INPUT /usr/local/texlive/2020/texmf-dist/tex/generic/ltxcmds/ltxcmds.sty
-INPUT /usr/local/texlive/2020/texmf-dist/tex/generic/iftex/iftex.sty
-INPUT /usr/local/texlive/2020/texmf-dist/tex/generic/iftex/iftex.sty
 INPUT /usr/local/texlive/2020/texmf-dist/tex/latex/pdfpages/pppdftex.def
 INPUT /usr/local/texlive/2020/texmf-dist/tex/latex/pdfpages/pppdftex.def
 INPUT /usr/local/texlive/2020/texmf-dist/tex/latex/multirow/multirow.sty
