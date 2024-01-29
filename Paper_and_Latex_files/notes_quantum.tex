@@ -98,11 +98,6 @@ Two strategies for adding these cuts are:
 \item Add cuts for ALL types that violate.
 \item Add 1 cut for the most commonly violated type across all scenarios.
 \end{enumerate}
-Note that this isn't ideal for 2 reasons:
-\begin{enumerate}
-\item These cuts will eliminate other feasible integer solutions, potentially eliminating the optimal solution.
-\item Some of the big-M constraints still appear in the MILP.  Ideally the constraints with poor relaxations should appear in the CP.
-\end{enumerate}
 Also note that we could make $z$ integral, and require that $\sigma_k$ and $c^t$ be integers, and put constraint \ref{eq:min_max_demand_robust} in the CP, but then when converting into a QUBO formulation, we would need many extra qubits to convert integer to binary.
 \begin{subequations} \label{eq:milp}
 \begin{alignat}{2}
@@ -192,11 +187,28 @@ In QC-5\cite{QC-5}, the following procedure is used for applying Bender's decomp
 \item Add them to the MP and repeat step \ref{item:MP}.
 \end{enumerate}
 \textbf{Notes on Bertsimas' book, example in section 6.5}:\\
-For our problem, their scenario-based decomposition doesn't exactly apply because: \textit{to be continued...}\\
+For our problem, their scenario-based decomposition doesn't exactly apply because: \\
+\begin{enumerate}
+\item They propose decomposing so that master problem is first stage variables, and sub-problem is second stage.  
+\item But we have some binary second stage variables $x^{1,k,t,p}_{i,j}$.  
+\item Strong duality doesn't always hold for such problems, unless your constraint matrix $A$ is totally unimodular when writtne in standard form, so the method won't apply.
+\end{enumerate}
+Notice that if we were to do the decomposition by binary/cts variables (binary in MP, and continuous in SP), then we'd be doing exactly the same as in QC-5.
 \textbf{Cutting Plane method idea}:\\
 \begin{enumerate}
-\item Try to find routes for a subset of the customers.
-\item If no feasible solution found, add a cut that moves some of the customers from second to first stage, and thus increasing the first stage fleet size...?  
+\item Make an initial guess at the initial fleet size $y^{t,p}$.
+\item Solve MILP as above  and get $x^1, t^1,$ and $y^{t,p}$.  
+\item Solve CP, and since initially $\bar{x}^{1,k,t,p}=0$, and $y^{t,p}$ is fixed, then we probably can't cover all of the customers, so add cuts.  Either:
+\begin{itemize}
+\item Increase $y^{t,p}$
+\item Increase which customers must be covered in the 2nd stage for scenario $k$ by adding the cut $\sum_p \sum_t \sum_i x^{1,k,t,p}_{i,j}=1,\,\, \forall j$.
+\end{itemize}
+\end{enumerate}
+Note that this isn't ideal for 2 reasons:
+\begin{enumerate}
+\item These cuts will eliminate other feasible integer solutions, potentially eliminating the optimal solution.
+\item Some of the big-M constraints still appear in the MILP.  Ideally the constraints with poor relaxations should appear in the CP.
+\item CP will still optimize over $x^{0,k,t,p}$, AND cts variables, so QUBO isn't possible unless we discretize.
 \end{enumerate}
 In QC-5\cite{QC-5}, they present 2 Hybrid BD's.\\
 The first one (Algorithm 1)  does the following:
@@ -205,7 +217,7 @@ The first one (Algorithm 1)  does the following:
 \item It converts the master problem into a QUBO, using integer slack variables with binary expansion, and weights.
 \item It uses a Quantum Computer to solve the master problem.
 \end{itemize}
-The first one (Algorithm 2)  does the following:
+The second one (Algorithm 2)  does the following:
 \begin{itemize}
 \item \textbf{To be completed...}
 \end{itemize}
