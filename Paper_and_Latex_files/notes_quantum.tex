@@ -225,6 +225,32 @@ In the numerical results, they solve a "unit commitment problem".  It starts wit
 Notice that if continuous variables appear in the objective, then the master problem must solve a continuous optimization problem. QC-5 simply approximates this continuous variable.\\
 \textbf{Does QC-5 apply to our problem DRFSP?}\\
 If we discretize $z$ in our objective, then yes, Algorithm 1 in QC-5 will "work" because the objective has only binary variables.  However, it would not be taking advantage of the "scenario" aspect that should lend itself to decomposing the problem. 
+\subsection{Column Generation Formulation}
+\begin{subequations} \label{eq:mp} % mp=master problem
+\begin{alignat}{2}
+& \min_{y^{t,p},z_{max},z^k_{a,b}}   && \sum_t \sum_p   \label{eq:mp_obj}
+\\
+& &  & \text{s.t. } \sum_t^T \sum_p^P \sum_{i \in \{0, W_k\}, i \neq j} ( x^{0,k,t,p}_{i,j} +  \bar{x}^{1,k,t,p}_{i,j}) \ge 1, \,\, \forall j \in W_k, \,\, \forall k , \label{eq:cover_req_arcs_cp}
+\\
+& &  &   \sum_{j \in \{W_k, N\}} x^{0,k,t,p}_{0,j} \le 1, \, \forall p, t, k \label{eq:leave_original_depot_once_cp}
+%\\
+%& &  &   \sum_{i \in \{0, W_k\}, i \neq j} x^{0,k,t,p}_{i,j} \le R^t_{j,k} \,\,  \forall j \in W_k, \forall p, t, k  \label{eq:compatibility_first_stage_cp}
+%\\
+%& &  &  \sum_{i \in \{0, W_k\}, i \neq j} x^{0,k,t,p}_{i,j}= \sum_{i \in \{W_k, N\}, i \neq j} x^{0,k,t,p}_{j,i}, \, \forall j \in \{W_k\} \,\forall p, t, k \label{eq:flow_conservation_cp}
+%\\
+%& &  &   (\bar{t}^{0,k,t,p}_{i} + s_i + d_{i,j,k}) \le \bar{t}^{0,k,t,p}_{j} + M(1- x^{0,k,t,p}_{i,j}),  \,\,\, \forall i,j \in W_k,\, \forall p, t, k \label{eq:consistent_cp}
+%\\
+%& &  &  x^{0,k,t,p}_{0,j} -   \bar{y}^{t,p} \leq 0, \,\, \forall j \in W_k, \,\, \forall p , \forall t , \forall k  \label{eq:first_stage_purchases_cp}
+%\\
+%& &  &  x^{0,k,t,p}_{i,j} =0 \,\, \forall i,j \in W_k, \, i=j, \,  \forall p , \forall t , \forall k ,\,\,  \label{eq:no_self_loop_cp}
+%\\
+%& &  &  x^{0,k,t,p}_{i,0} =0 \,\, \forall i \in W_k, \, \,  \forall p , \forall t , \forall k ,\,\,\label{eq:no_enter_original_depot_cp}
+%\\
+%& &  &  x^{0,k,t,p}_{N,j} =0 \,\, \forall j \in W_k, \,\,  \forall p , \forall t , \forall k ,\,\, \label{eq:no_leave_final_depot_cp}
+%\\
+%& &  &  x^{0,k,t,p}_{i,j} \in \{0,1\}, \,\, \,\, \forall i,j \in W_k, \,  \forall p , \forall t , \forall k ,\,\,  
+\end{alignat}
+\end{subequations}
 \subsection{Computational Results and Success Metrics}
 Typical results include:
 \begin{itemize}

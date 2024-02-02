@@ -50,6 +50,11 @@ Stuart Harwood, Claudio Gambella, Dimitar Trenev, Andrea Simonetto, David
 \newblock Formulating and solving routing problems on quantum computers.
 \newblock {\em IEEE Transactions on Quantum Engineering}, 2:1--17, 2021.
 
+\bibitem{DT-3}
+John~N Hooker and Greger Ottosson.
+\newblock Logic-based benders decomposition.
+\newblock {\em Mathematical Programming}, 96(1):33--60, 2003.
+
 \bibitem{QVRP-2}
 Hirotaka Irie, Goragot Wongpaisarnsin, Masayoshi Terabe, Akira Miki, and
   Shinichirou Taguchi.
