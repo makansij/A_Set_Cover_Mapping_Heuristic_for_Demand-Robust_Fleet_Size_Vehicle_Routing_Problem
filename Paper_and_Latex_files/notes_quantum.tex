@@ -230,7 +230,7 @@ If we discretize $z$ in our objective, then yes, Algorithm 1 in QC-5 will "work"
 \begin{alignat}{2}
 & \min_{y^{t,p},z_{max},z^k_{a,b}}   && z_{max} + \sum_t \sum_p c^t y^{t,p}   \label{eq:mp_obj}
 \\
-& &  & \text{s.t. } \sum_{a} \sum_{b} z^k_{a,b}=1, \,\, \forall k \label{eq:one_set_per_scenario_mp}
+& & \text{s.t. } &  \sum_{a} \sum_{b} z^k_{a,b}=1, \,\, \forall k \label{eq:one_set_per_scenario_mp}
 \\
 & &  &   y^{t,p} - \sum_{a} \sum_{b} \xi^{t,p}_a z^k_{a,b} =0, \, \forall p, t, k \label{eq:first_stage_same_mp}
 \\
@@ -253,6 +253,13 @@ If we discretize $z$ in our objective, then yes, Algorithm 1 in QC-5 will "work"
 %& &  &  x^{0,k,t,p}_{i,j} \in \{0,1\}, \,\, \,\, \forall i,j \in W_k, \,  \forall p , \forall t , \forall k ,\,\,  
 \end{alignat}
 \end{subequations}
+where $\xi^{t,p}_a$ and $\xi^{t,p}_{b,k}$ are parameters describing the sets $a$ and $b$:
+\begin{itemize}
+\item $\xi^{t,p}_a =1$ IFF agent $t,p$ is part of \textit{initial} set of agents, $a$.
+\item $\xi^{t,p}_{b,k} =1$ IFF agent $t,p$ is part of \textit{recovery} set of agents, $b$.
+\item $z^k_{a,b}$ is a \textit{decision variable} and =1 IFF agent sets $a,b$ were chosen for initial, and recovery, respectively, for scenario $k$.
+\item $z_{max}$ is a \textit{decision variable} for minimizing the max cover over all scenarios $k$.
+\end{itemize}
 \subsection{Computational Results and Success Metrics}
 Typical results include:
 \begin{itemize}
