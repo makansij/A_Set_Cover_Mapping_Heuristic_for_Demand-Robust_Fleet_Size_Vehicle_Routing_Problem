@@ -228,11 +228,13 @@ If we discretize $z$ in our objective, then yes, Algorithm 1 in QC-5 will "work"
 \subsection{Column Generation Formulation}
 \begin{subequations} \label{eq:mp} % mp=master problem
 \begin{alignat}{2}
-& \min_{y^{t,p},z_{max},z^k_{a,b}}   && \sum_t \sum_p   \label{eq:mp_obj}
+& \min_{y^{t,p},z_{max},z^k_{a,b}}   && z_{max} + \sum_t \sum_p c^t y^{t,p}   \label{eq:mp_obj}
 \\
-& &  & \text{s.t. } \sum_t^T \sum_p^P \sum_{i \in \{0, W_k\}, i \neq j} ( x^{0,k,t,p}_{i,j} +  \bar{x}^{1,k,t,p}_{i,j}) \ge 1, \,\, \forall j \in W_k, \,\, \forall k , \label{eq:cover_req_arcs_cp}
+& &  & \text{s.t. } \sum_{a} \sum_{b} z^k_{a,b}=1, \,\, \forall k \label{eq:one_set_per_scenario_mp}
 \\
-& &  &   \sum_{j \in \{W_k, N\}} x^{0,k,t,p}_{0,j} \le 1, \, \forall p, t, k \label{eq:leave_original_depot_once_cp}
+& &  &   y^{t,p} - \sum_{a} \sum_{b} \xi^{t,p}_a z^k_{a,b} =0, \, \forall p, t, k \label{eq:first_stage_same_mp}
+\\
+& &  &   z_{max} - \sigma_k \sum_{t} c^t \sum_{a} \sum_{b} \xi^{t,p}_{b,k} z^k_{a,b} \ge 0, \, \forall  k \label{eq:min_max_mp}
 %\\
 %& &  &   \sum_{i \in \{0, W_k\}, i \neq j} x^{0,k,t,p}_{i,j} \le R^t_{j,k} \,\,  \forall j \in W_k, \forall p, t, k  \label{eq:compatibility_first_stage_cp}
 %\\
