@@ -23,23 +23,33 @@ import pyomo.environ as pyo
 
 # width: number
 demand = {
-    1380: 22,
-    1520: 25,
-    1560: 12,
-    1710: 14,
-    1820: 18,
-    1880: 18,
-    1930: 20,
-    2000: 10,
-    2050: 12,
-    2100: 14,
-    2140: 16,
-    2150: 18,
-    2200: 20,
+    4: 80,
+    6: 50,
+    7: 100,
 }
 
 # master roll size
-W = 5600
+W = 15
+
+## width: number
+#demand = {
+#    1380: 22,
+#    1520: 25,
+#    1560: 12,
+#    1710: 14,
+#    1820: 18,
+#    1880: 18,
+#    1930: 20,
+#    2000: 10,
+#    2050: 12,
+#    2100: 14,
+#    2140: 16,
+#    2150: 18,
+#    2200: 20,
+#}
+#
+## master roll size
+#W = 5600
 
 
 def create_base_cutting_stock(demand, W):
@@ -85,6 +95,8 @@ def create_base_cutting_stock(demand, W):
 
 def solve_cutting_stock(demand, W, solver, iterations=30):
     cs, ks, patterns = create_base_cutting_stock(demand, W)
+    import pdb
+    pdb.set_trace()
 
     if '_persistent' not in solver:
         raise RuntimeError(
@@ -107,6 +119,8 @@ def solve_cutting_stock(demand, W, solver, iterations=30):
         ks_s.set_objective(ks.obj)
 
         ks_s.solve()
+        import pdb
+        pdb.set_trace()
 
         if pyo.value(ks.obj) <= 1:
             # no better column

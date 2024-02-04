@@ -6,6 +6,12 @@ Akshay Ajagekar, Travis Humble, and Fengqi You.
   discrete-continuous optimization problems.
 \newblock {\em Computers \& Chemical Engineering}, 132:106630, 2020.
 
+\bibitem{QVRP-10}
+Dimitris Angelakis.
+\newblock Qubit efficient quantum algorithms for the vehicle routing problem on
+  nisq processors.
+\newblock {\em Bulletin of the American Physical Society}, 2024.
+
 \bibitem{QC-7}
 Brandon Augustino, Jiaqi Leng, Giacomo Nannicini, Tamás Terlaky, and Xiaodi
   Wu.
