@@ -94,6 +94,7 @@ def create_base_cutting_stock(demand, W):
 
 
 def solve_cutting_stock(demand, W, solver, iterations=30):
+    print('solving toy example')
     cs, ks, patterns = create_base_cutting_stock(demand, W)
     import pdb
     pdb.set_trace()
