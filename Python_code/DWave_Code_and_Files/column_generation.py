@@ -9,15 +9,6 @@
 #  This software is distributed under the 3-clause BSD License.
 #  ___________________________________________________________________________
 
-'''
-One dimensional cutting-stock example using column generation techniques.
-Method from Section 12.8 of
-
-Bradley, S.P., A.C. Hax, and T.L. Magnanti. 1977. Applied Mathematical Programming,
-Addison-Wesley, Reading, MA. Available: http://web.mit.edu/15.053/www/AMP.htm.
-
-Data from https://en.wikipedia.org/wiki/Cutting_stock_problem 
-'''
 
 import pyomo.environ as pe
 
@@ -44,7 +35,9 @@ def setup_base_master_problem(initial_sets_a, initial_sets_b, num_scenarios, T, 
 
     for k in range(num_scenarios):
         for a in range(mp.A):
-            for b in range(mp.B):
+            initial_sets_keys = [key for key in mp.initial_sets_b.keys() if key[0] == k]
+            for i, key_b  in enumerate(initial_sets_keys):
+                b = key_b[1]
                 # keep track of which index corresponds to k,a,b in dictionary "indices_dict"
                 mp.indices_dict[(k,a,b)] = index
                 mp.z.add()
@@ -65,7 +58,9 @@ def generate_constraint_one_per_scenario(mp):
     def one_per_scenario_rule(m, k):
         sum_list = []
         for a in range(m.A):
-            for b in range(m.B):
+            initial_sets_keys = [key for key in mp.initial_sets_b.keys() if key[0] == k]
+            for i, key_b  in enumerate(initial_sets_keys):
+                b = key_b[1]
                 index = m.indices_dict[(k,a,b)]
                 sum_list.append(m.z[index])
         return pe.quicksum(sum_list) == 1
@@ -81,7 +76,9 @@ def generate_constraint_same_initial_set(mp):
      def same_initial_set_rule(m, k, t, p):
          sum_list = []
          for a in range(m.A):
-             for b in range(m.B):
+             initial_sets_keys = [key for key in m.initial_sets_b.keys() if key[0] == k]
+             for i, key_b  in enumerate(initial_sets_keys):
+                 b = key_b[1]
                  index = m.indices_dict[(k,a,b)]
                  val = m.initial_sets_a[a][(t, p)]
                  sum_list.append(val*m.z[index])
@@ -99,9 +96,12 @@ def generate_constraint_min_max(mp):
         for t in range(m.num_types):
             for p in range(m.num_agents):
                 for a in range(m.A):
-                    for b in range(m.B):
+                    # extract only entries for current scenario k
+                    initial_sets_keys = [key for key in m.initial_sets_b.keys() if key[0] == k]
+                    for i, key_b  in enumerate(initial_sets_keys):
+                        b = key_b[1]
                         index = m.indices_dict[(k,a,b)]
-                        val = m.initial_sets_b[(k,b)][(t, p)]
+                        val = m.initial_sets_b[key_b][(t, p)]
                         sum_list.append(m.c_0[t]*val*m.z[index])
         return m.z_max - m.sigma[k]*pe.quicksum(sum_list) == 1
 
@@ -136,6 +136,13 @@ def get_initial_sets(timetables, distance_matrices, T, P):
                     (1,0):
                          {(0,0): 1}
                     }
+#   initial_sets_b = {
+#                   0:{0:
+#                        {(0,0): 0}
+#                      },
+#                   (1,0):
+#                        {(0,0): 1}
+#                   }
     return initial_sets_a, initial_sets_b
 
 def create_base_master_problem(timetables, distance_matrices, T, P):
