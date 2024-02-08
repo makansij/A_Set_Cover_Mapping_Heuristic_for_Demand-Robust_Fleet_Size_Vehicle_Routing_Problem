@@ -28,6 +28,8 @@ def setup_base_master_problem(initial_sets_a, initial_sets_b, num_scenarios, T, 
     mp.num_types = T
     mp.num_agents = P
 
+    mp.c_0=[1]*T
+    mp.sigma = [2]*num_scenarios
     # we are solving the relaxation, so this is in the reals
     mp.z_max = pe.Var(domain=pe.NonNegativeReals)
     mp.y = pe.Var(range(mp.num_types), range(mp.num_agents), domain=pe.NonNegativeReals)
@@ -56,7 +58,7 @@ def generate_constraints(mp):
     # add constraints
     mp = generate_constraint_one_per_scenario(mp)
     mp = generate_constraint_same_initial_set(mp)
-    #mp = generate_constraint_min_max(mp)
+    mp = generate_constraint_min_max(mp)
     return mp
 
 def generate_constraint_one_per_scenario(mp):
@@ -91,6 +93,22 @@ def generate_constraint_same_initial_set(mp):
      mp.add_component('same_initial_set', pe.Constraint(range(mp.num_scenarios), range(mp.num_types), range(mp.num_agents), rule=same_initial_set_rule))
      return mp
     
+def generate_constraint_min_max(mp):
+    def min_max_rule(m, k):
+        sum_list = []
+        for t in range(m.num_types):
+            for a in range(m.A):
+                for b in range(m.B):
+                    index = m.indices_dict[(k,a,b)]
+                    val = m.initial_sets_b[(k,b)][(t, p)]
+                    sum_list.append(m.c_0[t]*val*m.z[index])
+        return mp.z_max - mp.sigma[k]*pe.quicksum(sum_list) == 1
+
+    # add the "one per scenario" constraint
+    mp.del_component('min_max')
+    mp.del_component('min_max_index')
+    mp.add_component('min_max', pe.Constraint(range(mp.num_scenarios), rule=min_max_rule))
+
 
 def get_initial_sets(timetables, distance_matrices, T, P):
 #     initial_sets_a = {
