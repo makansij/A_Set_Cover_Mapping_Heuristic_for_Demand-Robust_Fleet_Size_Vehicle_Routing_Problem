@@ -97,17 +97,20 @@ def generate_constraint_min_max(mp):
     def min_max_rule(m, k):
         sum_list = []
         for t in range(m.num_types):
-            for a in range(m.A):
-                for b in range(m.B):
-                    index = m.indices_dict[(k,a,b)]
-                    val = m.initial_sets_b[(k,b)][(t, p)]
-                    sum_list.append(m.c_0[t]*val*m.z[index])
-        return mp.z_max - mp.sigma[k]*pe.quicksum(sum_list) == 1
+            for p in range(m.num_agents):
+                for a in range(m.A):
+                    for b in range(m.B):
+                        index = m.indices_dict[(k,a,b)]
+                        val = m.initial_sets_b[(k,b)][(t, p)]
+                        sum_list.append(m.c_0[t]*val*m.z[index])
+        return m.z_max - m.sigma[k]*pe.quicksum(sum_list) == 1
 
     # add the "one per scenario" constraint
     mp.del_component('min_max')
     mp.del_component('min_max_index')
     mp.add_component('min_max', pe.Constraint(range(mp.num_scenarios), rule=min_max_rule))
+
+    return mp
 
 
 def get_initial_sets(timetables, distance_matrices, T, P):
@@ -130,7 +133,7 @@ def get_initial_sets(timetables, distance_matrices, T, P):
     initial_sets_b = {
                     (0,0):
                          {(0,0): 0},
-                    (0,1):
+                    (1,0):
                          {(0,0): 1}
                     }
     return initial_sets_a, initial_sets_b

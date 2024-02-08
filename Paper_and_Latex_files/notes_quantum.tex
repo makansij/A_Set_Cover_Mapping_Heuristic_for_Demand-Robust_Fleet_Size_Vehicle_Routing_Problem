@@ -234,7 +234,7 @@ If we discretize $z$ in our objective, then yes, Algorithm 1 in QC-5 will "work"
 \\
 & &  &   y^{t,p} - \sum_{a} \sum_{b} \xi^{t,p}_a z^k_{a,b} =0, \, \forall p, t, k \label{eq:first_stage_same_mp}
 \\
-& &  &   z_{max} - \sigma_k \sum_{t} c^t \sum_{a} \sum_{b} \xi^{t,p}_{b,k} z^k_{a,b} \ge 0, \, \forall  k \label{eq:min_max_mp}
+& &  &   z_{max} - \sigma_k \sum_{t} c^t \sum_{a} \sum_{b} \sum_{p} \xi^{t,p}_{b,k} z^k_{a,b} \ge 0, \, \forall  k \label{eq:min_max_mp}
 %\\
 %& &  &   \sum_{i \in \{0, W_k\}, i \neq j} x^{0,k,t,p}_{i,j} \le R^t_{j,k} \,\,  \forall j \in W_k, \forall p, t, k  \label{eq:compatibility_first_stage_cp}
 %\\
