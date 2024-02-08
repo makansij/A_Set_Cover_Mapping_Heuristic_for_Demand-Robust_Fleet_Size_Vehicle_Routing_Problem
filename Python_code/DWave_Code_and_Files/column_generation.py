@@ -64,7 +64,6 @@ def setup_column_generation_subproblem(initial_sets_a, initial_sets_b, num_scena
     # create a binary variable for each xi_ktp_b
     cgsp.xi_kb = pe.Var(range(cgsp.num_scenarios), range(cgsp.num_types), range(cgsp.num_agents), range(cgsp.B), domain=pe.Binary)
     # set equal to zero the ones that don't exist in initial_sets_b
-       
     index = 1
 
     for k in range(num_scenarios):
@@ -148,7 +147,8 @@ def generate_constraint_min_max(mp):
 def get_initial_sets(timetables, distance_matrices, T, P):
 #     initial_sets_a = {
 #                     a_1:
-#                         {(type, agent_ix): 1}
+#                         {(type_A, agent_ix): 1},
+#                         {(type_B, agent_ix): 1}
 #                     }
 #    initial_sets_b = {
 #                    (k, b_1):
@@ -179,7 +179,11 @@ def create_base_master_problem(timetables, distance_matrices, T, P):
     ## base master problem
     mp = setup_base_master_problem(initial_sets_a, initial_sets_b, num_scenarios, T, P)
 
-    cgsp = setup_column_generation_subproblem(initial_sets_a, initial_sets_b, num_scenarios, T, P)
+    cgsp_list = []
+    for k in range(num_scenarios):
+        cgsp = setup_column_generation_subproblem(initial_sets_a, initial_sets_b, num_scenarios, T, P)
+        cgsp_list.append(cgsp)
+
 #     cs.obj = pe.Objective(expr=pe.quicksum(cs.pattern.values()), sense=pe.minimize)
 #     cs.dual = pe.Suffix(direction=pe.Suffix.IMPORT)
     
@@ -200,8 +204,6 @@ def create_base_master_problem(timetables, distance_matrices, T, P):
 def solve_cutting_stock(demand, W, solver, iterations=30):
     print('solving toy example')
     cs, ks, patterns = create_base_cutting_stock(demand, W)
-    import pdb
-    pdb.set_trace()
 
     if '_persistent' not in solver:
         raise RuntimeError(
