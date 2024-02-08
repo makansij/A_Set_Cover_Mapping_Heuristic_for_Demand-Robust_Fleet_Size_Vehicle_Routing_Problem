@@ -19,79 +19,129 @@ Addison-Wesley, Reading, MA. Available: http://web.mit.edu/15.053/www/AMP.htm.
 Data from https://en.wikipedia.org/wiki/Cutting_stock_problem 
 '''
 
-import pyomo.environ as pyo
-
-# width: number
-demand = {
-    4: 80,
-    6: 50,
-    7: 100,
-}
-
-# master roll size
-W = 15
-
-## width: number
-#demand = {
-#    1380: 22,
-#    1520: 25,
-#    1560: 12,
-#    1710: 14,
-#    1820: 18,
-#    1880: 18,
-#    1930: 20,
-#    2000: 10,
-#    2050: 12,
-#    2100: 14,
-#    2140: 16,
-#    2150: 18,
-#    2200: 20,
-#}
-#
-## master roll size
-#W = 5600
+import pyomo.environ as pe
 
 
-def create_base_cutting_stock(demand, W):
-    initial_patterns = dict()
+def setup_base_master_problem(initial_sets_a, initial_sets_b, num_scenarios, T, P):
+    mp = pe.ConcreteModel()
+    mp.num_scenarios = num_scenarios
+    mp.num_types = T
+    mp.num_agents = P
 
-    ## cutting stock base problem
-    cs = pyo.ConcreteModel()
+    # we are solving the relaxation, so this is in the reals
+    mp.z_max = pe.Var(domain=pe.NonNegativeReals)
+    mp.y = pe.Var(range(mp.num_types), range(mp.num_agents), domain=pe.NonNegativeReals)
+    mp.z = pe.VarList(domain=pe.NonNegativeReals)
 
-    cs.pattern = pyo.VarList(domain=pyo.NonNegativeReals)
+    mp.indices_dict = {}
+    mp.A = len(initial_sets_a)
+    mp.B = len(initial_sets_b)
+    mp.initial_sets_a = initial_sets_a
+    mp.initial_sets_b = initial_sets_b
+    index = 1
 
-    # add initial columns for each
-    # demanded width
-    for i, width in enumerate(demand):
-        cs.pattern.add()
-        initial_patterns[i + 1] = {width: int(W // width)}
+    for k in range(num_scenarios):
+        for a in range(mp.A):
+            for b in range(mp.B):
+                # keep track of which index corresponds to k,a,b in dictionary "indices_dict"
+                mp.indices_dict[(k,a,b)] = index
+                mp.z.add()
+                index = index + 1
 
-    # add the demand constraints; supply initial identity columns;
-    # filling in as many of a single width on a pattern as possible
-    cs.demand = pyo.Constraint(demand.keys())
-    for i, (width, quantity) in enumerate(demand.items()):
-        cs.demand[width] = (
-            initial_patterns[i + 1][width] * cs.pattern[i + 1] >= quantity
-        )
+    mp = generate_constraints(mp)
 
-    cs.obj = pyo.Objective(expr=pyo.quicksum(cs.pattern.values()), sense=pyo.minimize)
+    return mp
 
-    cs.dual = pyo.Suffix(direction=pyo.Suffix.IMPORT)
+def generate_constraints(mp):
+    # add constraints
+    mp = generate_constraint_one_per_scenario(mp)
+    mp = generate_constraint_same_initial_set(mp)
+    #mp = generate_constraint_min_max(mp)
+    return mp
 
-    ## knapsack cut generator
-    ks = pyo.ConcreteModel()
+def generate_constraint_one_per_scenario(mp):
+    def one_per_scenario_rule(m, k):
+        sum_list = []
+        for a in range(m.A):
+            for b in range(m.B):
+                index = m.indices_dict[(k,a,b)]
+                sum_list.append(m.z[index])
+        return pe.quicksum(sum_list) == 1
 
-    ks.widths = pyo.Var(demand.keys(), within=pyo.NonNegativeIntegers)
+    # add the "one per scenario" constraint
+    mp.del_component('one_per_scenario')
+    mp.del_component('one_per_scenario_index')
+    mp.add_component('one_per_scenario', pe.Constraint(range(mp.num_scenarios), rule=one_per_scenario_rule))
 
-    ks.knapsack = pyo.Constraint(
-        expr=pyo.quicksum(width * ks.widths[width] for width in demand) <= W
-    )
+    return mp
 
-    # blank objective, set by the dual values of cs
-    ks.obj = pyo.Objective(expr=0, sense=pyo.maximize)
+def generate_constraint_same_initial_set(mp):
+     def same_initial_set_rule(m, k, t, p):
+         sum_list = []
+         for a in range(m.A):
+             for b in range(m.B):
+                 index = m.indices_dict[(k,a,b)]
+                 val = m.initial_sets_a[a][(t, p)]
+                 sum_list.append(val*m.z[index])
+         return m.y[t,p] - pe.quicksum(sum_list) == 0
 
-    return cs, ks, initial_patterns
+     # add the "one per scenario" constraint
+     mp.del_component('same_initial_set')
+     mp.del_component('same_initial_set_index')
+     mp.add_component('same_initial_set', pe.Constraint(range(mp.num_scenarios), range(mp.num_types), range(mp.num_agents), rule=same_initial_set_rule))
+     return mp
+    
 
+def get_initial_sets(timetables, distance_matrices, T, P):
+#     initial_sets_a = {
+#                     a_1:
+#                         {(type, agent_ix): 1}
+#                     }
+#    initial_sets_b = {
+#                    (k, b_1):
+#                         {('A',0): 1}
+#                    }
+
+    initial_sets_a = {
+                    0:
+                        {(0,0): 0},
+                    1:
+                        {(0,0): 1}
+                    }
+    
+    initial_sets_b = {
+                    (0,0):
+                         {(0,0): 0},
+                    (0,1):
+                         {(0,0): 1}
+                    }
+    return initial_sets_a, initial_sets_b
+
+def create_base_master_problem(timetables, distance_matrices, T, P):
+    num_scenarios = len(timetables)
+
+    # generate initial feasible routes
+    initial_sets_a, initial_sets_b = get_initial_sets(timetables, distance_matrices, T, P)
+    
+    ## base master problem
+    mp = setup_base_master_problem(initial_sets_a, initial_sets_b, num_scenarios, T, P)
+
+#     cs.obj = pe.Objective(expr=pe.quicksum(cs.pattern.values()), sense=pe.minimize)
+#     cs.dual = pe.Suffix(direction=pe.Suffix.IMPORT)
+    
+#     ## knapsack cut generator - CGSP
+#     ks = pe.ConcreteModel()
+
+#     ks.widths = pe.Var(demand.keys(), within=pe.NonNegativeIntegers)
+
+#     ks.knapsack = pe.Constraint(
+#         expr=pe.quicksum(width * ks.widths[width] for width in demand) <= W
+#     )
+
+#     # blank objective, set by the dual values of cs
+#     ks.obj = pe.Objective(expr=0, sense=pe.maximize)
+
+    return mp
 
 def solve_cutting_stock(demand, W, solver, iterations=30):
     print('solving toy example')
@@ -101,11 +151,11 @@ def solve_cutting_stock(demand, W, solver, iterations=30):
 
     if '_persistent' not in solver:
         raise RuntimeError(
-            'solver must be a string for pyo.SolverFactory and persistent'
+            'solver must be a string for pe.SolverFactory and persistent'
         )
 
-    cs_s = pyo.SolverFactory(solver)
-    ks_s = pyo.SolverFactory(solver)
+    cs_s = pe.SolverFactory(solver)
+    ks_s = pe.SolverFactory(solver)
 
     cs_s.set_instance(cs)
     ks_s.set_instance(ks)
@@ -123,7 +173,7 @@ def solve_cutting_stock(demand, W, solver, iterations=30):
         import pdb
         pdb.set_trace()
 
-        if pyo.value(ks.obj) <= 1:
+        if pe.value(ks.obj) <= 1:
             # no better column
             break
 
@@ -134,7 +184,7 @@ def solve_cutting_stock(demand, W, solver, iterations=30):
         pattern = dict()
 
         for width, var in ks.widths.items():
-            cut_number = int(round(pyo.value(var)))
+            cut_number = int(round(pe.value(var)))
             if cut_number == 0:
                 continue
             np_widths.append(cut_number)
@@ -149,7 +199,7 @@ def solve_cutting_stock(demand, W, solver, iterations=30):
     # heuristically solve the cutting stock problem with integer restrictions
     # to get an integer feasible solution
 
-    cs.pattern.domain = pyo.NonNegativeIntegers
+    cs.pattern.domain = pe.NonNegativeIntegers
     for var in cs.pattern.values():
         cs_s.update_var(var)
     del cs.dual
@@ -166,10 +216,10 @@ if __name__ == '__main__':
 
     cs, patterns = solve_cutting_stock(demand, W, solver)
 
-    print('Sheets Required: ' + str(int(pyo.value(cs.obj))))
+    print('Sheets Required: ' + str(int(pe.value(cs.obj))))
     print('Repetition\tPattern')
     for idx, var in cs.pattern.items():
-        quantity = int(pyo.value(var))
+        quantity = int(pe.value(var))
         if quantity > 0:
             print_str = str(quantity) + '\t\t'
             for width, number in patterns[idx].items():
