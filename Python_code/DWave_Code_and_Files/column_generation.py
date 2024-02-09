@@ -67,14 +67,12 @@ def setup_column_generation_subproblem(initial_sets_a, initial_sets_b, num_scena
     index = 1
 
     for k in range(num_scenarios):
-        for t in range(num_types):
-            for p in range(num_agents):
+        for t in range(cgsp.num_types):
+            for p in range(cgsp.num_agents):
                 initial_sets_keys = [key for key in cgsp.initial_sets_b.keys() if key[0] == k]
                 for i, key_b  in enumerate(initial_sets_keys):
                     b = key_b[1]
                     cgsp.indices_dict[(k,a,b)] = index
-
-    mp = generate_constraints(mp)
 
     return mp
 
