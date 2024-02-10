@@ -1,84 +1,10 @@
-\begin{thebibliography}{10}
+\begin{thebibliography}{1}
 
-\bibitem{QVRP-1}
-Christos Papalitsas, Theodore Andronikos, Konstantinos Giannakis, Georgia
-  Theocharopoulou, and Sofia Fanarioti.
-\newblock A qubo model for the traveling salesman problem with time windows.
-\newblock {\em Algorithms}, 12(11):224, 2019.
-
-\bibitem{QVRP-4}
-{\"O}zlem Salehi, Adam Glos, and Jaros{\l}aw~Adam Miszczak.
-\newblock Unconstrained binary models of the travelling salesman problem
-  variants for quantum optimization.
-\newblock {\em Quantum Information Processing}, 21(2):67, 2022.
-
-\bibitem{yu2018approximation}
-Miao Yu, Viswanath Nagarajan, and Siqian Shen.
-\newblock An approximation algorithm for vehicle routing with compatibility
-  constraints.
-\newblock {\em Operations Research Letters}, 46(6):579--584, 2018.
-
-\bibitem{FSM-1}
-Gerhard Hiermann, Jakob Puchinger, Stefan Ropke, and Richard~F Hartl.
-\newblock The electric fleet size and mix vehicle routing problem with time
-  windows and recharging stations.
-\newblock {\em European Journal of Operational Research}, 252(3):995--1018,
-  2016.
-
-\bibitem{QVRP-7}
-Stuart Harwood, Claudio Gambella, Dimitar Trenev, Andrea Simonetto, David
-  Bernal, and Donny Greenberg.
-\newblock Formulating and solving routing problems on quantum computers.
-\newblock {\em IEEE Transactions on Quantum Engineering}, 2:1--17, 2021.
-
-\bibitem{QVRP-2}
-Hirotaka Irie, Goragot Wongpaisarnsin, Masayoshi Terabe, Akira Miki, and
-  Shinichirou Taguchi.
-\newblock Quantum annealing of vehicle routing problem with time, state and
-  capacity.
-\newblock In {\em Quantum Technology and Optimization Problems: First
-  International Workshop, QTOP 2019, Munich, Germany, March 18, 2019,
-  Proceedings 1}, pages 145--156. Springer, 2019.
-
-\bibitem{QVRP-5}
-Utkarsh Azad, Bikash~K. Behera, Emad~A. Ahmed, Prasanta~K. Panigrahi, and Ahmed
-  Farouk.
-\newblock Solving vehicle routing problem using quantum approximate
-  optimization algorithm.
-\newblock {\em IEEE Transactions on Intelligent Transportation Systems},
-  24(7):7564--7573, 2023.
-
-\bibitem{QVRP-8}
-Sebastian Feld, Christoph Roch, Thomas Gabor, Christian Seidel, Florian
-  Neukart, Isabella Galter, Wolfgang Mauerer, and Claudia Linnhoff-Popien.
-\newblock A hybrid solution method for the capacitated vehicle routing problem
-  using a quantum annealer.
-\newblock {\em Frontiers in ICT}, 6:13, 2019.
-
-\bibitem{QC-1}
-Andrew Lucas.
-\newblock Ising formulations of many np problems.
-\newblock {\em Frontiers in Physics}, 2, 2014.
-
-\bibitem{QVRP-9}
-Daniel Jaroszewski, Fabian Klos, and Benedikt Sturm.
-\newblock Ising formulations of routing optimization problems, 2020.
-
-\bibitem{QC-3}
-Vipul Jain and Ignacio~E Grossmann.
-\newblock Algorithms for hybrid milp/cp models for a class of optimization
-  problems.
-\newblock {\em INFORMS Journal on computing}, 13(4):258--276, 2001.
-
-\bibitem{QC-2}
-Akshay Ajagekar, Travis Humble, and Fengqi You.
-\newblock Quantum computing based hybrid solution strategies for large-scale
-  discrete-continuous optimization problems.
-\newblock {\em Computers \& Chemical Engineering}, 132:106630, 2020.
-
-\bibitem{QC-5}
-Chin-Yao Chang, Eric Jones, Yiyun Yao, Peter Graf, and Rishabh Jain.
-\newblock On hybrid quantum and classical computing algorithms for
-  mixed-integer programming, 2022.
+\bibitem{DRO-2}
+Paul~C Bouman, J~Marjan Van Den~Akker, and JA~Hoogeveen.
+\newblock Recoverable robustness by column generation.
+\newblock In {\em Algorithms--ESA 2011: 19th Annual European Symposium,
+  Saarbr{\"u}cken, Germany, September 5-9, 2011. Proceedings 19}, pages
+  215--226. Springer, 2011.
 
 \end{thebibliography}
