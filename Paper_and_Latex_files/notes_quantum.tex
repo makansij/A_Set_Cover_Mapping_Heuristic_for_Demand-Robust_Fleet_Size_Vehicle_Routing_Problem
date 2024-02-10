@@ -257,22 +257,30 @@ where $c^k_b=\sigma^k \sum_t c^t \sum_p \xi^{k,t,p}_b$.
 \item $c^t$ = cost of a single agent of type $t$.
 \item $\sigma^k$ = inflation factor for scenario $k$.
 \end{itemize}
-\textbf{Dual Problem:}
+\textbf{Dual Problem:}\\
 \begin{subequations} \label{eq:dp} % dp=dual problem
 \begin{alignat}{2}
 & \max_{\lambda, \rho^{t,p}, \pi^k, \gamma^k}   && \lambda + \sum_k \gamma^k    \label{eq:dp_obj}
 \\
-& & \text{s.t.} &  \lambda - \sum_{t,p} \xi^{t,p}_a \rho^{t,p} \le 0, \,\, \forall a \label{eq:z_a_dp}
+& & \text{s.t.} & \,\,  \lambda - \sum_{t,p} \xi^{t,p}_a \rho^{t,p} \le 0, \,\, \forall a \label{eq:z_a_dp}
 \\
 & &  &   \rho^{t,p} \le c^t, \, \forall p, t \label{eq:y_t_p_dp}
 \\
-& &  &   c^k_b \pi^k + \gamma_k  \le  0, \, \forall  k,b \label{eq:z_k_b_dp}
+& &  &   c^k_b \pi^k + \gamma^k  \le  0, \, \forall  k,b \label{eq:z_k_b_dp}
 \\
 & &  &   \pi^k \ge 0, \, \forall  k \label{eq:slack_variable_dp}
 \\
 & &  &   \sum_k \pi^k =1, \,  \label{eq:z_max_dp}
 \end{alignat}
 \end{subequations}
+\textbf{Reduced costs:}\\
+\begin{itemize}
+\item $c^{red}(y^{t,p})=c^t - \sum_{t,p} \rho^{t,p}$.
+\item $c^{red}(z_a)= - \lambda + \sum_{t,p} \xi^{t,p}_a \rho^{t,p}$.
+\item $c^{red}(z_{max})= 1 + \sum_{k} \pi^k$.
+\item $c^{red}(z^k_b)= \sum_k [ c^k_b \pi^k - \gamma^k] $.
+\item $c^{red}(s^k)= \sum_k \pi^k $.
+\end{itemize}
 \subsection{Computational Results and Success Metrics}
 Typical results include:
 \begin{itemize}
