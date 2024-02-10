@@ -225,13 +225,30 @@ In the numerical results, they solve a "unit commitment problem".  It starts wit
 Notice that if continuous variables appear in the objective, then the master problem must solve a continuous optimization problem. QC-5 simply approximates this continuous variable.\\
 \textbf{Does QC-5 apply to our problem DRFSP?}\\
 If we discretize $z$ in our objective, then yes, Algorithm 1 in QC-5 will "work" because the objective has only binary variables.  However, it would not be taking advantage of the "scenario" aspect that should lend itself to decomposing the problem. 
-\subsection{Notation}
+\subsection{Column Generation Formulation}
+\textbf{Master Problem:}
+\begin{subequations} \label{eq:mp} % mp=master problem
+\begin{alignat}{2}
+& \min_{y^{t,p},z_{max},z^k_{a,b}, s^k}   && \sum_t \sum_p c^t y^{t,p} + z_{max}    \label{eq:mp_obj}
+\\
+& & \text{s.t. } &  \sum_{a}  z_a=1, \,\, \forall k \label{eq:one_first_stage_set_mp}
+\\
+& &  &   y^{t,p} - \sum_{a} \xi^{t,p}_a z_a =0, \, \forall p, t, k \label{eq:first_stage_same_mp}
+\\
+& &  &   - \sum_b c^k_b z^k_{b} + z_{max} - s^k  = 0, \, \forall  k \label{eq:min_max_mp}
+\\
+& &  &   \sum_b z^k_{b} = 1, \, \forall  k \label{eq:one_set_per_scenario_mp}
+\end{alignat}
+\end{subequations}
+where $c^k_b=\sigma^k \sum_t c^t \sum_p \xi^{k,t,p}_b$.
+\subsubsection{Notation}
 \textbf{Variables:}\\
 \begin{itemize}
 \item $z_a=1$ IFF 1st stage agent set $a$ was chosen.
 \item $z^k_{b}=1$ IFF 2nd stage agent set $b$ was chosen for scenario $k$.
 \item $z_{max}$ real-valued variable for mininimizing max cost over all scenarios.
 \item $y^{t,p}=1$ IFF agent $p$ of type $t$ was used in 1st stage.
+\item $s^k$ is a slack variable.
 \end{itemize}
 \textbf{Parameters:}\\
 \begin{itemize}
@@ -240,41 +257,22 @@ If we discretize $z$ in our objective, then yes, Algorithm 1 in QC-5 will "work"
 \item $c^t$ = cost of a single agent of type $t$.
 \item $\sigma^k$ = inflation factor for scenario $k$.
 \end{itemize}
-\subsection{Column Generation Formulation}
-\begin{subequations} \label{eq:mp} % mp=master problem
+\textbf{Dual Problem:}
+\begin{subequations} \label{eq:dp} % dp=dual problem
 \begin{alignat}{2}
-& \min_{y^{t,p},z_{max},z^k_{a,b}, s^k}   && \sum_t \sum_p c^t y^{t,p} + z_{max}    \label{eq:mp_obj}
+& \max_{\lambda, \rho^{t,p}, \pi^k, \gamma^k}   && \lambda + \sum_k \gamma^k    \label{eq:dp_obj}
 \\
-& & \text{s.t. } &  \sum_{a}  z_a=1, \,\, \forall k \label{eq:one_set_per_scenario_mp}
+& & \text{s.t.} &  \lambda - \sum_{t,p} \xi^{t,p}_a \rho^{t,p} \le 0, \,\, \forall a \label{eq:z_a_dp}
 \\
-& &  &   y^{t,p} - \sum_{a} \sum_{b} \xi^{t,p}_a z^k_{a,b} =0, \, \forall p, t, k \label{eq:first_stage_same_mp}
+& &  &   \rho^{t,p} \le c^t, \, \forall p, t \label{eq:y_t_p_dp}
 \\
-& &  &   z_{max} - \sigma_k \sum_{t} c^t \sum_{a} \sum_{b} \sum_{p} \xi^{t,p}_{b,k} z^k_{a,b} \ge 0, \, \forall  k \label{eq:min_max_mp}
-%\\
-%& &  &   \sum_{i \in \{0, W_k\}, i \neq j} x^{0,k,t,p}_{i,j} \le R^t_{j,k} \,\,  \forall j \in W_k, \forall p, t, k  \label{eq:compatibility_first_stage_cp}
-%\\
-%& &  &  \sum_{i \in \{0, W_k\}, i \neq j} x^{0,k,t,p}_{i,j}= \sum_{i \in \{W_k, N\}, i \neq j} x^{0,k,t,p}_{j,i}, \, \forall j \in \{W_k\} \,\forall p, t, k \label{eq:flow_conservation_cp}
-%\\
-%& &  &   (\bar{t}^{0,k,t,p}_{i} + s_i + d_{i,j,k}) \le \bar{t}^{0,k,t,p}_{j} + M(1- x^{0,k,t,p}_{i,j}),  \,\,\, \forall i,j \in W_k,\, \forall p, t, k \label{eq:consistent_cp}
-%\\
-%& &  &  x^{0,k,t,p}_{0,j} -   \bar{y}^{t,p} \leq 0, \,\, \forall j \in W_k, \,\, \forall p , \forall t , \forall k  \label{eq:first_stage_purchases_cp}
-%\\
-%& &  &  x^{0,k,t,p}_{i,j} =0 \,\, \forall i,j \in W_k, \, i=j, \,  \forall p , \forall t , \forall k ,\,\,  \label{eq:no_self_loop_cp}
-%\\
-%& &  &  x^{0,k,t,p}_{i,0} =0 \,\, \forall i \in W_k, \, \,  \forall p , \forall t , \forall k ,\,\,\label{eq:no_enter_original_depot_cp}
-%\\
-%& &  &  x^{0,k,t,p}_{N,j} =0 \,\, \forall j \in W_k, \,\,  \forall p , \forall t , \forall k ,\,\, \label{eq:no_leave_final_depot_cp}
-%\\
-%& &  &  x^{0,k,t,p}_{i,j} \in \{0,1\}, \,\, \,\, \forall i,j \in W_k, \,  \forall p , \forall t , \forall k ,\,\,  
+& &  &   c^k_b \pi^k + \gamma_k  \le  0, \, \forall  k,b \label{eq:z_k_b_dp}
+\\
+& &  &   \pi^k \ge 0, \, \forall  k \label{eq:slack_variable_dp}
+\\
+& &  &   \sum_k \pi^k =1, \,  \label{eq:z_max_dp}
 \end{alignat}
 \end{subequations}
-where $\xi^{t,p}_a$ and $\xi^{t,p}_{b,k}$ are parameters describing the sets $a$ and $b$:
-\begin{itemize}
-\item $\xi^{t,p}_a =1$ IFF agent $t,p$ is part of \textit{initial} set of agents, $a$.
-\item $\xi^{t,p}_{b,k} =1$ IFF agent $t,p$ is part of \textit{recovery} set of agents, $b$.
-\item $z^k_{a,b}$ is a \textit{decision variable} and =1 IFF agent sets $a,b$ were chosen for initial, and recovery, respectively, for scenario $k$.
-\item $z_{max}$ is a \textit{decision variable} for minimizing the max cover over all scenarios $k$.
-\end{itemize}
 \subsection{Computational Results and Success Metrics}
 Typical results include:
 \begin{itemize}
@@ -290,7 +288,4 @@ Problem sizes:
 \begin{enumerate}
 \item QC-5 solves problems of <= 135 binary variables, and <= 102 continuous variables. (number of constraints is also <= 100).
 \end{enumerate} 
-
-
-
 
