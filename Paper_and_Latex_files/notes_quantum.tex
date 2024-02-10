@@ -225,12 +225,27 @@ In the numerical results, they solve a "unit commitment problem".  It starts wit
 Notice that if continuous variables appear in the objective, then the master problem must solve a continuous optimization problem. QC-5 simply approximates this continuous variable.\\
 \textbf{Does QC-5 apply to our problem DRFSP?}\\
 If we discretize $z$ in our objective, then yes, Algorithm 1 in QC-5 will "work" because the objective has only binary variables.  However, it would not be taking advantage of the "scenario" aspect that should lend itself to decomposing the problem. 
+\subsection{Notation}
+\textbf{Variables:}\\
+\begin{itemize}
+\item $z_a=1$ IFF 1st stage agent set $a$ was chosen.
+\item $z^k_{b}=1$ IFF 2nd stage agent set $b$ was chosen for scenario $k$.
+\item $z_{max}$ real-valued variable for mininimizing max cost over all scenarios.
+\item $y^{t,p}=1$ IFF agent $p$ of type $t$ was used in 1st stage.
+\end{itemize}
+\textbf{Parameters:}\\
+\begin{itemize}
+\item $\xi^{t,p}_{a}=1$ IFF agent $p$ of type $t$ is contained in agent set $a$.
+\item $\xi^{k,t,p}_{b}=1$ IFF agent $p$ of type $t$ is contained in agent set $b$, for scenario $k$.
+\item $c^t$ = cost of a single agent of type $t$.
+\item $\sigma^k$ = inflation factor for scenario $k$.
+\end{itemize}
 \subsection{Column Generation Formulation}
 \begin{subequations} \label{eq:mp} % mp=master problem
 \begin{alignat}{2}
-& \min_{y^{t,p},z_{max},z^k_{a,b}}   && z_{max} + \sum_t \sum_p c^t y^{t,p}   \label{eq:mp_obj}
+& \min_{y^{t,p},z_{max},z^k_{a,b}, s^k}   && \sum_t \sum_p c^t y^{t,p} + z_{max}    \label{eq:mp_obj}
 \\
-& & \text{s.t. } &  \sum_{a} \sum_{b} z^k_{a,b}=1, \,\, \forall k \label{eq:one_set_per_scenario_mp}
+& & \text{s.t. } &  \sum_{a}  z_a=1, \,\, \forall k \label{eq:one_set_per_scenario_mp}
 \\
 & &  &   y^{t,p} - \sum_{a} \sum_{b} \xi^{t,p}_a z^k_{a,b} =0, \, \forall p, t, k \label{eq:first_stage_same_mp}
 \\
