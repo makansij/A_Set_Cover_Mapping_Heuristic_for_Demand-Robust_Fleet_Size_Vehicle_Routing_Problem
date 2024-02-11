@@ -14,11 +14,9 @@ from itertools import chain, combinations
 def generate_constraints(model):
     model = generate_constraint_cover_customers(model)
     model = generate_constraint_flow(model)
+    model = generate_constraint_time_window(model)
 
-    model = generate_constraint_consistent(model)
-    model = generate_constraint_time_window_a(model)
-    model = generate_constraint_time_window_b(model)
-    model = generate_constraint_no_self_loop(model)
+    model = generate_constraint_(model)
     model = generate_constraint_first_stage_purchases(model)
     model = generate_constraint_no_leave_final_depot_rule(model)
     model = generate_constraint_leave_original_depot_once(model)
@@ -56,46 +54,35 @@ def flow_rule(m, i, s):
     return LHS_sum == RHS_sum
    
 def generate_constraint_flow(m):
-    T = pe.value(m.T)
-    P = pe.value(m.P)
     m.del_component('constraint_flow')
     m.del_component('constraint_flow_index')
     #  use m.max_num_entries - 1 because we only generate this for customer nodes, even for the scenario with most entries
-    m.add_component('constraint_flow', pe.Constraint(range(m.num_stages), range(m.num_scenarios), range(T), range(P), range(1, m.max_num_entries - 1), rule = flow_rule))
+    m.add_component('constraint_flow', pe.Constraint(range(m.num_customers), range(m.num_time_values)), rule = flow_rule)
     return m
 
-def time_window_a_rule(m, s, k, t, p, j):
-    time_table_k = m.scenarios[k]['time_table']
-    num_nodes = len(time_table_k) - 2
-    if j == 0 or j >= num_nodes + 2:
-      return pe.Constraint.Skip
+def check_infeasible_time_window(m, i,s,j,t):
+    s_time_val = m.time_values[s]
+    distance_matrix = m.distance_matrix
+    d_ij = distance_matrix[i,j]
+    e_j = m.time_table['e_i'].values[j]
+    l_j = m.time_table['l_i'].values[j]
+    b_j = s_time_val + d_ij
+    if  b_j > l_j:
+        return True
     else:
-      e_i = time_table_k.loc[j].e_i
-      return m.t[s, k, t, p, j] >= e_i
-   
-def generate_constraint_time_window_a(m):
-    T = pe.value(m.T)
-    P = pe.value(m.P)
-    m.del_component('constraint_time_window_a')
-    m.del_component('constraint_time_window_a_index')
-    m.add_component('constraint_time_window_a', pe.Constraint(range(m.num_stages), range(m.num_scenarios), range(T), range(P), range(m.max_num_entries), rule = time_window_a_rule))
-    return m
+        return False
 
-def time_window_b_rule(m, s, k, t, p, j):
-    time_table_k = m.scenarios[k]['time_table']
-    num_nodes = len(time_table_k) - 2
-    if j == 0 or j >= num_nodes + 2:
-      return pe.Constraint.Skip
+def time_window_rule(m, i, s, j, t):
+    infeasible = check_infeasible_time_window(m,i,s,j,t)
+    if infeasible:
+      return m.x[i,s,j,t] == 0
     else:
-      l_i = time_table_k.loc[j].l_i
-      return m.t[s, k, t, p, j] <= l_i
+      return pe.Constraint.Skip
    
-def generate_constraint_time_window_b(m):
-    T = pe.value(m.T)
-    P = pe.value(m.P)
-    m.del_component('constraint_time_window_b')
-    m.del_component('constraint_time_window_b_index')
-    m.add_component('constraint_time_window_b', pe.Constraint(range(m.num_stages), range(m.num_scenarios), range(T), range(P), range(m.max_num_entries), rule = time_window_b_rule))
+def generate_constraint_time_window(m):
+    m.del_component('constraint_time_window')
+    m.del_component('constraint_time_window_index')
+    m.add_component('constraint_time_window', pe.Constraint(range(m.num_customers), range(m.num_time_values), range(m.num_customers), range(m.num_time_values)), rule = time_window_rule)
     return m
 
 def no_self_loop_rule(m, s, k, t, p, j):

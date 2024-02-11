@@ -714,6 +714,7 @@ def get_time_values(time_table):
 
 def setup_model_arc_based(time_table, distance_matrix, time_values):
   m = pe.ConcreteModel()
+  m.distance_matrix = distance_matrix
   m.time_values = get_time_values(time_table)
   m.num_time_values = len(m.time_values)
   m.num_customers = len(time_table)
