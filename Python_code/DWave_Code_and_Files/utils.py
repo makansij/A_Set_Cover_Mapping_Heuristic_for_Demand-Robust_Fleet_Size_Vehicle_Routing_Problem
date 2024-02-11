@@ -708,42 +708,23 @@ def setup_model_milp_DRFSMARPTWCC(time_tables, distance_matrices, T, P):
 
   return m
 
-def setup_model_arc_based(time_tables, distance_matrices, T, P):
-  assert(len(time_tables)==len(distance_matrices))
-  # transorm the graph
+def get_time_values(time_table):
+  # assign one time value per time window
+  return time_values
+
+def setup_model_arc_based(time_table, distance_matrix, time_values):
   m = pe.ConcreteModel()
-  m.num_types = T
-  m.num_scenarios = len(time_tables)
-  m.num_stages = 2
-  m.M = 1000
+  m.time_values = get_time_values(time_table)
+  m.num_time_values = len(m.time_values)
+  m.num_customers = len(time_table)
 
-  # add variables x, y, and t
-  def y_init(m, t, p):
-    return 0.0
-
-  m.del_component('y')
-  m.del_component('y_index')
-  m.add_component('y', pe.Var(range(m.T.value), range(m.P.value), initialize=y_init, within=pe.Binary))
-
-  def x_init(m, s, k, t, p, i, j):
-    x = np.zeros((m.num_stages, m.num_scenarios, m.T.value, m.P.value, (m.max_num_entries), (m.max_num_entries)))
-    return x[s, k, t, p, i, j]
+  # add variables x
+  def x_init(m,i,s,j,t):
+    x = np.zeros((m.num_customers, m.num_time_values, m.num_customers, m.num_time_values))
+    return x[i,s,j,t]
 
   m.del_component('x')
   m.del_component('x_index')
-  m.add_component('x', pe.Var(range(m.num_stages), range(m.num_scenarios),  range(m.T.value), range(m.P.value), range(m.max_num_entries), range(m.max_num_entries),  initialize=x_init, within=pe.Binary))
-
-  def t_init(m, s, k, t, p, i):
-    return 0.0
-
-  m.del_component('t')
-  m.del_component('t_index')
-  m.add_component('t', pe.Var(range(m.num_stages), range(m.num_scenarios),  range(m.T.value), range(m.P.value), range(m.max_num_entries), initialize=t_init, within=pe.NonNegativeReals))
-
-  m.del_component('z')
-  m.del_component('z_index')
-  m.add_component('z', pe.Var(initialize=2.0, within=pe.NonNegativeReals))
+  m.add_component('x', pe.Var(range(m.num_customers), range(m.num_time_values), range(m.num_customers), range(m.num_time_values)),  initialize=x_init, within=pe.Binary)
 
   return m
-
-
