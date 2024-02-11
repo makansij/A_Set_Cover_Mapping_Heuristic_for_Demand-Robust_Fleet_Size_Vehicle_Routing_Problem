@@ -103,6 +103,7 @@ if __name__ == "__main__":
         fname = create_slurm_run_example(example, solution_method)
         # launch slurm job and get jobID
         result = subprocess.run(['sbatch', fname], stdout=subprocess.PIPE)
+        time.sleep(10)
         output_string = str(result.stdout)
         job_ID = output_string[22:-2]
         jobs_list.append(job_ID)
