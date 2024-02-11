@@ -169,7 +169,8 @@ if __name__ == "__main__":
             job_ID = output_string[22:-2]
             drwsc_jobs_list.append(job_ID)
             print('launched job ', job_ID)
-    
+            time.sleep(10)
+ 
             # pickle the job ID with example_name and settings
             example_wo_pickle = example
             if '.pickle' ==example_wo_pickle[-7:]:
