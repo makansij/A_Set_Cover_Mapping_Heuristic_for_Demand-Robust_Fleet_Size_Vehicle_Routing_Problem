@@ -125,8 +125,9 @@ if __name__ == "__main__":
                   phi=1.0
                 if rho==None:
                   rho=0.5        
-    
-                results_line = [str(item) for item in [num_customers, max_num_entries, num_scenarios, num_types, prob_compat, TW_tightness, i, solomon, solution_method,  phi, rho,  timelimit, mipfocus, mipgap, milp_lower_bound, milp_upper_bound, maxTimeLimit, drwsc_objective_val, milp_time, drwsc_time]]
+   
+                time = drwsc_time 
+                results_line = [str(item) for item in [num_customers, max_num_entries, num_scenarios, num_types, prob_compat, TW_tightness, i, solomon, solution_method,  phi, rho,  timelimit, mipfocus, mipgap, milp_lower_bound, milp_upper_bound, maxTimeLimit, drwsc_objective_val, time]]
                 results_lines.append(results_line)
        
         # ======= get results for drwsc_dwave =======
@@ -164,8 +165,9 @@ if __name__ == "__main__":
                   phi=1.0
                 if rho==None:
                   rho=0.5        
-    
-                results_line = [str(item) for item in [num_customers, max_num_entries, num_scenarios, num_types, prob_compat, TW_tightness, i, solomon, solution_method,  phi, rho,  timelimit, mipfocus, mipgap, milp_lower_bound, milp_upper_bound, maxTimeLimit, drwsc_objective_val, milp_time, drwsc_time]]
+
+                time = drwsc_time    
+                results_line = [str(item) for item in [num_customers, max_num_entries, num_scenarios, num_types, prob_compat, TW_tightness, i, solomon, solution_method,  phi, rho,  timelimit, mipfocus, mipgap, milp_lower_bound, milp_upper_bound, maxTimeLimit, drwsc_objective_val, time]]
                 results_lines.append(results_line)
        
         # ====== get results for milp =======
@@ -208,7 +210,8 @@ if __name__ == "__main__":
                 ### create lines of results
                 TW_tightness = min_wait_time - min_window_duration
 
-                results_line = [str(item) for item in [num_customers, max_num_entries, num_scenarios, num_types, prob_compat, TW_tightness, i, solomon, solution_method,  phi, rho,  timelimit, mipfocus, mipgap, milp_lower_bound, milp_upper_bound, maxTimeLimit, drwsc_objective_val, milp_time, drwsc_time]]
+                time = milp_time
+                results_line = [str(item) for item in [num_customers, max_num_entries, num_scenarios, num_types, prob_compat, TW_tightness, i, solomon, solution_method,  phi, rho,  timelimit, mipfocus, mipgap, milp_lower_bound, milp_upper_bound, maxTimeLimit, drwsc_objective_val, time]]
                 results_lines.append(results_line)
 
 def func(astring):
@@ -219,8 +222,8 @@ def func(astring):
     else:
         return astring
 
-results_lines_cleaned = [['num_customers','max_num_entries','num_scenarios','num_types','prob_compat','TW_tightness','i', 'solomon', 'solution_method','phi','rho','timelimit', 'mipfocus','mipgap','milp_lower_bound','milp_upper_bound','maxTimeLimit','drwsc_objective_val','milp_time','drwsc_time']]
-results_lines_cleaned = results_lines_cleaned+[[func(astring) for astring in line] for line in results_lines]
+results_lines_cleaned = [['num_customers','max_num_entries','num_scenarios','num_types','prob_compat','TW_tightness','i', 'solomon', 'solution_method','phi','rho','timelimit', 'mipfocus','mipgap','milp_lower_bound','milp_upper_bound','maxTimeLimit','drwsc_objective_val','time']]
+results_lines_cleaned = results_lines_cleaned + [[func(astring) for astring in line] for line in results_lines]
 
 if os.path.isfile(out_file_name):
     os.remove(out_file_name)
