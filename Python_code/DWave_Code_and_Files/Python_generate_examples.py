@@ -24,8 +24,8 @@ import solve_demand_robust_weighted_set_cover as solve_drwsc
 from main_sequential import *
 
 # Size of Problem
-num_customers_vals = [100]
-max_num_entries_vals = [100]
+num_customers_vals = [99]
+max_num_entries_vals = [99]
 num_scenarios_vals = [5]
 
 #num_customers_vals = [35, 50]
@@ -70,7 +70,7 @@ time_window_tuples = list(zip(max_wait_time_vals, min_wait_time_vals, min_window
 
 a = 1 
 b = 20
-N = 10
+N = 5
 solomon_list = ['r101'] # 'r201', 'c101', 'c201', 'rc101', 'rc201']
 # num_customers = number of customers in universe
 np.random.seed(0)

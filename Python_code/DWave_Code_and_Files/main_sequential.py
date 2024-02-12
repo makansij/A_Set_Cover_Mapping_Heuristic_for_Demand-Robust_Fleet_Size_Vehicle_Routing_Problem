@@ -463,6 +463,8 @@ if __name__ == "__main__":
         model, result = solve_example_drwsc(example, phi, rho, dwave)
         end_time = time.time()
         print('total time was ', end_time - start_time)
+        if len(result)==2:
+            result = result[0] 
         result.time = end_time - start_time
         result.objective_val = model.objective_fn_expression.expr()
         # pickle the model and results
@@ -479,7 +481,10 @@ if __name__ == "__main__":
         end_time = time.time()
         print('total time was ', end_time - start_time)
         total_time = end_time - start_time
-        result = Result(total_time, result_dict['z'], result_dict) 
+        if len(result_dict)==2:
+            result = Result(total_time, result_dict[0]['z'], result_dict[0]) 
+        else:
+            result = Result(total_time, result_dict['z'], result_dict) 
         # pickle the model and results
         save_model_and_results(example_string, 'drwsc_dwave', model, result, phi=phi, rho=rho)
 
