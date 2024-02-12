@@ -24,9 +24,13 @@ import solve_demand_robust_weighted_set_cover as solve_drwsc
 from main_sequential import *
 
 # Size of Problem
-num_customers_vals = [35, 50]
-max_num_entries_vals = [35, 50]
-num_scenarios_vals = [3, 5]
+num_customers_vals = [100]
+max_num_entries_vals = [100]
+num_scenarios_vals = [5]
+
+#num_customers_vals = [35, 50]
+#max_num_entries_vals = [35, 50]
+#num_scenarios_vals = [3, 5]
 
 #num_customers_vals = [5, 10, 15, 25]
 #max_num_entries_vals = [5, 10, 15, 25]
@@ -67,7 +71,7 @@ time_window_tuples = list(zip(max_wait_time_vals, min_wait_time_vals, min_window
 a = 1 
 b = 20
 N = 10
-solomon_list = ['r101', 'r201', 'c101', 'c201', 'rc101', 'rc201']
+solomon_list = ['r101'] # 'r201', 'c101', 'c201', 'rc101', 'rc201']
 # num_customers = number of customers in universe
 np.random.seed(0)
 # max_wait_time is the maximum amount of time that, after leaving the depot at time 0, and traveling directly to a customer, an agent can wait before servicing that customer.
@@ -102,6 +106,6 @@ for solomon in solomon_list:
 #    for line in examples_list:
 #        f.write(line+'\n')
 
-with open('examples_list_solomon_35_and_above.txt', 'w') as f:
+with open('examples_list_solomon_100_trunc.txt', 'w') as f:
     for line in examples_list:
         f.write(line+'\n')
