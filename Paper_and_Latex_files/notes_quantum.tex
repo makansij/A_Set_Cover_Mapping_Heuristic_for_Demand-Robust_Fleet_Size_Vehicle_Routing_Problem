@@ -277,9 +277,10 @@ If we discretize $z$ in our objective, then yes, Algorithm 1 in QC-5 will "work"
 \begin{itemize}
 \item $c^{red}(x^t)=c^t - \sum_k \sum_q \rho^{k,t}_q$.
 \item $c^{red}(y^{k,t})= - \sum_q \rho^{k,t}_q + \sigma^k c^t \gamma^k$.
-\item $c^{red}(z_{max})= 1 + \sum_{k} \pi^k$.
-\item $c^{red}(z^k_b)= \sum_k [ c^k_b \pi^k - \gamma^k] $.
-\item $c^{red}(s^k)= \sum_k \pi^k $.
+\item $c^{red}(z^k_q)= - \pi^k + P^{k,t}_q \rho^{k,t}_q$.
+\item $c^{red}(z)= 1 - \sum_k \gamma^k $.
+\item $c^{red}(s^{k,t}_q)= \sum_k \rho^{k,t}_q $.
+\item $c^{red}(d^k)= \gamma^k $.
 \end{itemize}
 \subsection{Computational Results and Success Metrics}
 Typical results include:

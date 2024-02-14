@@ -81,11 +81,4 @@ Chin-Yao Chang, Eric Jones, Yiyun Yao, Peter Graf, and Rishabh Jain.
 \newblock On hybrid quantum and classical computing algorithms for
   mixed-integer programming, 2022.
 
-\bibitem{DRO-2}
-Paul~C Bouman, J~Marjan Van Den~Akker, and JA~Hoogeveen.
-\newblock Recoverable robustness by column generation.
-\newblock In {\em Algorithms--ESA 2011: 19th Annual European Symposium,
-  Saarbr{\"u}cken, Germany, September 5-9, 2011. Proceedings 19}, pages
-  215--226. Springer, 2011.
-
 \end{thebibliography}
