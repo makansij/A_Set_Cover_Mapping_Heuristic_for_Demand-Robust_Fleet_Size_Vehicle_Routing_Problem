@@ -3,44 +3,44 @@ Capacity: max_strings=200000, hash_size=200000, hash_prime=170003
 The top-level auxiliary file: main_notes_quantum.aux
 The style file: unsrt.bst
 Database file #1: refs.bib
-You've used 1 entry,
+You've used 14 entries,
             1791 wiz_defined-function locations,
-            453 strings with 3790 characters,
-and the built_in function-call counts, 405 in all, are:
-= -- 41
-> -- 11
-< -- 1
-+ -- 4
-- -- 3
-* -- 23
-:= -- 58
-add.period$ -- 4
-call.type$ -- 1
-change.case$ -- 1
+            549 strings with 6549 characters,
+and the built_in function-call counts, 3496 in all, are:
+= -- 294
+> -- 195
+< -- 2
++ -- 70
+- -- 56
+* -- 260
+:= -- 568
+add.period$ -- 42
+call.type$ -- 14
+change.case$ -- 14
 chr.to.int$ -- 0
-cite$ -- 1
-duplicate$ -- 21
-empty$ -- 39
-format.name$ -- 3
-if$ -- 98
+cite$ -- 14
+duplicate$ -- 141
+empty$ -- 325
+format.name$ -- 56
+if$ -- 769
 int.to.chr$ -- 0
-int.to.str$ -- 1
-missing$ -- 1
-newline$ -- 8
-num.names$ -- 1
-pop$ -- 6
+int.to.str$ -- 14
+missing$ -- 12
+newline$ -- 71
+num.names$ -- 14
+pop$ -- 36
 preamble$ -- 1
 purify$ -- 0
 quote$ -- 0
-skip$ -- 14
+skip$ -- 67
 stack$ -- 0
-substring$ -- 32
-swap$ -- 11
-text.length$ -- 1
+substring$ -- 224
+swap$ -- 34
+text.length$ -- 2
 text.prefix$ -- 0
 top$ -- 0
 type$ -- 0
 warning$ -- 0
-while$ -- 4
-width$ -- 2
-write$ -- 14
+while$ -- 33
+width$ -- 16
+write$ -- 152

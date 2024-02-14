@@ -229,31 +229,29 @@ If we discretize $z$ in our objective, then yes, Algorithm 1 in QC-5 will "work"
 \textbf{Master Problem:}
 \begin{subequations} \label{eq:mp} % mp=master problem
 \begin{alignat}{2}
-& \min_{y^{t,p},z_{max},z^k_{a,b}, s^k}   && \sum_t \sum_p c^t y^{t,p} + z_{max}    \label{eq:mp_obj}
+& \min_{x^t, y^{k,t},z^k_q, z, s^{k,t}_q, d^k}   && \sum_t c^t x^t + z    \label{eq:mp_obj}
 \\
-& & \text{s.t. } &  \sum_{a}  z_a=1, \,\, \forall k \label{eq:one_first_stage_set_mp}
+& & \text{s.t. } &  \sum_{q}  z^k_q=1, \,\, \forall k \label{eq:one_plan_per_scenario}
 \\
-& &  &   y^{t,p} - \sum_{a} \xi^{t,p}_a z_a =0, \, \forall p, t, k \label{eq:first_stage_same_mp}
+& &  &   x^t + y^{k,t} - P^{k,t}_q z^k_q - s^{k,t}_q =0, \, \forall k,q,t \label{eq:first_stage_same_mp}
 \\
-& &  &   - \sum_b c^k_b z^k_{b} + z_{max} - s^k  = 0, \, \forall  k \label{eq:min_max_mp}
+& &  &   z - \sigma^k \sum_t c^t y^{k,t} - d^k  = 0, \, \forall  k \label{eq:min_max_mp}
 \\
-& &  &   \sum_b z^k_{b} = 1, \, \forall  k \label{eq:one_set_per_scenario_mp}
+& &  &   x^t, y^{k,t} \in \mathcal{Z^+}, \,\, z^k_q \in \mathcal{B}, \,\, z, s^{k,t}_q, d^k \in \mathcal{R^+} \label{eq:domain_mp}
 \end{alignat}
 \end{subequations}
-where $c^k_b=\sigma^k \sum_t c^t \sum_p \xi^{k,t,p}_b$.
 \subsubsection{Notation}
 \textbf{Variables:}\\
 \begin{itemize}
-\item $z_a=1$ IFF 1st stage agent set $a$ was chosen.
-\item $z^k_{b}=1$ IFF 2nd stage agent set $b$ was chosen for scenario $k$.
-\item $z_{max}$ real-valued variable for mininimizing max cost over all scenarios.
-\item $y^{t,p}=1$ IFF agent $p$ of type $t$ was used in 1st stage.
-\item $s^k$ is a slack variable.
+\item $x^t=$ number of agents of type $t$ in the 1st stage.
+\item $y^{k,t}$ number of agents of type $t$ in 2nd stage for scenario $k$..
+\item $z=$ real-valued variable for mininimizing max cost over all scenarios.
+\item $z^k_q=1$ IFF plan $p$ is chosen for scenario $k$.
+\item $s^{k,t}_q, d^k$ are slack variables.
 \end{itemize}
 \textbf{Parameters:}\\
 \begin{itemize}
-\item $\xi^{t,p}_{a}=1$ IFF agent $p$ of type $t$ is contained in agent set $a$.
-\item $\xi^{k,t,p}_{b}=1$ IFF agent $p$ of type $t$ is contained in agent set $b$, for scenario $k$.
+\item $P^{k,t}_q =$ the number of agents of type $t$ used in plan $q$ for scenario $k$.
 \item $c^t$ = cost of a single agent of type $t$.
 \item $\sigma^k$ = inflation factor for scenario $k$.
 \end{itemize}
