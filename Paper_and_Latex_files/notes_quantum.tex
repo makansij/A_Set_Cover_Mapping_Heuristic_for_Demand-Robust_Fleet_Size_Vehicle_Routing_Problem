@@ -258,17 +258,19 @@ If we discretize $z$ in our objective, then yes, Algorithm 1 in QC-5 will "work"
 \textbf{Dual Problem:}\\
 \begin{subequations} \label{eq:dp} % dp=dual problem
 \begin{alignat}{2}
-& \max_{\lambda, \rho^{t,p}, \pi^k, \gamma^k}   && \lambda + \sum_k \gamma^k    \label{eq:dp_obj}
+& \max_{\pi^k, \rho^{k,t}_q, \gamma^k}   &&  \sum_k \pi^k    \label{eq:dp_obj}
 \\
-& & \text{s.t.} & \,\,  \lambda - \sum_{t,p} \xi^{t,p}_a \rho^{t,p} \le 0, \,\, \forall a \label{eq:z_a_dp}
+& & \text{s.t.} & \,\,  \sum_{k,q} \rho^{k,t}_q  \le c^t, \,\, \forall t \label{eq:z_a_dp}
 \\
-& &  &   \rho^{t,p} \le c^t, \, \forall p, t \label{eq:y_t_p_dp}
+& &  &   \sum_q \rho^{k,t}_q - \sigma^k c^t \le 0 \, \forall k, t \label{eq:y_t_p_dp}
 \\
-& &  &   c^k_b \pi^k + \gamma^k  \le  0, \, \forall  k,b \label{eq:z_k_b_dp}
+& &  &   \pi^k - \sum_t P^{kt}_q \rho^{k,t}_q  \le  0, \, \forall  k,q \label{eq:z_k_b_dp}
 \\
-& &  &   \pi^k \ge 0, \, \forall  k \label{eq:slack_variable_dp}
+& &  &   -\rho^{k,t}_q \le 0, \, \forall  k,q,t \label{eq:s_k_t_q_dp}
 \\
-& &  &   \sum_k \pi^k =1, \,  \label{eq:z_max_dp}
+& &  &   -\gamma^k \le 0, \, \forall  k \label{eq:d_k_dp}
+\\
+& &  &   \sum_k \gamma^k =1, \, \forall  k \label{eq:z_dp}
 \end{alignat}
 \end{subequations}
 \textbf{Reduced costs:}\\
