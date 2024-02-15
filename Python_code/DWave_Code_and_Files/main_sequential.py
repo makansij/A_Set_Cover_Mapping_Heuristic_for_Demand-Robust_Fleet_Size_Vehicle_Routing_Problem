@@ -396,49 +396,85 @@ def get_max_num_agents_over_all_types(model):
 
 def parse_problem(name, num_customers, tfac = 1):                                                                       
     num_examples = (num_customers//100) + 1
-    list_of_dtimes=[]
-    list_of_ready_arrays=[]
-    list_of_due_arrays=[]
-    list_of_service_arrays=[]
-
+    lines=[]
     for example_ix in range(num_examples):
+        import pdb
+        pdb.set_trace()
         filename='./problems/' + name[:-1] + str(example_ix+1)+ '.txt'
         with open(filename) as csvfile:                                                                          
-            lines = csvfile.readlines()                                                                          
-            demand = []                                                                                          
-            coord = []                                                                                           
-            ready = []                                                                                           
-            due = []                                                                                             
-            service = []                                                                                         
-            for line in lines:                                                                                   
-                row = line.split()                                                                               
-                if len(row) == 2 and row[0][0].isdigit():                                                        
-                    number = int(row[0])                                                                         
-                    capacity = int(row[1])                                                                       
-                if len(row) < 5 or not row[0][0].isdigit():                                                      
-                    continue                                                                                     
-                coord.append(np.array([tfac*float(row[1]), tfac*float(row[2])]))                                 
-                demand.append(float(row[3]))                                                                     
-                ready.append(tfac*float(row[4]))                                                                 
-                due.append(tfac*float(row[5]))                                                                   
-                service.append(tfac*float(row[6]))                                                               
-        n = len(demand)                                                                                          
-        dtimes = np.zeros((n,n))                                                                                 
-        for i in range(n):                                                                                       
-            for j in range(n):                                                                                   
-                dtimes[i,j] = np.linalg.norm(coord[i] - coord[j])
-        list_of_dtimes.append(dtimes)
-        list_of_ready_arrays.append(ready_array)
-        list_of_due_arrays.append(due_array)
-        list_of_service_arrays.append(service_array)
-        number, capacity, dtimes, demand_array, ready_array, due_array, service_array = number, capacity, dtimes, np.array(demand), np.array(ready), np.array(due), np.array(service)
+            lines_ix = csvfile.readlines()                                                                          
+        lines.append(lines_ix)
+    import pdb
+    pdb.set_trace()
+    demand = []                                                                                      
+    coord = []                                                                                       
+    ready = []                                                                                       
+    due = []                                                                                         
+    service = []                                                                                     
+    for ix,line in enumerate(lines):                                                                               
+        row = line.split()                                                                           
+        if len(row) == 2 and row[0][0].isdigit():                                                    
+            number = int(row[0])                                                                     
+            capacity = int(row[1])                                                                   
+        if len(row) < 5 or not row[0][0].isdigit():                                                  
+            continue                                                                                 
+        coord.append(np.array([tfac*float(row[1]), tfac*float(row[2])]))                             
+        demand.append(float(row[3]))                                                                 
+        ready.append(tfac*float(row[4]))                                                             
+        due.append(tfac*float(row[5]))                                                               
+        service.append(tfac*float(row[6]))                                                           
+    n = len(demand)                                                                                      
+    dtimes = np.zeros((n,n))
+    for i in range(n):                                                                                   
+        for j in range(n):                                                                               
+            dtimes[i,j] = np.linalg.norm(coord[i] - coord[j])                                            
+    return number, capacity, dtimes, np.array(demand), np.array(ready), np.array(due), np.array(service)
 
-    dtimes_array_concat = np.concatenate(list_of_dtimes,axis=0)
-    ready_array_concat = np.concatenate(list_of_ready_arrays,axis=0)
-    due_array_concat = np.concatenate(list_of_due,axis=0)
-    service_array_concat = np.concatenate(list_of_service_arrays,axis=0)
-
-    return number, capacity, dtimes, demand_array_concat, ready_array_concat, due_array_concat, service_array_concat
+#def parse_problem(name, num_customers, tfac = 1):                                                                       
+#    num_examples = (num_customers//100) + 1
+#    list_of_dtimes=[]
+#    list_of_ready_arrays=[]
+#    list_of_due_arrays=[]
+#    list_of_service_arrays=[]
+#
+#    for example_ix in range(num_examples):
+#        filename='./problems/' + name[:-1] + str(example_ix+1)+ '.txt'
+#        with open(filename) as csvfile:                                                                          
+#            lines = csvfile.readlines()                                                                          
+#            demand = []                                                                                          
+#            coord = []                                                                                           
+#            ready = []                                                                                           
+#            due = []                                                                                             
+#            service = []                                                                                         
+#            for line in lines:                                                                                   
+#                row = line.split()                                                                               
+#                if len(row) == 2 and row[0][0].isdigit():                                                        
+#                    number = int(row[0])                                                                         
+#                    capacity = int(row[1])                                                                       
+#                if len(row) < 5 or not row[0][0].isdigit():                                                      
+#                    continue                                                                                     
+#                coord.append(np.array([tfac*float(row[1]), tfac*float(row[2])]))                                 
+#                demand.append(float(row[3]))                                                                     
+#                ready.append(tfac*float(row[4]))                                                                 
+#                due.append(tfac*float(row[5]))                                                                   
+#                service.append(tfac*float(row[6]))                                                               
+#        n = len(demand)                                                                                          
+#        dtimes = np.zeros((n,n))                                                                                 
+#        for i in range(n):                                                                                       
+#            for j in range(n):                                                                                   
+#                dtimes[i,j] = np.linalg.norm(coord[i] - coord[j])
+#        number, capacity, dtimes, demand_array, ready_array, due_array, service_array = number, capacity, dtimes, np.array(demand), np.array(ready), np.array(due), np.array(service)
+#        list_of_dtimes.append(dtimes)
+#        list_of_ready_arrays.append(ready_array)
+#        list_of_due_arrays.append(due_array)
+#        list_of_service_arrays.append(service_array)
+#
+#    dtimes_array_concat = np.concatenate(list_of_dtimes,axis=0)
+#    ready_array_concat = np.concatenate(list_of_ready_arrays,axis=0)
+#    due_array_concat = np.concatenate(list_of_due_arrays,axis=0)
+#    service_array_concat = np.concatenate(list_of_service_arrays,axis=0)
+#
+#    return number, capacity, dtimes_array_concat, demand_array, ready_array_concat, due_array_concat, service_array_concat
 
   
 #def parse_problem(name, tfac = 1):                                                                   
