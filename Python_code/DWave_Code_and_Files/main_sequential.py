@@ -398,19 +398,21 @@ def parse_problem(name, num_customers, tfac = 1):
     num_examples = (num_customers//100) + 1
     lines=[]
     for example_ix in range(num_examples):
-        import pdb
-        pdb.set_trace()
+        #import pdb
+        #pdb.set_trace()
         filename='./problems/' + name[:-1] + str(example_ix+1)+ '.txt'
         with open(filename) as csvfile:                                                                          
             lines_ix = csvfile.readlines()                                                                          
+        print('len(lines)  is ', len(lines))
         lines.append(lines_ix)
-    import pdb
-    pdb.set_trace()
-    demand = []                                                                                      
-    coord = []                                                                                       
-    ready = []                                                                                       
-    due = []                                                                                         
-    service = []                                                                                     
+    #import pdb
+    #pdb.set_trace()
+    lines = list(itertools.chain.from_iterable(lines))
+    demand = []                           
+    coord = []                           
+    ready = []                          
+    due = []                           
+    service = []                      
     for ix,line in enumerate(lines):                                                                               
         row = line.split()                                                                           
         if len(row) == 2 and row[0][0].isdigit():                                                    

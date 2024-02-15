@@ -81,4 +81,10 @@ Chin-Yao Chang, Eric Jones, Yiyun Yao, Peter Graf, and Rishabh Jain.
 \newblock On hybrid quantum and classical computing algorithms for
   mixed-integer programming, 2022.
 
+\bibitem{QC-9}
+Wesley da~Silva~Coelho, Lo{\"\i}c Henriet, and Louis-Paul Henry.
+\newblock Quantum pricing-based column-generation framework for hard
+  combinatorial problems.
+\newblock {\em Physical Review A}, 107(3):032426, 2023.
+
 \end{thebibliography}
