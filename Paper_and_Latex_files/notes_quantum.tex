@@ -285,7 +285,8 @@ If we discretize $z$ in our objective, then yes, Algorithm 1 in QC-5 will "work"
 \subsection{Computational Results and Success Metrics}
 Typical results include:
 \begin{itemize}
-\item Plotting some measure of optimality versus iterations.  E.g. QC-5 plots "deviations from the optimum" versus "iterations".
+\item Plotting some measure of optimality versus iterations.  E.g. QC-5 plots "deviations from the optimum" versus "iterations". 
+\item QC-9 also plots number of iterations versus problem size \cite{QC-9}.  They set a termination criteria, and then compare each of the classical/quantum heuristics based on how many iterations of the \textit{Pricing Problem} they need to solve.
 \item I've seen several papers that implement their hybrid algorithm and comparing the results for 3 different implementations: 
 \begin{enumerate}
 \item Hybrid QC/CC algorithm, with the QC part solved on an actual quantum computer.

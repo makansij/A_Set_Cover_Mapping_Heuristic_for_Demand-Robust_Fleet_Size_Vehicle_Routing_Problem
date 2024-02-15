@@ -3,9 +3,10 @@ Capacity: max_strings=200000, hash_size=200000, hash_prime=170003
 The top-level auxiliary file: main_notes_quantum.aux
 The style file: unsrt.bst
 Database file #1: refs.bib
+Warning--I didn't find a database entry for "QC-9"
 You've used 13 entries,
             1791 wiz_defined-function locations,
-            542 strings with 6309 characters,
+            544 strings with 6317 characters,
 and the built_in function-call counts, 3111 in all, are:
 = -- 253
 > -- 184
@@ -44,3 +45,4 @@ warning$ -- 0
 while$ -- 29
 width$ -- 15
 write$ -- 140
+(There was 1 warning)
