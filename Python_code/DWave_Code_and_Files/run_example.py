@@ -19,7 +19,8 @@ def create_slurm(example, solution_method, phi=None, rho=None, timelimit=None, m
     if solution_method not in ['milp', 'drwsc', 'drwsc_dwave']:
         raise ValueError('solution method must be either milp or drwsc or drwsc_dwave')
 
-    fname='main_seq_'+'_e='+str(example)+'_sm='+str(solution_method)+'_p='+ str(phi) + '_r='+ str(rho) + '_tlt=' +str(timelimit) + '_mf='+ str(mipfocus) + '_mg=' + str(mipgap)+'.sh'
+    #fname='main_seq_'+'_e='+str(example)+'_sm='+str(solution_method)+'_p='+ str(phi) + '_r='+ str(rho) + '_tlt=' +str(timelimit) + '_mf='+ str(mipfocus) + '_mg=' + str(mipgap)+'.sh'
+    fname='main_seq'+'_e='+str(example)+'_sm='+str(solution_method)+'_p='+ str(phi) + '_r='+ str(rho) + '_tlt=' +str(timelimit)+'.sh'
     if os.path.isfile(fname):
       try:
         os.remove(fname)

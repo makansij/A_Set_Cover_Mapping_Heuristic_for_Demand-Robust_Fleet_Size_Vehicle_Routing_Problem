@@ -96,7 +96,7 @@ def get_time_table(max_num_entries, prob_compat, num_types, service_times, dista
     
 
     if solomon!=None:
-        number, capacity, dtimes, demand_array, ready_array, due_array, service_array = parse_problem(solomon, tfac = 1)
+        number, capacity, dtimes, demand_array, ready_array, due_array, service_array = parse_problem(solomon, num_customers, tfac = 1)
         # Add entry for original depot
         time_table = pd.DataFrame({'customer_id':[0],
                                  'e_i':[0],                                                                  
@@ -134,7 +134,7 @@ def get_example(a, b, num_customers, min_wait_time, max_wait_time, max_num_entri
 
     service_times = get_service_times(num_customers, a, b)                                               
     if solomon!=None:
-        number, capacity, dtimes, demand_array, ready_array, due_array, service_array = parse_problem(solomon, tfac = 1)
+        number, capacity, dtimes, demand_array, ready_array, due_array, service_array = parse_problem(solomon, num_customers, tfac = 1)
 
         full_distance_matrix = dtimes                                      
         time_tables = []
@@ -403,7 +403,6 @@ def parse_problem(name, num_customers, tfac = 1):
         filename='./problems/' + name[:-1] + str(example_ix+1)+ '.txt'
         with open(filename) as csvfile:                                                                          
             lines_ix = csvfile.readlines()                                                                          
-        print('len(lines)  is ', len(lines))
         lines.append(lines_ix)
     #import pdb
     #pdb.set_trace()

@@ -13,5 +13,7 @@ conda activate first_mamba_session
 #python3 computational_pipeline.py --examples_list examples_list_solomon_35_trunc.txt --solution_method drwsc_dwave
 #python3 computational_pipeline.py --examples_list examples_list_solomon_50_trunc.txt --solution_method drwsc
 #python3 computational_pipeline.py --examples_list examples_list_solomon_50_trunc.txt --solution_method drwsc_dwave
-python3 computational_pipeline.py --examples_list examples_list_solomon_100_trunc.txt --solution_method drwsc
-python3 computational_pipeline.py --examples_list examples_list_solomon_100_trunc.txt --solution_method drwsc_dwave
+#python3 computational_pipeline.py --examples_list examples_list_solomon_100_trunc.txt --solution_method drwsc
+#python3 computational_pipeline.py --examples_list examples_list_solomon_100_trunc.txt --solution_method drwsc_dwave
+python3 computational_pipeline.py --examples_list examples_list_solomon_200_trunc.txt --solution_method drwsc
+python3 computational_pipeline.py --examples_list examples_list_solomon_200_trunc.txt --solution_method drwsc_dwave
