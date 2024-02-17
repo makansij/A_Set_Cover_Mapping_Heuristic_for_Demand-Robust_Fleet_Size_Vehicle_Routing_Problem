@@ -14,11 +14,9 @@ from itertools import chain, combinations
 def generate_constraints(model):
     model = generate_constraint_cover_customers(model)
     model = generate_constraint_flow(model)
-    model = generate_constraint_time_window(model)
-
-    model = generate_constraint_(model)
-    model = generate_constraint_first_stage_purchases(model)
     model = generate_constraint_no_leave_final_depot_rule(model)
+
+    model = generate_constraint_first_stage_purchases(model)
     model = generate_constraint_leave_original_depot_once(model)
     model = generate_constraint_no_enter_original_depot_rule(model)
     return model
@@ -36,17 +34,17 @@ def cover_customers_rule(m, j):
 def generate_constraint_cover_customers(m):
     m.del_component('constraint_cover_customers')
     m.del_component('constraint_cover_customers_index')
-    m.add_component('constraint_cover_customers', pe.Constraint(range(m.num_customers+2), rule = cover_customers_rule))
+    m.add_component('constraint_cover_customers', pe.Constraint(range(1, m.num_customers+1), rule = cover_customers_rule))
     return m
 
 def flow_rule(m, i, s):
     LHS_sum_list = []
-    for j in range(m.num_customers):
+    for j in range(m.num_customers+1):
         for t_ix in range(m.num_time_values):
             t = m.time_values[t_ix]
             LHS_sum_list.append(m.x[j,t,i,s])
     RHS_sum_list = []
-    for j in range(m.num_customers):
+    for j in range(1, m.num_customers+2):
         for t_ix in range(m.num_time_values):
             t = m.time_values[t_ix]
             RHS_sum_list.append(m.x[i,s,j,t])
@@ -57,8 +55,19 @@ def flow_rule(m, i, s):
 def generate_constraint_flow(m):
     m.del_component('constraint_flow')
     m.del_component('constraint_flow_index')
-    #  use m.max_num_entries - 1 because we only generate this for customer nodes, even for the scenario with most entries
-    m.add_component('constraint_flow', pe.Constraint(range(m.num_customers), range(m.num_time_values)), rule = flow_rule)
+    # We only generate this for customer nodes
+    m.add_component('constraint_flow', pe.Constraint(range(1, m.num_customers+1), range(m.num_time_values)), rule = flow_rule)
+    return m
+
+def no_enter_original_depot_rule(m, s, t):
+    return m.x[i, s, 0, t] == 0
+   
+def generate_constraint_no_enter_original_depot_rule(m):
+    T = pe.value(m.T)
+    P = pe.value(m.P)
+    m.del_component('constraint_no_enter_original_depot')
+    m.del_component('constraint_no_enter_original_depot_index')
+    m.add_component('constraint_no_enter_original_depot', pe.Constraint(range(m.num_time_values), range(m.num_time_values), rule = no_enter_original_depot_rule))
     return m
 
 def check_infeasible_time_window(m, i,s,j,t):
@@ -101,58 +110,6 @@ def first_stage_purchases_rule(m, k, t, p, j):
      # return m.x[0, k, t, p, 0, j]*(1 - m.y[t,p]) == 0
      return m.x[0, k, t, p, 0, j] - m.y[t,p] <= 0
    
-def generate_constraint_first_stage_purchases(m):
-    T = pe.value(m.T)
-    P = pe.value(m.P)
-    m.del_component('constraint_first_stage_purchases')
-    m.del_component('constraint_first_stage_purchases_index')
-    m.add_component('constraint_first_stage_purchases', pe.Constraint(range(m.num_scenarios), range(T), range(P), range(m.max_num_entries), rule = first_stage_purchases_rule))
-    return m
-
-def subtour_elim_rule(m, s, k, t, p, u):
-    time_table_k = m.scenarios[k]['time_table']
-    num_nodes = len(time_table_k) - 2
-    vertex_powerset = m.scenarios[k]['vertex_powerset']
-    if u <= num_nodes:
-      return pe.Constraint.Skip
-    if u >= len(vertex_powerset):
-      return pe.Constraint.Skip
-    else:
-      vertex_subset = vertex_powerset[u]
-      sum_list = []
-      for atuple in itertools.permutations(vertex_subset, 2):
-        i = atuple[0]
-        j = atuple[1]
-        if i==j:
-          continue
-        else:
-          sum_list.append(m.x[s, k, t, p, i, j])
-      subtour_sum = pe.quicksum(sum_list)
-      return subtour_sum <= len(vertex_subset) - 1
-   
-def generate_constraint_subtour_elim(m):
-    T = pe.value(m.T)
-    P = pe.value(m.P)
-    m.del_component('constraint_subtour_elim')
-    m.del_component('constraint_subtour_elim_index')
-    m.add_component('constraint_subtour_elim', pe.Constraint(range(m.num_stages),range(m.num_scenarios), range(T), range(P), range(m.max_num_subsets), rule = subtour_elim_rule))
-    return m
-
-def no_enter_original_depot_rule(m, s, k, t, p, j):
-    time_table_k = m.scenarios[k]['time_table']
-    num_nodes = len(time_table_k) - 2
-    if j >= num_nodes + 2:
-      return pe.Constraint.Skip
-    else:
-      return m.x[s, k, t, p, j, 0] == 0
-   
-def generate_constraint_no_enter_original_depot_rule(m):
-    T = pe.value(m.T)
-    P = pe.value(m.P)
-    m.del_component('constraint_no_enter_original_depot')
-    m.del_component('constraint_no_enter_original_depot_index')
-    m.add_component('constraint_no_enter_original_depot', pe.Constraint(range(m.num_stages), range(m.num_scenarios), range(T), range(P), range(m.max_num_entries), rule = no_enter_original_depot_rule))
-    return m
 
 def no_leave_final_depot_rule(m, s, k, t, p, j):
     time_table_k = m.scenarios[k]['time_table']
