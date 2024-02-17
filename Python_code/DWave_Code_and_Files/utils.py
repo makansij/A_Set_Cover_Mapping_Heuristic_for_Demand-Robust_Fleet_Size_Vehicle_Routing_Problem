@@ -710,6 +710,7 @@ def setup_model_milp_DRFSMARPTWCC(time_tables, distance_matrices, T, P):
 
 def get_time_values(time_table):
   # assign one time value per time window
+  time_values = [0,1,2,4.5,5.5,3.5]
   return time_values
 
 def setup_model_arc_based(time_table, distance_matrix, time_values):
@@ -721,11 +722,11 @@ def setup_model_arc_based(time_table, distance_matrix, time_values):
 
   # add variables x
   def x_init(m,i,s,j,t):
-    x = np.zeros((m.num_customers, m.num_time_values, m.num_customers, m.num_time_values))
+    x = np.zeros((m.num_customers+2, m.num_time_values, m.num_customers+2, m.num_time_values))
     return x[i,s,j,t]
 
   m.del_component('x')
   m.del_component('x_index')
-  m.add_component('x', pe.Var(range(m.num_customers), range(m.num_time_values), range(m.num_customers), range(m.num_time_values)),  initialize=x_init, within=pe.Binary)
+  m.add_component('x', pe.Var(range(m.num_customers+2), range(m.num_time_values), range(m.num_customers+2), range(m.num_time_values),  initialize=x_init, within=pe.Binary))
 
   return m

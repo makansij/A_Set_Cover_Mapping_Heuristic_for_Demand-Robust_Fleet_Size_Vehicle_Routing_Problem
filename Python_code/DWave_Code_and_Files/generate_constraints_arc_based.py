@@ -25,7 +25,8 @@ def generate_constraints(model):
    
 def cover_customers_rule(m, j):
     sum_list = []
-    for i in range(m.num_customers):
+    # We do NOT include the final depot in this summation, hence sum up to m.num_customers+1
+    for i in range(m.num_customers+1):
         for s in m.time_values:
             for t in m.time_values:
                sum_list.extend([m.x[i,s,j,t]])
@@ -35,7 +36,7 @@ def cover_customers_rule(m, j):
 def generate_constraint_cover_customers(m):
     m.del_component('constraint_cover_customers')
     m.del_component('constraint_cover_customers_index')
-    m.add_component('constraint_cover_customers', pe.Constraint(range(m.num_customers), rule = cover_customers_rule))
+    m.add_component('constraint_cover_customers', pe.Constraint(range(m.num_customers+2), rule = cover_customers_rule))
     return m
 
 def flow_rule(m, i, s):
