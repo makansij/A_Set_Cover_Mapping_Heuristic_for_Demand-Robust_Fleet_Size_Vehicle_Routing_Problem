@@ -40,7 +40,7 @@ def generate_constraint_cover_customers(m):
 
 def flow_rule(m, i, s):
     LHS_sum_list = []
-    for j in range(m.num_customers+1):
+    for j in range(m.num_customers + 1):
         for t_ix in range(m.num_time_values):
             t = m.time_values[t_ix]
             LHS_sum_list.append(m.x[j,t,i,s])
