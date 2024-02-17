@@ -19,7 +19,6 @@ def generate_constraints(model):
     model = generate_constraint_too_late(model)
     model = generate_constraint_time_consistent(model)
     model = generate_constraint_no_self_loop(model)
-    #model = generate_constraint_leave_original_depot_once(model)
     return model
    
 def cover_customers_rule(m, j):
