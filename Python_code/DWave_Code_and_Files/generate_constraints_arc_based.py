@@ -16,9 +16,9 @@ def generate_constraints(model):
     model = generate_constraint_flow(model)
     model = generate_constraint_no_enter_original_depot_rule(model)
     model = generate_constraint_no_leave_final_depot_rule(model)
-    #model = generate_constraint_check_infeasible_time
-
-    #model = generate_constraint_first_stage_purchases(model)
+    model = generate_constraint_too_late(model)
+    model = generate_constraint_time_consistent(model)
+    model = generate_constraint_no_self_loop(model)
     #model = generate_constraint_leave_original_depot_once(model)
     return model
    
@@ -58,8 +58,8 @@ def generate_constraint_flow(m):
     m.add_component('constraint_flow', pe.Constraint(range(1, m.num_customers+1), range(m.num_time_values), rule = flow_rule))
     return m
 
-def no_enter_original_depot_rule(m,i, s, t):
-    return m.x[i, s, 0, t] == 0
+def no_enter_original_depot_rule(m,i, s_ix, t_ix):
+    return m.x[i, s_ix, 0, t_ix] == 0
    
 def generate_constraint_no_enter_original_depot_rule(m):
     m.del_component('constraint_no_enter_original_depot')
@@ -67,9 +67,9 @@ def generate_constraint_no_enter_original_depot_rule(m):
     m.add_component('constraint_no_enter_original_depot', pe.Constraint(range(m.num_customers + 2), range(m.num_time_values), range(m.num_time_values), rule = no_enter_original_depot_rule))
     return m
 
-def no_leave_final_depot_rule(m, j, s, t):
+def no_leave_final_depot_rule(m, j, s_ix, t_ix):
     N = m.num_customers + 1
-    return m.x[N, s, j, t] == 0
+    return m.x[N, s_ix, j, t_ix] == 0
    
 def generate_constraint_no_leave_final_depot_rule(m):
     m.del_component('constraint_no_leave_final_depot')
@@ -77,40 +77,75 @@ def generate_constraint_no_leave_final_depot_rule(m):
     m.add_component('constraint_no_leave_final_depot', pe.Constraint(range(m.num_customers + 2), range(m.num_time_values), range(m.num_time_values), rule = no_leave_final_depot_rule))
     return m
 
-def check_infeasible_time_window(m, i,s,j,t):
-    s_time_val = m.time_values[s]
-    distance_matrix = m.distance_matrix
-    d_ij = distance_matrix[i,j]
+def leave_original_depot_time_0_rule(m, j, s_ix, t_ix):
+    if s_ix==0:
+        return pe.Constraint.Skip
+    return m.x[0, s_ix, j, t_ix] == 0
+   
+def generate_constraint_leave_original_depot_time_0(m):
+    m.del_component('constraint_leave_original_depot_time_0')
+    m.del_component('constraint_leave_original_depot_time_0_index')
+    m.add_component('constraint_leave_original_depot_time_0', pe.Constraint(range(m.num_customers + 2), range(m.num_time_values), range(m.num_time_values), rule = leave_original_depot_time_0_rule))
+    return m
+
+def get_b_j(m, i, j, s):
     e_j = m.time_table['e_i'].values[j]
+    d_ij = m.distance_matrix[i,j]
+    first_arg = e_j
+    second_arg = s + d_ij
+    return max(first_arg, second_arg)
+
+def check_too_late(m, i, s_ix, j, t_ix):
+    s = m.time_values[s_ix]
     l_j = m.time_table['l_i'].values[j]
-    b_j = s_time_val + d_ij
+    b_j = get_b_j(m, i, j, s)
     if  b_j > l_j:
         return True
     else:
         return False
 
-def time_window_rule(m, i, s, j, t):
-    infeasible = check_infeasible_time_window(m,i,s,j,t)
+def too_late_rule(m, i, s_ix, j, t_ix):
+    infeasible = check_too_late(m,i,s_ix,j,t_ix)
     if infeasible:
-      return m.x[i,s,j,t] == 0
+      return m.x[i, s_ix, j, t_ix] == 0
     else:
       return pe.Constraint.Skip
    
-def generate_constraint_time_window(m):
-    m.del_component('constraint_time_window')
-    m.del_component('constraint_time_window_index')
-    m.add_component('constraint_time_window', pe.Constraint(range(m.num_customers), range(m.num_time_values), range(m.num_customers), range(m.num_time_values)), rule = time_window_rule)
+def generate_constraint_too_late(m):
+    m.del_component('constraint_too_late')
+    m.del_component('constraint_too_late_index')
+    m.add_component('constraint_too_late', pe.Constraint(range(m.num_customers), range(m.num_time_values), range(m.num_customers), range(m.num_time_values), rule = too_late_rule))
     return m
 
-def no_self_loop_rule(m, s, k, t, p, j):
-    return m.x[s, k, t, p, j, j] == 0
+def check_time_consistent(m, i, s_ix, j, t_ix):
+    s = m.time_values[s_ix]
+    t = m.time_values[t_ix]
+    b_j = get_b_j(m, i, j, s)
+    if  b_j + s < t:
+        return True
+    else:
+        return False
+
+def time_consistent_rule(m, i, s_ix, j, t_ix):
+    infeasible = check_time_consistent(m,i,s_ix,j,t_ix)
+    if infeasible:
+      return m.x[i, s_ix, j, t_ix] == 0
+    else:
+      return pe.Constraint.Skip
+   
+def generate_constraint_time_consistent(m):
+    m.del_component('constraint_time_consistent')
+    m.del_component('constraint_time_consistent_index')
+    m.add_component('constraint_time_consistent', pe.Constraint(range(m.num_customers), range(m.num_time_values), range(m.num_customers), range(m.num_time_values), rule = time_consistent_rule))
+    return m
+
+def no_self_loop_rule(m, s_ix, j, t_ix):
+    return m.x[j, s_ix, j, t_ix] == 0
    
 def generate_constraint_no_self_loop(m):
-    T = pe.value(m.T)
-    P = pe.value(m.P)
     m.del_component('constraint_no_self_loop')
     m.del_component('constraint_no_self_loop_index')
-    m.add_component('constraint_no_self_loop', pe.Constraint(range(m.num_stages), range(m.num_scenarios), range(T), range(P), range(m.max_num_entries), rule = no_self_loop_rule))
+    m.add_component('constraint_no_self_loop', pe.Constraint(range(m.num_time_values), range(m.num_customers), range(m.num_time_values), rule = no_self_loop_rule))
     return m
 
 def first_stage_purchases_rule(m, k, t, p, j):
