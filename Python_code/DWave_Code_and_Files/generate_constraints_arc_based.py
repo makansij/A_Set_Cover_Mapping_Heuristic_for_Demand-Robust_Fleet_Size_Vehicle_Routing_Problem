@@ -25,10 +25,10 @@ def generate_constraints(model):
 def cover_customers_rule(m, j):
     sum_list = []
     # We do NOT include the final depot in this summation, hence sum up to m.num_customers+1
-    for i in range(m.num_customers+1):
-        for s in m.time_values:
-            for t in m.time_values:
-               sum_list.extend([m.x[i,s,j,t]])
+    for i in range(m.num_customers + 1):
+        for t_ix in range(m.num_time_values):
+            for s_ix in range(m.num_time_values):
+                sum_list.extend([m.x[i,s_ix,j,t_ix]])
     customers_sum = pe.quicksum(sum_list)
     return customers_sum == 1
    
@@ -38,17 +38,15 @@ def generate_constraint_cover_customers(m):
     m.add_component('constraint_cover_customers', pe.Constraint(range(1, m.num_customers+1), rule = cover_customers_rule))
     return m
 
-def flow_rule(m, i, s):
+def flow_rule(m, i, s_ix):
     LHS_sum_list = []
     for j in range(m.num_customers + 1):
         for t_ix in range(m.num_time_values):
-            t = m.time_values[t_ix]
-            LHS_sum_list.append(m.x[j,t,i,s])
+            LHS_sum_list.append(m.x[j,t_ix,i,s_ix])
     RHS_sum_list = []
     for j in range(1, m.num_customers+2):
         for t_ix in range(m.num_time_values):
-            t = m.time_values[t_ix]
-            RHS_sum_list.append(m.x[i,s,j,t])
+            RHS_sum_list.append(m.x[i,s_ix,j,t_ix])
     LHS_sum = pe.quicksum(LHS_sum_list)
     RHS_sum = pe.quicksum(RHS_sum_list)
     return LHS_sum == RHS_sum
@@ -56,35 +54,27 @@ def flow_rule(m, i, s):
 def generate_constraint_flow(m):
     m.del_component('constraint_flow')
     m.del_component('constraint_flow_index')
-    # We only generate this for customer nodes
-    m.add_component('constraint_flow', pe.Constraint(range(1, m.num_customers+1), range(m.num_time_values)), rule = flow_rule)
+    # We only generate this for customer nodes hence range(1, m.num_customers+1)
+    m.add_component('constraint_flow', pe.Constraint(range(1, m.num_customers+1), range(m.num_time_values), rule = flow_rule))
     return m
 
-def no_enter_original_depot_rule(m, s, t):
+def no_enter_original_depot_rule(m,i, s, t):
     return m.x[i, s, 0, t] == 0
    
 def generate_constraint_no_enter_original_depot_rule(m):
-    T = pe.value(m.T)
-    P = pe.value(m.P)
     m.del_component('constraint_no_enter_original_depot')
     m.del_component('constraint_no_enter_original_depot_index')
-    m.add_component('constraint_no_enter_original_depot', pe.Constraint(range(m.num_time_values), range(m.num_time_values), rule = no_enter_original_depot_rule))
+    m.add_component('constraint_no_enter_original_depot', pe.Constraint(range(m.num_customers + 2), range(m.num_time_values), range(m.num_time_values), rule = no_enter_original_depot_rule))
     return m
 
-def no_leave_final_depot_rule(m, s, k, t, p, j):
-    time_table_k = m.scenarios[k]['time_table']
-    num_nodes = len(time_table_k) - 2
-    if j >= num_nodes + 2:
-      return pe.Constraint.Skip
-    else:
-      return m.x[s, k, t, p, num_nodes + 1, j] == 0
+def no_leave_final_depot_rule(m, j, s, t):
+    N = m.num_customers + 1
+    return m.x[N, s, j, t] == 0
    
 def generate_constraint_no_leave_final_depot_rule(m):
-    T = pe.value(m.T)
-    P = pe.value(m.P)
     m.del_component('constraint_no_leave_final_depot')
     m.del_component('constraint_no_leave_final_depot_index')
-    m.add_component('constraint_no_leave_final_depot', pe.Constraint(range(m.num_stages), range(m.num_scenarios), range(T), range(P), range(m.max_num_entries), rule = no_leave_final_depot_rule))
+    m.add_component('constraint_no_leave_final_depot', pe.Constraint(range(m.num_customers + 2), range(m.num_time_values), range(m.num_time_values), rule = no_leave_final_depot_rule))
     return m
 
 def check_infeasible_time_window(m, i,s,j,t):
