@@ -16,6 +16,7 @@ def generate_constraints(model):
     model = generate_constraint_flow(model)
     model = generate_constraint_no_enter_original_depot_rule(model)
     model = generate_constraint_no_leave_final_depot_rule(model)
+    model = generate_constraint_leave_original_depot_time_0(model)
     model = generate_constraint_too_late(model)
     model = generate_constraint_time_consistent(model)
     model = generate_constraint_no_self_loop(model)
