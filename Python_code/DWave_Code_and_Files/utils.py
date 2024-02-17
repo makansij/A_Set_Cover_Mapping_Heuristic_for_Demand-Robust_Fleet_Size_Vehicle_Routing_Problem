@@ -710,7 +710,7 @@ def setup_model_milp_DRFSMARPTWCC(time_tables, distance_matrices, T, P):
 
 def get_time_values(time_table):
   # assign one time value per time window
-  time_values = [0,1,2,4.5,5.5,3.5,10.0]
+  time_values = [0,1,2,4.5,5.5,3.5,np.inf]
   return time_values
 
 def setup_model_arc_based(time_table, distance_matrix, time_values):
