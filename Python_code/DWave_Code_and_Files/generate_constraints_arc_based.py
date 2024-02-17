@@ -114,7 +114,7 @@ def too_late_rule(m, i, s_ix, j, t_ix):
 def generate_constraint_too_late(m):
     m.del_component('constraint_too_late')
     m.del_component('constraint_too_late_index')
-    m.add_component('constraint_too_late', pe.Constraint(range(1, m.num_customers+1), range(m.num_time_values), range(1,m.num_customers+1), range(m.num_time_values), rule = too_late_rule))
+    m.add_component('constraint_too_late', pe.Constraint(range(m.num_customers+2), range(m.num_time_values), range(m.num_customers+2), range(m.num_time_values), rule = too_late_rule))
     return m
 
 def check_time_consistent(m, i, s_ix, j, t_ix):
@@ -137,7 +137,7 @@ def time_consistent_rule(m, i, s_ix, j, t_ix):
 def generate_constraint_time_consistent(m):
     m.del_component('constraint_time_consistent')
     m.del_component('constraint_time_consistent_index')
-    m.add_component('constraint_time_consistent', pe.Constraint(range(1,m.num_customers+1), range(m.num_time_values), range(1,m.num_customers+1), range(m.num_time_values), rule = time_consistent_rule))
+    m.add_component('constraint_time_consistent', pe.Constraint(range(m.num_customers+2), range(m.num_time_values), range(m.num_customers+2), range(m.num_time_values), rule = time_consistent_rule))
     return m
 
 def no_self_loop_rule(m, s_ix, j, t_ix):
