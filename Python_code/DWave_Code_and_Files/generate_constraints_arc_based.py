@@ -120,8 +120,9 @@ def generate_constraint_too_late(m):
 def check_time_consistent(m, i, s_ix, j, t_ix):
     s = m.time_values[s_ix]
     t = m.time_values[t_ix]
+    s_j = m.time_table['s_i'].values[j]
     b_j = get_b_j(m, i, j, s)
-    if  t < b_j + s:
+    if  t < b_j + s_j:
         return True
     else:
         return False
