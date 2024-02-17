@@ -14,11 +14,12 @@ from itertools import chain, combinations
 def generate_constraints(model):
     model = generate_constraint_cover_customers(model)
     model = generate_constraint_flow(model)
-    model = generate_constraint_no_leave_final_depot_rule(model)
-
-    model = generate_constraint_first_stage_purchases(model)
-    model = generate_constraint_leave_original_depot_once(model)
     model = generate_constraint_no_enter_original_depot_rule(model)
+    model = generate_constraint_no_leave_final_depot_rule(model)
+    #model = generate_constraint_check_infeasible_time
+
+    #model = generate_constraint_first_stage_purchases(model)
+    #model = generate_constraint_leave_original_depot_once(model)
     return model
    
 def cover_customers_rule(m, j):
@@ -70,6 +71,22 @@ def generate_constraint_no_enter_original_depot_rule(m):
     m.add_component('constraint_no_enter_original_depot', pe.Constraint(range(m.num_time_values), range(m.num_time_values), rule = no_enter_original_depot_rule))
     return m
 
+def no_leave_final_depot_rule(m, s, k, t, p, j):
+    time_table_k = m.scenarios[k]['time_table']
+    num_nodes = len(time_table_k) - 2
+    if j >= num_nodes + 2:
+      return pe.Constraint.Skip
+    else:
+      return m.x[s, k, t, p, num_nodes + 1, j] == 0
+   
+def generate_constraint_no_leave_final_depot_rule(m):
+    T = pe.value(m.T)
+    P = pe.value(m.P)
+    m.del_component('constraint_no_leave_final_depot')
+    m.del_component('constraint_no_leave_final_depot_index')
+    m.add_component('constraint_no_leave_final_depot', pe.Constraint(range(m.num_stages), range(m.num_scenarios), range(T), range(P), range(m.max_num_entries), rule = no_leave_final_depot_rule))
+    return m
+
 def check_infeasible_time_window(m, i,s,j,t):
     s_time_val = m.time_values[s]
     distance_matrix = m.distance_matrix
@@ -110,22 +127,6 @@ def first_stage_purchases_rule(m, k, t, p, j):
      # return m.x[0, k, t, p, 0, j]*(1 - m.y[t,p]) == 0
      return m.x[0, k, t, p, 0, j] - m.y[t,p] <= 0
    
-
-def no_leave_final_depot_rule(m, s, k, t, p, j):
-    time_table_k = m.scenarios[k]['time_table']
-    num_nodes = len(time_table_k) - 2
-    if j >= num_nodes + 2:
-      return pe.Constraint.Skip
-    else:
-      return m.x[s, k, t, p, num_nodes + 1, j] == 0
-   
-def generate_constraint_no_leave_final_depot_rule(m):
-    T = pe.value(m.T)
-    P = pe.value(m.P)
-    m.del_component('constraint_no_leave_final_depot')
-    m.del_component('constraint_no_leave_final_depot_index')
-    m.add_component('constraint_no_leave_final_depot', pe.Constraint(range(m.num_stages), range(m.num_scenarios), range(T), range(P), range(m.max_num_entries), rule = no_leave_final_depot_rule))
-    return m
 
 def constraint_consistent_rule(m, s, k, t, p, i, j):
     time_table_k = m.scenarios[k]['time_table']
