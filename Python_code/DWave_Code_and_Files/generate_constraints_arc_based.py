@@ -121,7 +121,7 @@ def check_time_consistent(m, i, s_ix, j, t_ix):
     s = m.time_values[s_ix]
     t = m.time_values[t_ix]
     b_j = get_b_j(m, i, j, s)
-    if  b_j + s < t:
+    if  t < b_j + s:
         return True
     else:
         return False

@@ -719,7 +719,7 @@ def setup_model_arc_based(time_table, distance_matrix, time_values):
   m.time_table = time_table
   m.time_values = get_time_values(time_table)
   m.num_time_values = len(m.time_values)
-  m.num_customers = len(time_table)
+  m.num_customers = len(time_table)-2
 
   # add variables x
   def x_init(m,i,s,j,t):
