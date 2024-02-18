@@ -743,7 +743,7 @@ class BQM_Arc_Based:
         self.distance_matrix = distance_matrix
         self.time_table = time_table
         self.time_values = get_time_values(time_table)
-        self.num_time_values = len(bqm.time_values)
+        self.num_time_values = len(self.time_values)
         self.num_customers = len(time_table)-2
  
 def setup_model_arc_based_dwave(time_table, distance_matrix):

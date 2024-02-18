@@ -9,6 +9,7 @@ import pyomo.environ as pe
 import numpy as np
 import itertools
 from itertools import chain, combinations
+from dimod import BinaryQuadraticModel
 
 def generate_constraints(bqm_model):
     bqm_model = generate_constraint_cover_customers(bqm_model)
@@ -31,13 +32,14 @@ def get_cover_customers_dict(bqm_model, j):
     return cover_customers_dict
  
 def generate_constraint_cover_customers(bqm_model):
-    for ix,j in enumerate(1, bqm_model.num_customers + 1):
-        cover_customers_dict = get_coverage_customers_dict(bqm_model, j)
+    for ix,j in enumerate(range(1, bqm_model.num_customers + 1)):
+        cover_customers_dict = get_cover_customers_dict(bqm_model, j)
         offset = -1
         if ix==0:
             bqm_cover_customers = BinaryQuadraticModel(cover_customers_dict, {}, offset, 'BINARY')
         else:
-            bqm_cover_customers.update(cover_customers_dict, {}, offset, 'BINARY')
+            new_bqm = BinaryQuadraticModel(cover_customers_dict, {}, offset, 'BINARY')
+            bqm_cover_customers.update(new_bqm)
     return bqm_cover_customers
 
 #def coverage_rule(cqm_model, a_ix, elm):
