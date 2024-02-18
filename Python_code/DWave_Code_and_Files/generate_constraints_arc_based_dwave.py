@@ -43,7 +43,18 @@ def generate_constraints(bqm_model):
             cqm_model.add_constraint(robust_rule(cqm_model, a_ix), label=coverage_label)
     return cqm_model
 
-def generate_constraint_cover_customers(m):
+def get_cover_customers_dict(bqm, j):
+    cover_customers_dict = {}
+    # We do NOT include the final depot in this summation, hence sum up to m.num_customers+1
+    for i in range(bqm_model.num_customers + 1):
+        for t_ix in range(bqm_model.num_time_values):
+            for s_ix in range(bqm_model.num_time_values):
+                 bqm_model.cover_customers_dict
+    return cover_customers_dict
+ 
+def generate_constraint_cover_customers(bqm):
+    for j in range(1,bqm_model.num_customers+1):
+        coverage_dict = get_coverage_dict()
     m.del_component('constraint_cover_customers')
     m.del_component('constraint_cover_customers_index')
     m.add_component('constraint_cover_customers', pe.Constraint(range(1, m.num_customers+1), rule = cover_customers_rule))
