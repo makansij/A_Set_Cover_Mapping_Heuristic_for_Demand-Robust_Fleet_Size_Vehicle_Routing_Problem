@@ -737,17 +737,16 @@ def setup_model_arc_based(time_table, distance_matrix):
 
   return m
 
-class BQM_Arc_Based:
-    
-    def __init__(self, time_table, distance_matrix):
-        self.distance_matrix = distance_matrix
-        self.time_table = time_table
-        self.time_values = get_time_values(time_table)
-        self.num_time_values = len(self.time_values)
-        self.num_customers = len(time_table)-2
- 
+
 def setup_model_arc_based_dwave(time_table, distance_matrix):
-  bqm_model = BQM_Arc_Based(time_table, distance_matrix)
-  return bqm_model
+    bqm_model = dimod.BinaryQuadraticModel({},
+                           {},
+                           0, 'BINARY')
+    bqm_model.distance_matrix = distance_matrix
+    bqm_model.time_table = time_table
+    bqm_model.time_values = get_time_values(time_table)
+    bqm_model.num_time_values = len(bqm_model.time_values)
+    bqm_model.num_customers = len(time_table)-2
+    return bqm_model
 
 

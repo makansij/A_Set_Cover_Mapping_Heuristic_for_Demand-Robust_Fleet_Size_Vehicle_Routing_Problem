@@ -13,7 +13,7 @@ from dimod import BinaryQuadraticModel
 
 def generate_constraints(bqm_model):
     bqm_model = generate_constraint_cover_customers(bqm_model)
-#    bqm_model = generate_constraint_flow(bqm_model)
+    bqm_model = generate_constraint_flow(bqm_model)
 #    bqm_model = generate_constraint_no_enter_original_depot_rule(bqm_model)
 #    bqm_model = generate_constraint_no_leave_final_depot_rule(bqm_model)
 #    bqm_model = generate_constraint_leave_original_depot_time_0(bqm_model)
@@ -35,47 +35,31 @@ def generate_constraint_cover_customers(bqm_model):
     for ix,j in enumerate(range(1, bqm_model.num_customers + 1)):
         cover_customers_dict = get_cover_customers_dict(bqm_model, j)
         offset = -1
-        if ix==0:
-            bqm_cover_customers = BinaryQuadraticModel(cover_customers_dict, {}, offset, 'BINARY')
-        else:
-            new_bqm = BinaryQuadraticModel(cover_customers_dict, {}, offset, 'BINARY')
-            bqm_cover_customers.update(new_bqm)
-    return bqm_cover_customers
+        #if ix==0:
+        #    bqm_cover_customers = BinaryQuadraticModel(cover_customers_dict, {}, offset, 'BINARY')
+        #else:
+        new_bqm = BinaryQuadraticModel(cover_customers_dict, {}, offset, 'BINARY')
+        bqm_model.update(new_bqm)
+    return bqm_model
 
-#def coverage_rule(cqm_model, a_ix, elm):
-#    sum_first_stage = get_sum_first_stage(cqm_model, elm)
-#    sum_second_stage = get_sum_second_stage(cqm_model, elm, a_ix)
-#    return sum_first_stage + sum_second_stage >= 1
-#
-#def get_sum_first_stage(cqm_model, elm):
-#    sum_list = []
-#    for s in range(cqm_model.num_sets):
-#        S = cqm_model.S[s]
-#        if elm in S:
-#            var_string = 'x_0_'+str(s)
-#            exec_string='sum_list.append(cqm_model.'+var_string+')'
-#            exec(exec_string)
-#    return sum(sum_list)
-#    
-#def get_sum_second_stage(cqm_model, elm, a_ix):
-#    sum_list = []
-#    for s in range(cqm_model.num_sets):
-#        S = cqm_model.S[s]
-#        if elm in S:
-#            # need to increase by 1 because indices for scenarios start at 1.  0 is for first stage.
-#            var_string = 'x_'+str(a_ix + 1)+'_'+str(s)
-#            exec_string='sum_list.append(cqm_model.'+var_string+')'
-#            exec(exec_string)
-#    return sum(sum_list)
-#
-#def robust_rule(cqm_model, a_ix):
-#    sum_list = []
-#    for s in range(cqm_model.num_sets):
-#        var_string_sigma = 'sigma'
-#        var_string_c_0 = 'c_0_'+str(s)
-#        var_string_x_0 = 'x_0_'+str(s)
-#        var_string_x_A = 'x_'+str(a_ix)+'_'+str(s)
-#        exec_string='sum_list.append(cqm_model.' + var_string_c_0 +'*(cqm_model.' + var_string_x_0 + '+'+'cqm_model.'+var_string_sigma+'*cqm_model.'+var_string_x_A+'))'
-#        exec(exec_string)
-#    return sum(sum_list) - cqm_model.z <= 0
+def flow_rule(m, i, s_ix):
+    LHS_sum_list = []
+    for j in range(m.num_customers + 1):
+        for t_ix in range(m.num_time_values):
+            LHS_sum_list.append(m.x[j,t_ix,i,s_ix])
+    RHS_sum_list = []
+    for j in range(1, m.num_customers+2):
+        for t_ix in range(m.num_time_values):
+            RHS_sum_list.append(m.x[i,s_ix,j,t_ix])
+    LHS_sum = pe.quicksum(LHS_sum_list)
+    RHS_sum = pe.quicksum(RHS_sum_list)
+    return LHS_sum == RHS_sum
+   
+def generate_constraint_flow(bqm_model):
+    for i in range(1, bqm_model.num_customers+1):
+        for s_ix in  range(bqm_model.num_time_values):
+        
+
+    return m
+
 
