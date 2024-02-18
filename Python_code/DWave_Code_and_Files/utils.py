@@ -736,3 +736,18 @@ def setup_model_arc_based(time_table, distance_matrix):
   m.add_component('x', pe.Var(range(m.num_customers+2), range(m.num_time_values), range(m.num_customers+2), range(m.num_time_values),  initialize=x_init, within=pe.Binary))
 
   return m
+
+class BQM_Arc_Based:
+    
+    def __init__(self, time_table, distance_matrix):
+        self.distance_matrix = distance_matrix
+        self.time_table = time_table
+        self.time_values = get_time_values(time_table)
+        self.num_time_values = len(bqm.time_values)
+        self.num_customers = len(time_table)-2
+ 
+def setup_model_arc_based_dwave(time_table, distance_matrix):
+  bqm_model = BQM_Arc_Based(time_table, distance_matrix)
+  return bqm_model
+
+

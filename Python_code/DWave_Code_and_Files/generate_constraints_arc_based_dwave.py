@@ -33,11 +33,11 @@ def get_cover_customers_dict(bqm_model, j):
 def generate_constraint_cover_customers(bqm_model):
     for ix,j in enumerate(1, bqm_model.num_customers + 1):
         cover_customers_dict = get_coverage_customers_dict(bqm_model, j)
+        offset = -1
         if ix==0:
-            offset = -1
-            bqm_cover_customers = BinaryQuadraticModel(cover_customers_dict, {}, -1, 'BINARY')
+            bqm_cover_customers = BinaryQuadraticModel(cover_customers_dict, {}, offset, 'BINARY')
         else:
-            bqm_cover_customers.update(cover_customers_dict)
+            bqm_cover_customers.update(cover_customers_dict, {}, offset, 'BINARY')
     return bqm_cover_customers
 
 #def coverage_rule(cqm_model, a_ix, elm):
