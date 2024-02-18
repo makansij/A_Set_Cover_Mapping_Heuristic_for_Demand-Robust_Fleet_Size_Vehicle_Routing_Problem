@@ -43,8 +43,6 @@ def flow_rule(m, i, s_ix):
     for j in range(m.num_customers + 1):
         for t_ix in range(m.num_time_values):
             LHS_sum_list.append(m.x[j,t_ix,i,s_ix])
-
-
     RHS_sum_list = []
     for j in range(1, m.num_customers+2):
         for t_ix in range(m.num_time_values):
