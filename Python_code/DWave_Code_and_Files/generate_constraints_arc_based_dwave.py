@@ -13,6 +13,7 @@ from dimod import BinaryQuadraticModel
 
 def generate_constraints(bqm_model):
     bqm_model = generate_constraint_cover_customers(bqm_model)
+    # start here
     bqm_model = generate_constraint_flow(bqm_model)
 #    bqm_model = generate_constraint_no_enter_original_depot_rule(bqm_model)
 #    bqm_model = generate_constraint_no_leave_final_depot_rule(bqm_model)
