@@ -11,17 +11,18 @@ import itertools
 from itertools import chain, combinations
 from dimod import BinaryQuadraticModel
 
-def generate_constraints(bqm_model):
-    bqm_model = generate_constraint_cover_customers(bqm_model)
+def generate_constraints(bqm_model_arc_based):
+    constr_cover_customers = generate_constraint_cover_customers(bqm_model_arc_based)
     # start here
-    bqm_model = generate_constraint_flow(bqm_model)
+    constr_flow = generate_constraint_flow(bqm_model_arc_based)
 #    bqm_model = generate_constraint_no_enter_original_depot_rule(bqm_model)
 #    bqm_model = generate_constraint_no_leave_final_depot_rule(bqm_model)
 #    bqm_model = generate_constraint_leave_original_depot_time_0(bqm_model)
 #    bqm_model = generate_constraint_too_late(bqm_model)
 #    bqm_model = generate_constraint_time_consistent(bqm_model)
 #    bqm_model = generate_constraint_no_self_loop(bqm_model)
-    return bqm_model
+    H_constr = constr_cover_customers + constr_flow
+    return H_constr
  
 def get_cover_customers_dict(bqm_model, j):
     cover_customers_dict = {}
