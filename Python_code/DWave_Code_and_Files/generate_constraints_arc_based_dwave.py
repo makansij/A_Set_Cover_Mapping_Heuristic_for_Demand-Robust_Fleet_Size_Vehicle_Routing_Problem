@@ -17,11 +17,11 @@ def generate_constraints(bqm_arc_based_model):
     constr_flow = generate_constraint_flow(bqm_arc_based_model)
     constr_no_enter_original = generate_constraint_no_enter_original_depot(bqm_arc_based_model)
     constr_no_leave_final = generate_constraint_no_leave_final_depot(bqm_arc_based_model)
-#    bqm_model = generate_constraint_leave_original_depot_time_0(bqm_model)
+    constr_leave_original_time_0 = generate_constraint_leave_original_time_0(bqm_arc_based_model)
 #    bqm_model = generate_constraint_too_late(bqm_model)
 #    bqm_model = generate_constraint_time_consistent(bqm_model)
 #    bqm_model = generate_constraint_no_self_loop(bqm_model)
-    H_constr = constr_cover_customers + constr_flow + constr_no_enter_original + constr_no_leave_final
+    H_constr = constr_cover_customers + constr_flow + constr_no_enter_original + constr_no_leave_final + constr_leave_original_time_0
     return H_constr
  
 #def get_cover_customers_dict(bqm_model, j):
@@ -94,5 +94,20 @@ def generate_constraint_no_leave_final_depot(bqm_arc_based_model):
                 single_constraint = Constraint(single_term, label="constr_no_leave_final_j={}_s_ix={}_t_ix={}".format(j, s_ix, t_ix))
                 constr_no_leave_final_depot += single_constraint
     return constr_no_leave_final_depot
+
+def leave_original_time_0_constr(bqm_arc_based_model, j, s_ix, t_ix):
+    return Constraint(bqm_arc_based_model.x[0, s_ix, j, t_ix], label="constr_no_leave_final_j={}_s_ix={}_t_ix={}".format(j, s_ix, t_ix))
+   
+def generate_constraint_leave_original_time_0(bqm_arc_based_model):
+    constr_leave_original_time_0 = 0.0
+    for j in range(bqm_arc_based_model.num_customers+2):
+        for t_ix in  range(bqm_arc_based_model.num_time_values):
+            for s_ix in  range(bqm_arc_based_model.num_time_values):
+                if s_ix==0:
+                    continue
+                single_term = leave_original_time_0_constr(bqm_arc_based_model, j, s_ix, t_ix)
+                single_constraint = Constraint(single_term, label="constr_leave_original_time_0_j={}_s_ix={}_t_ix={}".format(j, s_ix, t_ix))
+                constr_leave_original_time_0 += single_constraint
+    return constr_leave_original_time_0
 
 
