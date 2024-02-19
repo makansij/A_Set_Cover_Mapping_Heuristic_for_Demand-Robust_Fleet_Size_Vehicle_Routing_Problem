@@ -15,13 +15,13 @@ from pyqubo import Array, Placeholder, Constraint
 def generate_constraints(bqm_arc_based_model):
     constr_cover_customers = generate_constraint_cover_customers(bqm_arc_based_model)
     constr_flow = generate_constraint_flow(bqm_arc_based_model)
-#    bqm_model = generate_constraint_no_enter_original_depot_rule(bqm_model)
+    constr_no_enter_original = generate_constraint_no_enter_original_depot(bqm_arc_based_model)
 #    bqm_model = generate_constraint_no_leave_final_depot_rule(bqm_model)
 #    bqm_model = generate_constraint_leave_original_depot_time_0(bqm_model)
 #    bqm_model = generate_constraint_too_late(bqm_model)
 #    bqm_model = generate_constraint_time_consistent(bqm_model)
 #    bqm_model = generate_constraint_no_self_loop(bqm_model)
-    H_constr = constr_cover_customers + constr_flow
+    H_constr = constr_cover_customers + constr_flow + constr_no_enter_original
     return H_constr
  
 #def get_cover_customers_dict(bqm_model, j):
@@ -64,8 +64,21 @@ def generate_constraint_flow(bqm_arc_based_model):
     for i in range(1, bqm_arc_based_model.num_customers+1):
         for s_ix in  range(bqm_arc_based_model.num_time_values):
             single_term = flow_constr_i_s_ix(bqm_arc_based_model, i, s_ix)
-            single_constraint = Constraint(single_term, label="constr_flow_i={}_s_ix{}".format(i, s_ix))
+            single_constraint = Constraint(single_term, label="constr_flow_i={}_s_ix={}".format(i, s_ix))
             constr_flow += single_constraint
     return constr_flow
+
+def no_enter_original_depot_constr(bqm_arc_based_model, i, s_ix, t_ix):
+    return bqm_arc_based_model.x[i, s_ix, 0, t_ix] 
+   
+def generate_constraint_no_enter_original_depot(bqm_arc_based_model):
+    constr_no_enter_original_depot = 0.0
+    for i in range(bqm_arc_based_model.num_customers+2):
+        for s_ix in  range(bqm_arc_based_model.num_time_values):
+            for t_ix in  range(bqm_arc_based_model.num_time_values):
+                single_term = no_enter_original_depot_constr(bqm_arc_based_model, i, s_ix, t_ix)
+                single_constraint = Constraint(single_term, label="constr_no_enter_original_i={}_s_ix={}_t_ix={}".format(i, s_ix, t_ix))
+                constr_no_enter_original_depot += single_constraint
+    return constr_no_enter_original_depot
 
 
