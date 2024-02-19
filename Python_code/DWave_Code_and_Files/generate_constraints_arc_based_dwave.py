@@ -10,11 +10,11 @@ import numpy as np
 import itertools
 from itertools import chain, combinations
 from dimod import BinaryQuadraticModel
+from pyqubo import Array, Placeholder, Constraint
 
-def generate_constraints(bqm_model_arc_based):
-    constr_cover_customers = generate_constraint_cover_customers(bqm_model_arc_based)
-    # start here
-    constr_flow = generate_constraint_flow(bqm_model_arc_based)
+def generate_constraints(bqm_arc_based_model):
+    constr_cover_customers = generate_constraint_cover_customers(bqm_arc_based_model)
+    constr_flow = generate_constraint_flow(bqm_arc_based_model)
 #    bqm_model = generate_constraint_no_enter_original_depot_rule(bqm_model)
 #    bqm_model = generate_constraint_no_leave_final_depot_rule(bqm_model)
 #    bqm_model = generate_constraint_leave_original_depot_time_0(bqm_model)
@@ -24,44 +24,48 @@ def generate_constraints(bqm_model_arc_based):
     H_constr = constr_cover_customers + constr_flow
     return H_constr
  
-def get_cover_customers_dict(bqm_model, j):
-    cover_customers_dict = {}
-    # We do NOT include the final depot in this summation, hence sum up to m.num_customers+1
-    for i in range(bqm_model.num_customers + 1):
-        for t_ix in range(bqm_model.num_time_values):
-            for s_ix in range(bqm_model.num_time_values):
-                 cover_customers_dict['x_'+str(i)+'_'+str(s_ix)+'_'+str(j)+'_'+str(t_ix)]=1
-    return cover_customers_dict
+#def get_cover_customers_dict(bqm_model, j):
+#    cover_customers_dict = {}
+#    # We do NOT include the final depot in this summation, hence sum up to m.num_customers+1
+#    for i in range(bqm_model.num_customers + 1):
+#        for t_ix in range(bqm_model.num_time_values):
+#            for s_ix in range(bqm_model.num_time_values):
+#                 cover_customers_dict['x_'+str(i)+'_'+str(s_ix)+'_'+str(j)+'_'+str(t_ix)]=1
+#    return cover_customers_dict
  
-def generate_constraint_cover_customers(bqm_model):
-    for ix,j in enumerate(range(1, bqm_model.num_customers + 1)):
-        cover_customers_dict = get_cover_customers_dict(bqm_model, j)
-        offset = -1
-        #if ix==0:
-        #    bqm_cover_customers = BinaryQuadraticModel(cover_customers_dict, {}, offset, 'BINARY')
-        #else:
-        new_bqm = BinaryQuadraticModel(cover_customers_dict, {}, offset, 'BINARY')
-        bqm_model.update(new_bqm)
-    return bqm_model
+def generate_constraint_cover_customers(bqm_arc_based_model):
+    constr_cover_customers = 0.0
+    # We do NOT include the final depot in this summation, hence sum up to m.num_customers+1
+    for j in range(1, bqm_arc_based_model.num_customers+1):
+        constr_cover_customers += Constraint((sum(bqm_arc_based_model.x[i, s_ix, j, t_ix] for i in range(bqm_arc_based_model.num_customers+1) for s_ix in range(bqm_arc_based_model.num_time_values)\
+                                       for t_ix in range(bqm_arc_based_model.num_time_values))-1)**2, label="cover_customer_{}".format(j))    
+    return constr_cover_customers
 
-def flow_rule(bqm_model, i, s_ix):
-    LHS_flow_dict = {}
-    for j in range(bqm_model.num_customers + 1):
-        for t_ix in range(bqm_model.num_time_values):
-            LHS_flow_dict['x_'+str(j)+'_'+str(t_ix)+'_'+str(i)+'_'+str(s_ix)]=1
+#def flow_rule(bqm_model, i, s_ix):
+#    LHS_flow_dict = {}
+#    for j in range(bqm_model.num_customers + 1):
+#        for t_ix in range(bqm_model.num_time_values):
+#            LHS_flow_dict['x_'+str(j)+'_'+str(t_ix)+'_'+str(i)+'_'+str(s_ix)]=1
+#
+#    RHS_flow_dict = []
+#    for j in range(1, bqm_model.num_customers+2):
+#        for t_ix in range(bqm_model.num_time_values):
+#            RHS_flow_dict['x_'+str(i)+'_'+str(s_ix)+'_'+str(j)+'_'+str(t_ix)]=-1
+#    return LHS_flow_dict, RHS_flow_dict
 
-    RHS_flow_dict = []
-    for j in range(1, bqm_model.num_customers+2):
-        for t_ix in range(bqm_model.num_time_values):
-            RHS_flow_dict['x_'+str(i)+'_'+str(s_ix)+'_'+str(j)+'_'+str(t_ix)]=-1
-    return LHS_flow_dict, RHS_flow_dict
+def flow_constr_i_s_ix(bqm_arc_based_model, i, s_ix):
+    LHS_sum= sum(bqm_arc_based_model.x[i, s_ix, j, t_ix] for j in range(bqm_arc_based_model.num_customers+1) for t_ix in range(bqm_arc_based_model.num_time_values))
+    RHS_sum= sum(bqm_arc_based_model.x[i, s_ix, j, t_ix] for j in range(1, bqm_arc_based_model.num_customers+2) for t_ix in range(bqm_arc_based_model.num_time_values))
+
+    return (LHS_sum - RHS_sum)**2
    
-def generate_constraint_flow(bqm_model):
-    for i in range(1, bqm_model.num_customers+1):
-        for s_ix in  range(bqm_model.num_time_values):
-            LHS_flow_dict, RHS_flow_dict = flow_rule(bqm_model, i, s_ix)
-            new_bqm = BinaryQuadraticModel(LHS_flow_dict, {}, offset, 'BINARY')
-            bqm_model.update(new_bqm)
-    return bqm_model
+def generate_constraint_flow(bqm_arc_based_model):
+    constr_flow = 0.0
+    for i in range(1, bqm_arc_based_model.num_customers+1):
+        for s_ix in  range(bqm_arc_based_model.num_time_values):
+            single_term = flow_constr_i_s_ix(bqm_arc_based_model, i, s_ix)
+            single_constraint = Constraint(single_term, label="constr_flow_i={}_s_ix{}".format(i, s_ix))
+            constr_flow += single_constraint
+    return constr_flow
 
 
