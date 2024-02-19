@@ -20,9 +20,9 @@ def generate_constraints(bqm_arc_based_model):
     constr_leave_original_time_0 = generate_constraint_leave_original_time_0(bqm_arc_based_model)
     constr_too_late = generate_constraint_too_late(bqm_arc_based_model)
     constr_time_consistent = generate_constraint_time_consistent(bqm_arc_based_model)
-#    bqm_model = generate_constraint_no_self_loop(bqm_model)
-    H_constr = constr_cover_customers + constr_flow + constr_no_enter_original + constr_no_leave_final + constr_leave_original_time_0 + constr_too_late + constr_time_consistent
-    #H_constr = constr_too_late
+    constr_no_self_loop = generate_constraint_no_self_loop(bqm_arc_based_model)
+
+    H_constr = constr_cover_customers + constr_flow + constr_no_enter_original + constr_no_leave_final + constr_leave_original_time_0 + constr_too_late + constr_time_consistent + constr_no_self_loop
     return H_constr
  
 #def get_cover_customers_dict(bqm_model, j):
@@ -140,5 +140,39 @@ def generate_constraint_too_late(bqm_arc_based_model):
                         single_constraint = Constraint(single_term, label="constr_too_late_i={}_s_ix={}_j={}_t_ix={}".format(i, s_ix, j, t_ix))
                         constr_too_late += single_constraint
     return constr_too_late
+
+def check_time_consistent(m, i, s_ix, j, t_ix):
+    s = m.time_values[s_ix]
+    t = m.time_values[t_ix]
+    s_j = m.time_table['s_i'].values[j]
+    b_j = get_b_j(m, i, j, s)
+    if  t < b_j + s_j:
+        return True
+    else:
+        return False
+   
+def generate_constraint_time_consistent(bqm_arc_based_model):
+    constr_time_consistent = 0.0
+    for i in range(bqm_arc_based_model.num_customers+2):
+        for s_ix in range(bqm_arc_based_model.num_time_values):
+            for j in range(bqm_arc_based_model.num_customers+2):
+                for t_ix in range(bqm_arc_based_model.num_time_values):
+                    infeasible = check_time_consistent(bqm_arc_based_model,i,s_ix,j,t_ix)
+                    if infeasible:
+                        single_term = bqm_arc_based_model.x[i, s_ix, j, t_ix]
+                        single_constraint = Constraint(single_term, label="constr_time_consistent_i={}_s_ix={}_j={}_t_ix={}".format(i, s_ix, j, t_ix))
+                        constr_time_consistent += single_constraint
+    return constr_time_consistent
+
+  
+def generate_constraint_no_self_loop(bqm_arc_based_model):
+    constr_no_self_loop = 0.0
+    for i in range(bqm_arc_based_model.num_customers+2):
+        for s_ix in range(bqm_arc_based_model.num_time_values):
+            for t_ix in range(bqm_arc_based_model.num_time_values):
+                single_term = bqm_arc_based_model.x[i, s_ix, i, t_ix]
+                single_constraint = Constraint(single_term, label="constr_no_self_loop_i={}_s_ix={}_t_ix={}".format(i, s_ix, t_ix))
+                constr_no_self_loop += single_constraint
+    return constr_no_self_loop
 
 
