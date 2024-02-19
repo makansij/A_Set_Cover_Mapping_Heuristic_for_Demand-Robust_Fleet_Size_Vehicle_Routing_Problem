@@ -163,7 +163,6 @@ def generate_constraint_time_consistent(bqm_arc_based_model):
                         single_constraint = Constraint(single_term, label="constr_time_consistent_i={}_s_ix={}_j={}_t_ix={}".format(i, s_ix, j, t_ix))
                         constr_time_consistent += single_constraint
     return constr_time_consistent
-
   
 def generate_constraint_no_self_loop(bqm_arc_based_model):
     constr_no_self_loop = 0.0
@@ -174,5 +173,4 @@ def generate_constraint_no_self_loop(bqm_arc_based_model):
                 single_constraint = Constraint(single_term, label="constr_no_self_loop_i={}_s_ix={}_t_ix={}".format(i, s_ix, t_ix))
                 constr_no_self_loop += single_constraint
     return constr_no_self_loop
-
 
