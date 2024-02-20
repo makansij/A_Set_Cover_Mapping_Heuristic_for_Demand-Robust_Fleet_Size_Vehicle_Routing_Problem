@@ -159,16 +159,30 @@ def is_fixed(bqm_arc_based_model, i, s_ix, j, t_ix):
     # if method returns "True", then the variable should be set to 0
     # there MUST be a way to check cases in python so that it exits as soon as a case is False
     check_no_enter_original = check_no_enter_original_depot(bqm_arc_based_model, i, s_ix, j, t_ix)
-    if not check_no_enter_original:
-        return False
+    if check_no_enter_original:
+        return True
+
     check_no_leave_final = check_no_leave_final_depot(bqm_arc_based_model, i, s_ix, j, t_ix)
-    if not check_no_enter_original:
-        return False
-    # ...
+    if check_no_enter_original:
+        return True
+
     check_leave_original_time_0 = check_leave_original_time_0(bqm_arc_based_model, i, s_ix, j, t_ix)
+    if check_leave_original_time_0:
+        return True
+ 
     check_too_late = check_too_late(bqm_arc_based_model, i, s_ix, j, t_ix)
+    if check_too_late:
+        return True
+
     check_time_consistent = check_time_consistent(bqm_arc_based_model, i, s_ix, j, t_ix)
+    if check_time_consistent:
+        return True
+
     check_no_self_loop = check_no_self_loop(bqm_arc_based_model, i, s_ix, j, t_ix)
+    if check_no_self_loop:
+        return True
+
+    return False
 
 def check_no_enter_original_depot(bqm_arc_based_model, i, s_ix, j, t_ix): 
     if j==0:
@@ -186,6 +200,11 @@ def check_leave_original_time_0(bqm_arc_based_model, i, s_ix, j, t_ix):
         return False
     elif i==0:
         return True 
+
+def check_no_self_loop(bqm_arc_based_model, i, s_ix, j, t_ix):
+    if i==j:
+        return True
+    return False 
 
 
 
