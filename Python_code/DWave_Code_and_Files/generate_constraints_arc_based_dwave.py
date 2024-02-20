@@ -25,16 +25,7 @@ def generate_constraints(bqm_arc_based_model):
     H_constr = constr_cover_customers + constr_flow + constr_no_enter_original + constr_no_leave_final + constr_leave_original_time_0 + constr_too_late + constr_time_consistent + constr_no_self_loop
     #H_constr = constr_cover_customers + constr_flow 
     return H_constr
- 
-#def get_cover_customers_dict(bqm_model, j):
-#    cover_customers_dict = {}
-#    # We do NOT include the final depot in this summation, hence sum up to m.num_customers+1
-#    for i in range(bqm_model.num_customers + 1):
-#        for t_ix in range(bqm_model.num_time_values):
-#            for s_ix in range(bqm_model.num_time_values):
-#                 cover_customers_dict['x_'+str(i)+'_'+str(s_ix)+'_'+str(j)+'_'+str(t_ix)]=1
-#    return cover_customers_dict
- 
+
 def generate_constraint_cover_customers(bqm_arc_based_model):
     constr_cover_customers = 0.0
     # We do NOT include the final depot in this summation, hence sum up to m.num_customers+1
@@ -43,17 +34,6 @@ def generate_constraint_cover_customers(bqm_arc_based_model):
                                        for t_ix in range(bqm_arc_based_model.num_time_values))-1)**2, label="cover_customer_{}".format(j))
     return constr_cover_customers
 
-#def flow_rule(bqm_model, i, s_ix):
-#    LHS_flow_dict = {}
-#    for j in range(bqm_model.num_customers + 1):
-#        for t_ix in range(bqm_model.num_time_values):
-#            LHS_flow_dict['x_'+str(j)+'_'+str(t_ix)+'_'+str(i)+'_'+str(s_ix)]=1
-#
-#    RHS_flow_dict = []
-#    for j in range(1, bqm_model.num_customers+2):
-#        for t_ix in range(bqm_model.num_time_values):
-#            RHS_flow_dict['x_'+str(i)+'_'+str(s_ix)+'_'+str(j)+'_'+str(t_ix)]=-1
-#    return LHS_flow_dict, RHS_flow_dict
 
 def flow_constr_i_s_ix(bqm_arc_based_model, i, s_ix):
     LHS_sum= sum(bqm_arc_based_model.x[j, t_ix, i, s_ix] for j in range(bqm_arc_based_model.num_customers+1) for t_ix in range(bqm_arc_based_model.num_time_values))
