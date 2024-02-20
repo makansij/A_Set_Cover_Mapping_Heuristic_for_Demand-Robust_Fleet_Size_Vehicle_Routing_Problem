@@ -14,7 +14,7 @@ from pyqubo import Array, Placeholder, Constraint
 
 def generate_objective(m):
   objective = 0
-  for j in range(1, m.num_customers + 2):
+  for j in range(1, m.num_customers + 1):
       for t_ix in range(m.num_time_values):
            single_term = m.x[0 ,0, j, t_ix]
            single_constraint = Constraint(single_term, label="objective_j={}_t_ix={}".format(j, t_ix))

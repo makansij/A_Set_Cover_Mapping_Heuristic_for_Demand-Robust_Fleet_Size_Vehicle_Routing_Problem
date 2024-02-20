@@ -56,7 +56,7 @@ def generate_constraint_cover_customers(bqm_arc_based_model):
 #    return LHS_flow_dict, RHS_flow_dict
 
 def flow_constr_i_s_ix(bqm_arc_based_model, i, s_ix):
-    LHS_sum= sum(bqm_arc_based_model.x[i, s_ix, j, t_ix] for j in range(bqm_arc_based_model.num_customers+1) for t_ix in range(bqm_arc_based_model.num_time_values))
+    LHS_sum= sum(bqm_arc_based_model.x[j, t_ix, i, s_ix] for j in range(bqm_arc_based_model.num_customers+1) for t_ix in range(bqm_arc_based_model.num_time_values))
     RHS_sum= sum(bqm_arc_based_model.x[i, s_ix, j, t_ix] for j in range(1, bqm_arc_based_model.num_customers+2) for t_ix in range(bqm_arc_based_model.num_time_values))
 
     return (LHS_sum - RHS_sum)**2
