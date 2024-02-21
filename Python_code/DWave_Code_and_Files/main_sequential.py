@@ -10,6 +10,8 @@ import itertools
 import pyomo
 import pandas as pd
 import pdb
+import pyomo.environ as pe
+from pyqubo import Array, Placeholder, Constraint
 
 # my files
 import utils
@@ -19,11 +21,7 @@ import generate_routes as gen_routes
 import solve_milp
 import build_sets
 import solve_demand_robust_weighted_set_cover as solve_drwsc
-import pyomo
-import pyomo.environ as pe
-import pandas as pd
-import numpy as np
-from pyqubo import Array, Placeholder, Constraint
+import solve_arc_based_formulation_dwave as solve_arc_based_dwave
 
 class Result:
 
@@ -233,7 +231,7 @@ def solve_example_fs_only(example, dwave=False, solution_method='cust_insertion'
     scenario_agent_types_routes_dict={}
     scenarios_agent_types_purchased = {}
 
-    scenario_ix, scenario = example.scenarios_dict.items()[0]
+    scenario_ix, scenario = list(example.scenarios_dict.items())[0]
     time_table = scenario.time_table
     distance_matrix = scenario.distance_matrix
 
@@ -252,10 +250,10 @@ def solve_example_fs_only(example, dwave=False, solution_method='cust_insertion'
         print('finished generating routes, took ', end_time - start_time)
 
         # get result
-        model, result = get_model_and_result(all_routes_service_times_tuples)
+        model, result = None, None #get_model_and_result(all_routes_service_times_tuples)
 
     if solution_method=='arc_based':
-        model = solve_arc_based(time_table, distance_matrix, dwave=False)
+        model, result = solve_arc_based_dwave.solve_arc_based(time_table, distance_matrix, dwave=dwave)
 
     return model, result
 
@@ -481,6 +479,7 @@ if __name__ == "__main__":
     parser.add_argument('--mipgap', type=str, default=None, help='what value for the mipgap')
     parser.add_argument('--solution_method', type=str, default=None, help='which solution method')
     parser.add_argument('--fs_only', action=argparse.BooleanOptionalAction, default=False)
+    parser.add_argument('--dwave', action=argparse.BooleanOptionalAction, default=False)
     parser.add_argument('--P', type=str, default=None, help='what value for P')
     args = parser.parse_args()
     example_string = args.example
@@ -489,6 +488,7 @@ if __name__ == "__main__":
     timelimit = args.timelimit
     mipfocus = args.mipfocus
     mipgap = args.mipgap
+    dwave = args.dwave
     solution_method = args.solution_method
     P = args.P
     fs_only = args.fs_only
@@ -508,6 +508,9 @@ if __name__ == "__main__":
             raise ValueError('for fs_only, solution method must be either cust_insertion or arc_based')
         print('solving fs_only')
         model, result = solve_example_fs_only(example, dwave=dwave, solution_method=solution_method)
+        print('model and result are:\n')
+        print(model)
+        print(result)
 
     # solving drwsc   
     else: 
