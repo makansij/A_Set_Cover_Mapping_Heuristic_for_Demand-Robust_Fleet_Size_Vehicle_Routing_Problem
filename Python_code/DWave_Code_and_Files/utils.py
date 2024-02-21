@@ -711,10 +711,11 @@ def setup_model_milp_DRFSMARPTWCC(time_tables, distance_matrices, T, P):
 
 def get_time_values(time_table):
   # assign one time value per time window
-  time_values = set()
-  for s_i, e_i in zip(time_table.s_i.values,time_table.e_i.values):
-      time_values.update([e_i])
+  time_values = set([0])
+  for s_i, e_i, l_i in zip(time_table.s_i.values,time_table.e_i.values, time_table.l_i.values):
+      #time_values.update([e_i])
       time_values.update([e_i + s_i])
+      time_values.update([l_i + s_i])
   time_values.update([np.inf])
     
   return list(time_values)
