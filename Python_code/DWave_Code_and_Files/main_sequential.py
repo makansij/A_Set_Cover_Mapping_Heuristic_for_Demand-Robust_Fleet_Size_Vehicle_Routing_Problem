@@ -25,11 +25,6 @@ import pandas as pd
 import numpy as np
 from pyqubo import Array, Placeholder, Constraint
 
-# my files
-from utils import setup_model_arc_based
-import generate_constraints_arc_based_dwave_pruned as gen_constr
-import generate_objective_arc_based_dwave_pruned as gen_obj
-
 class Result:
 
     def __init__(self, time, objective_val, data):
@@ -254,9 +249,10 @@ def solve_example_fs_only(example, dwave=False, solution_method='cust_insertion'
         print('finished generating routes, took ', end_time - start_time)
 
         # get result
-        result = get_model_and_result(all_routes_service_times_tuples)
+        model, result = get_model_and_result(all_routes_service_times_tuples)
 
     if solution_method=='arc_based':
+        model = solve_arc_based(time_table, distance_matrix, dwave=False)
 
     return model, result
 

@@ -5,51 +5,66 @@ import sys
 sys.path.append('/usr/local/lib/python3.11/site-packages/')
 import time
 
-from dwave.system import LeapHybridCQMSampler
+from dwave.system import LeapHybridCQMSampler, DWaveSampler, EmbeddingComposite, LeapHybridSampler
+from pyqubo import Array, Placeholder, Constraint
 
 import pyomo
 import pyomo.environ as pe
 import numpy as np
 
-
-from utils import setup_model_arc_based
+import utils 
 import generate_constraints_arc_based_dwave_pruned as gen_constr
 import generate_objective_arc_based_dwave_pruned as gen_obj
 
 
-def solve_demand_robust_weighted_set_cover(model, dwave=False):
+def solve_arc_based(time_table, distance_matrix, dwave=False):
     if dwave:
         start_time = time.time()
-        model = gen_constr_dwave.generate_constraints(model)
+        bqm_arc_based_model = utils.setup_model_arc_based_dwave(time_table, distance_matrix)
+        H_constr = gen_constr.generate_constraints(bqm_arc_based_model)
+        H_obj = gen_obj.generate_objective(bqm_arc_based_model)
+
+        # Construct hamiltonian
+        A = Placeholder("A")
+        H = H_obj + A*H_constr
+        qubo_model = H.compile()
+        # Get bqm
+        feed_dict = {'A': 4.0}
+        bqm_model = qubo_model.to_bqm(feed_dict=feed_dict)
+
+        # Ken from DWave forum says that HybridCQMSampler will handle the Lagrange parameters, etc.
+        sampler = LeapHybridSampler()
+        #sampler = LeapHybridCQMSampler(token='ISIN-38fedd42f95a637d5bfa9e846fbe0e15f8378b1a')
+        sampleset = sampler.sample(bqm_model)
         end_time = time.time()
-        print('finished generating constraints for demand_robust_weighted_set_cover for solving using dwave, time was ', end_time - start_time)
-        start_time = time.time()
-        model = gen_obj_dwave.generate_objective(model)
-        end_time = time.time()
-        print('finished adding objective for demand_robust_weighted_set_cover for solving using dwave, time was ', end_time - start_time)
-        sampler = LeapHybridCQMSampler(token='ISIN-38fedd42f95a637d5bfa9e846fbe0e15f8378b1a')
-        start_time = time.time()
-        sampleset = sampler.sample_cqm(model)                    
-        feasible_sampleset = sampleset.filter(lambda row: row.is_feasible)   
-        print("Number of feasible solutions: {}.  Number of samples: {}.".format(len(feasible_sampleset), len(sampleset)))
-        results = feasible_sampleset.first.sample
-        end_time = time.time()
-        print('finished solving drwsc using dwave, time was ', end_time - start_time)
+        elapsed_time = end_time - start_time
+        print('finished solving arc_based  using dwave, time was ', end_time - start_time)
+
+        # interpret the solution
+        samples_dict = list(sampleset.data())[0].sample
+        for i in range(bqm_arc_based_model.num_customers + 2):
+            for s_ix in range(bqm_arc_based_model.num_time_values):
+                for j in range(bqm_arc_based_model.num_customers + 2):
+                    for t_ix in range(bqm_arc_based_model.num_time_values):
+                        var_string='c'+'['+str(i)+']'+'['+str(s_ix)+']'+'['+str(j)+']'+'['+str(t_ix)+']'
+                        try:
+                            if samples_dict[var_string]==1:
+                                print('variable ', var_string, 'the value is ', samples_dict[var_string])
+                        except:
+                            pass
+                            # print('failed to find ', var_string)
+        # check Number of violated constraints
+        model = qubo_model
+        decoded_samples = model.decode_sampleset(sampleset, feed_dict=feed_dict)
+        best_sample = min(decoded_samples, key=lambda x: x.energy)
+        num_broken = len(best_sample.constraints(only_broken=True))
+        print("number of broken constraint = {}".format(num_broken))
+        print("violated constraints are:\n")
+        print(best_sample.constraints(only_broken=True))
+
     else:
-        start_time = time.time()
-        model = gen_constr.generate_constraints(model)
-        end_time = time.time()
-        print('finished generating constraints for demand_robust_weighted_set_cover, time was ', end_time - start_time)
-        start_time = time.time()
-        model = gen_obj.generate_objective(model)
-        end_time = time.time()
-        print('finished adding objective for demand_robust_weighted_set_cover, time was ', end_time - start_time)
-        start_time = time.time()
-        solver = pyomo.opt.SolverFactory('gurobi')
-        results = solver.solve(model)
-        end_time = time.time()
-        print('finished solving drwsc using gurobi, time was ', end_time - start_time)
-    return results, model
+        print('not implemented yet')
+    return model, sampleset
    
 def convert_to_S_sets(route_set_instances_agent_type_dict):
     S_sets_tuples = []
