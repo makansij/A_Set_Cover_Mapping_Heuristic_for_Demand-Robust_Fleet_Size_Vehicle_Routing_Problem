@@ -15,6 +15,7 @@ import numpy as np
 import utils 
 import generate_constraints_arc_based_dwave_pruned as gen_constr
 import generate_objective_arc_based_dwave_pruned as gen_obj
+from main_sequential import Result
 
 
 def solve_arc_based(time_table, distance_matrix, dwave=False):
@@ -57,14 +58,17 @@ def solve_arc_based(time_table, distance_matrix, dwave=False):
         model = qubo_model
         decoded_samples = model.decode_sampleset(sampleset, feed_dict=feed_dict)
         best_sample = min(decoded_samples, key=lambda x: x.energy)
-        num_broken = len(best_sample.constraints(only_broken=True))
-        print("number of broken constraint = {}".format(num_broken))
-        print("violated constraints are:\n")
-        print(best_sample.constraints(only_broken=True))
+        broken_constr_dict = best_sample.constraints(only_broken=True)
+        objective_val = len(list(filter(lambda x: 'objective' in x, broken_constr_dict.keys())))
+        num_violated = len(list(filter(lambda x: 'objective' not in x, broken_constr_dict.keys())))
+        print("number of routes is ", objective_val)
+        print("number of violated constraints is ", num_violated)
+
+        result = Result(elapsed_time, objective_val, broken_constr_dict)
 
     else:
         print('not implemented yet')
-    return model, sampleset
+    return model, result
    
 def convert_to_S_sets(route_set_instances_agent_type_dict):
     S_sets_tuples = []
