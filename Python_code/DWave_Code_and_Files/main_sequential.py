@@ -247,13 +247,19 @@ def solve_example_fs_only(example, dwave=False, solution_method='cust_insertion'
         # GenerateRoutes 
         all_routes_service_times_tuples, routed_compatible_customers = gen_routes.generate_all_routes_agent_type(agent_type, time_table, distance_matrix, routed_customers, num_entries, compatibility_heuristic, phi, rho, all_types=all_types)
         end_time = time.time()
-        print('finished generating routes, took ', end_time - start_time)
+        elapsed_time = end_time - start_time
+        print('finished generating routes, took ', elapsed_time)
 
         # get result
-        model, result = None, None #get_model_and_result(all_routes_service_times_tuples)
+        objective_val = len(all_routes_service_times_tuples)
+
+        result = Result(elapsed_time, objective_val, all_routes_service_times_tuples)
+        model = None
 
     if solution_method=='arc_based':
-        model, result = solve_arc_based_dwave.solve_arc_based(time_table, distance_matrix, dwave=dwave)
+        result = solve_arc_based_dwave.solve_arc_based(time_table, distance_matrix, dwave=dwave)
+        result = (elapsed_time, objective_val, broken_constr_dict)
+        result = Result(*result)
 
     return model, result
 

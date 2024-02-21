@@ -15,7 +15,6 @@ import numpy as np
 import utils 
 import generate_constraints_arc_based_dwave_pruned as gen_constr
 import generate_objective_arc_based_dwave_pruned as gen_obj
-from main_sequential import Result
 
 
 def solve_arc_based(time_table, distance_matrix, dwave=False):
@@ -64,7 +63,7 @@ def solve_arc_based(time_table, distance_matrix, dwave=False):
         print("number of routes is ", objective_val)
         print("number of violated constraints is ", num_violated)
 
-        result = Result(elapsed_time, objective_val, broken_constr_dict)
+        result = (elapsed_time, objective_val, broken_constr_dict)
 
     else:
         print('not implemented yet')
