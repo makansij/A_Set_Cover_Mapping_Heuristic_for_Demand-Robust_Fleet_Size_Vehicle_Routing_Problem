@@ -222,6 +222,61 @@ def solve_example_drwsc(example, phi=None, rho=None, dwave=False, fleet_size_onl
       model.scenarios_agent_types_purchased = scenarios_agent_types_purchased
     return model, result
 
+def solve_example_fs_only(example, dwave=False, solution_method='cust_insertion'):
+    time_tables = []
+    distance_matrices = []
+    scenario_agent_types_routes_dict={}
+    scenarios_agent_types_purchased = {}
+
+    scenario_ix, scenario = example.scenarios_dict.items()[0]
+    time_table = scenario.time_table
+    distance_matrix = scenario.distance_matrix
+
+    if solution_method=='cust_insertion':
+        start_time = time.time()
+        # GenerateRoutes 
+        agent_types_routes_service_times_dict = gen_routes.generate_routes_for_all_agent_types(all_types, time_table, distance_matrix)
+        agent_types_routes_dict = gen_routes.extract_routes_only(agent_types_routes_service_times_dict)
+        scenario_agent_types_routes_dict[scenario_ix] = agent_types_routes_dict
+        end_time = time.time()
+        print('finished generating routes, took ', end_time - start_time)
+
+    if solution_method=='arc_based':
+
+    if dwave:
+      model = utils.setup_model_demand_robust_weighted_set_cover_dwave(S_sets, universe, time_tables, entry_to_id_dict)
+    else:
+      model = utils.setup_model_demand_robust_weighted_set_cover_2_2(S_sets, universe, time_tables, entry_to_id_dict)
+    result = solve_drwsc.solve_demand_robust_weighted_set_cover(model, dwave)
+    end_time = time.time()
+    print('finished solve_demand_robust_weighted_set_cover, took ', end_time - start_time)
+
+    if dwave:
+      print('the result from dwave is ', result)
+    else:
+      print('objective value is ',  model.objective_fn_expression.expr())
+
+      # To recover the solution
+      # first stage purchases:
+      for k in range(1 + model.num_scenarios):
+          agent_types_purchased = {}
+          for s in range(model.num_sets):
+              if model.x[k,s].value==1.0:
+                  print('k,s',(k,s))
+                  agent_type_s = S_sets_tuples[s][1].agent_type
+                  if k==0:
+                      print(' set s=',s, ' purchased in first stage(k=',k,'), agent type', agent_type_s)
+                  else:
+                      print(' set s=',s, ' was purchased for scenario k=',k, ' agent type', agent_type_s)
+      #                 print('\t set s=', s, ' corresponds to ')
+                  if agent_type_s in agent_types_purchased.keys():
+                      agent_types_purchased[agent_type_s] += 1
+                  else:
+                      agent_types_purchased[agent_type_s] = 1    
+          scenarios_agent_types_purchased[k] = agent_types_purchased
+      model.scenarios_agent_types_purchased = scenarios_agent_types_purchased
+    return model, result
+
 def solve_example_MILP(example, P, timelimit=None, mipfocus=None, mipgap=None):
     P = int(P)
     print('solving using milp')
@@ -443,6 +498,7 @@ if __name__ == "__main__":
     parser.add_argument('--mipfocus', type=str, default=None, help='what value for the mipfocus')
     parser.add_argument('--mipgap', type=str, default=None, help='what value for the mipgap')
     parser.add_argument('--solution_method', type=str, default=None, help='which solution method')
+    parser.add_argument('--fs_only', action=argparse.BooleanOptionalAction, default=False)
     parser.add_argument('--P', type=str, default=None, help='what value for P')
     args = parser.parse_args()
     example_string = args.example
@@ -453,7 +509,9 @@ if __name__ == "__main__":
     mipgap = args.mipgap
     solution_method = args.solution_method
     P = args.P
-    if solution_method not in ['milp', 'drwsc', 'drwsc_dwave']:
+    fs_only = args.fs_only
+
+    if solution_method not in ['milp', 'drwsc', 'drwsc_dwave', 'cust_insertion','arc_based']:
         raise ValueError('solution method must be either milp, drwsc, or drwsc_dwave')
 
     #load example
@@ -463,53 +521,61 @@ if __name__ == "__main__":
         example_string=example_string[:-7]
     example = load_example(example_string)
     
-    if solution_method=='drwsc':
+    if fs_only:
+        if solution_method not in ['cust_insertion','arc_based']:
+            raise ValueError('for fs_only, solution method must be either cust_insertion or arc_based')
+        print('solving fs_only')
+        model, result = solve_example_fs_only(example, dwave=dwave, solution_method=solution_method)
 
-        # === Solve using drwsc and save P
-        dwave = False
-        print('solving example  ', example_string, ' using drwsc ')
-        start_time = time.time()
-        model, result = solve_example_drwsc(example, phi, rho, dwave)
-        end_time = time.time()
-        print('total time was ', end_time - start_time)
-        if len(result)==2:
-            result = result[0] 
-        result.time = end_time - start_time
-        result.objective_val = model.objective_fn_expression.expr()
-        # pickle the model and results
-        P = get_max_num_agents_over_all_types(model)
-        save_model_and_results(example_string, 'drwsc', model, result, phi=phi, rho=rho, P=P)
-
-    elif solution_method=='drwsc_dwave':
-
-        # === Solve using drwsc plus Dwave
-        dwave = True
-        print('solving example  ', example_string, ' using drwsc ')
-        start_time = time.time()
-        model, result_dict = solve_example_drwsc(example, phi, rho, dwave)
-        end_time = time.time()
-        print('total time was ', end_time - start_time)
-        total_time = end_time - start_time
-        if len(result_dict)==2:
-            result = Result(total_time, result_dict[0]['z'], result_dict[0]) 
-        else:
-            result = Result(total_time, result_dict['z'], result_dict) 
-        # pickle the model and results
-        save_model_and_results(example_string, 'drwsc_dwave', model, result, phi=phi, rho=rho)
-
-    elif solution_method=='milp':
-
-        # === Solve using MILP
-        start_time = time.time()
-        try:
-          model, result = solve_example_MILP(example, P, timelimit=timelimit, mipfocus=mipfocus, mipgap=mipgap)
-          end_time = time.time()
-          print('total time was ', end_time - start_time)
-        except:
-          print('\nsolving MILP was completely aborted')
-          model = None
-          result = None
-          
-        # pickle the model and results
-        save_model_and_results(example_string, 'milp', model, result, timelimit=timelimit, mipfocus=mipfocus, mipgap=mipgap)
+    # solving drwsc   
+    else: 
+        if solution_method=='drwsc':
+    
+            # === Solve using drwsc and save P
+            dwave = False
+            print('solving example  ', example_string, ' using drwsc ')
+            start_time = time.time()
+            model, result = solve_example_drwsc(example, phi, rho, dwave)
+            end_time = time.time()
+            print('total time was ', end_time - start_time)
+            if len(result)==2:
+                result = result[0] 
+            result.time = end_time - start_time
+            result.objective_val = model.objective_fn_expression.expr()
+            # pickle the model and results
+            P = get_max_num_agents_over_all_types(model)
+            save_model_and_results(example_string, 'drwsc', model, result, phi=phi, rho=rho, P=P)
+    
+        elif solution_method=='drwsc_dwave':
+    
+            # === Solve using drwsc plus Dwave
+            dwave = True
+            print('solving example  ', example_string, ' using drwsc ')
+            start_time = time.time()
+            model, result_dict = solve_example_drwsc(example, phi, rho, dwave)
+            end_time = time.time()
+            print('total time was ', end_time - start_time)
+            total_time = end_time - start_time
+            if len(result_dict)==2:
+                result = Result(total_time, result_dict[0]['z'], result_dict[0]) 
+            else:
+                result = Result(total_time, result_dict['z'], result_dict) 
+            # pickle the model and results
+            save_model_and_results(example_string, 'drwsc_dwave', model, result, phi=phi, rho=rho)
+    
+        elif solution_method=='milp':
+    
+            # === Solve using MILP
+            start_time = time.time()
+            try:
+              model, result = solve_example_MILP(example, P, timelimit=timelimit, mipfocus=mipfocus, mipgap=mipgap)
+              end_time = time.time()
+              print('total time was ', end_time - start_time)
+            except:
+              print('\nsolving MILP was completely aborted')
+              model = None
+              result = None
+              
+            # pickle the model and results
+            save_model_and_results(example_string, 'milp', model, result, timelimit=timelimit, mipfocus=mipfocus, mipgap=mipgap)
 
