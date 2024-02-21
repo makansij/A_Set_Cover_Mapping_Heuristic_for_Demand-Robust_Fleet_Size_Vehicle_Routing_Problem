@@ -257,9 +257,9 @@ def solve_example_fs_only(example, dwave=False, solution_method='cust_insertion'
         model = None
 
     if solution_method=='arc_based':
-        result = solve_arc_based_dwave.solve_arc_based(time_table, distance_matrix, dwave=dwave)
-        result = (elapsed_time, objective_val, broken_constr_dict)
-        result = Result(*result)
+        model, result = solve_arc_based_dwave.solve_arc_based(time_table, distance_matrix, dwave=dwave)
+        elapsed_time, objective_val, broken_constr_dict = result 
+        result = Result(elapsed_time, objective_val, broken_constr_dict)
 
     return model, result
 
