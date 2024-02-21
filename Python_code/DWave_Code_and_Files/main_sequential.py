@@ -19,6 +19,16 @@ import generate_routes as gen_routes
 import solve_milp
 import build_sets
 import solve_demand_robust_weighted_set_cover as solve_drwsc
+import pyomo
+import pyomo.environ as pe
+import pandas as pd
+import numpy as np
+from pyqubo import Array, Placeholder, Constraint
+
+# my files
+from utils import setup_model_arc_based
+import generate_constraints_arc_based_dwave_pruned as gen_constr
+import generate_objective_arc_based_dwave_pruned as gen_obj
 
 class Result:
 
@@ -234,47 +244,20 @@ def solve_example_fs_only(example, dwave=False, solution_method='cust_insertion'
 
     if solution_method=='cust_insertion':
         start_time = time.time()
+        agent_type = 0
+        all_types = True
+        routed_customers = []
+        num_entries = len(time_table)
         # GenerateRoutes 
-        agent_types_routes_service_times_dict = gen_routes.generate_routes_for_all_agent_types(all_types, time_table, distance_matrix)
-        agent_types_routes_dict = gen_routes.extract_routes_only(agent_types_routes_service_times_dict)
-        scenario_agent_types_routes_dict[scenario_ix] = agent_types_routes_dict
+        all_routes_service_times_tuples, routed_compatible_customers = gen_routes.generate_all_routes_agent_type(agent_type, time_table, distance_matrix, routed_customers, num_entries, compatibility_heuristic, phi, rho, all_types=all_types)
         end_time = time.time()
         print('finished generating routes, took ', end_time - start_time)
 
+        # get result
+        result = get_model_and_result(all_routes_service_times_tuples)
+
     if solution_method=='arc_based':
 
-    if dwave:
-      model = utils.setup_model_demand_robust_weighted_set_cover_dwave(S_sets, universe, time_tables, entry_to_id_dict)
-    else:
-      model = utils.setup_model_demand_robust_weighted_set_cover_2_2(S_sets, universe, time_tables, entry_to_id_dict)
-    result = solve_drwsc.solve_demand_robust_weighted_set_cover(model, dwave)
-    end_time = time.time()
-    print('finished solve_demand_robust_weighted_set_cover, took ', end_time - start_time)
-
-    if dwave:
-      print('the result from dwave is ', result)
-    else:
-      print('objective value is ',  model.objective_fn_expression.expr())
-
-      # To recover the solution
-      # first stage purchases:
-      for k in range(1 + model.num_scenarios):
-          agent_types_purchased = {}
-          for s in range(model.num_sets):
-              if model.x[k,s].value==1.0:
-                  print('k,s',(k,s))
-                  agent_type_s = S_sets_tuples[s][1].agent_type
-                  if k==0:
-                      print(' set s=',s, ' purchased in first stage(k=',k,'), agent type', agent_type_s)
-                  else:
-                      print(' set s=',s, ' was purchased for scenario k=',k, ' agent type', agent_type_s)
-      #                 print('\t set s=', s, ' corresponds to ')
-                  if agent_type_s in agent_types_purchased.keys():
-                      agent_types_purchased[agent_type_s] += 1
-                  else:
-                      agent_types_purchased[agent_type_s] = 1    
-          scenarios_agent_types_purchased[k] = agent_types_purchased
-      model.scenarios_agent_types_purchased = scenarios_agent_types_purchased
     return model, result
 
 def solve_example_MILP(example, P, timelimit=None, mipfocus=None, mipgap=None):

@@ -313,12 +313,15 @@ def get_routed_compatible_customers(agent_type, routed_customers, compatible_tim
     routed_compatible_customers = list(routed_compatible_customers_df.index)
     return routed_compatible_customers
 
-def generate_all_routes_agent_type(agent_type, time_table, distance_matrix, routed_customers, num_entries, compatibility_heuristic=False, phi=None, rho=None):
+def generate_all_routes_agent_type(agent_type, time_table, distance_matrix, routed_customers, num_entries, compatibility_heuristic=False, phi=None, rho=None, all_types=False):
     if detect_no_compatibilities(agent_type, time_table):
         all_routes_service_times_tuples = [([], [])]
         return all_routes_service_times_tuples, []
     all_routes_service_times_tuples = []
-    compatible_time_table = get_compatible_time_table(agent_type, time_table)
+    if all_types:
+        compatible_time_table = time_table
+    else:
+        compatible_time_table = get_compatible_time_table(agent_type, time_table)
     routed_compatible_customers = get_routed_compatible_customers(agent_type, routed_customers, compatible_time_table)
     STOP = False
     # check if this agent type isn't compatible with any of the customers, in which case, return empty route and empty service times.
