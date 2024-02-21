@@ -243,6 +243,9 @@ def solve_example_fs_only(example, dwave=False, solution_method='cust_insertion'
         all_types = True
         routed_customers = []
         num_entries = len(time_table)
+        compatibility_heuristic=False
+        phi=None
+        rho=None
         # GenerateRoutes 
         all_routes_service_times_tuples, routed_compatible_customers = gen_routes.generate_all_routes_agent_type(agent_type, time_table, distance_matrix, routed_customers, num_entries, compatibility_heuristic, phi, rho, all_types=all_types)
         end_time = time.time()

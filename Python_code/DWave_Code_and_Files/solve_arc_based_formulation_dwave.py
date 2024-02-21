@@ -38,7 +38,7 @@ def solve_arc_based(time_table, distance_matrix, dwave=False):
         sampleset = sampler.sample(bqm_model)
         end_time = time.time()
         elapsed_time = end_time - start_time
-        print('finished solving arc_based  using dwave, time was ', end_time - start_time)
+        print('finished solving arc_based using dwave, time was ', end_time - start_time)
 
         # interpret the solution
         samples_dict = list(sampleset.data())[0].sample
