@@ -764,4 +764,25 @@ def setup_model_arc_based_dwave(time_table, distance_matrix):
     #bqm_model.num_customers = len(time_table)-2
     return bqm_arc_based_model
 
+def setup_model_arc_based_dwave_cqm(time_table, distance_matrix):
+  cqm_model = dimod.ConstrainedQuadraticModel()
+  cqm_model.distance_matrix = distance_matrix
+  cqm_model.time_table = time_table
+  cqm_model.time_values = get_time_values(time_table)
+  cqm_model.num_time_values = len(cqm_model.time_values)
+  cqm_model.num_customers = len(time_table)-2
+  cqm_model.num_types = len(time_tables[0].type[0])
+
+  # create binary variables
+  for i in range(cqm_model.num_customers+2):
+      for s_ix in  range(cqm_model.num_time_values):
+          for i in range(cqm_model.num_customers+2):
+              for t_ix in  range(cqm_model.num_time_values):
+                  var_name_string='x_'+str(i)+'_'+str(s_ix)+'_'+str(j)+'_'+str(t_ix)
+
+                  exec_string = 'cqm_model.' + var_name_string + '=dimod.Binary(\''+var_name_string+'\')'
+                  exec(exec_string)
+   
+  return cqm_model
+
 
