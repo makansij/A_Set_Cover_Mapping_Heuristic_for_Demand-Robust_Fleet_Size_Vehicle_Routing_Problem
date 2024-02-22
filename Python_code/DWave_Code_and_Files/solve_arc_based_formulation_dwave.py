@@ -19,17 +19,22 @@ import generate_objective_arc_based_dwave_pruned as gen_obj
 
 def solve_arc_based(time_table, distance_matrix, dwave=False):
     if dwave:
+        print('setting up the model')
         start_time = time.time()
         bqm_arc_based_model = utils.setup_model_arc_based_dwave(time_table, distance_matrix)
+        print('The dimension of the x variable is ', bqm_arc_based_model.x.shape)
+        print('generating constraints and objective')
         H_constr = gen_constr.generate_constraints(bqm_arc_based_model)
         H_obj = gen_obj.generate_objective(bqm_arc_based_model)
 
         # Construct hamiltonian
         A = Placeholder("A")
         H = H_obj + A*H_constr
+        print('compiling into a qubo model')
         qubo_model = H.compile()
         # Get bqm
         feed_dict = {'A': 4.0}
+        print('converting to bqm')
         bqm_model = qubo_model.to_bqm(feed_dict=feed_dict)
 
         # Ken from DWave forum says that HybridCQMSampler will handle the Lagrange parameters, etc.
@@ -40,19 +45,19 @@ def solve_arc_based(time_table, distance_matrix, dwave=False):
         elapsed_time = end_time - start_time
         print('finished solving arc_based using dwave, time was ', end_time - start_time)
 
-        # interpret the solution
-        samples_dict = list(sampleset.data())[0].sample
-        for i in range(bqm_arc_based_model.num_customers + 2):
-            for s_ix in range(bqm_arc_based_model.num_time_values):
-                for j in range(bqm_arc_based_model.num_customers + 2):
-                    for t_ix in range(bqm_arc_based_model.num_time_values):
-                        var_string='c'+'['+str(i)+']'+'['+str(s_ix)+']'+'['+str(j)+']'+'['+str(t_ix)+']'
-                        try:
-                            if samples_dict[var_string]==1:
-                                print('variable ', var_string, 'the value is ', samples_dict[var_string])
-                        except:
-                            pass
-                            # print('failed to find ', var_string)
+        ## interpret the solution
+        #samples_dict = list(sampleset.data())[0].sample
+        #for i in range(bqm_arc_based_model.num_customers + 2):
+        #    for s_ix in range(bqm_arc_based_model.num_time_values):
+        #        for j in range(bqm_arc_based_model.num_customers + 2):
+        #            for t_ix in range(bqm_arc_based_model.num_time_values):
+        #                var_string='c'+'['+str(i)+']'+'['+str(s_ix)+']'+'['+str(j)+']'+'['+str(t_ix)+']'
+        #                try:
+        #                    if samples_dict[var_string]==1:
+        #                        print('variable ', var_string, 'the value is ', samples_dict[var_string])
+        #                except:
+        #                    pass
+        #                    # print('failed to find ', var_string)
         # check Number of violated constraints
         model = qubo_model
         print(' the number of variables is ', len(model.variables))
