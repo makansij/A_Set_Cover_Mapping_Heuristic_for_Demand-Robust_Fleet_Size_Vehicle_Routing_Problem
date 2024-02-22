@@ -1,0 +1,1 @@
+example_a=1_b=20_num_customers=5_max_num_entries=5_num_scenarios=1_num_agents=5_num_types=2_prob_compat=0.1_max_wait_time=10_min_wait_time=2_min_window_duration=1_drwsc_result_phi=None_rho=None.pickle
