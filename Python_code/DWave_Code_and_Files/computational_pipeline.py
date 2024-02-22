@@ -15,6 +15,52 @@ import pandas as pd
 import pdb
 import main_sequential
 
+def create_slurm_fs_only(example, solution_method):
+    if solution_method not in ['arc_based','cust_insertion']:
+        raise ValueError('solution method must be either arc_based or cust_insertion')
+
+    fname='main_seq_fs_only'+'_e='+str(example)+'_sm='+str(solution_method)+'.sh'
+    if os.path.isfile(fname):
+      try:
+        os.remove(fname)
+      except:
+        pass
+    submit_file=open(fname,'w')
+    Partition='epyc-64'
+    memory='80G'
+    Time='3:00:00'
+    if 'num_customers=25' in str(example):
+        memory='80G'
+        Time='1:00:00'
+    if 'num_customers=35' in str(example):
+        memory='80G'
+        Time='3:00:00'
+    if 'num_customers=50' in str(example):
+        memory='80G'
+        timelimit=7200 # 2 hours
+        Time='2:00:00'
+    Lines=[
+        '#!/bin/sh \n',
+        '#SBATCH --job-name='+str(fname)+'\n',
+        '#SBATCH --partition='+Partition+' \n',
+        '#SBATCH --mem='+memory+' \n',
+        '#SBATCH --time='+Time +' \n',
+        'module purge \n',
+        'eval "$(conda shell.bash hook)" \n',
+        'conda activate first_mamba_session \n',
+        'module load gurobi/10.0.0 \n',
+        'echo example = '+str(example) +' \n',
+        'echo solution_method =' +str(solution_method)+' \n',
+        'python3 main_sequential.py --example '+str(example) + ' --solution_method ' + str(solution_method)+ ' --fs_only' ]
+
+    for i in range(len(Lines)):
+        submit_file.write(Lines[i])
+
+    submit_file.close()
+    print('file written to ', fname)
+    return fname
+
+
 def create_slurm_run_example(example, solution_method=''):
     fname='run_example_'+'_e='+str(example)+'.sh'
     if os.path.isfile(fname):
@@ -58,14 +104,16 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description='solve example given')
     parser.add_argument('--examples_list', type=str, default='', help='what examples_list? ')
     parser.add_argument('--solution_method', type=str, default='', help='what solution_method ')
+    parser.add_argument('--fs_only', action=argparse.BooleanOptionalAction, default=False)
 
     # recycle code from Python_generate_examples using zip, etc.
     #examples_list = ['example_a=1_b=20_num_customers=5_max_num_entries=5_num_scenarios=1_num_agents=5_num_types=2_prob_compat=0.1_max_wait_time=10_min_wait_time=2_min_window_duration=1_i=0_milp_result_mipfocus=1_mipgap=1.0_timelimit=10.0.pickle']
     args = parser.parse_args()
     examples_list_file_name = args.examples_list
     solution_method = args.solution_method
-    if solution_method not in ['', 'milp', 'drwsc','drwsc_dwave']:
-        raise ValueError('solution method must be either [\'\', milp, drwsc, drwsc_dwave]')
+    fs_only = args.fs_only
+    if solution_method not in ['', 'milp', 'drwsc','drwsc_dwave', 'arc_based', 'cust_insertion']:
+        raise ValueError('solution method must be either [\'\', milp, drwsc, drwsc_dwave, arc_based, cust_insertion]')
 
     os.chdir('/home1/makansi/Quantum/Python_code/DWave_Code_and_Files')
     
@@ -97,15 +145,27 @@ if __name__ == "__main__":
     with open(examples_list_file_name) as f:
         lines = [line.rstrip() for line in f] 
 
-    for example in lines: 
-         
-        print('creating slurm for example ', example)
-        fname = create_slurm_run_example(example, solution_method)
-        # launch slurm job and get jobID
-        result = subprocess.run(['sbatch', fname], stdout=subprocess.PIPE)
-        output_string = str(result.stdout)
-        job_ID = output_string[22:-2]
-        jobs_list.append(job_ID)
+    if fs_only:
+        for example in lines: 
+             
+            print('creating slurm for example ', example, ' for fleet size only ')
+            fname = create_slurm_fs_only(example, solution_method)
+            # launch slurm job and get jobID
+            result = subprocess.run(['sbatch', fname], stdout=subprocess.PIPE)
+            output_string = str(result.stdout)
+            job_ID = output_string[22:-2]
+            jobs_list.append(job_ID)
+
+    else:
+        for example in lines: 
+             
+            print('creating slurm for example ', example)
+            fname = create_slurm_run_example(example, solution_method)
+            # launch slurm job and get jobID
+            result = subprocess.run(['sbatch', fname], stdout=subprocess.PIPE)
+            output_string = str(result.stdout)
+            job_ID = output_string[22:-2]
+            jobs_list.append(job_ID)
 
     print('all example are completed')
     # after all are completed, then run results_analysis
