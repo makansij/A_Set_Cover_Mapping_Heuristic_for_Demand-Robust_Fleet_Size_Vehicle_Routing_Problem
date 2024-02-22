@@ -154,6 +154,7 @@ if __name__ == "__main__":
             result = subprocess.run(['sbatch', fname], stdout=subprocess.PIPE)
             output_string = str(result.stdout)
             job_ID = output_string[22:-2]
+            print('job ID for example '+ example + ' is  ' + job_ID)
             jobs_list.append(job_ID)
 
     else:

@@ -15,8 +15,10 @@ echo "examples_list file is $examples_list"
 #python3 results_analysis.py --examples_list examples_list_solomon_50_trunc.txt --out_file_name results_lines_solomon_50_trunc_drwsc_dwave.csv --solution_method drwsc_dwave
 #python3 results_analysis.py --examples_list examples_list_solomon_100_trunc.txt --out_file_name results_lines_solomon_100_trunc_drwsc.csv --solution_method drwsc
 #python3 results_analysis.py --examples_list examples_list_solomon_100_trunc.txt --out_file_name results_lines_solomon_100_trunc_drwsc_dwave.csv --solution_method drwsc_dwave
-python3 results_analysis.py --examples_list examples_list_solomon_200_trunc.txt --out_file_name results_lines_solomon_200_trunc_drwsc.csv --solution_method drwsc
-python3 results_analysis.py --examples_list examples_list_solomon_200_trunc.txt --out_file_name results_lines_solomon_200_trunc_drwsc_dwave.csv --solution_method drwsc_dwave
+#python3 results_analysis.py --examples_list examples_list_solomon_200_trunc.txt --out_file_name results_lines_solomon_200_trunc_drwsc.csv --solution_method drwsc
+#python3 results_analysis.py --examples_list examples_list_solomon_200_trunc.txt --out_file_name results_lines_solomon_200_trunc_drwsc_dwave.csv --solution_method drwsc_dwave
 #python3 results_analysis.py --examples_list examples_list_solomon_huge_trunc.txt --out_file_name results_lines_solomon_huge_trunc_drwsc_dwave.csv --solution_method drwsc_dwave
 #python3 results_analysis.py --examples_list examples_list.txt --out_file_name results_lines_medium.csv
 #python3 results_analysis.py --examples_list examples_list_solomon_50_and_above.txt --out_file_name results_lines_solomon_50_and_above.csv
+python3 results_analysis_fs_only.py --examples_list examples_list_test.txt --out_file_name results_fs_only_test.csv --solution_method cust_insertion
+python3 results_analysis_fs_only.py --examples_list examples_list_test.txt --out_file_name results_fs_only_test.csv --solution_method arc_based
