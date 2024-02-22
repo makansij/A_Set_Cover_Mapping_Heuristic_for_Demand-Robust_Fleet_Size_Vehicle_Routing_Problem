@@ -436,15 +436,15 @@ def save_model_and_results_fs_only(example_string, solution_method, model, resul
         cloudpickle.dump(result, f)
     print('result saved as ', result_file_name)
 
-    model_file_name = example_string  + '_fs_only_solution_method=' + solution_method + '_model' +  '.pickle'
-    if os.path.isfile(model_file_name):
-      try:
-        os.remove(model_file_name)
-      except:
-        pass
-    with open(model_file_name, 'wb') as f:
-        cloudpickle.dump(model, f)
-    print('model saved as ', model_file_name)
+    #model_file_name = example_string  + '_fs_only_solution_method=' + solution_method + '_model' +  '.pickle'
+    #if os.path.isfile(model_file_name):
+    #  try:
+    #    os.remove(model_file_name)
+    #  except:
+    #    pass
+    #with open(model_file_name, 'wb') as f:
+    #    cloudpickle.dump(model, f)
+    #print('model saved as ', model_file_name)
 
 def get_max_num_agents_over_all_types(model):
     # for each agent type, get max over all scenarios

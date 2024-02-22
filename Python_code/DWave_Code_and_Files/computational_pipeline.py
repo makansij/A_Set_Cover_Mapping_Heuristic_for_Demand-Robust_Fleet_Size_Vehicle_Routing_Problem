@@ -51,7 +51,7 @@ def create_slurm_fs_only(example, solution_method):
         'module load gurobi/10.0.0 \n',
         'echo example = '+str(example) +' \n',
         'echo solution_method =' +str(solution_method)+' \n',
-        'python3 main_sequential.py --example '+str(example) + ' --solution_method ' + str(solution_method)+ ' --fs_only' ]
+        'python3 main_sequential.py --example '+str(example) + ' --solution_method ' + str(solution_method)+ ' --fs_only' + ' --dwave' ]
 
     for i in range(len(Lines)):
         submit_file.write(Lines[i])
@@ -154,7 +154,7 @@ if __name__ == "__main__":
             result = subprocess.run(['sbatch', fname], stdout=subprocess.PIPE)
             output_string = str(result.stdout)
             job_ID = output_string[22:-2]
-            print('job ID for example '+ example + ' is  ' + job_ID)
+            print('job ID for example '+ example + ' solved with solution method ', solution_method, ' is  ' + job_ID)
             jobs_list.append(job_ID)
 
     else:
