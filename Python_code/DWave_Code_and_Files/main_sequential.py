@@ -21,7 +21,7 @@ import generate_routes as gen_routes
 import solve_milp
 import build_sets
 import solve_demand_robust_weighted_set_cover as solve_drwsc
-import solve_arc_based_formulation_dwave as solve_arc_based_dwave
+import solve_arc_based_formulation_dwave
 
 class Result:
 
@@ -257,7 +257,7 @@ def solve_example_fs_only(example, dwave=False, solution_method='cust_insertion'
         model = None
 
     if solution_method=='arc_based':
-        model, result = solve_arc_based_dwave.solve_arc_based(time_table, distance_matrix, dwave=dwave)
+        model, result = solve_arc_based_formulation_dwave.solve_arc_based(time_table, distance_matrix, dwave=dwave)
         elapsed_time, objective_val, broken_constr_dict = result 
         result = Result(elapsed_time, objective_val, broken_constr_dict)
 
@@ -548,9 +548,6 @@ if __name__ == "__main__":
             raise ValueError('for fs_only, solution method must be either cust_insertion or arc_based')
         print('solving fs_only')
         model, result = solve_example_fs_only(example, dwave=dwave, solution_method=solution_method)
-        print('model and result are:\n')
-        print(model)
-        print(result)
         # save model and result
         save_model_and_results_fs_only(example_string, solution_method, model, result)
 

@@ -67,7 +67,7 @@ def solve_arc_based(time_table, distance_matrix, dwave=False):
 
     else:
         print('not implemented yet')
-    return model, result
+    return bqm_model, result
    
 def convert_to_S_sets(route_set_instances_agent_type_dict):
     S_sets_tuples = []
