@@ -55,6 +55,7 @@ def solve_arc_based(time_table, distance_matrix, dwave=False):
                             # print('failed to find ', var_string)
         # check Number of violated constraints
         model = qubo_model
+        print(' the number of variables is ', len(model.variables))
         decoded_samples = model.decode_sampleset(sampleset, feed_dict=feed_dict)
         best_sample = min(decoded_samples, key=lambda x: x.energy)
         broken_constr_dict = best_sample.constraints(only_broken=True)

@@ -373,12 +373,13 @@ def load_model_and_results_fs_only(example_string, solution_method):
     with open(result_file_name, 'rb') as f:
         loaded_result = cloudpickle.load(f)
 
-    model_file_name = example_string  + '_fs_only_solution_method=' + solution_method + '_model' +  '.pickle'
+    #model_file_name = example_string  + '_fs_only_solution_method=' + solution_method + '_model' +  '.pickle'
 
-    with open(model_file_name, 'rb') as f:
-        loaded_model = cloudpickle.load(f)
+    #with open(model_file_name, 'rb') as f:
+    #    loaded_model = cloudpickle.load(f)
 
-    return  loaded_model, loaded_result
+    #return  loaded_model, loaded_result
+    return  loaded_result
 
 def save_model_and_results(example_string, solution_method, model, result, phi=None, rho=None, timelimit=None, mipfocus=None, mipgap=None, P=None):
     # default values are phi=1.0, rho = 0.5
