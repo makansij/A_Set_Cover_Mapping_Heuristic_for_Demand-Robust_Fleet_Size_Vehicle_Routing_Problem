@@ -86,7 +86,9 @@ if __name__ == "__main__":
                     total_var = total_var + '_'+ str(elt)
 
         milp_time, timelimit, mipfocus, mipgap, milp_lower_bound, milp_upper_bound, maxTimeLimit = [None]*7
+        example_file_name = example_string + '.pickle'
         try:
+          print('example_string is ', example_string)
           model, result = main_sequential.load_model_and_results_fs_only(example_string, solution_method)
           print('\nloading model and result for example ', example_file_name, ' for solution method ', solution_method, ' SUCCEEDED!')
           objective_val = result.objective_val
