@@ -12,20 +12,33 @@ from itertools import chain, combinations
 from dimod import BinaryQuadraticModel
 from pyqubo import Array, Placeholder, Constraint
 
-def generate_constraints(bqm_arc_based_model):
+def generate_constraints(cqm_model):
     constr_cover_customers = generate_constraint_cover_customers(bqm_arc_based_model)
-    constr_flow = generate_constraint_flow(bqm_arc_based_model)
-    H_constr = constr_cover_customers + constr_flow 
+    #constr_flow = generate_constraint_flow(bqm_arc_based_model)
+    H_constr = constr_cover_customers #+ constr_flow 
     return H_constr
 
-def generate_constraint_cover_customers(bqm_arc_based_model):
+def generate_constraint_cover_customers(cqm_model):
     constr_cover_customers = 0.0
     # We do NOT include the final depot in this summation, hence sum up to m.num_customers+1
-    for j in range(1, bqm_arc_based_model.num_customers+1):
-        constr_cover_customers += Constraint((sum(bqm_arc_based_model.x[i, s_ix, j, t_ix] for i in range(bqm_arc_based_model.num_customers+1) for s_ix in range(bqm_arc_based_model.num_time_values)\
-                                       for t_ix in range(bqm_arc_based_model.num_time_values) if not is_fixed(bqm_arc_based_model, i, s_ix, j, t_ix))-1)**2, label="cover_customer_{}".format(j))
+    for j in range(1, cqm_model.num_customers+1):
+        cover_customers_label = 'cover_customers_'+str(j)
+        try:
+            cqm_model.add_constraint(cover_customers(cqm_model, j), label=cover_customers_label)
+        except:
+            cqm_model.remove_constraint(label=cover_customers_label)
+            cqm_model.add_constraint(cover_customers(cqm_model, j), label=cover_customers_label)
     return constr_cover_customers
 
+def cover_customers(cqm_model, j):
+    sum_list = []
+    for i in range(cqm_model.num_customers+1):
+        for s_ix in  range(cqm_model.num_time_values):
+            for t_ix in  range(cqm_model.num_time_values):
+                var_name_string='x_'+str(i)+'_'+str(s_ix)+'_'+str(j)+'_'+str(t_ix)
+                exec_string='sum_list.append(cqm_model.'+var_string+')'
+                exec(exec_string)
+    return sum(sum_list)==1 
 
 def flow_constr_i_s_ix(bqm_arc_based_model, i, s_ix):
     LHS_sum= sum(bqm_arc_based_model.x[j, t_ix, i, s_ix] for j in range(bqm_arc_based_model.num_customers+1) for t_ix in range(bqm_arc_based_model.num_time_values) if not is_fixed(bqm_arc_based_model, j, t_ix, i, s_ix))

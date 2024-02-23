@@ -90,6 +90,13 @@ Davide Venturelli, D~Marchand, and Galo Rojo.
 \newblock In {\em Proc. of ICAPS-16 Workshop on Constraint Satisfaction
   Techniques for Planning and Scheduling (COPLAS)}, pages 25--34, 2016.
 
+\bibitem{QC-10}
+Margarita Veshchezerova, Mikhail Somov, David Bertsche, Steffen Limmer,
+  Sebastian Schmitt, Michael Perelshtein, and Ayush~Joshi Tripathi.
+\newblock A hybrid quantum-classical approach to the electric mobility problem.
+\newblock In {\em 2023 IEEE International Conference on Quantum Computing and
+  Engineering (QCE)}, volume~1, pages 636--641. IEEE, 2023.
+
 \bibitem{QVRP-6}
 Hanjing Xu, Hayato Ushijima-Mwesigwa, and Indradeep Ghosh.
 \newblock Scaling vehicle routing problem solvers with qubo-based specialized

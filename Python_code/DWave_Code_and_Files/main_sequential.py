@@ -22,6 +22,7 @@ import solve_milp
 import build_sets
 import solve_demand_robust_weighted_set_cover as solve_drwsc
 import solve_arc_based_formulation_dwave
+#import solve_arc_based_formulation_dwave_cqm
 
 class Result:
 
@@ -258,6 +259,7 @@ def solve_example_fs_only(example, dwave=False, solution_method='cust_insertion'
 
     if solution_method=='arc_based':
         model, result = solve_arc_based_formulation_dwave.solve_arc_based(time_table, distance_matrix, dwave=dwave)
+        #model, result = solve_arc_based_formulation_dwave_cqm.solve_arc_based(time_table, distance_matrix, dwave=dwave)
         elapsed_time, objective_val, broken_constr_dict = result 
         result = Result(elapsed_time, objective_val, broken_constr_dict)
 
