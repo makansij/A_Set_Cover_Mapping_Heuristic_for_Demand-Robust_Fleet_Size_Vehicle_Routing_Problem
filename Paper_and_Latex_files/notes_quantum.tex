@@ -229,15 +229,15 @@ If we discretize $z$ in our objective, then yes, Algorithm 1 in QC-5 will "work"
 \textbf{Master Problem:}
 \begin{subequations} \label{eq:mp} % mp=master problem
 \begin{alignat}{2}
-& \min_{x^t, y^{k,t},z^k_q, z, s^{k,t}, d^k}   && \sum_t c^t x^t + z    \label{eq:mp_obj}
+& \min_{x^t, y^{k,t},z^k_q, z, s^{k,t}, d^k}   && \sum_t c^t x^t + w    \label{eq:mp_obj}
 \\
 & & \text{s.t. } &  \sum_{q}  z^k_q=1, \,\, \forall k \label{eq:one_plan_per_scenario}
 \\
 & &  &   x^t + y^{k,t} - \sum_{q} A^{k,t}_q z^k_q - s^{k,t} =0, \, \forall k,t \label{eq:first_stage_same_mp}
 \\
-& &  &   z - \sigma^k \sum_t c^t y^{k,t} - d^k  = 0, \, \forall  k \label{eq:min_max_mp}
+& &  &   w - \sigma^k \sum_t c^t y^{k,t} - d^k  = 0, \, \forall  k \label{eq:min_max_mp}
 \\
-& &  &   x^t, y^{k,t} \in \mathcal{Z^+}, \,\, z^k_q \in \mathcal{B}, \,\, z, s^{k,t}, d^k \in \mathcal{R^+} \label{eq:domain_mp}
+& &  &   x^t, y^{k,t} \in \mathcal{Z^+}, \,\, z^k_q \in \mathcal{B}, \,\, w, s^{k,t}, d^k \in \mathcal{R^+} \label{eq:domain_mp}
 \end{alignat}
 \end{subequations}
 \subsubsection{Notation}
@@ -245,7 +245,7 @@ If we discretize $z$ in our objective, then yes, Algorithm 1 in QC-5 will "work"
 \begin{itemize}
 \item $x^t=$ number of agents of type $t$ in the 1st stage.
 \item $y^{k,t}$ number of agents of type $t$ in 2nd stage for scenario $k$..
-\item $z=$ real-valued variable for mininimizing max cost over all scenarios.
+\item $w=$ real-valued variable for mininimizing max cost over all scenarios.
 \item $z^k_q=1$ IFF plan $q$ is chosen for scenario $k$.
 \item $s^{k,t}, d^k$ are slack variables.
 \end{itemize}
@@ -260,7 +260,7 @@ If we discretize $z$ in our objective, then yes, Algorithm 1 in QC-5 will "work"
 \begin{alignat}{2}
 & \max_{\pi^k, \rho^{k,t}, \gamma^k}   &&  \sum_k \pi^k    \label{eq:dp_obj}
 \\
-& & \text{s.t.} & \,\,  \sum_{k} \rho^{k,t}  \le c^t, \,\, \forall t \label{eq:z_a_dp}
+& & \text{s.t.} & \,\,  \sum_{k} \rho^{k,t}  \le c^t, \,\, \forall t \label{eq:w_a_dp}
 \\
 & &  &   \rho^{k,t} - \sigma^k c^t \le 0 \, \forall k, t \label{eq:y_t_p_dp}
 \\
@@ -270,7 +270,7 @@ If we discretize $z$ in our objective, then yes, Algorithm 1 in QC-5 will "work"
 \\
 & &  &   -\gamma^k \le 0, \, \forall  k \label{eq:d_k_dp}
 \\
-& &  &   \sum_k \gamma^k =1, \, \label{eq:z_dp}
+& &  &   \sum_k \gamma^k =1, \, \label{eq:w_dp}
 \end{alignat}
 \end{subequations}
 \textbf{Reduced costs:}\\
@@ -278,7 +278,7 @@ If we discretize $z$ in our objective, then yes, Algorithm 1 in QC-5 will "work"
 \item $c^{red}(x^t)=c^t - \sum_k \rho^{k,t}$.
 \item $c^{red}(y^{k,t})= - \rho^{k,t} + \sigma^k c^t \gamma^k$.
 \item $c^{red}(z^k_q)= - \pi^k + \sum_t A^{k,t}_q \rho^{k,t}$.
-\item $c^{red}(z)= 1 - \sum_k \gamma^k $.
+\item $c^{red}(w)= 1 - \sum_k \gamma^k $.
 \item $c^{red}(s^{k,t})= \rho^{k,t} $.
 \item $c^{red}(d^k)= \gamma^k $.
 \end{itemize}
