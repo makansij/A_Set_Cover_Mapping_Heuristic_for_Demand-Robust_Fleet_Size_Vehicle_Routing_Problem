@@ -13,7 +13,7 @@
 import pyomo.environ as pe
 
 
-def setup_base_master_problem(initial_sets_a, initial_sets_b, num_scenarios, T, P):
+def setup_base_master_problem(num_scenarios, T, P):
     mp = pe.ConcreteModel()
     mp.num_scenarios = num_scenarios
     mp.num_types = T
@@ -25,22 +25,30 @@ def setup_base_master_problem(initial_sets_a, initial_sets_b, num_scenarios, T, 
     mp.w_max = pe.Var(domain=pe.NonNegativeReals)
     mp.y = pe.Var(range(mp.num_scenarios), range(mp.num_types), domain=pe.NonNegativeReals)
     mp.x = pe.Var(range(mp.num_types), domain=pe.NonNegativeReals)
-    mp.z = pe.VarList(domain=pe.NonNegativeReals)
 
-    mp.indices_dict = {}
-    mp.A = len(initial_sets_a)
-    mp.initial_sets_b = initial_sets_b
-    index = 1
+    # add the mp.z_k_q variables
+    for k in range(mp.num_scenarios):
+        exec_string='mp.z_'+str(k)+' = pe.VarList(domain=pe.NonNegativeReals)'
+        exec(exec_string)
 
+    #mp.A = get_initial_plans(mp)
+
+    # generate initial Plans
+    #for k in range(num_scenarios):
+    #    initial_sets_keys = [key for key in mp.initial_sets_b.keys() if key[0] == k]
+    #    for i, key_b  in enumerate(initial_sets_keys):
+    #        b = key_b[1]
+    #        # keep track of which index corresponds to k,a,b in dictionary "indices_dict"
+    #        mp.indices_dict[(k,a,b)] = index
+    #        mp.z.add()
+    #        index = index + 1
+
+    # For each scenario, generate the constraint to choose only one plan
     for k in range(num_scenarios):
-        for a in range(mp.A):
-            initial_sets_keys = [key for key in mp.initial_sets_b.keys() if key[0] == k]
-            for i, key_b  in enumerate(initial_sets_keys):
-                b = key_b[1]
-                # keep track of which index corresponds to k,a,b in dictionary "indices_dict"
-                mp.indices_dict[(k,a,b)] = index
-                mp.z.add()
-                index = index + 1
+        expression_k = sum([mp.z_k[i] for i in range(len(mp.z_k))]) == 1
+        label = 'agent_supply_'+str(k)
+        mp.del_component(label)
+        mp.add_component(label, pe.Constraint(expression_k))
 
     mp = generate_constraints(mp)
 
