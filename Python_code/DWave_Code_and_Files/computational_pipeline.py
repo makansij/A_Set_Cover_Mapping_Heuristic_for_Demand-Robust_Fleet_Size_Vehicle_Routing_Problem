@@ -26,8 +26,8 @@ def create_slurm_fs_only(example, solution_method):
       except:
         pass
     submit_file=open(fname,'w')
-    Partition='largemem'
-    memory='150G'
+    Partition='epyc-64'
+    memory='50G'
     Time='3:00:00'
     if 'num_customers=25' in str(example):
         memory='80G'

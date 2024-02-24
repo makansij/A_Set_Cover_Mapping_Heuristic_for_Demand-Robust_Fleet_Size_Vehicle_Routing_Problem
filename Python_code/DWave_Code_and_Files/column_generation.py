@@ -19,16 +19,16 @@ def setup_base_master_problem(initial_sets_a, initial_sets_b, num_scenarios, T, 
     mp.num_types = T
     mp.num_agents = P
 
-    mp.c_0=[1]*T
+    mp.c_0 = [1]*T
     mp.sigma = [2]*num_scenarios
     # we are solving the relaxation, so this is in the reals
-    mp.z_max = pe.Var(domain=pe.NonNegativeReals)
-    mp.y = pe.Var(range(mp.num_types), range(mp.num_agents), domain=pe.NonNegativeReals)
+    mp.w_max = pe.Var(domain=pe.NonNegativeReals)
+    mp.y = pe.Var(range(mp.num_scenarios), range(mp.num_types), domain=pe.NonNegativeReals)
+    mp.x = pe.Var(range(mp.num_types), domain=pe.NonNegativeReals)
     mp.z = pe.VarList(domain=pe.NonNegativeReals)
 
     mp.indices_dict = {}
     mp.A = len(initial_sets_a)
-    mp.initial_sets_a = initial_sets_a
     mp.initial_sets_b = initial_sets_b
     index = 1
 
