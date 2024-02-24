@@ -229,7 +229,21 @@ If we discretize $z$ in our objective, then yes, Algorithm 1 in QC-5 will "work"
 \textbf{Master Problem:}
 \begin{subequations} \label{eq:mp} % mp=master problem
 \begin{alignat}{2}
-& \min_{x^t, y^{k,t},z^k_q, z, s^{k,t}, d^k}   && \sum_t c^t x^t + w    \label{eq:mp_obj}
+& \min_{x^t, y^{k,t},z^k_q, w}   && \sum_t c^t x^t + w    \label{eq:mp_obj_mp}
+\\
+& & \text{s.t. } &  \sum_{q}  z^k_q=1, \,\, \forall k \label{eq:one_plan_per_scenario}
+\\
+& &  &   x^t + y^{k,t} \geq \sum_{q} A^{k,t}_q z^k_q, \, \forall k,t \label{eq:agent_supply_mp}
+\\
+& &  &   w \geq \sigma^k \sum_t c^t y^{k,t}, \, \forall  k \label{eq:min_max_mp}
+\\
+& &  &   x^t, y^{k,t} \in \mathcal{Z^+}, \,\, z^k_q \in \mathcal{B}, \,\, w, s^{k,t}, d^k \in \mathcal{R^+} \label{eq:domain_mp}
+\end{alignat}
+\end{subequations}
+\textbf{Master Problem in Standard Form:}
+\begin{subequations} \label{eq:mp} % mp=master problem
+\begin{alignat}{2}
+& \min_{x^t, y^{k,t},z^k_q, w, s^{k,t}, d^k}   && \sum_t c^t x^t + w    \label{eq:mp_obj}
 \\
 & & \text{s.t. } &  \sum_{q}  z^k_q=1, \,\, \forall k \label{eq:one_plan_per_scenario}
 \\

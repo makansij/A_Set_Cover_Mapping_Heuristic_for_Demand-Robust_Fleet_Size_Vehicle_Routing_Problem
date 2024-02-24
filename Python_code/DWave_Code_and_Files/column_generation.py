@@ -46,11 +46,9 @@ def setup_base_master_problem(num_scenarios, T, P):
     # For each scenario, generate the constraint to choose only one plan
     for k in range(num_scenarios):
         expression_k = sum([mp.z_k[i] for i in range(len(mp.z_k))]) == 1
-        label = 'agent_supply_'+str(k)
+        label = 'choose_one_'+str(k)
         mp.del_component(label)
         mp.add_component(label, pe.Constraint(expression_k))
-
-    mp = generate_constraints(mp)
 
     return mp
 
