@@ -205,40 +205,39 @@ def create_base_master_problem(timetables, distance_matrices, T, P):
 
     return mp
 
-def solve_cutting_stock(demand, W, solver, iterations=30):
-    print('solving toy example')
-    cs, ks, patterns = create_base_cutting_stock(demand, W)
+def solve_demand_robust_fleet_size(demand, W, solver, iterations=30):
+    print('solving DRFSP')
+    mp, cgsp, plans = create_base_master_problem(demand, W)
 
     if '_persistent' not in solver:
         raise RuntimeError(
             'solver must be a string for pe.SolverFactory and persistent'
         )
 
-    cs_s = pe.SolverFactory(solver)
-    ks_s = pe.SolverFactory(solver)
+    mp_s = pyo.SolverFactory(solver)
+    cgsp_s = pyo.SolverFactory(solver)
 
-    cs_s.set_instance(cs)
-    ks_s.set_instance(ks)
+    mp_s.set_instance(mp)
+    cgsp_s.set_instance(cgsp)
 
     for _ in range(iterations):
-        cs_s.solve()
+        mp_s.solve()
 
-        duals = {width: cs.dual[cs.demand[width]] for width in demand}
+        duals = get_dual_variables(mp_s)
 
-        ks.obj.expr = sum(duals[width] * ks.widths[width] for width in demand)
+        cgsp.obj.expr = get_cgsp_objective(duals, cgsp)
 
-        ks_s.set_objective(ks.obj)
+        cgsp.set_objective(cgsp.obj)
 
-        ks_s.solve()
-        import pdb
-        pdb.set_trace()
+        cgsp_s.solve()
 
-        if pe.value(ks.obj) <= 1:
+        min_red_cost = get_min_red_cost(mp_s)
+        if min_red_cost > 0:
             # no better column
             break
 
-        # else we'll add the column from ks
-        new_pattern_var = cs.pattern.add()
+        # else we'll add the column from cgsp
+        new_pattern_var = cgsp.pattern.add()
         np_widths = []
         np_constraints = []
         pattern = dict()
