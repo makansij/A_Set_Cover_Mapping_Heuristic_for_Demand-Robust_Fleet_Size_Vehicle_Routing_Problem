@@ -32,7 +32,7 @@ def setup_base_master_problem(num_scenarios, T, P):
         print(exec_string)
         exec(exec_string)
 
-    mp.A = generate_constr.get_initial_plans(mp)
+    mp = gen_constr.get_initial_plans(mp)
     return mp
 
 def setup_column_generation_subproblem(initial_sets_a, initial_sets_b, num_scenarios, T, P):
@@ -65,30 +65,6 @@ def setup_column_generation_subproblem(initial_sets_a, initial_sets_b, num_scena
 
     return mp
 
-def generate_constraints(mp):
-    # add constraints
-    mp = generate_constraint_one_per_scenario(mp)
-    mp = generate_constraint_same_initial_set(mp)
-    mp = generate_constraint_min_max(mp)
-    return mp
-
-def generate_constraint_one_per_scenario(mp):
-    def one_per_scenario_rule(m, k):
-        sum_list = []
-        for a in range(m.A):
-            initial_sets_keys = [key for key in mp.initial_sets_b.keys() if key[0] == k]
-            for i, key_b  in enumerate(initial_sets_keys):
-                b = key_b[1]
-                index = m.indices_dict[(k,a,b)]
-                sum_list.append(m.z[index])
-        return pe.quicksum(sum_list) == 1
-
-    # add the "one per scenario" constraint
-    mp.del_component('one_per_scenario')
-    mp.del_component('one_per_scenario_index')
-    mp.add_component('one_per_scenario', pe.Constraint(range(mp.num_scenarios), rule=one_per_scenario_rule))
-
-    return mp
 
 def generate_constraint_same_initial_set(mp):
      def same_initial_set_rule(m, k, t, p):
@@ -165,7 +141,7 @@ def create_base_master_problem(timetables, distance_matrices, T, P):
     
     ## base master problem
     mp = setup_base_master_problem(initial_sets_a, initial_sets_b, num_scenarios, T, P)
-    mp = gen_constr.generate_constraints(initial_sets_a, initial_sets_b, num_scenarios, T, P)
+    mp = gen_constr.generate_constraints(mp)
 
     cgsp_list = []
     for k in range(num_scenarios):

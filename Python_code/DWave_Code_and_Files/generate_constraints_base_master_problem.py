@@ -17,7 +17,7 @@ def get_initial_plans(mp):
     mp.A = A
     return mp
 
-def generate_constraints(num_scenarios, T, P):
+def generate_constraints(mp):
     mp = generate_constraint_choose_one(mp)
     mp = generate_constraint_agent_supply(mp)
     mp = generate_constraint_min_max(mp)
