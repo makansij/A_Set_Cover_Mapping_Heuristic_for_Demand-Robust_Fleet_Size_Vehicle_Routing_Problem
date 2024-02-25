@@ -13,7 +13,7 @@ from dimod import BinaryQuadraticModel
 from pyqubo import Array, Placeholder, Constraint
 
 def generate_constraints(cqm_model):
-    constr_cover_customers = generate_constraint_cover_customers(bqm_arc_based_model)
+    constr_cover_customers = generate_constraint_cover_customers(cqm_model)
     #constr_flow = generate_constraint_flow(bqm_arc_based_model)
     H_constr = constr_cover_customers #+ constr_flow 
     return H_constr
