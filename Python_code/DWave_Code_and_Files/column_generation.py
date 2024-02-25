@@ -11,45 +11,28 @@
 
 
 import pyomo.environ as pe
-
+import generate_constraints_base_master_problem as gen_constr
 
 def setup_base_master_problem(num_scenarios, T, P):
-    mp = pe.ConcreteModel()
-    mp.num_scenarios = num_scenarios
-    mp.num_types = T
-    mp.num_agents = P
-
+    mp = pe.ConcreteModel() 
+    mp.num_scenarios = num_scenarios = 2
+    mp.num_types = T =2
+    mp.num_agents = P = 5
+    
     mp.c_0 = [1]*T
     mp.sigma = [2]*num_scenarios
     # we are solving the relaxation, so this is in the reals
     mp.w_max = pe.Var(domain=pe.NonNegativeReals)
     mp.y = pe.Var(range(mp.num_scenarios), range(mp.num_types), domain=pe.NonNegativeReals)
     mp.x = pe.Var(range(mp.num_types), domain=pe.NonNegativeReals)
-
+    
     # add the mp.z_k_q variables
     for k in range(mp.num_scenarios):
         exec_string='mp.z_'+str(k)+' = pe.VarList(domain=pe.NonNegativeReals)'
+        print(exec_string)
         exec(exec_string)
 
-    #mp.A = get_initial_plans(mp)
-
-    # generate initial Plans
-    #for k in range(num_scenarios):
-    #    initial_sets_keys = [key for key in mp.initial_sets_b.keys() if key[0] == k]
-    #    for i, key_b  in enumerate(initial_sets_keys):
-    #        b = key_b[1]
-    #        # keep track of which index corresponds to k,a,b in dictionary "indices_dict"
-    #        mp.indices_dict[(k,a,b)] = index
-    #        mp.z.add()
-    #        index = index + 1
-
-    # For each scenario, generate the constraint to choose only one plan
-    for k in range(num_scenarios):
-        expression_k = sum([mp.z_k[i] for i in range(len(mp.z_k))]) == 1
-        label = 'choose_one_'+str(k)
-        mp.del_component(label)
-        mp.add_component(label, pe.Constraint(expression_k))
-
+    mp.A = generate_constr.get_initial_plans(mp)
     return mp
 
 def setup_column_generation_subproblem(initial_sets_a, initial_sets_b, num_scenarios, T, P):
@@ -182,6 +165,7 @@ def create_base_master_problem(timetables, distance_matrices, T, P):
     
     ## base master problem
     mp = setup_base_master_problem(initial_sets_a, initial_sets_b, num_scenarios, T, P)
+    mp = gen_constr.generate_constraints(initial_sets_a, initial_sets_b, num_scenarios, T, P)
 
     cgsp_list = []
     for k in range(num_scenarios):
