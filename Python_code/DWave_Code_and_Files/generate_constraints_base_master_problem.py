@@ -8,7 +8,7 @@ def get_initial_plans(mp):
     # k=0
     plan_1 = {0: [[0, 1, 4, 5], [0, 3, 5]], 1: [[0, 2, 5]]}
     plan_2 = {0: [[0, 1, 5]], 1: [[0, 3, 5], [0, 2, 4, 5]]}
-    A[0] ={1: plan_1, 2: plan_2}
+    A[0] ={0: plan_1, 1: plan_2}
    
     k=0 
     mp.num_plans[k] += 1
@@ -16,7 +16,7 @@ def get_initial_plans(mp):
     # k=1
     plan_1 = {0: [[0, 4, 5], [0, 3, 5]], 1: [[0, 1, 2, 5]]}
     plan_2 = {0: [[0, 1, 5], [0, 4, 3, 5]], 1: [[0, 2, 5]]}
-    A[1] ={1: plan_1, 2: plan_2}
+    A[1] ={0: plan_1, 1: plan_2}
     mp.A = A
    
     k=1
@@ -25,7 +25,7 @@ def get_initial_plans(mp):
 
 def generate_constraints(mp):
     mp = generate_constraint_choose_one(mp)
-    #mp = generate_constraint_agent_supply(mp)
+    mp = generate_constraint_agent_supply(mp)
     #mp = generate_constraint_min_max(mp)
     return mp
 
@@ -41,16 +41,16 @@ def agent_supply_rule(m, k, t):
     LHS = m.x[t] + m.y[k,t]
     sum_list=[]
     # must start at 1 because m.z_<k> starts at 1
-    for q in range(1,len(m.A[k])+1):
+    for q in range(len(m.A[k])):
         num_agents_type_t = len(m.A[k][q][t])
         # exec_string= 'new_term = num_agents_type_t * m.z_'+str(k)+'[q]'
         # print(exec_string)
         # exec(exec_string)
         # print(new_term)
-        eval('sum_list.append(num_agents_type_t * m.z_'+str(k)+'[q])')
+        eval('sum_list.append(num_agents_type_t * m.z[k,q])')
     return LHS >= pe.quicksum(sum_list)
             
-def generate_constraint_agent_supply(m):
+def generate_constraint_agent_supply(mp):
     mp.del_component('coverage_constraint_agent_supply')
     mp.del_component('coverage_constraint_agent_supply_index')
     for x in range(mp.num_scenarios):

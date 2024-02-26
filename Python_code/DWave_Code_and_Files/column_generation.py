@@ -19,12 +19,6 @@ def setup_base_master_problem(num_scenarios, T, P):
     mp.num_plans=dict(zip(range(mp.num_scenarios),[0]*mp.num_scenarios))
     mp.z = pe.Var(pe.NonNegativeIntegers, pe.NonNegativeIntegers, dense=False)
     
-    ## create the mp.z_k_q variables
-    #for k in range(mp.num_scenarios):
-    #    exec_string='mp.z_'+str(k)+' = pe.VarList(domain=pe.NonNegativeReals)'
-    #    print(exec_string)
-    #    exec(exec_string)
-
     mp = gen_constr.get_initial_plans(mp)
     return mp
 
