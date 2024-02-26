@@ -1,6 +1,7 @@
 
 import pyomo.environ as pe
 import generate_constraints_base_master_problem as gen_constr
+import generate_objective_base_master_problem as gen_obj
 
 def setup_base_master_problem(num_scenarios, T, P):
     mp = pe.ConcreteModel() 
@@ -18,7 +19,7 @@ def setup_base_master_problem(num_scenarios, T, P):
     # this dictionary tells us the current number of plans for each scenario
     mp.num_plans=dict(zip(range(mp.num_scenarios),[0]*mp.num_scenarios))
     mp.z = pe.Var(pe.NonNegativeIntegers, pe.NonNegativeIntegers, dense=False)
-    
+
     mp = gen_constr.get_initial_plans(mp)
     return mp
 
@@ -123,12 +124,10 @@ def get_initial_sets(timetables, distance_matrices, T, P):
 def create_base_master_problem(timetables, distance_matrices, T, P):
     num_scenarios = len(timetables)
 
-    # generate initial feasible routes
-    initial_sets_a, initial_sets_b = get_initial_sets(timetables, distance_matrices, T, P)
-    
     ## base master problem
-    mp = setup_base_master_problem(initial_sets_a, initial_sets_b, num_scenarios, T, P)
+    mp = setup_base_master_problem(num_scenarios, T, P)
     mp = gen_constr.generate_constraints(mp)
+    mp = gen_obj.generate_objective(mp)
 
     cgsp_list = []
     for k in range(num_scenarios):
@@ -152,9 +151,9 @@ def create_base_master_problem(timetables, distance_matrices, T, P):
 
     return mp
 
-def solve_demand_robust_fleet_size(demand, W, solver, iterations=30):
+def solve_demand_robust_fleet_size(timetables, distance_matrices, T, P, solver, iterations=30):
     print('solving DRFSP')
-    mp, cgsp, plans = create_base_master_problem(demand, W)
+    mp, cgsp, plans = create_base_master_problem(timetables, distance_matrices, T, P)
 
     if '_persistent' not in solver:
         raise RuntimeError(

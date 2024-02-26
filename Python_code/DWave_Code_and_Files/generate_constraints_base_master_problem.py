@@ -26,7 +26,7 @@ def get_initial_plans(mp):
 def generate_constraints(mp):
     mp = generate_constraint_choose_one(mp)
     mp = generate_constraint_agent_supply(mp)
-    #mp = generate_constraint_min_max(mp)
+    mp = generate_constraint_min_max(mp)
     return mp
 
 def generate_constraint_choose_one(mp):
