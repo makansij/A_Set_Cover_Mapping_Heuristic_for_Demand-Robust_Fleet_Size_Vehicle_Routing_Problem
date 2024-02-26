@@ -2,8 +2,8 @@
 import pyomo.environ as pe
 import generate_constraints_base_master_problem as gen_constr
 import generate_objective_base_master_problem as gen_obj
-import generate_constraints_column_generation_subproblem as gen_constr_cgsp
-import generate_objective_column_generation_subproblem as gen_obj_cgsp
+#import generate_constraints_column_generation_subproblem as gen_constr_cgsp
+#import generate_objective_column_generation_subproblem as gen_obj_cgsp
 
 def solve_cgsp(time_table, distance_matrix):
     # time_table and distance_matrix are for scenario k
