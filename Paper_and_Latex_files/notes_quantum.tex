@@ -318,4 +318,10 @@ Problem sizes:
 \begin{enumerate}
 \item QC-5 solves problems of <= 135 binary variables, and <= 102 continuous variables. (number of constraints is also <= 100).
 \end{enumerate} 
-
+\subsection{Objectives for IEEE Quantum Week paper}
+\begin{itemize}
+\item Compare your decomposition with both: 1) Gurobi, under certain time limit, which is probably better solution quality, but slow. And 2) 3-phase set cover mapping - (fast, but provably an upper bound).  The decomposition can be solved purely classically, similar to QC-10\cite{QC-10}.
+\item If Arc-based annealing is better than customer insertion heuristic for some choice of parameters, then claim that as another novelty. "Better"=solution quality/time.  And Arc-based annealing = either purely classical, or quantum (although purely classical will probably perform better).
+\item Solve arc-based with a real quantum annealer, to show what problem sizes your encoding can handle, and what parameters to choose, etc. 
+\item And then maybe also show how metaheuristics perform on the original problem? (similar to QC-10\cite{QC-10}). 
+\end{itemize}
