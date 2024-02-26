@@ -29,6 +29,8 @@ def setup_base_master_problem(num_scenarios, T, P):
     mp.z = pe.Var(pe.NonNegativeIntegers, pe.NonNegativeIntegers, dense=False)
 
     mp = gen_constr.get_initial_plans(mp)
+    mp.dual = pe.Suffix(direction=pe.Suffix.IMPORT)
+
     return mp
 
 def setup_column_generation_subproblem(initial_sets_a, initial_sets_b, num_scenarios, T, P):
@@ -37,29 +39,9 @@ def setup_column_generation_subproblem(initial_sets_a, initial_sets_b, num_scena
     cgsp.num_types = T
     cgsp.num_agents = P
 
-    cgsp.c_0 = [1]*T
-    cgsp.initial_sets_a = initial_sets_a
-    cgsp.initial_sets_b = initial_sets_b
-    cgsp.A = len(initial_sets_a)
-    cgsp.B = len(initial_sets_b)
-    cgsp.sigma = [2]*num_scenarios
-
-    # create a binary variable for each xi_tp_a
-    cgsp.xi_a = pe.Var(range(cgsp.num_types), range(cgsp.num_agents), range(cgsp.A), domain=pe.Binary)
-    # create a binary variable for each xi_ktp_b
-    cgsp.xi_kb = pe.Var(range(cgsp.num_scenarios), range(cgsp.num_types), range(cgsp.num_agents), range(cgsp.B), domain=pe.Binary)
-    # set equal to zero the ones that don't exist in initial_sets_b
-    index = 1
-
-    for k in range(num_scenarios):
-        for t in range(cgsp.num_types):
-            for p in range(cgsp.num_agents):
-                initial_sets_keys = [key for key in cgsp.initial_sets_b.keys() if key[0] == k]
-                for i, key_b  in enumerate(initial_sets_keys):
-                    b = key_b[1]
-                    cgsp.indices_dict[(k,a,b)] = index
-
-    return mp
+    # blank objective, set by the dual values of cs
+    cgsp.obj = pyo.Objective(expr=0, sense=pe.maximize)
+    return cgsp
 
 
 def generate_constraint_same_initial_set(mp):
@@ -142,7 +124,9 @@ def create_base_master_problem(timetables, distance_matrices, T, P):
         cgsp = setup_column_generation_subproblem(timetables, distance_matrices, T, P)
         cgsp_list.append(cgsp)
 
-    return mp, cgsp_list, plans
+    initial_plans = mp.A
+
+    return mp, cgsp_list, initial_plans
 
 def solve_demand_robust_fleet_size(timetables, distance_matrices, T, P, solver, iterations=30):
     print('solving DRFSP')
@@ -164,7 +148,7 @@ def solve_demand_robust_fleet_size(timetables, distance_matrices, T, P, solver, 
 
         duals = get_dual_variables(mp_s)
 
-        cgsp.obj.expr = get_cgsp_objective(duals, cgsp)
+        cgsp.obj.expr = get_cgsp_objective(duals, mp_s, cgsp)
 
         cgsp.set_objective(cgsp.obj)
 
