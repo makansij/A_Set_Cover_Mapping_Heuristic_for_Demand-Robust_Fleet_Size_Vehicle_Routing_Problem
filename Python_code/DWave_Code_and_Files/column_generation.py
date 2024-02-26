@@ -1,14 +1,3 @@
-#  ___________________________________________________________________________
-#
-#  Pyomo: Python Optimization Modeling Objects
-#  Copyright (c) 2008-2022
-#  National Technology and Engineering Solutions of Sandia, LLC
-#  Under the terms of Contract DE-NA0003525 with National Technology and
-#  Engineering Solutions of Sandia, LLC, the U.S. Government retains certain
-#  rights in this software.
-#  This software is distributed under the 3-clause BSD License.
-#  ___________________________________________________________________________
-
 
 import pyomo.environ as pe
 import generate_constraints_base_master_problem as gen_constr
@@ -25,12 +14,16 @@ def setup_base_master_problem(num_scenarios, T, P):
     mp.w_max = pe.Var(domain=pe.NonNegativeReals)
     mp.y = pe.Var(range(mp.num_scenarios), range(mp.num_types), domain=pe.NonNegativeReals)
     mp.x = pe.Var(range(mp.num_types), domain=pe.NonNegativeReals)
+
+    # this dictionary tells us the current number of plans for each scenario
+    mp.num_plans=dict(zip(range(mp.num_scenarios),[0]*mp.num_scenarios))
+    mp.z = pe.Var(pe.NonNegativeIntegers, pe.NonNegativeIntegers, dense=False)
     
-    # add the mp.z_k_q variables
-    for k in range(mp.num_scenarios):
-        exec_string='mp.z_'+str(k)+' = pe.VarList(domain=pe.NonNegativeReals)'
-        print(exec_string)
-        exec(exec_string)
+    ## create the mp.z_k_q variables
+    #for k in range(mp.num_scenarios):
+    #    exec_string='mp.z_'+str(k)+' = pe.VarList(domain=pe.NonNegativeReals)'
+    #    print(exec_string)
+    #    exec(exec_string)
 
     mp = gen_constr.get_initial_plans(mp)
     return mp
