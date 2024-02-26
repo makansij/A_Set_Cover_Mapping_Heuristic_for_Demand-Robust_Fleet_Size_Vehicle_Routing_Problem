@@ -2,11 +2,19 @@
 import pyomo.environ as pe
 import generate_constraints_base_master_problem as gen_constr
 import generate_objective_base_master_problem as gen_obj
+import generate_constraints_column_generation_subproblem as gen_constr_cgsp
+import generate_objective_column_generation_subproblem as gen_obj_cgsp
+
+def solve_cgsp(time_table, distance_matrix):
+    # time_table and distance_matrix are for scenario k
+    # new plan we only use agents of type 0
+    new_plan = {0: [[0,1, 4], [0, 2, 4], [0, 3, 4]], 1: []}
+    return new_plan
 
 def setup_base_master_problem(num_scenarios, T, P):
     mp = pe.ConcreteModel() 
     mp.num_scenarios = num_scenarios = 2
-    mp.num_types = T =2
+    mp.num_types = T = 2
     mp.num_agents = P = 5
     
     mp.c_0 = [1]*T
@@ -131,25 +139,10 @@ def create_base_master_problem(timetables, distance_matrices, T, P):
 
     cgsp_list = []
     for k in range(num_scenarios):
-        cgsp = setup_column_generation_subproblem(initial_sets_a, initial_sets_b, num_scenarios, T, P)
+        cgsp = setup_column_generation_subproblem(timetables, distance_matrices, T, P)
         cgsp_list.append(cgsp)
 
-#     cs.obj = pe.Objective(expr=pe.quicksum(cs.pattern.values()), sense=pe.minimize)
-#     cs.dual = pe.Suffix(direction=pe.Suffix.IMPORT)
-    
-#     ## knapsack cut generator - CGSP
-#     ks = pe.ConcreteModel()
-
-#     ks.widths = pe.Var(demand.keys(), within=pe.NonNegativeIntegers)
-
-#     ks.knapsack = pe.Constraint(
-#         expr=pe.quicksum(width * ks.widths[width] for width in demand) <= W
-#     )
-
-#     # blank objective, set by the dual values of cs
-#     ks.obj = pe.Objective(expr=0, sense=pe.maximize)
-
-    return mp
+    return mp, cgsp_list, plans
 
 def solve_demand_robust_fleet_size(timetables, distance_matrices, T, P, solver, iterations=30):
     print('solving DRFSP')
@@ -175,7 +168,8 @@ def solve_demand_robust_fleet_size(timetables, distance_matrices, T, P, solver, 
 
         cgsp.set_objective(cgsp.obj)
 
-        cgsp_s.solve()
+        for k in range(mp.num_scenarios):
+            cgsp = solve_cgsp(timetables, distance_matrices, T, P)
 
         min_red_cost = get_min_red_cost(mp_s)
         if min_red_cost > 0:
