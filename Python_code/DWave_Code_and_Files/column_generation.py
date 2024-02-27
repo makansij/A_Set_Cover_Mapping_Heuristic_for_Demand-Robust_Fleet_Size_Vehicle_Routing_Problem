@@ -11,11 +11,13 @@ def solve_cgsp(time_table, distance_matrix):
     new_plan = {0: [[0,1, 4], [0, 2, 4], [0, 3, 4]], 1: []}
     return new_plan
 
-def setup_base_master_problem(num_scenarios, T, P):
+def setup_base_master_problem(timetables, distance_matrices, num_scenarios, T, P):
     mp = pe.ConcreteModel() 
     mp.num_scenarios = num_scenarios = 2
     mp.num_types = T = 2
     mp.num_agents = P = 5
+    mp.timetables = timetables
+    mp.distance_matrices = distance_matrices
     
     mp.c_0 = [1]*T
     mp.sigma = [2]*num_scenarios
@@ -43,79 +45,11 @@ def setup_column_generation_subproblem(initial_sets_a, initial_sets_b, num_scena
     cgsp.obj = pyo.Objective(expr=0, sense=pe.maximize)
     return cgsp
 
-
-def generate_constraint_same_initial_set(mp):
-     def same_initial_set_rule(m, k, t, p):
-         sum_list = []
-         for a in range(m.A):
-             initial_sets_keys = [key for key in m.initial_sets_b.keys() if key[0] == k]
-             for i, key_b  in enumerate(initial_sets_keys):
-                 b = key_b[1]
-                 index = m.indices_dict[(k,a,b)]
-                 val = m.initial_sets_a[a][(t, p)]
-                 sum_list.append(val*m.z[index])
-         return m.y[t,p] - pe.quicksum(sum_list) == 0
-
-     # add the "one per scenario" constraint
-     mp.del_component('same_initial_set')
-     mp.del_component('same_initial_set_index')
-     mp.add_component('same_initial_set', pe.Constraint(range(mp.num_scenarios), range(mp.num_types), range(mp.num_agents), rule=same_initial_set_rule))
-     return mp
-    
-def generate_constraint_min_max(mp):
-    def min_max_rule(m, k):
-        sum_list = []
-        for t in range(m.num_types):
-            for p in range(m.num_agents):
-                for a in range(m.A):
-                    # extract only entries for current scenario k
-                    initial_sets_keys = [key for key in m.initial_sets_b.keys() if key[0] == k]
-                    for i, key_b  in enumerate(initial_sets_keys):
-                        b = key_b[1]
-                        index = m.indices_dict[(k,a,b)]
-                        val = m.initial_sets_b[key_b][(t, p)]
-                        sum_list.append(m.c_0[t]*val*m.z[index])
-        return m.z_max - m.sigma[k]*pe.quicksum(sum_list) == 1
-
-    # add the "one per scenario" constraint
-    mp.del_component('min_max')
-    mp.del_component('min_max_index')
-    mp.add_component('min_max', pe.Constraint(range(mp.num_scenarios), rule=min_max_rule))
-
-    return mp
-
-
-def get_initial_sets(timetables, distance_matrices, T, P):
-#     initial_sets_a = {
-#                     a_1:
-#                         {(type_A, agent_ix): 1},
-#                         {(type_B, agent_ix): 1}
-#                     }
-#    initial_sets_b = {
-#                    (k, b_1):
-#                         {('A',0): 1}
-#                    }
-
-    initial_sets_a = {
-                    0:
-                        {(0,0): 0},
-                    1:
-                        {(0,0): 1}
-                    }
-    
-    initial_sets_b = {
-                    (0,0):
-                         {(0,0): 0},
-                    (1,0):
-                         {(0,0): 1}
-                    }
-    return initial_sets_a, initial_sets_b
-
 def create_base_master_problem(timetables, distance_matrices, T, P):
     num_scenarios = len(timetables)
 
     ## base master problem
-    mp = setup_base_master_problem(num_scenarios, T, P)
+    mp = setup_base_master_problem(timetables, distance_matrices, num_scenarios, T, P)
     mp = gen_constr.generate_constraints(mp)
     mp = gen_obj.generate_objective(mp)
 
@@ -154,7 +88,7 @@ def solve_demand_robust_fleet_size(timetables, distance_matrices, T, P, solver, 
 
         red_costs=[]
         for k in range(mp.num_scenarios):
-            cgsp, new_plans = solve_cgsp(timetables, distance_matrices, mp)
+            cgsp, new_plans = solve_cgsp_scenario_k(mp, k)
 
         min_red_cost = min(red_costs)
         if min_red_cost > 0:
