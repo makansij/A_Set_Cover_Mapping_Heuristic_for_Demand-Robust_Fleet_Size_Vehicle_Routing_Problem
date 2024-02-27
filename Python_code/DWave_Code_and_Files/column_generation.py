@@ -152,10 +152,11 @@ def solve_demand_robust_fleet_size(timetables, distance_matrices, T, P, solver, 
 
         cgsp.set_objective(cgsp.obj)
 
+        red_costs=[]
         for k in range(mp.num_scenarios):
-            cgsp, new_plans = solve_cgsp(timetables, distance_matrices, T, P)
+            cgsp, new_plans = solve_cgsp(timetables, distance_matrices, mp)
 
-        min_red_cost = get_min_red_cost(cgsp, new_plans)
+        min_red_cost = min(red_costs)
         if min_red_cost > 0:
             # no better column
             break
