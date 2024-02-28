@@ -44,14 +44,14 @@ def create_base_master_problem(timetables, distance_matrices, T, P):
     mp = gen_constr.generate_constraints(mp)
     mp = gen_obj.generate_objective(mp)
 
-    cgsp_list = []
-    for k in range(num_scenarios):
-        cgsp = setup_column_generation_subproblem(timetables, distance_matrices, T, P)
-        cgsp_list.append(cgsp)
+    #cgsp_list = []
+    #for k in range(num_scenarios):
+    #    cgsp = setup_column_generation_subproblem(timetables, distance_matrices, T, P)
+    #    cgsp_list.append(cgsp)
 
-    initial_plans = mp.A
+    #initial_plans = mp.A
 
-    return mp, cgsp_list, initial_plans
+    return mp #, cgsp_list, initial_plans
 
 def solve_cgsp_scenario_k(mp, k):
     #TODO:  We need to think about how to utilize previous routes or ensure we always create new ones
@@ -114,23 +114,23 @@ def solve_demand_robust_fleet_size(timetables, distance_matrices, T, P, solver, 
     mp_s.set_instance(mp)
     cgsp_s.set_instance(cgsp)
 
+    break_flag=True
     for _ in range(iterations):
         mp_s.solve()
 
-        duals = get_dual_variables(mp_s)
-
-        cgsp.obj.expr = get_cgsp_objective(duals, mp_s, cgsp)
-
-        cgsp.set_objective(cgsp.obj)
-
         red_costs=[]
         for k in range(mp.num_scenarios):
-            routes, new_plans = solve_cgsp_scenario_k(mp, k)
+            new_plan = solve_cgsp_scenario_k(mp, k)
+            red_cost = get_red_cost(new_plan, mp, k)
+            red_costs.append(red_cost)
 
-        min_red_cost = min(red_costs)
-        if min_red_cost > 0:
-            # no better column
-            break
+        for rc in red_costs:
+            if rc < 0:
+                break_flag = False
+                mp = add_plan_and_variable(mp)
+
+        if break_flag:
+            break    
 
         # else we'll add the column from cgsp
         new_pattern_var = cgsp.pattern.add()
