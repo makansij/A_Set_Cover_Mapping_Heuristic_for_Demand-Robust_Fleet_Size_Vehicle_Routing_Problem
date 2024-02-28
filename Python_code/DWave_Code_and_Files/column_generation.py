@@ -4,6 +4,8 @@ import generate_constraints_base_master_problem as gen_constr
 import generate_objective_base_master_problem as gen_obj
 import generate_constraints_weighted_set_cover as gen_constr_wsc
 import generate_objective_weighted_set_cover as gen_obj_wsc
+import generate_routes as gen_routes
+import utils
 
 def solve_cgsp(time_table, distance_matrix):
     # time_table and distance_matrix are for scenario k
@@ -101,7 +103,7 @@ def solve_weighted_set_cover(routes, mp):
 
 def solve_demand_robust_fleet_size(timetables, distance_matrices, T, P, solver, iterations=30):
     print('solving DRFSP')
-    mp, cgsp_list, plans = create_base_master_problem(timetables, distance_matrices, T, P)
+    mp = create_base_master_problem(timetables, distance_matrices, T, P)
 
     if '_persistent' not in solver:
         raise RuntimeError(
