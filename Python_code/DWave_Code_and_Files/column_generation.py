@@ -2,8 +2,8 @@
 import pyomo.environ as pe
 import generate_constraints_base_master_problem as gen_constr
 import generate_objective_base_master_problem as gen_obj
-#import generate_constraints_column_generation_subproblem as gen_constr_cgsp
-#import generate_objective_column_generation_subproblem as gen_obj_cgsp
+import generate_constraints_weighted_set_cover as gen_constr_wsc
+import generate_objective_weighted_set_cover as gen_obj_wsc
 
 def solve_cgsp(time_table, distance_matrix):
     # time_table and distance_matrix are for scenario k
@@ -71,15 +71,33 @@ def generate_routes(mp, k):
     # agent_types_routes_dict = {0: [[0,1,2,3,4]], 1: [[0, 1, 4], [0, 3, 4], [0, 2, 4]]}
     return agent_types_routes_dict
 
+def get_new_plan(m):
+    plan_dict = {}
+    for s in range(m.num_sets):
+        if m.x[s].value==1.0:
+            type_route_tuple = m.types_routes_tuples[s]
+            type_ix = type_route_tuple[0]
+            route = m.S_sets[s]
+            if type_ix in plan_dict:
+                plan_dict[type_ix].append(route)
+            else:
+                plan_dict[type_ix] = [route] 
+    for type_ix in range(m.num_types):
+        if type_ix not in plan_dict.keys():
+            plan_dict[type_ix] = []        
+    # sanity check: len(plan_dict) should == num_types
+    assert(len(plan_dict)==m.num_types)
+    return plan_dict
+
 def solve_weighted_set_cover(routes, mp):
-    m = setup_weighted_set_cover(routes, mp)
-    m = generate_constraints_weighted_set_cover(m)
-    m = generate_objective_weighted_set_cover(m)
+    m = utils.setup_weighted_set_cover(routes, mp)
+    m = gen_constr_wsc.generate_constraints(m)
+    m = gen_obj_wsc.generate_objective_weighted_set_cover(m)
 
     solver = pe.SolverFactory('gurobi')
-    results = solver.solve(cgsp)
-    new_routes = get_new_routes(results, mp)
-    return new_routes
+    results = solver.solve(m)
+    plan_dict = get_new_plan(m)
+    return plan_dict
 
 def solve_demand_robust_fleet_size(timetables, distance_matrices, T, P, solver, iterations=30):
     print('solving DRFSP')
