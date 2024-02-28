@@ -132,24 +132,6 @@ def solve_demand_robust_fleet_size(timetables, distance_matrices, T, P, solver, 
         if break_flag:
             break    
 
-        # else we'll add the column from cgsp
-        new_pattern_var = cgsp.pattern.add()
-        np_widths = []
-        np_constraints = []
-        pattern = dict()
-
-        for width, var in ks.widths.items():
-            cut_number = int(round(pe.value(var)))
-            if cut_number == 0:
-                continue
-            np_widths.append(cut_number)
-            np_constraints.append(cs.demand[width])
-
-            pattern[width] = cut_number
-
-        patterns[len(cs.pattern)] = pattern
-
-        cs_s.add_column(cs, new_pattern_var, 1.0, np_constraints, np_widths)
 
     # heuristically solve the cutting stock problem with integer restrictions
     # to get an integer feasible solution
