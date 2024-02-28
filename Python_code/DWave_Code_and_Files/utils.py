@@ -490,9 +490,9 @@ def setup_model_demand_robust_weighted_set_cover_2_2(S_sets, universe, time_tabl
   m.add_component('x', pe.Var(range(1 + m.num_scenarios), range(m.num_sets), initialize=x_init, within=pe.Binary))
   
   def c_0_init(s):
-      # first stage costs for all scenarios are 1
+      # first stage costs for all scenarios and all types is 1
       return 1
-  
+ 
   m.del_component('c_0')
   m.del_component('c_0_index')
   m.add_component('c_0', pe.Param(range(m.num_sets), mutable=True, initialize=c_0_init))

@@ -195,6 +195,8 @@ def solve_example_drwsc(example, phi=None, rho=None, dwave=False, fleet_size_onl
     if dwave:
       model = utils.setup_model_demand_robust_weighted_set_cover_dwave(S_sets, universe, time_tables, entry_to_id_dict)
     else:
+      import pdb
+      pdb.set_trace()
       model = utils.setup_model_demand_robust_weighted_set_cover_2_2(S_sets, universe, time_tables, entry_to_id_dict)
     result = solve_drwsc.solve_demand_robust_weighted_set_cover(model, dwave)
     end_time = time.time()
