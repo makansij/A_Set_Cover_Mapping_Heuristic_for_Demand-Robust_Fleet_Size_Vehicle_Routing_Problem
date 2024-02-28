@@ -788,3 +788,59 @@ def setup_model_arc_based_dwave_cqm(time_table, distance_matrix):
                     cqm_model.add_variable('BINARY', var_name_string)
                         
     return cqm_model
+
+def setup_model_weighted_set_cover(mp, routes, k):
+  m = pe.ConcreteModel()
+  m.num_types = mp.num_types
+  timetable = mp.timetables[k]
+  universe, entry_to_id_dict, id_to_entry_dict, scenario_ix_to_set_dict = build_sets.generate_U([timetable])
+  S_sets, types_routes_tuples = get_types_routes_tuples_and_S_sets(routes)
+  m.S_sets = S_sets
+  m.types_routes_tuples = types_routes_tuples
+    
+  # S_sets, weights, set_ix_to_weight_dict = get_set_ix_to_weight_dict(routes)
+    
+  m.num_sets = len(S_sets)
+  m.num_elements = len(universe)
+
+  def S_init(m, j):
+      return S_sets[j]
+
+  m.del_component('S')
+  m.del_component('S_index')
+  m.add_component('S', pe.Param(range(m.num_sets), mutable=True, initialize=S_init))
+
+  m.del_component('U')
+  m.del_component('U_index')
+  m.U = pe.Set(initialize=universe)
+
+  def x_init(m, s):
+      return 0
+
+  m.del_component('x')
+  m.del_component('x_index')
+  m.add_component('x', pe.Var(range(m.num_sets), initialize=x_init, within=pe.Binary))
+
+  def w_init(m, s):
+    type_route_tuple = types_routes_tuples[s]
+    type_ix = type_route_tuple[0]
+    weight = mp.dual[mp.coverage_constraint_agent_supply[k,type_ix]]
+    return weight
+
+  m.del_component('w')
+  m.del_component('w_index')
+  m.add_component('w', pe.Param(range(m.num_sets), mutable=True, initialize=w_init))
+
+  return m
+
+def get_types_routes_tuples_and_S_sets(routes):
+    routes_sorted = sorted(routes.items())
+    S_sets = []
+    types_routes_tuples = []
+    for atuple in routes_sorted:
+        type_ix = atuple[0]
+        routes = atuple[1]
+        for ix,route in enumerate(routes):
+            S_sets.append(route)
+            types_routes_tuples.append((type_ix,ix))
+    return S_sets, types_routes_tuples

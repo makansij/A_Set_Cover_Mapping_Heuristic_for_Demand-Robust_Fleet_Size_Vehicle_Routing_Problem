@@ -53,9 +53,37 @@ def create_base_master_problem(timetables, distance_matrices, T, P):
 
     return mp, cgsp_list, initial_plans
 
+def solve_cgsp_scenario_k(mp, k):
+    #TODO:  We need to think about how to utilize previous routes or ensure we always create new ones
+    routes = generate_routes(mp, k)
+    new_plans = solve_weighted_set_cover(routes, mp, k)
+    return routes, new_plans
+
+def generate_routes(mp, k):
+    # the way we've been generating routes in the past is by generating routes such that we have enough routes such that 
+    # ...each type covers all customers.
+    # these are in the form of agent_types_routes_dict
+    all_types = range(mp.num_types)
+    time_table = mp.timetables[k]
+    distance_matrix = mp.distance_matrices[k]
+    agent_types_routes_service_times_dict = gen_routes.generate_routes_for_all_agent_types(all_types, time_table, distance_matrix, compatibility_heuristic=False, phi=None, rho=None)
+    agent_types_routes_dict = gen_routes.extract_routes_only(agent_types_routes_service_times_dict)
+    # agent_types_routes_dict = {0: [[0,1,2,3,4]], 1: [[0, 1, 4], [0, 3, 4], [0, 2, 4]]}
+    return agent_types_routes_dict
+
+def solve_weighted_set_cover(routes, mp):
+    m = setup_weighted_set_cover(routes, mp)
+    m = generate_constraints_weighted_set_cover(m)
+    m = generate_objective_weighted_set_cover(m)
+
+    solver = pe.SolverFactory('gurobi')
+    results = solver.solve(cgsp)
+    new_routes = get_new_routes(results, mp)
+    return new_routes
+
 def solve_demand_robust_fleet_size(timetables, distance_matrices, T, P, solver, iterations=30):
     print('solving DRFSP')
-    mp, cgsp, plans = create_base_master_problem(timetables, distance_matrices, T, P)
+    mp, cgsp_list, plans = create_base_master_problem(timetables, distance_matrices, T, P)
 
     if '_persistent' not in solver:
         raise RuntimeError(
@@ -79,7 +107,7 @@ def solve_demand_robust_fleet_size(timetables, distance_matrices, T, P, solver, 
 
         red_costs=[]
         for k in range(mp.num_scenarios):
-            cgsp, new_plans = solve_cgsp_scenario_k(mp, k)
+            routes, new_plans = solve_cgsp_scenario_k(mp, k)
 
         min_red_cost = min(red_costs)
         if min_red_cost > 0:
