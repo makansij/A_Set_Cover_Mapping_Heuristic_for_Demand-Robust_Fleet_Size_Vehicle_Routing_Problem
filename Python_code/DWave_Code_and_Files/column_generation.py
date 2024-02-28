@@ -35,15 +35,6 @@ def setup_base_master_problem(timetables, distance_matrices, num_scenarios, T, P
 
     return mp
 
-def setup_column_generation_subproblem(initial_sets_a, initial_sets_b, num_scenarios, T, P):
-    cgsp = pe.ConcreteModel()
-    cgsp.num_scenarios = num_scenarios
-    cgsp.num_types = T
-    cgsp.num_agents = P
-
-    # blank objective, set by the dual values of cs
-    cgsp.obj = pyo.Objective(expr=0, sense=pe.maximize)
-    return cgsp
 
 def create_base_master_problem(timetables, distance_matrices, T, P):
     num_scenarios = len(timetables)

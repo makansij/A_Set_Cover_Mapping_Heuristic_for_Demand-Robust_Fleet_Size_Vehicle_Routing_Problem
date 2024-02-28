@@ -550,6 +550,8 @@ def setup_model_demand_robust_weighted_set_cover_dwave(S_sets, universe, time_ta
   cqm_model.sigma = 2
   return cqm_model
 
+def setup_weighted_set_cover(routes, time_table):
+    pass
 
 def setup_model_weighted_set_cover(first_stage, second_stage, model, k):
   m = pe.ConcreteModel()
