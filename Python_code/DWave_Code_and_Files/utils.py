@@ -10,6 +10,7 @@ import functools
 import dimod
 from pyqubo import Array, Placeholder, Constraint
 import generate_constraints_arc_based_dwave_pruned_cqm as gen_constr
+import build_sets
 
 def get_distance_matrix(time_table, distance_matrix_graph):
     distance_matrix = np.zeros((len(time_table['id'].values), len(time_table['id'].values)))
@@ -550,91 +551,88 @@ def setup_model_demand_robust_weighted_set_cover_dwave(S_sets, universe, time_ta
   cqm_model.sigma = 2
   return cqm_model
 
-def setup_weighted_set_cover(routes, time_table):
-    pass
-
-def setup_model_weighted_set_cover(first_stage, second_stage, model, k):
-  m = pe.ConcreteModel()
-  S_sets = [atuple[1] for atuple in second_stage]
-  first_stage_sets = [atuple[1] for atuple in first_stage]
-
-  A_set = set(model.A[k])
-  second_stage_elements_set = set(functools.reduce(lambda x,y: x+y, S_sets))
-  first_stage_elements_set = set(functools.reduce(lambda x,y: x+y, first_stage_sets))
-  universe = list(A_set.difference(first_stage_elements_set))
-
-  S_set_indices=[atuple[0] for atuple in second_stage]
-  m.num_sets = len(S_sets)
-
-  m.num_elements = len(universe)
-  #m.S_sets = S_sets
-
-  def S_init(m, j):
-      # end of time window
-      return S_sets[j]
-  
-  m.del_component('S')
-  m.del_component('S_index')
-  m.add_component('S', pe.Param(range(m.num_sets), mutable=True, initialize=S_init))
-
-  
-  m.del_component('U')
-  m.del_component('U_index')
-  m.U = pe.Set(initialize=universe)
-  
-  
-  def x_init(m, s): 
-  #     x = np.zeros((range(1 + m.num_scenarios), range(m.num_sets)))
-      return 0
-  
-  m.del_component('x')
-  m.del_component('x_index')
-  m.add_component('x', pe.Var(range(m.num_sets), initialize=x_init, within=pe.Binary))
-  
-  def c_0_init(m, s):
-      # costs for each set in *second stage*
-      original_model_s_index = S_set_indices[s]
-      return model.c_0[original_model_s_index].value*model.sigma[original_model_s_index].value
-  
-  m.del_component('c_0')
-  m.del_component('c_0_index')
-  m.add_component('c_0', pe.Param(range(m.num_sets), mutable=True, initialize=c_0_init))
-  
-  # generate_constraints  
-  def coverage_rule(m, e): 
-      # The way to read this is:
-      # Every element must be covered at least once
-      # For each element in the universe, sum over the sets containing it and ensure >= 1.
-      elm = m.U.at(e)
-      sum_list = []
-      for s in range(m.num_sets):
-          S = m.S[s].value
-          if elm in S:
-              sum_list.append(m.x[s]) 
-      return pe.quicksum(sum_list) >= 1
-
-  def generate_constraint_coverage(m):
-      m.del_component('coverage_constraint')
-      m.del_component('coverage_constraint_index')
-      m.add_component('coverage_constraint', pe.Constraint(range(1, m.num_elements + 1), rule = coverage_rule))
-      return m
-
-  m = generate_constraint_coverage(m)
-
-  def generate_objective(m):
-    sum_list = []
-    for s in range(m.num_sets):
-      original_model_s_index = S_set_indices[s]
-      weight = model.sigma[original_model_s_index].value
-      sum_list.append(weight*m.x[s])
-
-    objective_fn_expression = pe.quicksum(sum_list)
-    m.del_component('objective_fn_expression')
-    m.add_component('objective_fn_expression', pe.Objective(expr = objective_fn_expression, sense = pe.minimize))
-    return m
-
-  m = generate_objective(m)
-  return m  
+#def setup_model_weighted_set_cover(first_stage, second_stage, model, k):
+#  m = pe.ConcreteModel()
+#  S_sets = [atuple[1] for atuple in second_stage]
+#  first_stage_sets = [atuple[1] for atuple in first_stage]
+#
+#  A_set = set(model.A[k])
+#  second_stage_elements_set = set(functools.reduce(lambda x,y: x+y, S_sets))
+#  first_stage_elements_set = set(functools.reduce(lambda x,y: x+y, first_stage_sets))
+#  universe = list(A_set.difference(first_stage_elements_set))
+#
+#  S_set_indices=[atuple[0] for atuple in second_stage]
+#  m.num_sets = len(S_sets)
+#
+#  m.num_elements = len(universe)
+#  #m.S_sets = S_sets
+#
+#  def S_init(m, j):
+#      # end of time window
+#      return S_sets[j]
+#  
+#  m.del_component('S')
+#  m.del_component('S_index')
+#  m.add_component('S', pe.Param(range(m.num_sets), mutable=True, initialize=S_init))
+#
+#  
+#  m.del_component('U')
+#  m.del_component('U_index')
+#  m.U = pe.Set(initialize=universe)
+#  
+#  
+#  def x_init(m, s): 
+#  #     x = np.zeros((range(1 + m.num_scenarios), range(m.num_sets)))
+#      return 0
+#  
+#  m.del_component('x')
+#  m.del_component('x_index')
+#  m.add_component('x', pe.Var(range(m.num_sets), initialize=x_init, within=pe.Binary))
+#  
+#  def c_0_init(m, s):
+#      # costs for each set in *second stage*
+#      original_model_s_index = S_set_indices[s]
+#      return model.c_0[original_model_s_index].value*model.sigma[original_model_s_index].value
+#  
+#  m.del_component('c_0')
+#  m.del_component('c_0_index')
+#  m.add_component('c_0', pe.Param(range(m.num_sets), mutable=True, initialize=c_0_init))
+#  
+#  # generate_constraints  
+#  def coverage_rule(m, e): 
+#      # The way to read this is:
+#      # Every element must be covered at least once
+#      # For each element in the universe, sum over the sets containing it and ensure >= 1.
+#      elm = m.U.at(e)
+#      sum_list = []
+#      for s in range(m.num_sets):
+#          S = m.S[s].value
+#          if elm in S:
+#              sum_list.append(m.x[s]) 
+#      return pe.quicksum(sum_list) >= 1
+#
+#  def generate_constraint_coverage(m):
+#      m.del_component('coverage_constraint')
+#      m.del_component('coverage_constraint_index')
+#      m.add_component('coverage_constraint', pe.Constraint(range(1, m.num_elements + 1), rule = coverage_rule))
+#      return m
+#
+#  m = generate_constraint_coverage(m)
+#
+#  def generate_objective(m):
+#    sum_list = []
+#    for s in range(m.num_sets):
+#      original_model_s_index = S_set_indices[s]
+#      weight = model.sigma[original_model_s_index].value
+#      sum_list.append(weight*m.x[s])
+#
+#    objective_fn_expression = pe.quicksum(sum_list)
+#    m.del_component('objective_fn_expression')
+#    m.add_component('objective_fn_expression', pe.Objective(expr = objective_fn_expression, sense = pe.minimize))
+#    return m
+#
+#  m = generate_objective(m)
+#  return m  
 
 
 def setup_model_milp_DRFSMARPTWCC(time_tables, distance_matrices, T, P):

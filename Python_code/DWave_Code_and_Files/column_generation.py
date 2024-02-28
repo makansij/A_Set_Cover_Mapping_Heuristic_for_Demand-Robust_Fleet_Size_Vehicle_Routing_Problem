@@ -58,7 +58,7 @@ def create_base_master_problem(timetables, distance_matrices, T, P):
 def solve_cgsp_scenario_k(mp, k):
     #TODO:  We need to think about how to utilize previous routes or ensure we always create new ones
     routes = generate_routes(mp, k)
-    new_plan = solve_weighted_set_cover(routes, mp)
+    new_plan = solve_weighted_set_cover(mp, routes, k)
     return routes, new_plan
 
 def generate_routes(mp, k):
@@ -91,8 +91,8 @@ def get_new_plan(m):
     assert(len(plan_dict)==m.num_types)
     return plan_dict
 
-def solve_weighted_set_cover(routes, mp):
-    m = utils.setup_weighted_set_cover(routes, mp)
+def solve_weighted_set_cover(mp, routes, k):
+    m = utils.setup_model_weighted_set_cover(mp, routes, k)
     m = gen_constr_wsc.generate_constraints(m)
     m = gen_obj_wsc.generate_objective_weighted_set_cover(m)
 
