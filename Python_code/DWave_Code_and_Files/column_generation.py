@@ -102,50 +102,42 @@ def solve_weighted_set_cover(mp, routes, k):
     return plan_dict
 
 def solve_demand_robust_fleet_size(timetables, distance_matrices, T, P, solver, iterations=30):
-    print('solving DRFSP')
-    mp = create_base_master_problem(timetables, distance_matrices, T, P)
-
+    mp = column_generation.create_base_master_problem(timetables, distance_matrices, T, P)
+    
     if '_persistent' not in solver:
         raise RuntimeError(
             'solver must be a string for pe.SolverFactory and persistent'
         )
-
-    mp_s = pyo.SolverFactory(solver)
-    cgsp_s = pyo.SolverFactory(solver)
-
+    
+    mp_s = pe.SolverFactory(solver)
     mp_s.set_instance(mp)
-    cgsp_s.set_instance(cgsp)
-
+    
     break_flag=True
-    for _ in range(iterations):
+    for i in range(iterations):
+        print('starting iteration ', i)
         mp_s.solve()
-
+        
         red_costs=[]
+        new_plans =[]
         for k in range(mp.num_scenarios):
-            new_plan = solve_cgsp_scenario_k(mp, k)
+            new_plan = column_generation.solve_cgsp_scenario_k(mp, k)
+            new_plans.append(new_plan)
             red_cost = get_red_cost(new_plan, mp, k)
             red_costs.append(red_cost)
-
-        for rc in red_costs:
+            
+        for k,rc in enumerate(red_costs):
+            print('reduced cost for scenario ', k, ' is ', rc)
             if rc < 0:
                 break_flag = False
-                mp = add_plan_and_variable(mp)
-
+                new_plan = new_plans[k]
+                mp = add_plan_and_variable(mp, new_plan, k)
+                
         if break_flag:
-            break    
+            print('no more negative reduced costs - terminating')
+            break
 
-
-    # heuristically solve the cutting stock problem with integer restrictions
-    # to get an integer feasible solution
-
-    cs.pattern.domain = pe.NonNegativeIntegers
-    for var in cs.pattern.values():
-        cs_s.update_var(var)
-    del cs.dual
-
-    cs_s.solve()
-
-    return cs, patterns
+    # solve mp heuristically to get integer solution
+    return mp
 
 
 if __name__ == '__main__':
