@@ -92,6 +92,9 @@ def get_new_plan(m):
     return plan_dict
 
 def solve_weighted_set_cover(mp, routes, k):
+    # An example of how routes might look (for example, if customer 2 were compatible with both agent types):
+    # routes = {0: [[0, 1, 4], [0, 2, 4]], 1: [[0, 3, 4], [0, 2, 4]]}
+
     m = utils.setup_model_weighted_set_cover(mp, routes, k)
     m = gen_constr_wsc.generate_constraints(m)
     m = gen_obj_wsc.generate_objective_weighted_set_cover(m)
