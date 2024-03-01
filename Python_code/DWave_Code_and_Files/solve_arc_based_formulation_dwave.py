@@ -6,6 +6,7 @@ sys.path.append('/usr/local/lib/python3.11/site-packages/')
 import time
 
 from dwave.system import LeapHybridCQMSampler, DWaveSampler, EmbeddingComposite, LeapHybridSampler
+from dwave.samplers import SimulatedAnnealingSampler
 from pyqubo import Array, Placeholder, Constraint
 
 import pyomo
@@ -17,7 +18,7 @@ import generate_constraints_arc_based_dwave_pruned as gen_constr
 import generate_objective_arc_based_dwave_pruned as gen_obj
 
 
-def solve_arc_based(time_table, distance_matrix, dwave=False):
+def solve_arc_based(time_table, distance_matrix, dwave=False, sampler=None):
     if dwave:
         print('setting up the model')
         start_time = time.time()
@@ -38,7 +39,10 @@ def solve_arc_based(time_table, distance_matrix, dwave=False):
         bqm_model = qubo_model.to_bqm(feed_dict=feed_dict)
 
         # Ken from DWave forum says that HybridCQMSampler will handle the Lagrange parameters, etc.
-        sampler = LeapHybridSampler(token='ISIN-38fedd42f95a637d5bfa9e846fbe0e15f8378b1a')
+        if sampler=='SAS':
+            sampler = SimulatedAnnealingSampler()
+        else:
+            sampler = LeapHybridSampler(token='ISIN-38fedd42f95a637d5bfa9e846fbe0e15f8378b1a')
         #sampler = LeapHybridCQMSampler(token='ISIN-38fedd42f95a637d5bfa9e846fbe0e15f8378b1a')
         sampleset = sampler.sample(bqm_model)
         end_time = time.time()
