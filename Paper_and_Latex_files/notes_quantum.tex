@@ -300,7 +300,7 @@ If we discretize $z$ in our objective, then yes, Algorithm 1 in QC-5 will "work"
 Typical results include:
 \begin{itemize}
 \item Plotting some measure of optimality versus iterations.  E.g. QC-5 plots "deviations from the optimum" versus "iterations". 
-\item QC-9 also plots number of iterations versus problem size \cite{QC-9}.  They set a termination criteria, and then compare each of the classical/quantum heuristics based on how many iterations of the \textit{Pricing Problem} they need to solve.
+\item QC-9 also plots number of iterations versus problem size \cite{QC-9}.  They set a termination criteria, and then compare each of the classical/quantum heuristics based on how many iterations of the \textit{Pricing Problem} they need to solve.  However, they only have simulation results on a noiseless quantum computing simulation.
 \item I've seen several papers that implement their hybrid algorithm and comparing the results for 3 different implementations: 
 \begin{enumerate}
 \item Hybrid QC/CC algorithm, with the QC part solved on an actual quantum computer.
@@ -324,4 +324,11 @@ Problem sizes:
 \item If Arc-based annealing is better than customer insertion heuristic for some choice of parameters, then claim that as another novelty. "Better"=solution quality/time.  And Arc-based annealing = either purely classical, or quantum (although purely classical will probably perform better).
 \item Solve arc-based with a real quantum annealer, to show what problem sizes your encoding can handle, and what parameters to choose, etc. 
 \item And then maybe also show how metaheuristics perform on the original problem? (similar to QC-10\cite{QC-10}). 
+\end{itemize}
+\subsection{Notes on DWave}
+According to the question https://support.dwavesys.com/hc/en-us/community/posts/360031592014, the following is generally true:
+\begin{itemize}
+\item Pruning variables improves performance.
+\item Shorter chains are better
+\item Fewer chains are better
 \end{itemize}
