@@ -310,9 +310,9 @@ Typical results include:
 \end{itemize}
 In QC-10 \cite{QC-10} they presented three types of results:
 \begin{enumerate}
-\item First they evaluate the success of the decomposition itself.  I.e. they don't actually use a quantum computer, but rather they solve the proposed decomposition, and the quantum computing step is solved using Gurobi.  They compare it with some other decomposition algorithm (e.g. Benders Decomposition) for the same problem, for various problem sizes.  They plot cost difference versus problem size.
-\item Then they also evaluate the performance of several different classical metaheuristics on the QC step.  They do this for large problems.
-\item For very small problems, they run the proposed decomposition on an actual quantum computer and evaluate its quality of solution.  They didn't evaluate the time.
+\item First they evaluate the success of the decomposition itself.  I.e. they don't actually use a quantum computer, but rather they solve the proposed decomposition, and the quantum computing step is solved using Gurobi.  They compare it with some other decomposition algorithm (e.g. Benders Decomposition) for the same problem, for various problem sizes.  They plot cost difference versus problem size.  \textbf{They show that their approach has comparable optimality to the other heuristic (Benders), and Gurobi, but it's faster than both of them}.
+\item Then they also evaluate the performance of several different classical metaheuristics on the QC step.  They do this for large problems.  The classical methaheuristics perform poorly - \textbf{they use this as justification for thinking that perhaps a Quantum Annealing approach might perform better}.
+\item For very small problems, they run the proposed decomposition on an actual quantum computer and evaluate its quality of solution, by comparing it to another Quantum Algorithm.  They didn't evaluate the time.  Due to the limitations of the quantum computer they weren't able to run it for the practical-sized problems.
 \end{enumerate} 
 Problem sizes:
 \begin{enumerate}
