@@ -228,7 +228,8 @@ def solve_example_drwsc(example, phi=None, rho=None, dwave=False, fleet_size_onl
       model.scenarios_agent_types_purchased = scenarios_agent_types_purchased
     return model, result
 
-def solve_example_fs_only(example, dwave=False, solution_method='cust_insertion', sampler=False):
+def solve_example_fs_only(example, dwave=False, solution_method='cust_insertion', sampler=False, penalty=4.0):
+    print('penalty is ', penalty)
     time_tables = []
     distance_matrices = []
     scenario_agent_types_routes_dict={}
@@ -430,7 +431,7 @@ def save_model_and_results(example_string, solution_method, model, result, phi=N
       with open(example_string  + '_phi='+str(phi)+'_rho='+str(rho)+ '_' + solution_method + '_result'+  '.pickle', 'wb') as f:
           cloudpickle.dump(result, f)
 
-def save_model_and_results_fs_only(example_string, solution_method, model, result):
+def save_model_and_results_fs_only(example_string, solution_method, model, result, sampler, penalty=4.0):
     result_file_name = example_string  + '_fs_only_solution_method=' + solution_method + '_result' +  '.pickle'
     if os.path.isfile(result_file_name):
       try:
@@ -527,6 +528,7 @@ if __name__ == "__main__":
     parser.add_argument('--dwave', action=argparse.BooleanOptionalAction, default=False)
     parser.add_argument('--P', type=str, default=None, help='what value for P')
     parser.add_argument('--sampler', type=str, default=None, help='what type of sampler?')
+    parser.add_argument('--penalty', type=float, default=4.0, help='what penalty to use? (only relevant for BQM model)')
     args = parser.parse_args()
     example_string = args.example
     phi = args.phi
@@ -539,6 +541,7 @@ if __name__ == "__main__":
     P = args.P
     fs_only = args.fs_only
     sampler = args.sampler
+    penalty = args.penalty
 
     if solution_method not in ['milp', 'drwsc', 'drwsc_dwave', 'cust_insertion','arc_based']:
         raise ValueError('solution method must be either milp, drwsc, or drwsc_dwave')
@@ -554,9 +557,9 @@ if __name__ == "__main__":
         if solution_method not in ['cust_insertion','arc_based']:
             raise ValueError('for fs_only, solution method must be either cust_insertion or arc_based')
         print('solving fs_only')
-        model, result = solve_example_fs_only(example, dwave=dwave, solution_method=solution_method, sampler=sampler)
+        model, result = solve_example_fs_only(example, dwave=dwave, solution_method=solution_method, sampler=sampler, penalty=penalty)
         # save model and result
-        save_model_and_results_fs_only(example_string, solution_method, model, result)
+        save_model_and_results_fs_only(example_string, solution_method, model, result, sampler, penalty)
 
     # solving drwsc   
     else: 

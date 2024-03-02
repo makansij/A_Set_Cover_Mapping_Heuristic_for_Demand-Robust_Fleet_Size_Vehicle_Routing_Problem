@@ -34,15 +34,18 @@ def solve_arc_based(time_table, distance_matrix, dwave=False, sampler=None):
         print('compiling into a qubo model')
         qubo_model = H.compile()
         # Get bqm
-        feed_dict = {'A': 4.0}
+        feed_dict = {'A': 34.0}
         print('converting to bqm')
         bqm_model = qubo_model.to_bqm(feed_dict=feed_dict)
 
         # Ken from DWave forum says that HybridCQMSampler will handle the Lagrange parameters, etc.
         if sampler=='SAS':
+            sampler_name='SAS'
             sampler = SimulatedAnnealingSampler()
         else:
+            sampler_name='LeapHybridSampler'
             sampler = LeapHybridSampler(token='ISIN-38fedd42f95a637d5bfa9e846fbe0e15f8378b1a')
+        print('using sampler ', sampler_name)
         #sampler = LeapHybridCQMSampler(token='ISIN-38fedd42f95a637d5bfa9e846fbe0e15f8378b1a')
         sampleset = sampler.sample(bqm_model)
         end_time = time.time()
