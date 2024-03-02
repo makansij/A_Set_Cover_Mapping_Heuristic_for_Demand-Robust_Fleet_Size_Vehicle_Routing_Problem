@@ -97,8 +97,10 @@ if __name__ == "__main__":
           result = main_sequential.load_model_and_results_fs_only(example_string, solution_method, sampler=sampler, penalty=penalty)
           print('\nloading model and result for example ', example_file_name, ' for solution method ', solution_method, ' SUCCEEDED!')
           objective_val = result.objective_val
-          constraints_violated = result.constraints_violated
+          data = result.data
           time = result.time
+          num_violated = result.constraints_violated
+          objective_val = result.objective_val
           print('objective is ', objective_val)
           print('time is ', time)
         except:
@@ -114,7 +116,7 @@ if __name__ == "__main__":
         #except:
         #  print('loading job ID failed')
     
-        results_line = [str(item) for item in [num_customers,solution_method,sampler,penalty,constraints_violated,objective_val,time]]
+        results_line = [str(item) for item in [num_customers,solution_method,sampler,penalty,num_violated,objective_val,time]]
         results_lines.append(results_line)
        
 def func(astring):
@@ -125,7 +127,7 @@ def func(astring):
     else:
         return astring
 
-results_lines_cleaned = [['num_customers','solution_method','sampler','penalty','constraints_violated','objective_val','time']]
+results_lines_cleaned = [['num_customers','solution_method','sampler','penalty','num_violated','objective_val','time']]
 results_lines_cleaned = results_lines_cleaned + [[func(astring) for astring in line] for line in results_lines]
 
 if os.path.isfile(out_file_name):
