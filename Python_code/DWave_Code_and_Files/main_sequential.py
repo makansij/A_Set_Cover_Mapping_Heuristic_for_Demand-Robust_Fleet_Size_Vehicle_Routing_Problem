@@ -132,7 +132,7 @@ def get_time_table(max_num_entries, prob_compat, num_types, service_times, dista
     time_table.loc[max_num_entries + 1] = [num_customers + 1, 0, np.inf, [1]*num_types, 0]
     return time_table
 
-def get_example(a, b, num_customers, min_wait_time, max_wait_time, max_num_entries, prob_compat, num_types, num_scenarios, min_window_duration, num_agents, solomon=None):
+def get_example(a, b, num_customers, max_num_entries, num_types, num_scenarios, solomon=None):
     T = num_types 
     P = num_agents
 
@@ -432,8 +432,8 @@ def save_model_and_results(example_string, solution_method, model, result, phi=N
       with open(example_string  + '_phi='+str(phi)+'_rho='+str(rho)+ '_' + solution_method + '_result'+  '.pickle', 'wb') as f:
           cloudpickle.dump(result, f)
 
-def save_model_and_results_fs_only(example_string, solution_method, model, result, sampler, penalty=4.0):
-    result_file_name = example_string  + '_fs_only_solution_method=' + solution_method + '_sampler='+ sampler + '_penalty='+ penalty + '_result' +  '.pickle'
+def save_model_and_results_fs_only(example_string, solution_method, model, result, sampler_name='LeapHybridSampler', penalty=4.0):
+    result_file_name = example_string  + '_fs_only_solution_method=' + solution_method + '_sampler='+ sampler + '_penalty='+ str(penalty) + '_result' +  '.pickle'
     if os.path.isfile(result_file_name):
       try:
         os.remove(result_file_name)
@@ -528,7 +528,7 @@ if __name__ == "__main__":
     parser.add_argument('--fs_only', action=argparse.BooleanOptionalAction, default=False)
     parser.add_argument('--dwave', action=argparse.BooleanOptionalAction, default=False)
     parser.add_argument('--P', type=str, default=None, help='what value for P')
-    parser.add_argument('--sampler', type=str, default=None, help='what type of sampler?')
+    parser.add_argument('--sampler', type=str, default='LeapHybridSampler', help='what type of sampler?')
     parser.add_argument('--penalty', type=float, default=4.0, help='what penalty to use? (only relevant for BQM model)')
     args = parser.parse_args()
     example_string = args.example
