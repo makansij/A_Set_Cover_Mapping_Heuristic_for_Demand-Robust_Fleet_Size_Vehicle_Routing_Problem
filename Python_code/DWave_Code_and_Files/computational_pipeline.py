@@ -15,11 +15,11 @@ import pandas as pd
 import pdb
 import main_sequential
 
-def create_slurm_fs_only(example, solution_method):
+def create_slurm_fs_only(example, solution_method, sampler='SAS', penalty=4.0):
     if solution_method not in ['arc_based','cust_insertion']:
         raise ValueError('solution method must be either arc_based or cust_insertion')
 
-    fname='main_seq_fs_only'+'_e='+str(example)+'_sm='+str(solution_method)+'.sh'
+    fname='main_seq_fs_only'+'_e='+str(example)+'_sm='+str(solution_method)+'_sampler='+str(sampler)+'_penalty='+str(penalty)+'.sh'
     if os.path.isfile(fname):
       try:
         os.remove(fname)
@@ -51,7 +51,7 @@ def create_slurm_fs_only(example, solution_method):
         'module load gurobi/10.0.0 \n',
         'echo example = '+str(example) +' \n',
         'echo solution_method =' +str(solution_method)+' \n',
-        'python3 main_sequential.py --example '+str(example) + ' --solution_method ' + str(solution_method)+ ' --fs_only' + ' --dwave' ]
+        'python3 main_sequential.py --example '+str(example) + ' --solution_method ' + str(solution_method)+ ' --fs_only' + ' --dwave' + ' --sampler ' + str(sampler)+ ' --penalty ' + str(penalty)]
 
     for i in range(len(Lines)):
         submit_file.write(Lines[i])
@@ -105,6 +105,8 @@ if __name__ == "__main__":
     parser.add_argument('--examples_list', type=str, default='', help='what examples_list? ')
     parser.add_argument('--solution_method', type=str, default='', help='what solution_method ')
     parser.add_argument('--fs_only', action=argparse.BooleanOptionalAction, default=False)
+    parser.add_argument('--sampler', type=str, default='', help='what solution_method ')
+    parser.add_argument('--penalty', type=float, default=4.0, help='what penalty ')
 
     # recycle code from Python_generate_examples using zip, etc.
     #examples_list = ['example_a=1_b=20_num_customers=5_max_num_entries=5_num_scenarios=1_num_agents=5_num_types=2_prob_compat=0.1_max_wait_time=10_min_wait_time=2_min_window_duration=1_i=0_milp_result_mipfocus=1_mipgap=1.0_timelimit=10.0.pickle']
@@ -149,7 +151,7 @@ if __name__ == "__main__":
         for example in lines: 
              
             print('creating slurm for example ', example, ' for fleet size only ')
-            fname = create_slurm_fs_only(example, solution_method)
+            fname = create_slurm_fs_only(example, solution_method, sampler=sampler, penalty=penalty)
             # launch slurm job and get jobID
             result = subprocess.run(['sbatch', fname], stdout=subprocess.PIPE)
             output_string = str(result.stdout)

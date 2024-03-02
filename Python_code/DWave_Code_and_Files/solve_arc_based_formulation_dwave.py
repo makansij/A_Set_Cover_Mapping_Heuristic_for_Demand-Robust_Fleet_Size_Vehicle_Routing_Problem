@@ -18,7 +18,7 @@ import generate_constraints_arc_based_dwave_pruned as gen_constr
 import generate_objective_arc_based_dwave_pruned as gen_obj
 
 
-def solve_arc_based(time_table, distance_matrix, dwave=False, sampler=None):
+def solve_arc_based(time_table, distance_matrix, dwave=False, sampler=None, penalty=4.0):
     if dwave:
         print('setting up the model')
         start_time = time.time()
@@ -34,7 +34,7 @@ def solve_arc_based(time_table, distance_matrix, dwave=False, sampler=None):
         print('compiling into a qubo model')
         qubo_model = H.compile()
         # Get bqm
-        feed_dict = {'A': 34.0}
+        feed_dict = {'A': penalty}
         print('converting to bqm')
         bqm_model = qubo_model.to_bqm(feed_dict=feed_dict)
 
