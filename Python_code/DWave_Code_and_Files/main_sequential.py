@@ -132,11 +132,9 @@ def get_time_table(max_num_entries, prob_compat, num_types, service_times, dista
     time_table.loc[max_num_entries + 1] = [num_customers + 1, 0, np.inf, [1]*num_types, 0]
     return time_table
 
-def get_example(a, b, num_customers, max_num_entries, num_types, num_scenarios, solomon=None):
+def get_example(num_customers, num_types, num_scenarios, solomon=None):
     T = num_types 
-    P = num_agents
 
-    service_times = get_service_times(num_customers, a, b)                                               
     if solomon!=None:
         number, capacity, dtimes, demand_array, ready_array, due_array, service_array = parse_problem(solomon, num_customers, tfac = 1)
 
