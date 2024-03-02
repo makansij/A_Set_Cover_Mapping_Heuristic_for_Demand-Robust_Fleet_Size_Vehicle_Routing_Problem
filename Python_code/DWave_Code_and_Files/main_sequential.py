@@ -229,7 +229,7 @@ def solve_example_drwsc(example, phi=None, rho=None, dwave=False, fleet_size_onl
     return model, result
 
 def solve_example_fs_only(example, dwave=False, solution_method='cust_insertion', sampler=False, penalty=4.0):
-    print('penalty is ', penalty)
+    print('penalty is ', penalty) 
     time_tables = []
     distance_matrices = []
     scenario_agent_types_routes_dict={}
