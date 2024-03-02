@@ -372,8 +372,8 @@ def load_model_and_results(example_string, solution_method, phi=None, rho=None, 
 
     return  loaded_result
 
-def load_model_and_results_fs_only(example_string, solution_method):
-    result_file_name = example_string  + '_fs_only_solution_method=' + solution_method + '_result' +  '.pickle'
+def load_model_and_results_fs_only(example_string, solution_method, sampler=None, penalty=4.0):
+    result_file_name = example_string  + '_fs_only_solution_method=' + solution_method + '_sampler='+ sampler + '_penalty='+ penalty + '_result' +  '.pickle'
 
     with open(result_file_name, 'rb') as f:
         loaded_result = cloudpickle.load(f)
@@ -432,7 +432,7 @@ def save_model_and_results(example_string, solution_method, model, result, phi=N
           cloudpickle.dump(result, f)
 
 def save_model_and_results_fs_only(example_string, solution_method, model, result, sampler, penalty=4.0):
-    result_file_name = example_string  + '_fs_only_solution_method=' + solution_method + '_result' +  '.pickle'
+    result_file_name = example_string  + '_fs_only_solution_method=' + solution_method + '_sampler='+ sampler + '_penalty='+ penalty + '_result' +  '.pickle'
     if os.path.isfile(result_file_name):
       try:
         os.remove(result_file_name)

@@ -37,11 +37,16 @@ if __name__ == "__main__":
     parser.add_argument('--examples_list', type=str, default='', help='what examples_list? ')
     parser.add_argument('--out_file_name', type=str, default='results_lines.csv', help='what should the output csv be called? ')
     parser.add_argument('--solution_method', type=str, default='', help='which solution method ')
+    parser.add_argument('--sampler', type=str, default='', help='which sampler?')
+    parser.add_argument('--penalty', type=float, default='', help='what value for penalty? ')
 
     args = parser.parse_args()
     examples_list_file_name = args.examples_list
     out_file_name = args.out_file_name
     solution_method = args.solution_method
+    sampler = args.sampler
+    penalty = args.penalty
+
     if solution_method not in ['cust_insertion', 'arc_based']:
         raise ValueError('solution method must be either [\'cust_insertion\', \'arc_based\']')
 
@@ -89,9 +94,10 @@ if __name__ == "__main__":
         example_file_name = example_string + '.pickle'
         try:
           print('example_string is ', example_string)
-          result = main_sequential.load_model_and_results_fs_only(example_string, solution_method)
+          result = main_sequential.load_model_and_results_fs_only(example_string, solution_method, sampler=sampler, penalty=penalty)
           print('\nloading model and result for example ', example_file_name, ' for solution method ', solution_method, ' SUCCEEDED!')
           objective_val = result.objective_val
+          constraints_violated = result.constraints_violated
           time = result.time
           print('objective is ', objective_val)
           print('time is ', time)
@@ -108,7 +114,7 @@ if __name__ == "__main__":
         #except:
         #  print('loading job ID failed')
     
-        results_line = [str(item) for item in [num_customers, solution_method, objective_val, time]]
+        results_line = [str(item) for item in [num_customers,solution_method,sampler,penalty,constraints_violated,objective_val,time]]
         results_lines.append(results_line)
        
 def func(astring):
@@ -119,7 +125,7 @@ def func(astring):
     else:
         return astring
 
-results_lines_cleaned = [['num_customers','solution_method','objective_val','time']]
+results_lines_cleaned = [['num_customers','solution_method','sampler','penalty','constraints_violated','objective_val','time']]
 results_lines_cleaned = results_lines_cleaned + [[func(astring) for astring in line] for line in results_lines]
 
 if os.path.isfile(out_file_name):
