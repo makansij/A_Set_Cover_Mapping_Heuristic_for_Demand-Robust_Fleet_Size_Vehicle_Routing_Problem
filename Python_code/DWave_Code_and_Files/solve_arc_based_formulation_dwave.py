@@ -75,8 +75,7 @@ def solve_arc_based(time_table, distance_matrix, dwave=False, sampler=None, pena
         num_violated = len(list(filter(lambda x: 'objective' not in x, broken_constr_dict.keys())))
         print("number of routes is ", objective_val)
         print("number of violated constraints is ", num_violated)
-
-        result = (elapsed_time, objective_val, broken_constr_dict)
+        result = (elapsed_time, objective_val, broken_constr_dict, num_violated)
 
     else:
         print('not implemented yet')
