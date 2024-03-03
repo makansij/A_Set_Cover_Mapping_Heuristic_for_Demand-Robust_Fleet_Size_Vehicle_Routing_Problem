@@ -44,9 +44,9 @@ num_scenarios_vals = [10]
 #max_num_entries_vals = [5, 10, 15, 25]
 #num_scenarios_vals = [2, 3, 5, 3]
 
-#num_customers_vals = [5]
-#max_num_entries_vals = [5]
-#num_scenarios_vals = [1]
+num_customers_vals = [5]
+max_num_entries_vals = [5]
+num_scenarios_vals = [1]
 
 #num_customers_vals = [5,7]
 #max_num_entries_vals = [5,7]
@@ -55,7 +55,7 @@ num_scenarios_vals = [10]
 max_num_agents = [1]*len(num_scenarios_vals)
 assert(len(max_num_agents)==len(num_scenarios_vals))
 
-size_of_problem_tuples = list(zip(num_customers_vals, num_scenarios))
+size_of_problem_tuples = list(zip(num_customers_vals, num_scenarios_vals))
 
 # Compatibility
 num_types_vals = [2, 4, 8]
@@ -63,7 +63,8 @@ prob_compat_vals = [0.1, 0.4, 0.8]
 #num_types_vals = [2]
 #prob_compat_vals = [0.1]
 
-compatibility_tuples = list(zip(num_types_vals)) #, prob_compat_vals))
+#compatibility_tuples = list(zip(num_types_vals)) #, prob_compat_vals))
+compatibility_tuples = num_types_vals #, prob_compat_vals))
 
 # Tightness of Time Windows =  (min_wait_time - min_window_duration)
 #max_wait_time_vals = [10, 15, 50] 
@@ -78,7 +79,7 @@ time_window_tuples = list(zip(max_wait_time_vals, min_wait_time_vals, min_window
 
 a = 1 
 b = 20
-N = 5
+N = 1
 solomon_list = ['r101'] # 'r201', 'c101', 'c201', 'rc101', 'rc201']
 # num_customers = number of customers in universe
 np.random.seed(0)
@@ -105,17 +106,17 @@ for solomon in solomon_list:
                     # If not, then create example, and pickle it 
                     print('creating new example ', example_file_name)
                     example = get_example(num_customers, num_types, num_scenarios, solomon=solomon)
-        
+                            
                     with open(example_file_name, 'wb') as f:
                         cloudpickle.dump(example, f)
-    
-#with open('examples_list_random.txt', 'w') as f:
-#    for line in examples_list:
-#        f.write(line+'\n')
+   
+with open('examples_list_small.txt', 'w') as f:
+    for line in examples_list:
+        f.write(line+'\n')
 
 #with open('examples_list_solomon_100_trunc.txt', 'w') as f:
 #    for line in examples_list:
 #        f.write(line+'\n')
-with open('examples_list_solomon_500_trunc.txt', 'w') as f:
-    for line in examples_list:
-        f.write(line+'\n')
+#with open('examples_list_solomon_500_trunc.txt', 'w') as f:
+#    for line in examples_list:
+#        f.write(line+'\n')

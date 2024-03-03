@@ -19,7 +19,7 @@ conda activate first_mamba_session
 #python3 computational_pipeline.py --examples_list examples_list_solomon_200_trunc.txt --solution_method drwsc_dwave
 #python3 computational_pipeline.py --examples_list examples_list_solomon_500_trunc.txt --solution_method drwsc
 #python3 computational_pipeline.py --examples_list examples_list_solomon_500_trunc.txt --solution_method drwsc_dwave
-#python3 computational_pipeline.py --examples_list examples_list_test.txt --solution_method cust_insertion --fs_only 
-#python3 computational_pipeline.py --examples_list examples_list_test.txt --solution_method arc_based --fs_only 
-python3 computational_pipeline.py --examples_list examples_list_solomon_200_trunc.txt --solution_method cust_insertion --fs_only 
-python3 computational_pipeline.py --examples_list examples_list_solomon_200_trunc.txt --solution_method arc_based --fs_only 
+python3 computational_pipeline.py --examples_list examples_list_small.txt --solution_method cust_insertion --fs_only 
+python3 computational_pipeline.py --examples_list examples_list_small.txt --solution_method arc_based --fs_only 
+#python3 computational_pipeline.py --examples_list examples_list_solomon_200_trunc.txt --solution_method cust_insertion --fs_only 
+#python3 computational_pipeline.py --examples_list examples_list_solomon_200_trunc.txt --solution_method arc_based --fs_only 

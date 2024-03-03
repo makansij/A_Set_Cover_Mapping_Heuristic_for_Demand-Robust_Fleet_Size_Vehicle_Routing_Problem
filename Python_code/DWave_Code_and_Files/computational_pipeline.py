@@ -106,7 +106,7 @@ if __name__ == "__main__":
     parser.add_argument('--solution_method', type=str, default='', help='what solution_method ')
     parser.add_argument('--fs_only', action=argparse.BooleanOptionalAction, default=False)
     parser.add_argument('--sampler', type=str, default='', help='which sampler? ')
-    parser.add_argument('--penalty', type=float, default='', help='what penalty value? ')
+    parser.add_argument('--penalty', type=float, default=4.0, help='what penalty value? ')
 
     # recycle code from Python_generate_examples using zip, etc.
     #examples_list = ['example_a=1_b=20_num_customers=5_max_num_entries=5_num_scenarios=1_num_agents=5_num_types=2_prob_compat=0.1_max_wait_time=10_min_wait_time=2_min_window_duration=1_i=0_milp_result_mipfocus=1_mipgap=1.0_timelimit=10.0.pickle']

@@ -93,7 +93,7 @@ def get_type_list(prob_compat, num_types):
             type_list[type_ix] = np.random.choice([0,1], p=[1-prob_compat, prob_compat])
     return type_list
 
-def get_time_table(max_num_entries, prob_compat, num_types, service_times, distance_matrix, num_customers, min_wait_time, max_wait_time, min_window_duration, solomon=None):
+def get_time_table(prob_compat, num_types, service_times, distance_matrix, num_customers, min_wait_time, max_wait_time, min_window_duration, solomon=None):
     # for each customer entry, chose random customer_id, find its distance from depot d_i, choose random e_i < d_i. and choose from uniformly distributed average duration to get l_i.
     # randomly choose one type and insert 1.0.  For all other types, place 1.0 with probability prob_compat.
     # insert service time for randomly chosen customer_id.
@@ -116,6 +116,7 @@ def get_time_table(max_num_entries, prob_compat, num_types, service_times, dista
                                  's_i':[0]})
         
     new_entry = []
+    max_num_entries = num_customers
     for ix in range(1, max_num_entries + 1):
         customer_id = np.random.randint(1, num_customers)
         if solomon!=None:
@@ -134,6 +135,12 @@ def get_time_table(max_num_entries, prob_compat, num_types, service_times, dista
 
 def get_example(num_customers, num_types, num_scenarios, solomon=None):
     T = num_types 
+    if num_types==2:
+        prob_compat=0.1 
+    if num_types==4:
+        prob_compat=0.4 
+    if num_types==8:
+        prob_compat=0.8 
 
     if solomon!=None:
         number, capacity, dtimes, demand_array, ready_array, due_array, service_array = parse_problem(solomon, num_customers, tfac = 1)
@@ -141,7 +148,12 @@ def get_example(num_customers, num_types, num_scenarios, solomon=None):
         full_distance_matrix = dtimes                                      
         time_tables = []
         for tt_ix in range(num_scenarios):                                                                   
-            time_table = get_time_table(max_num_entries, prob_compat, num_types, service_times, full_distance_matrix, num_customers, min_wait_time, max_wait_time, min_window_duration, solomon=solomon)
+            # service_times don't matter, and neither do min_wait_time, max_wait_time, min_window_duration
+            min_wait_time =0
+            max_wait_time=0
+            min_window_duration=0
+            service_times = []
+            time_table = get_time_table(prob_compat, num_types, service_times, full_distance_matrix, num_customers, min_wait_time, max_wait_time, min_window_duration, solomon=solomon)
             time_tables.append(time_table)
     else:
         if min_wait_time <= min_window_duration:                                                             
@@ -151,9 +163,11 @@ def get_example(num_customers, num_types, num_scenarios, solomon=None):
         full_distance_matrix = get_distance_matrix(num_customers, a, b)                                      
         time_tables = []
         for tt_ix in range(num_scenarios):                                                                   
-            time_table = get_time_table(max_num_entries, prob_compat, num_types, service_times, full_distance_matrix, num_customers, min_wait_time, max_wait_time, min_window_duration)
+            time_table = get_time_table(prob_compat, num_types, service_times, full_distance_matrix, num_customers, min_wait_time, max_wait_time, min_window_duration)
             time_tables.append(time_table)
 
+    # for now, just filling it with None
+    P = None
     example = Example(time_tables, full_distance_matrix, T, P)
     return example
 
