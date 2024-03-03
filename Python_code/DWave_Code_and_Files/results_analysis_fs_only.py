@@ -37,8 +37,8 @@ if __name__ == "__main__":
     parser.add_argument('--examples_list', type=str, default='', help='what examples_list? ')
     parser.add_argument('--out_file_name', type=str, default='results_lines.csv', help='what should the output csv be called? ')
     parser.add_argument('--solution_method', type=str, default='', help='which solution method ')
-    parser.add_argument('--sampler', type=str, default='', help='which sampler?')
-    parser.add_argument('--penalty', type=float, default='', help='what value for penalty? ')
+    parser.add_argument('--sampler', type=str, default='LeapHybridSampler', help='which sampler?')
+    parser.add_argument('--penalty', type=float, default=4.0, help='what value for penalty? ')
 
     args = parser.parse_args()
     examples_list_file_name = args.examples_list
