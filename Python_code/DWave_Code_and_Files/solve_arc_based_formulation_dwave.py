@@ -47,7 +47,7 @@ def solve_arc_based(time_table, distance_matrix, dwave=False, sampler=None, pena
             sampler = LeapHybridSampler(token='ISIN-38fedd42f95a637d5bfa9e846fbe0e15f8378b1a')
         print('using sampler ', sampler_name)
         #sampler = LeapHybridCQMSampler(token='ISIN-38fedd42f95a637d5bfa9e846fbe0e15f8378b1a')
-        sampleset = sampler.sample(bqm_model)
+        sampleset = sampler.sample(bqm_model) 
         end_time = time.time()
         elapsed_time = end_time - start_time
         print('finished solving arc_based using dwave, time was ', end_time - start_time)
