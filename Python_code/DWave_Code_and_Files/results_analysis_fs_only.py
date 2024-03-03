@@ -99,7 +99,7 @@ if __name__ == "__main__":
           objective_val = result.objective_val
           data = result.data
           time = result.time
-          num_violated = result.constraints_violated
+          num_violated = data[1]
           objective_val = result.objective_val
           print('objective is ', objective_val)
           print('time is ', time)
