@@ -21,11 +21,11 @@ conda activate first_mamba_session
 #python3 computational_pipeline.py --examples_list examples_list_solomon_500_trunc.txt --solution_method drwsc_dwave
 #python3 computational_pipeline.py --examples_list examples_list_solomon_200_trunc.txt --solution_method cust_insertion --fs_only 
 #python3 computational_pipeline.py --examples_list examples_list_solomon_200_trunc.txt --solution_method arc_based --fs_only 
-python3 computational_pipeline.py --examples_list examples_list_small.txt --solution_method cust_insertion --fs_only
+python3 computational_pipeline.py --examples_list examples_list_solomon_25_new.txt --solution_method cust_insertion --fs_only
 # 1)
-python3 computational_pipeline.py --examples_list examples_list_small.txt --solution_method arc_based --fs_only --sampler SAS
+python3 computational_pipeline.py --examples_list examples_list_solomon_25_new.txt --solution_method arc_based --fs_only --sampler SAS
 # 1.5) 
-#python3 computational_pipeline.py --examples_list examples_list_small.txt --solution_method arc_based --fs_only --sampler LeapHybridSampler
+python3 computational_pipeline.py --examples_list examples_list_solomon_25_new.txt --solution_method arc_based --fs_only --sampler LeapHybridSampler
 # 2) 
 #python3 computational_pipeline.py --examples_list examples_list_small.txt --solution_method arc_based --fs_only --sampler LeapHybridCQMSampler
 # 3) 

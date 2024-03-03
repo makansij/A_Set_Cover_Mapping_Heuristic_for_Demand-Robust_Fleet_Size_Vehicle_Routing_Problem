@@ -110,7 +110,7 @@ for solomon in solomon_list:
                     with open(example_file_name, 'wb') as f:
                         cloudpickle.dump(example, f)
    
-with open('examples_list_solomon_25_trunc.txt', 'w') as f:
+with open('examples_list_solomon_25_new.txt', 'w') as f:
     for line in examples_list:
         f.write(line+'\n')
 
