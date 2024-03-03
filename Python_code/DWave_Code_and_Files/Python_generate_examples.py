@@ -44,8 +44,8 @@ num_scenarios_vals = [10]
 #max_num_entries_vals = [5, 10, 15, 25]
 #num_scenarios_vals = [2, 3, 5, 3]
 
-num_customers_vals = [5]
-max_num_entries_vals = [5]
+num_customers_vals = [25]
+max_num_entries_vals = [25]
 num_scenarios_vals = [1]
 
 #num_customers_vals = [5,7]
@@ -110,7 +110,7 @@ for solomon in solomon_list:
                     with open(example_file_name, 'wb') as f:
                         cloudpickle.dump(example, f)
    
-with open('examples_list_small.txt', 'w') as f:
+with open('examples_list_solomon_25_trunc.txt', 'w') as f:
     for line in examples_list:
         f.write(line+'\n')
 

@@ -123,7 +123,10 @@ if __name__ == "__main__":
     os.chdir('/home1/makansi/Quantum/Python_code/DWave_Code_and_Files')
     
     # launch  and get jobID
-    result = subprocess.run(['sbatch', 'Python_generate_examples.slurm'], stdout=subprocess.PIPE)
+    if fs_only:
+      result = subprocess.run(['sbatch', 'Python_generate_examples_fs_only.slurm'], stdout=subprocess.PIPE)
+    else:
+      result = subprocess.run(['sbatch', 'Python_generate_examples.slurm'], stdout=subprocess.PIPE)
     output_string = str(result.stdout)
     job_ID_generate_examples = output_string[22:-2]
     print('job_ID_generate_examples is ', job_ID_generate_examples)
