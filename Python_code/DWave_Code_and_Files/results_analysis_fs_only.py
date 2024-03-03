@@ -99,7 +99,10 @@ if __name__ == "__main__":
           objective_val = result.objective_val
           data = result.data
           time = result.time
-          num_violated = data[1]
+          if solution_method=='cust_insertion':
+            num_violated='0'
+          if solution_method=='arc_based':
+            num_violated = data[1]
           objective_val = result.objective_val
           print('objective is ', objective_val)
           print('time is ', time)
