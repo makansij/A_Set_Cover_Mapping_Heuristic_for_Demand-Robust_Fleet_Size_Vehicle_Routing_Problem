@@ -14,7 +14,7 @@ from pyqubo import Array, Placeholder, Constraint
 
 def generate_constraints(cqm_model):
     cqm_model = generate_constraint_cover_customers(cqm_model)
-    #cqm_model = generate_constraint_flow(cqm_model)
+    cqm_model = generate_constraint_flow(cqm_model)
     return cqm_model
 
 def generate_constraint_cover_customers(cqm_model):
@@ -76,12 +76,16 @@ def generate_constraint_flow(cqm_model):
     for i in range(1, cqm_model.num_customers+1):
         for s_ix in  range(cqm_model.num_time_values):
             single_term = flow_constr_i_s_ix(cqm_model, i, s_ix)
+            if single_term==True:
+                continue
+            if single_term==False:
+                raise ValueError('something wrong. the constraint should not be False - that indicates infeasibility')
             flow_label = 'constr_flow_i='+str(i)+'_s_ix='+str(s_ix)
             try:
-                cqm_model.add_constraint(flow_constr_i_s_ix(cqm_model, i, s_ix), label=flow_label)
+                cqm_model.add_constraint(single_term, label=flow_label)
             except:
                 cqm_model.remove_constraint(label=flow_label)
-                cqm_model.add_constraint(flow_constr_i_s_ix(cqm_model, i, s_ix), label=flow_label)
+                cqm_model.add_constraint(single_term, label=flow_label)
     return cqm_model
 
 def no_enter_original_depot_constr(bqm_arc_based_model, i, s_ix, t_ix):
