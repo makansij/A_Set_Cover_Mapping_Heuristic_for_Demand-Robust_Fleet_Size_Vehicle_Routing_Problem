@@ -14,7 +14,7 @@ from pyqubo import Array, Placeholder, Constraint
 
 def generate_constraints(cqm_model):
     cqm_model = generate_constraint_cover_customers(cqm_model)
-    cqm_model = generate_constraint_flow(cqm_model)
+    #cqm_model = generate_constraint_flow(cqm_model)
     return cqm_model
 
 def generate_constraint_cover_customers(cqm_model):
@@ -70,7 +70,7 @@ def flow_constr_i_s_ix(cqm_model, i, s_ix):
     LHS_sum= get_LHS_sum(cqm_model, i, s_ix)
     RHS_sum= get_RHS_sum(cqm_model, i, s_ix)
 #    RHS_sum= sum(bqm_arc_based_model.x[i, s_ix, j, t_ix] for j in range(1, bqm_arc_based_model.num_customers+2) for t_ix in range(bqm_arc_based_model.num_time_values) if not is_fixed(bqm_arc_based_model, i, s_ix, j, t_ix))
-    return LHS_sum == RHS_sum
+    return LHS_sum - RHS_sum ==0
    
 def generate_constraint_flow(cqm_model):
     for i in range(1, cqm_model.num_customers+1):
