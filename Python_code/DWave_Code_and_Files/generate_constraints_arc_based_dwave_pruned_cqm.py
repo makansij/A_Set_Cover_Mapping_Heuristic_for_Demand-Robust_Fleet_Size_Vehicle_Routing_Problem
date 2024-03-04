@@ -28,16 +28,19 @@ def generate_constraint_cover_customers(cqm_model):
         except:
             cqm_model.remove_constraint(label=cover_customers_label)
             cqm_model.add_constraint(cover_customers(cqm_model, j), label=cover_customers_label)
-    return constr_cover_customers
+    return cqm_model
 
 def cover_customers(cqm_model, j):
     sum_list = []
     for i in range(cqm_model.num_customers+1):
         for s_ix in  range(cqm_model.num_time_values):
             for t_ix in  range(cqm_model.num_time_values):
-                var_name_string='x_'+str(i)+'_'+str(s_ix)+'_'+str(j)+'_'+str(t_ix)
-                exec_string='sum_list.append(cqm_model.'+var_string+')'
-                exec(exec_string)
+                if is_fixed(cqm_model, i, s_ix, j, t_ix):
+                    continue
+                else:
+                    var_string='x_'+str(i)+'_'+str(s_ix)+'_'+str(j)+'_'+str(t_ix)
+                    exec_string='sum_list.append(cqm_model.'+var_string+')'
+                    exec(exec_string)
     return sum(sum_list)==1 
 
 def flow_constr_i_s_ix(bqm_arc_based_model, i, s_ix):

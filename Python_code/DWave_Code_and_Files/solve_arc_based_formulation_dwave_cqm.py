@@ -13,7 +13,7 @@ import pyomo.environ as pe
 import numpy as np
 
 import utils 
-import generate_constraints_arc_based_dwave_pruned as gen_constr
+import generate_constraints_arc_based_dwave_pruned_cqm as gen_constr
 import generate_objective_arc_based_dwave_pruned as gen_obj
 
 
