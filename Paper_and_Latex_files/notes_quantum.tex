@@ -314,6 +314,12 @@ In QC-10 \cite{QC-10} they presented three types of results:
 \item Then they also evaluate the performance of several different classical metaheuristics on the QC step.  They do this for large problems.  The classical methaheuristics perform poorly - \textbf{they use this as justification for thinking that perhaps a Quantum Annealing approach might perform better}.
 \item For very small problems, they run the proposed decomposition on an actual quantum computer and evaluate its quality of solution, by comparing it to another Quantum Algorithm.  They didn't evaluate the time.  Due to the limitations of the quantum computer they weren't able to run it for the practical-sized problems.
 \end{enumerate} 
+Notes on QSP-1\cite{QSP-1}:
+\begin{enumerate}
+\item They present various ways of solving the problem, including pre-processing, embedding, etc., but they don't have good computational results.
+\item They plot \textbf{number of annealing cycles to guarantee 99 \% success rate} vs \textbf{number of qubits}.
+\item They also mention "embedding is not considered in the runtime".
+\end{enumerate} 
 Problem sizes:
 \begin{enumerate}
 \item QC-5 solves problems of <= 135 binary variables, and <= 102 continuous variables. (number of constraints is also <= 100).
