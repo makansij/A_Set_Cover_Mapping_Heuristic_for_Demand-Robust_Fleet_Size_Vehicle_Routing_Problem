@@ -13,13 +13,11 @@ from dimod import BinaryQuadraticModel
 from pyqubo import Array, Placeholder, Constraint
 
 def generate_constraints(cqm_model):
-    constr_cover_customers = generate_constraint_cover_customers(cqm_model)
-    #constr_flow = generate_constraint_flow(bqm_arc_based_model)
-    H_constr = constr_cover_customers #+ constr_flow 
-    return H_constr
+    cqm_model = generate_constraint_cover_customers(cqm_model)
+    cqm_model = generate_constraint_flow(cqm_model)
+    return cqm_model
 
 def generate_constraint_cover_customers(cqm_model):
-    constr_cover_customers = 0.0
     # We do NOT include the final depot in this summation, hence sum up to m.num_customers+1
     for j in range(1, cqm_model.num_customers+1):
         cover_customers_label = 'cover_customers_'+str(j)
@@ -43,19 +41,48 @@ def cover_customers(cqm_model, j):
                     exec(exec_string)
     return sum(sum_list)==1 
 
-def flow_constr_i_s_ix(bqm_arc_based_model, i, s_ix):
-    LHS_sum= sum(bqm_arc_based_model.x[j, t_ix, i, s_ix] for j in range(bqm_arc_based_model.num_customers+1) for t_ix in range(bqm_arc_based_model.num_time_values) if not is_fixed(bqm_arc_based_model, j, t_ix, i, s_ix))
-    RHS_sum= sum(bqm_arc_based_model.x[i, s_ix, j, t_ix] for j in range(1, bqm_arc_based_model.num_customers+2) for t_ix in range(bqm_arc_based_model.num_time_values) if not is_fixed(bqm_arc_based_model, i, s_ix, j, t_ix))
-    return (LHS_sum - RHS_sum)**2
+def get_LHS_sum(cqm_model, i, s_ix):
+    sum_list = []
+    for j in range(cqm_model.num_customers+1):
+        for t_ix in range(cqm_model.num_time_values): 
+            if is_fixed(cqm_model, j, t_ix, i, s_ix):
+                continue
+            else:
+                var_string='x_'+str(j)+'_'+str(t_ix)+'_'+str(i)+'_'+str(s_ix)
+                exec_string='sum_list.append(cqm_model.'+var_string+')'
+                exec(exec_string)
+    return sum(sum_list)
+
+def get_RHS_sum(cqm_model, i, s_ix):
+    sum_list = []
+    for j in range(cqm_model.num_customers+1):
+        for t_ix in range(cqm_model.num_time_values): 
+            if is_fixed(cqm_model, i, s_ix, j, t_ix):
+                continue
+            else:
+                var_string='x_'+str(i)+'_'+str(s_ix)+'_'+str(j)+'_'+str(t_ix)
+                exec_string='sum_list.append(cqm_model.'+var_string+')'
+                exec(exec_string)
+    return sum(sum_list)
+
+def flow_constr_i_s_ix(cqm_model, i, s_ix):
+    #LHS_sum= sum(bqm_arc_based_model.x[j, t_ix, i, s_ix] for j in range(bqm_arc_based_model.num_customers+1) for t_ix in range(bqm_arc_based_model.num_time_values) if not is_fixed(bqm_arc_based_model, j, t_ix, i, s_ix))
+    LHS_sum= get_LHS_sum(cqm_model, i, s_ix)
+    RHS_sum= get_RHS_sum(cqm_model, i, s_ix)
+#    RHS_sum= sum(bqm_arc_based_model.x[i, s_ix, j, t_ix] for j in range(1, bqm_arc_based_model.num_customers+2) for t_ix in range(bqm_arc_based_model.num_time_values) if not is_fixed(bqm_arc_based_model, i, s_ix, j, t_ix))
+    return LHS_sum == RHS_sum
    
-def generate_constraint_flow(bqm_arc_based_model):
-    constr_flow = 0.0
-    for i in range(1, bqm_arc_based_model.num_customers+1):
-        for s_ix in  range(bqm_arc_based_model.num_time_values):
-            single_term = flow_constr_i_s_ix(bqm_arc_based_model, i, s_ix)
-            single_constraint = Constraint(single_term, label="constr_flow_i={}_s_ix={}".format(i, s_ix))
-            constr_flow += single_constraint
-    return constr_flow
+def generate_constraint_flow(cqm_model):
+    for i in range(1, cqm_model.num_customers+1):
+        for s_ix in  range(cqm_model.num_time_values):
+            single_term = flow_constr_i_s_ix(cqm_model, i, s_ix)
+            flow_label = 'constr_flow_i='+str(i)+'_s_ix='+str(s_ix)
+            try:
+                cqm_model.add_constraint(flow_constr_i_s_ix(cqm_model, i, s_ix), label=flow_label)
+            except:
+                cqm_model.remove_constraint(label=flow_label)
+                cqm_model.add_constraint(flow_constr_i_s_ix(cqm_model, i, s_ix), label=flow_label)
+    return cqm_model
 
 def no_enter_original_depot_constr(bqm_arc_based_model, i, s_ix, t_ix):
     return bqm_arc_based_model.x[i, s_ix, 0, t_ix]
