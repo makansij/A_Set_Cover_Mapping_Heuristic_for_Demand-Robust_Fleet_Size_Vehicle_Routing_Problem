@@ -22,7 +22,7 @@ import solve_milp
 import build_sets
 import solve_demand_robust_weighted_set_cover as solve_drwsc
 import solve_arc_based_formulation_dwave
-#import solve_arc_based_formulation_dwave_cqm
+import solve_arc_based_formulation_dwave_cqm
 
 class Result:
 
