@@ -219,6 +219,14 @@ def is_fixed(bqm_arc_based_model, i, s_ix, j, t_ix):
     if check_no_self_loop_flag:
         return True
 
+    check_no_leave_cust_at_time_0_flag = check_no_leave_cust_at_time_0(bqm_arc_based_model, i, s_ix, j, t_ix)
+    if check_no_leave_cust_at_time_0_flag:
+        return True
+
+    check_no_leave_final_depot_time_0_flag = check_no_leave_final_depot_time_0(bqm_arc_based_model, i, s_ix, j, t_ix)
+    if check_no_leave_final_depot_time_0_flag:
+        return True
+
     return False
 
 def check_no_enter_original_depot(bqm_arc_based_model, i, s_ix, j, t_ix): 
@@ -242,5 +250,20 @@ def check_no_self_loop(bqm_arc_based_model, i, s_ix, j, t_ix):
     if i==j:
         return True
     return False 
+
+def check_no_leave_cust_at_time_0(bqm_arc_based_model, i, s_ix, j, t_ix):
+    if i==0:
+        return False
+    else:
+        if s_ix==0:
+            return True
+        else:
+            return False
+
+def check_no_leave_final_depot_time_0(bqm_arc_based_model, i, s_ix, j, t_ix):
+    if t_ix==0:
+        return True
+    else:
+        return False
 
 
