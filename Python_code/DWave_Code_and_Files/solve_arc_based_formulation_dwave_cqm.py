@@ -27,17 +27,6 @@ def solve_arc_based(time_table, distance_matrix, dwave=False, sampler=None):
         cqm_model = gen_constr.generate_constraints(cqm_model)
         cqm_model = gen_obj.generate_objective(cqm_model)
 
-        # Construct hamiltonian
-        #A = Placeholder("A")
-        #H = H_obj + A*H_constr
-        #print('compiling into a qubo model')
-        #qubo_model = H.compile()
-        ## Get bqm
-        #feed_dict = {'A': 4.0}
-        #print('converting to bqm')
-        #bqm_model = qubo_model.to_bqm(feed_dict=feed_dict)
-
-        ## Ken from DWave forum says that HybridCQMSampler will handle the Lagrange parameters, etc.
         sampler = LeapHybridCQMSampler(token='ISIN-38fedd42f95a637d5bfa9e846fbe0e15f8378b1a')
         sampleset = sampler.sample(cqm_model)
         end_time = time.time()
@@ -65,11 +54,12 @@ def solve_arc_based(time_table, distance_matrix, dwave=False, sampler=None):
         #best_sample = min(decoded_samples, key=lambda x: x.energy)
         #broken_constr_dict = best_sample.constraints(only_broken=True)
         #objective_val = 0 #len(list(filter(lambda x: 'objective' in x, broken_constr_dict.keys())))
-        #num_violated = len(list(filter(lambda x: 'objective' not in x, broken_constr_dict.keys())))
-        #print("number of routes is ", objective_val)
-        #print("number of violated constraints is ", num_violated)
-
-        result = (elapsed_time, objective_val, None)
+        objective_val = sampleset.first.energy
+        num_violated = len(list(cqm_model.iter_violations(sampleset.first.sample)))
+        broken_constr_dict = cqm_model.iter_violations(sampleset.first.sample)
+        print("number of routes is ", objective_val)
+        print("number of violated constraints is ", num_violated)
+        result = (elapsed_time, objective_val, broken_constr_dict, num_violated)
 
     else:
         print('not implemented yet')

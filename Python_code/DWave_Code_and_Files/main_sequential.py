@@ -285,7 +285,6 @@ def solve_example_fs_only(example, dwave=False, solution_method='cust_insertion'
             data= (broken_constr_dict, num_violated)
             result = Result(elapsed_time, objective_val, data)
 
-
     return model, result
 
 def solve_example_MILP(example, P, timelimit=None, mipfocus=None, mipgap=None):
