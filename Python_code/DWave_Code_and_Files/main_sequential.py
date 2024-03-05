@@ -240,7 +240,7 @@ def solve_example_drwsc(example, phi=None, rho=None, dwave=False, fleet_size_onl
       model.scenarios_agent_types_purchased = scenarios_agent_types_purchased
     return model, result
 
-def solve_example_fs_only(example, dwave=False, solution_method='cust_insertion', sampler=False, penalty=4.0, model='BQM'):
+def solve_example_fs_only(example, dwave=False, solution_method='cust_insertion', sampler=False, penalty=4.0, model_type='BQM'):
     print('penalty is ', penalty) 
     time_tables = []
     distance_matrices = []
@@ -273,13 +273,13 @@ def solve_example_fs_only(example, dwave=False, solution_method='cust_insertion'
         model = None
 
     if solution_method=='arc_based':
-        if model=='BQM':
+        if model_type=='BQM':
             model, result = solve_arc_based_formulation_dwave.solve_arc_based(time_table, distance_matrix, dwave=dwave, sampler=sampler, penalty=penalty)
             #model, result = solve_arc_based_formulation_dwave_cqm.solve_arc_based(time_table, distance_matrix, dwave=dwave)
             elapsed_time, objective_val, broken_constr_dict, num_violated = result 
             data= (broken_constr_dict, num_violated)
             result = Result(elapsed_time, objective_val, data)
-        if model=='CQM':
+        if model_type=='CQM':
             model, result = solve_arc_based_formulation_dwave_cqm.solve_arc_based(time_table, distance_matrix, dwave=dwave, sampler=sampler)
             elapsed_time, objective_val, broken_constr_dict, num_violated = result 
             data= (broken_constr_dict, num_violated)
@@ -451,8 +451,8 @@ def save_model_and_results(example_string, solution_method, model, result, phi=N
       with open(example_string  + '_phi='+str(phi)+'_rho='+str(rho)+ '_' + solution_method + '_result'+  '.pickle', 'wb') as f:
           cloudpickle.dump(result, f)
 
-def save_model_and_results_fs_only(example_string, solution_method, model, result, sampler_name='LeapHybridSampler', penalty=4.0, model='BQM'):
-    result_file_name = example_string  + '_fs_only_solution_method=' + solution_method + '_sampler='+ sampler + '_penalty='+ str(penalty) + '_model='+str(model) + '_result' +  '.pickle'
+def save_model_and_results_fs_only(example_string, solution_method, model, result, sampler='LeapHybridSampler', penalty=4.0, model_type='BQM'):
+    result_file_name = example_string  + '_fs_only_solution_method=' + solution_method + '_sampler='+ sampler + '_penalty='+ str(penalty) + '_model_type='+str(model_type) + '_result' +  '.pickle'
     if os.path.isfile(result_file_name):
       try:
         os.remove(result_file_name)
@@ -549,7 +549,7 @@ if __name__ == "__main__":
     parser.add_argument('--P', type=str, default=None, help='what value for P')
     parser.add_argument('--sampler', type=str, default='LeapHybridSampler', help='what type of sampler?')
     parser.add_argument('--penalty', type=float, default=4.0, help='what penalty to use? (only relevant for BQM model)')
-    parser.add_argument('--model', type=str, default='BQM', help='what type of model?')
+    parser.add_argument('--model_type', type=str, default='BQM', help='what type of model?')
     args = parser.parse_args()
     example_string = args.example
     phi = args.phi
@@ -563,7 +563,7 @@ if __name__ == "__main__":
     fs_only = args.fs_only
     sampler = args.sampler
     penalty = args.penalty
-    model = args.model
+    model_type = args.model_type
 
     if solution_method not in ['milp', 'drwsc', 'drwsc_dwave', 'cust_insertion','arc_based']:
         raise ValueError('solution method must be either milp, drwsc, or drwsc_dwave')
@@ -579,9 +579,9 @@ if __name__ == "__main__":
         if solution_method not in ['cust_insertion','arc_based']:
             raise ValueError('for fs_only, solution method must be either cust_insertion or arc_based')
         print('solving fs_only')
-        model, result = solve_example_fs_only(example, dwave=dwave, solution_method=solution_method, sampler=sampler, penalty=penalty, model=model)
+        model, result = solve_example_fs_only(example, dwave=dwave, solution_method=solution_method, sampler=sampler, penalty=penalty, model_type=model_type)
         # save model and result
-        save_model_and_results_fs_only(example_string, solution_method, model, result, sampler, penalty, model)
+        save_model_and_results_fs_only(example_string, solution_method, model, result, sampler=sampler, penalty=penalty, model_type=model_type)
 
     # solving drwsc   
     else: 
