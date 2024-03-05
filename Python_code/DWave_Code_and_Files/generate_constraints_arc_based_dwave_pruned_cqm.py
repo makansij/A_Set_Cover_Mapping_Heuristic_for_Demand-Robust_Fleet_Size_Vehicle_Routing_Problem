@@ -55,7 +55,7 @@ def get_LHS_sum(cqm_model, i, s_ix):
 
 def get_RHS_sum(cqm_model, i, s_ix):
     sum_list = []
-    for j in range(cqm_model.num_customers+1):
+    for j in range(1, cqm_model.num_customers+2):
         for t_ix in range(cqm_model.num_time_values): 
             if is_fixed(cqm_model, i, s_ix, j, t_ix):
                 continue
