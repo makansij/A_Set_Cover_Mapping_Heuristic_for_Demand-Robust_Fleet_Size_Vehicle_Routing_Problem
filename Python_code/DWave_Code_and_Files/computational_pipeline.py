@@ -51,7 +51,7 @@ def create_slurm_fs_only(example, solution_method, sampler='LeapHybridSampler', 
         'module load gurobi/10.0.0 \n',
         'echo example = '+str(example) +' \n',
         'echo solution_method =' +str(solution_method)+' \n',
-        'python3 main_sequential.py --example '+str(example) + ' --solution_method ' + str(solution_method)+ ' --fs_only' + ' --dwave' + ' --sampler ' + str(sampler)+ ' --penalty ' + str(penalty)]
+        'python3 main_sequential.py --example '+str(example) + ' --solution_method ' + str(solution_method)+' --model_type ' + str(model_type)+ ' --fs_only' + ' --dwave' + ' --sampler ' + str(sampler)+ ' --penalty ' + str(penalty)]
 
     for i in range(len(Lines)):
         submit_file.write(Lines[i])
@@ -165,6 +165,8 @@ if __name__ == "__main__":
             job_ID = output_string[22:-2]
             print('job ID for example '+ example + ' solved with solution method ', solution_method, ' and model_type =', model_type,  ' is  ' + job_ID)
             jobs_list.append(job_ID)
+            print('sleeping for 10 seconds to prevent I/O issues')
+            time.sleep(10)
 
     else:
         for example in lines: 
