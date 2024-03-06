@@ -112,6 +112,7 @@ if __name__ == "__main__":
           print('loading model and result for example ', example_file_name, ' for solution method ', solution_method, ' failed, inserting None')
           time = 'None'
           objective_val = 'None'
+          num_violated = 'None'
     
         #try:
         #  job_ID_file_name = example_string + '_phi='+str(phi)+'_rho='+str(rho)+ '_' + solution_method + '_jobID' +  '.pickle'
