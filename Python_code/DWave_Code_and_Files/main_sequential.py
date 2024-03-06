@@ -268,6 +268,7 @@ def solve_example_fs_only(example, dwave=False, solution_method='cust_insertion'
 
         # get result
         objective_val = len(all_routes_service_times_tuples)
+        print('objective value is ', objective_val)
 
         result = Result(elapsed_time, objective_val, all_routes_service_times_tuples)
         model = None
