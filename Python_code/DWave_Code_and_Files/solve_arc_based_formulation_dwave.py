@@ -23,6 +23,8 @@ def solve_arc_based(time_table, distance_matrix, dwave=False, sampler=None, pena
         print('setting up the model')
         start_time = time.time()
         bqm_arc_based_model = utils.setup_model_arc_based_dwave(time_table, distance_matrix)
+        end_time = time.time()
+        print('time spent on setup_model_arc_based_dwave(time_table, distance_matrix) is :', end_time-start_time)
         print('The dimension of the x variable is ', bqm_arc_based_model.x.shape)
         print('generating constraints and objective')
         H_constr = gen_constr.generate_constraints(bqm_arc_based_model)
@@ -50,6 +52,7 @@ def solve_arc_based(time_table, distance_matrix, dwave=False, sampler=None, pena
         end_time = time.time()
         elapsed_time = end_time - start_time
         print('finished solving arc_based using dwave, time was ', end_time - start_time)
+        print('the actual sampleset.runtime was', sampleset.info['run_time']*10e-6)
 
         ## interpret the solution
         #samples_dict = list(sampleset.data())[0].sample

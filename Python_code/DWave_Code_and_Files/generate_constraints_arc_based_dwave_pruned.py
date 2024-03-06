@@ -174,7 +174,7 @@ def is_fixed(bqm_arc_based_model, i, s_ix, j, t_ix):
 
     return False
 
-def check_no_enter_original_depot(bqm_arc_based_model, i, s_ix, j, t_ix): 
+def check_no_enter_original_depot(bqm_arc_based_model, i, s_ix, j, t_ix):
     if j==0:
         return True
     return False
