@@ -15,7 +15,7 @@ import pandas as pd
 import pdb
 import main_sequential
 
-def create_slurm_fs_only(example, solution_method, sampler='SAS', penalty=4.0):
+def create_slurm_fs_only(example, solution_method, sampler='LeapHybridSampler', penalty=4.0, model_type='BQM'):
     if solution_method not in ['arc_based','cust_insertion']:
         raise ValueError('solution method must be either arc_based or cust_insertion')
 
@@ -107,6 +107,7 @@ if __name__ == "__main__":
     parser.add_argument('--fs_only', action=argparse.BooleanOptionalAction, default=False)
     parser.add_argument('--sampler', type=str, default='LeapHybridSampler', help='what type of sampler?')
     parser.add_argument('--penalty', type=float, default=4.0, help='what penalty to use? (only relevant for BQM model)')
+    parser.add_argument('--model_type', type=str, default='BQM', help='what model type?')
 
     # recycle code from Python_generate_examples using zip, etc.
     #examples_list = ['example_a=1_b=20_num_customers=5_max_num_entries=5_num_scenarios=1_num_agents=5_num_types=2_prob_compat=0.1_max_wait_time=10_min_wait_time=2_min_window_duration=1_i=0_milp_result_mipfocus=1_mipgap=1.0_timelimit=10.0.pickle']
@@ -116,6 +117,7 @@ if __name__ == "__main__":
     fs_only = args.fs_only
     penalty = args.penalty
     sampler = args.sampler
+    model_type = args.model_type
 
     if solution_method not in ['', 'milp', 'drwsc','drwsc_dwave', 'arc_based', 'cust_insertion']:
         raise ValueError('solution method must be either [\'\', milp, drwsc, drwsc_dwave, arc_based, cust_insertion]')
@@ -156,12 +158,12 @@ if __name__ == "__main__":
         for example in lines: 
              
             print('creating slurm for example ', example, ' for fleet size only ')
-            fname = create_slurm_fs_only(example, solution_method, sampler=sampler, penalty=penalty)
+            fname = create_slurm_fs_only(example, solution_method, sampler=sampler, penalty=penalty, model_type=model_type)
             # launch slurm job and get jobID
             result = subprocess.run(['sbatch', fname], stdout=subprocess.PIPE)
             output_string = str(result.stdout)
             job_ID = output_string[22:-2]
-            print('job ID for example '+ example + ' solved with solution method ', solution_method, ' is  ' + job_ID)
+            print('job ID for example '+ example + ' solved with solution method ', solution_method, ' and model_type =', model_type,  ' is  ' + job_ID)
             jobs_list.append(job_ID)
 
     else:

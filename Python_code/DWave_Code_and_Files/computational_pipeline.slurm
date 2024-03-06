@@ -22,11 +22,16 @@ conda activate first_mamba_session
 #python3 computational_pipeline.py --examples_list examples_list_solomon_200_trunc.txt --solution_method cust_insertion --fs_only 
 #python3 computational_pipeline.py --examples_list examples_list_solomon_200_trunc.txt --solution_method arc_based --fs_only 
 python3 computational_pipeline.py --examples_list examples_list_solomon_25_new.txt --solution_method cust_insertion --fs_only
-# 1)
-python3 computational_pipeline.py --examples_list examples_list_solomon_25_new.txt --solution_method arc_based --fs_only --sampler SAS
-# 1.5) 
-python3 computational_pipeline.py --examples_list examples_list_solomon_25_new.txt --solution_method arc_based --fs_only --sampler LeapHybridSampler
-# 2) 
+# 1) BQM + SAS, penalty=4.0
+python3 computational_pipeline.py --examples_list examples_list_solomon_25_new.txt --solution_method arc_based --fs_only --sampler SAS --model_type BQM --penalty 4.0
+# 1.5)  BQM + LeapHybridSampler, penalty=4.0
+python3 computational_pipeline.py --examples_list examples_list_solomon_25_new.txt --solution_method arc_based --fs_only --sampler LeapHybridSampler --model_type BQM --penalty 4.0
+# 1.5)  BQM + SAS, penalty=50.0
+python3 computational_pipeline.py --examples_list examples_list_solomon_25_new.txt --solution_method arc_based --fs_only --sampler SAS --model_type BQM --penalty 50.0
+# 1.5)  BQM + LeapHybridSampler, penalty=50.0
+python3 computational_pipeline.py --examples_list examples_list_solomon_25_new.txt --solution_method arc_based --fs_only --sampler LeapHybridSampler --model_type BQM --penalty 50.0
+# 2.0) CQM + LeapHybridConstrainedSampler
+python3 computational_pipeline.py --examples_list examples_list_solomon_25_new.txt --solution_method arc_based --fs_only --sampler LeapHybridConstrainedSampler --model_type CQM --penalty 4.0
 #python3 computational_pipeline.py --examples_list examples_list_small.txt --solution_method arc_based --fs_only --sampler LeapHybridCQMSampler
 # 3) 
 #python3 computational_pipeline.py --examples_list examples_list_small.txt --solution_method arc_based --fs_only --sampler LeapHybridCQMSampler
