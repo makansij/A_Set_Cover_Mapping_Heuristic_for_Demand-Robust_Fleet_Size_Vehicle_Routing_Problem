@@ -39,6 +39,7 @@ if __name__ == "__main__":
     parser.add_argument('--solution_method', type=str, default='', help='which solution method ')
     parser.add_argument('--sampler', type=str, default='LeapHybridSampler', help='which sampler?')
     parser.add_argument('--penalty', type=float, default=4.0, help='what value for penalty? ')
+    parser.add_argument('--model_type', type=str, default='BQM', help='what model type? ')
 
     args = parser.parse_args()
     examples_list_file_name = args.examples_list
@@ -46,6 +47,7 @@ if __name__ == "__main__":
     solution_method = args.solution_method
     sampler = args.sampler
     penalty = args.penalty
+    model_type = args.model_type
 
     if solution_method not in ['cust_insertion', 'arc_based']:
         raise ValueError('solution method must be either [\'cust_insertion\', \'arc_based\']')
@@ -94,7 +96,7 @@ if __name__ == "__main__":
         example_file_name = example_string + '.pickle'
         try:
           print('example_string is ', example_string)
-          result = main_sequential.load_model_and_results_fs_only(example_string, solution_method, sampler=sampler, penalty=penalty)
+          result = main_sequential.load_model_and_results_fs_only(example_string, solution_method, sampler=sampler, penalty=penalty, model_type=model_type)
           print('\nloading model and result for example ', example_file_name, ' for solution method ', solution_method, ' SUCCEEDED!')
           objective_val = result.objective_val
           data = result.data
@@ -119,7 +121,7 @@ if __name__ == "__main__":
         #except:
         #  print('loading job ID failed')
     
-        results_line = [str(item) for item in [num_customers,solution_method,sampler,penalty,num_violated,objective_val,time]]
+        results_line = [str(item) for item in [num_customers,solution_method,model_type,sampler,penalty,num_violated,objective_val,time]]
         results_lines.append(results_line)
        
 def func(astring):
@@ -130,7 +132,7 @@ def func(astring):
     else:
         return astring
 
-results_lines_cleaned = [['num_customers','solution_method','sampler','penalty','num_violated','objective_val','time']]
+results_lines_cleaned = [['num_customers','solution_method','model_type','sampler','penalty','num_violated','objective_val','time']]
 results_lines_cleaned = results_lines_cleaned + [[func(astring) for astring in line] for line in results_lines]
 
 if os.path.isfile(out_file_name):

@@ -391,7 +391,7 @@ def load_model_and_results(example_string, solution_method, phi=None, rho=None, 
 
     return  loaded_result
 
-def load_model_and_results_fs_only(example_string, solution_method, sampler=None, penalty=4.0):
+def load_model_and_results_fs_only(example_string, solution_method, sampler=None, penalty=4.0, model_type=model_type):
     result_file_name = example_string  + '_fs_only_solution_method=' + str(solution_method) + '_sampler='+ str(sampler) + '_penalty='+ str(penalty) + '_result' +  '.pickle'
     print('result_file_name is ',result_file_name)
 
