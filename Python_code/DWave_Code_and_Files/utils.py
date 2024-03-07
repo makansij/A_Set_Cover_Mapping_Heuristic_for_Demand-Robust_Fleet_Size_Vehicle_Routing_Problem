@@ -849,6 +849,7 @@ def setup_fsvrptw(time_table, distance_matrix):
   m.time_table = time_table
   m.num_agents = 10
   m.num_customers = len(time_table)-2
+  m.M = 1000
   
   # add variables x
   def x_init(m,k,i,j):
