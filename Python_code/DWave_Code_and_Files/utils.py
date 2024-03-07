@@ -843,7 +843,7 @@ def get_types_routes_tuples_and_S_sets(routes):
             types_routes_tuples.append((type_ix,ix))
     return S_sets, types_routes_tuples
 
-def setup_fsvrptw(m, time_table, distance_matrix):
+def setup_fsvrptw(time_table, distance_matrix):
   m = pe.ConcreteModel()
   m.distance_matrix = distance_matrix
   m.time_table = time_table
@@ -852,20 +852,20 @@ def setup_fsvrptw(m, time_table, distance_matrix):
   
   # add variables x
   def x_init(m,k,i,j):
-    x = np.zeros((m.num_agents, m.num_customers, m.num_customers))
+    x = np.zeros((m.num_agents, m.num_customers+2, m.num_customers+2))
     return x[k,i,j]
       
   m.del_component('x')
   m.del_component('x_index')
-  m.add_component('x', pe.Var(range(m.num_agents), range(m.num_customers), range(m.num_customers), initialize=x_init, within=pe.Binary))
+  m.add_component('x', pe.Var(range(m.num_agents), range(m.num_customers+2), range(m.num_customers+2), initialize=x_init, within=pe.Binary))
 
   # add variables t
   def t_init(m,k,i):
-    t = np.zeros((m.num_agents, m.num_customers))
+    t = np.zeros((m.num_agents, m.num_customers+2))
     return t[k,i]
       
   m.del_component('t')
   m.del_component('t_index')
-  m.add_component('t', pe.Var(range(m.num_agents), range(m.num_customers),  initialize=x_init, within=pe.Binary))
+  m.add_component('t', pe.Var(range(m.num_agents), range(m.num_customers+2), initialize=t_init, within=pe.NonNegativeReals))
   
   return m
