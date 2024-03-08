@@ -251,6 +251,18 @@ def solve_example_fs_only(example, dwave=False, solution_method='cust_insertion'
     time_table = scenario.time_table
     distance_matrix = scenario.distance_matrix
 
+    if solution_method=='milp':
+        start_time = time.time()
+        result = solve_milp_fsvrptw()       
+        end_time = time.time()
+        print('finished solving using milp, took ', elapsed_time)
+
+        # get result
+        print('objective value is ', objective_val)
+
+        result = Result(elapsed_time, objective_val, all_routes_service_times_tuples)
+        model = None
+
     if solution_method=='cust_insertion':
         start_time = time.time()
         agent_type = 0
