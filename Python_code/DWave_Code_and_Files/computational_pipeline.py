@@ -16,8 +16,8 @@ import pdb
 import main_sequential
 
 def create_slurm_fs_only(example, solution_method, sampler='LeapHybridSampler', penalty=4.0, model_type='BQM'):
-    if solution_method not in ['arc_based','cust_insertion']:
-        raise ValueError('solution method must be either arc_based or cust_insertion')
+    if solution_method not in ['arc_based','cust_insertion','milp']:
+        raise ValueError('solution method must be either milp, arc_based or cust_insertion')
 
     fname='main_seq_fs_only'+'_e='+str(example)+'_sm='+str(solution_method)+'_sampler='+str(sampler)+'_penalty='+str(penalty)+'.sh'
     if os.path.isfile(fname):
