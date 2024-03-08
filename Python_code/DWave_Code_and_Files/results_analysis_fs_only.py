@@ -49,8 +49,8 @@ if __name__ == "__main__":
     penalty = args.penalty
     model_type = args.model_type
 
-    if solution_method not in ['cust_insertion', 'arc_based']:
-        raise ValueError('solution method must be either [\'cust_insertion\', \'arc_based\']')
+    if solution_method not in ['cust_insertion','arc_based', 'milp']:
+        raise ValueError('solution method must be either cust_insertion,arc_based or  milp')
 
     # removing the new line characters
     with open(examples_list_file_name) as f:
@@ -105,6 +105,8 @@ if __name__ == "__main__":
             num_violated='0'
           if solution_method=='arc_based':
             num_violated = data[1]
+          if solution_method=='milp':
+            num_violated = '0'
           objective_val = result.objective_val
           print('objective is ', objective_val)
           print('time is ', time)
