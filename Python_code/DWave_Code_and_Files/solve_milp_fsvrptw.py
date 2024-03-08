@@ -14,8 +14,8 @@ import pyomo.environ as pe
 import numpy as np
 
 import utils 
-import generate_constraints_milp_fsvrptw as gen_constr
-import generate_objective_milp_fsvrptw as gen_obj
+import generate_constraints_fsvrptw as gen_constr
+import generate_objective_fsvrptw as gen_obj
 
 
 def solve_fsvrptw(time_table, distance_matrix):

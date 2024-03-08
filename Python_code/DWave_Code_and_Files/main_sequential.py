@@ -23,6 +23,7 @@ import build_sets
 import solve_demand_robust_weighted_set_cover as solve_drwsc
 import solve_arc_based_formulation_dwave
 import solve_arc_based_formulation_dwave_cqm
+import solve_milp_fsvrptw
 
 class Result:
 
@@ -594,8 +595,6 @@ if __name__ == "__main__":
     example = load_example(example_string)
     
     if fs_only:
-        if solution_method not in ['cust_insertion','arc_based']:
-            raise ValueError('for fs_only, solution method must be either cust_insertion or arc_based')
         print('solving fs_only')
         model, result = solve_example_fs_only(example, dwave=dwave, solution_method=solution_method, sampler=sampler, penalty=penalty, model_type=model_type)
         # save model and result
