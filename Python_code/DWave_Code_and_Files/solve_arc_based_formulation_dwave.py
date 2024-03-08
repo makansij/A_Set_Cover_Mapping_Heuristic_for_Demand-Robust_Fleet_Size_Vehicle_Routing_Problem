@@ -52,7 +52,7 @@ def solve_arc_based(time_table, distance_matrix, dwave=False, sampler=None, pena
         end_time = time.time()
         elapsed_time = end_time - start_time
         print('finished solving arc_based using dwave, time was ', end_time - start_time)
-        print('the actual sampleset.runtime was', sampleset.info['run_time']*10e-6)
+        print('the actual sampleset.runtime in seconds was', sampleset.info['run_time']*10e-6)
 
         ## interpret the solution
         #samples_dict = list(sampleset.data())[0].sample
@@ -77,8 +77,11 @@ def solve_arc_based(time_table, distance_matrix, dwave=False, sampler=None, pena
         num_violated = len(list(filter(lambda x: 'objective' not in x, broken_constr_dict.keys())))
         print("number of routes is ", objective_val)
         print("number of violated constraints is ", num_violated)
-        result = (elapsed_time, objective_val, broken_constr_dict, num_violated)
-
+        
+        # get time_to_solution for s = 99%
+        s = 0.99
+        time_to_solution = utils.get_time_to_solution(sampleset, s)
+        result = (elapsed_time, objective_val, broken_constr_dict, num_violated, time_to_solution)
     else:
         print('not implemented yet')
     return bqm_model, result

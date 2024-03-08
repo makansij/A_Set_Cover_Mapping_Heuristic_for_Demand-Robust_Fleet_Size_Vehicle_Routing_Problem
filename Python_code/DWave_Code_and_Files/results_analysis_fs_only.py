@@ -100,7 +100,7 @@ if __name__ == "__main__":
           print('\nloading model and result for example ', example_file_name, ' for solution method ', solution_method, ' SUCCEEDED!')
           objective_val = result.objective_val
           data = result.data
-          time = result.time
+          elapsed_time = result.time
           if solution_method=='cust_insertion':
             num_violated='0'
           if solution_method=='arc_based':
@@ -109,12 +109,13 @@ if __name__ == "__main__":
             num_violated = '0'
           objective_val = result.objective_val
           print('objective is ', objective_val)
-          print('time is ', time)
+          print('time is ', elapsed_time)
         except:
           print('loading model and result for example ', example_file_name, ' for solution method ', solution_method, ' failed, inserting None')
-          time = 'None'
+          elapsed_time = 'None'
           objective_val = 'None'
           num_violated = 'None'
+          time_to_solution = 'None'
     
         #try:
         #  job_ID_file_name = example_string + '_phi='+str(phi)+'_rho='+str(rho)+ '_' + solution_method + '_jobID' +  '.pickle'
@@ -124,7 +125,7 @@ if __name__ == "__main__":
         #except:
         #  print('loading job ID failed')
     
-        results_line = [str(item) for item in [num_customers,solution_method,model_type,sampler,penalty,num_violated,objective_val,time]]
+        results_line = [str(item) for item in [num_customers,solution_method,model_type,sampler,penalty,num_violated,objective_val,elapsed_time,time_to_solution]]
         results_lines.append(results_line)
        
 def func(astring):
@@ -135,7 +136,7 @@ def func(astring):
     else:
         return astring
 
-results_lines_cleaned = [['num_customers','solution_method','model_type','sampler','penalty','num_violated','objective_val','time']]
+results_lines_cleaned = [['num_customers','solution_method','model_type','sampler','penalty','num_violated','objective_val','elapsed_time','time_to_solution']]
 results_lines_cleaned = results_lines_cleaned + [[func(astring) for astring in line] for line in results_lines]
 
 if os.path.isfile(out_file_name):

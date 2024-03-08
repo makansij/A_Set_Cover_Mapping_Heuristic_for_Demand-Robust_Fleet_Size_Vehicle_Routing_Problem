@@ -291,13 +291,13 @@ def solve_example_fs_only(example, dwave=False, solution_method='cust_insertion'
         if model_type=='BQM':
             model, result = solve_arc_based_formulation_dwave.solve_arc_based(time_table, distance_matrix, dwave=dwave, sampler=sampler, penalty=penalty)
             #model, result = solve_arc_based_formulation_dwave_cqm.solve_arc_based(time_table, distance_matrix, dwave=dwave)
-            elapsed_time, objective_val, broken_constr_dict, num_violated = result 
-            data= (broken_constr_dict, num_violated)
+            elapsed_time, objective_val, broken_constr_dict, num_violated, time_to_solution = result 
+            data= (broken_constr_dict, num_violated, time_to_solution)
             result = Result(elapsed_time, objective_val, data)
         if model_type=='CQM':
             model, result = solve_arc_based_formulation_dwave_cqm.solve_arc_based(time_table, distance_matrix, dwave=dwave, sampler=sampler)
-            elapsed_time, objective_val, broken_constr_dict, num_violated = result 
-            data= (broken_constr_dict, num_violated)
+            elapsed_time, objective_val, broken_constr_dict, num_violated, time_to_solution = result 
+            data= (broken_constr_dict, num_violated, time_to_solution)
             result = Result(elapsed_time, objective_val, data)
 
     return model, result

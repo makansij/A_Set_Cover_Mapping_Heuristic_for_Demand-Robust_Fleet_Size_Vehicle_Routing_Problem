@@ -870,3 +870,6 @@ def setup_fsvrptw(time_table, distance_matrix):
   m.add_component('t', pe.Var(range(m.num_agents), range(m.num_customers+2), initialize=t_init, within=pe.NonNegativeReals))
   
   return m
+
+def get_time_to_solution(sampleset, s=0.99):
+    return np.inf

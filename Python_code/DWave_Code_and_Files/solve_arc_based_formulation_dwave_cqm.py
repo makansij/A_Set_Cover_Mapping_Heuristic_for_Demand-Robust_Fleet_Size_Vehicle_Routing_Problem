@@ -59,7 +59,9 @@ def solve_arc_based(time_table, distance_matrix, dwave=False, sampler=None):
         broken_constr_dict = list(cqm_model.iter_violations(sampleset.first.sample))
         print("number of routes is ", objective_val)
         print("number of violated constraints is ", num_violated)
-        result = (elapsed_time, objective_val, broken_constr_dict, num_violated)
+        s = 0.99
+        time_to_solution = utils.get_time_to_solution(sampleset, s)
+        result = (elapsed_time, objective_val, broken_constr_dict, num_violated, time_to_solution)
 
     else:
         print('not implemented yet')
