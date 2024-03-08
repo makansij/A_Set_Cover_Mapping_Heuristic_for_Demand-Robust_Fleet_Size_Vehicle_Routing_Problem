@@ -18,14 +18,13 @@ import generate_constraints_milp_fsvrptw as gen_constr
 import generate_objective_milp_fsvrptw as gen_obj
 
 
-def solve_milp_fsvrptw(time_table, distance_matrix, dwave=False, sampler=None, penalty=4.0):
+def solve_fsvrptw(time_table, distance_matrix):
     m = utils.setup_fsvrptw(time_table, distance_matrix)
     m = gen_constr.generate_constraints(m)
     m = gen_obj.generate_objective(m)
     solver = pyomo.opt.SolverFactory('gurobi')
-    results = solver.solve(m)
+    result = solver.solve(m)
 
-    result = (elapsed_time, objective_val, broken_constr_dict, num_violated)
     return m, result
    
 

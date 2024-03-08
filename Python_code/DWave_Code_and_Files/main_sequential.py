@@ -253,15 +253,16 @@ def solve_example_fs_only(example, dwave=False, solution_method='cust_insertion'
 
     if solution_method=='milp':
         start_time = time.time()
-        result = solve_milp_fsvrptw()       
+        m, result = solve_milp_fsvrptw.solve_fsvrptw(time_table, distance_matrix)
         end_time = time.time()
+        elapsed_time = end_time - start_time
         print('finished solving using milp, took ', elapsed_time)
-
+        objective_val = m.objective_fn_expression.expr()
         # get result
         print('objective value is ', objective_val)
-
-        result = Result(elapsed_time, objective_val, all_routes_service_times_tuples)
-        model = None
+        data = None
+        result = Result(elapsed_time, objective_val, data)
+        model = m
 
     if solution_method=='cust_insertion':
         start_time = time.time()
@@ -578,8 +579,12 @@ if __name__ == "__main__":
     penalty = args.penalty
     model_type = args.model_type
 
-    if solution_method not in ['milp', 'drwsc', 'drwsc_dwave', 'cust_insertion','arc_based']:
-        raise ValueError('solution method must be either milp, drwsc, or drwsc_dwave')
+    if fs_only:
+        if solution_method not in ['cust_insertion','arc_based', 'milp']:
+            raise ValueError('solution method must be either cust_insertion,arc_based or  milp')
+    else:
+        if solution_method not in ['milp', 'drwsc', 'drwsc_dwave']:
+            raise ValueError('solution method must be either milp, drwsc, or drwsc_dwave')
 
     #load example
     print('loading example ', example_string)
