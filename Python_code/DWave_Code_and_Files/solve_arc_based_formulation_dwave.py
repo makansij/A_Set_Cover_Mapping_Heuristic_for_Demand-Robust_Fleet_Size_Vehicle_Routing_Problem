@@ -52,7 +52,9 @@ def solve_arc_based(time_table, distance_matrix, dwave=False, sampler=None, pena
         end_time = time.time()
         elapsed_time = end_time - start_time
         print('finished solving arc_based using dwave, time was ', end_time - start_time)
-        print('the actual sampleset.runtime in seconds was', sampleset.info['run_time']*10e-6)
+        if sampler_name!='SAS':
+            # SAS is run locally, so the elapsed time is the same as the run_time
+            print('the actual sampleset.runtime in seconds was', sampleset.info['run_time']*10e-6)
 
         ## interpret the solution
         #samples_dict = list(sampleset.data())[0].sample
@@ -80,7 +82,8 @@ def solve_arc_based(time_table, distance_matrix, dwave=False, sampler=None, pena
         
         # get time_to_solution for s = 99%
         s = 0.99
-        time_to_solution = utils.get_time_to_solution(sampleset, s)
+        #time_to_solution = utils.get_time_to_solution(sampleset, s)
+        time_to_solution = None
         result = (elapsed_time, objective_val, broken_constr_dict, num_violated, time_to_solution)
     else:
         print('not implemented yet')
