@@ -50,14 +50,15 @@ def gen_constr_flow_i_s_ix(bqm, i, s_ix):
     bqm = get_term_2_flow(bqm, i, s_ix)
     return bqm 
 
- def get_term_1_flow(bqm, i, s_ix):
-    N = bqm.num_customers+1
-
-    def is_included(x):
-        cond1 = x[0]!=N
-        cond2 = x[0]!=x[2]
-        cond3 = x[0]!=x[2]
-        
-    #filtered_list = filter(lambda x: is_included
-    ## TODO: FINISH
+def get_term_1_flow(bqm, i, s_ix):
+    for j in range(bqm.num_customers+1):
+        if j==i:
+            continue
+        for t_ix in range(bqm.num_time_values):
+            ix = bqm.tuple_to_ix_dict[(j, t_ix, i, s_ix)]
+            ix_list.append(ix)
+    qubo_dict=dict(zip(ix_list,[1]*len(ix_list)))
+    qubo_dict_term_1 = BinaryQuadraticModel.from_qubo(qubo_dict)
+    bqm.update(qubo_dict_term_1)      
+     
     return bqm
