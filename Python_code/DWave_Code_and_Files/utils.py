@@ -873,3 +873,25 @@ def setup_fsvrptw(time_table, distance_matrix):
 
 def get_time_to_solution(sampleset, s=0.99):
     return np.inf
+
+
+def setup_bqm(time_table, distance_matrix):
+    bqm = BinaryQuadraticModel.from_qubo({})
+    bqm.distance_matrix = distance_matrix
+    bqm.time_table = time_table
+    bqm.time_values = utils.get_time_values(time_table)
+    bqm.num_time_values = len(self.time_values)
+    bqm.num_customers = len(time_table)-2
+
+    # prune variables in beginning 
+    somelists = [
+        range(bqm_dict.num_customers + 2),
+        range(bqm_dict.num_time_values),
+        range(bqm_dict.num_customers + 2),
+        range(bqm_dict.num_time_values),
+    ]
+
+    unfiltered_indices = itertools.product(*somelists)
+    filtered_indices = filter(lambda x: not gen_constr.is_fixed(bqm,*x), unfiltered_indices)
+    bqm.filtered_indices = filtered_indices    
+    return bqm
