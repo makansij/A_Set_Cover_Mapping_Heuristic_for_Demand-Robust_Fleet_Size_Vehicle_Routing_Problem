@@ -891,7 +891,14 @@ def setup_bqm(time_table, distance_matrix):
         range(bqm_dict.num_time_values),
     ]
 
-    unfiltered_indices = itertools.product(*somelists)
-    filtered_indices = filter(lambda x: not gen_constr.is_fixed(bqm,*x), unfiltered_indices)
-    bqm.filtered_indices = filtered_indices    
+    unfiltered_tuples = itertools.product(*somelists)
+    filtered_tuples = filter(lambda x: not gen_constr.is_fixed(bqm,*x), unfiltered_tuples)
+    bqm.filtered_tuples = filtered_tuples    
+    bqm.tuple_to_ix_dict, bqm.ix_to_tuple_dict = get_tuple_to_ix_mappings(filtered_tuples) 
     return bqm
+
+def get_tuple_to_ix_mappings(filtered_tuples):
+    tuple_to_ix_dict = dict(zip(filtered_tuples,range(len(filtered_tuples))))
+    ix_to_tuple_dict = dict(zip(range(len(filtered_tuples)), filtered_tuples))
+    return tuple_to_ix_dict, ix_to_tuple_dict
+    

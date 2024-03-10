@@ -36,7 +36,7 @@ def gen_constr_coverage_j(bqm, j):
         cond3 = x[0]!=x[2]
         
     #filtered_list = filter(lambda x: is_included
-    ## TODO: fFINISH
+    ## TODO: FINISH
     return bqm
 
 def generate_constraint_flow_customers(bqm):
