@@ -775,7 +775,7 @@ def setup_model_arc_based_dwave_cqm(time_table, distance_matrix):
   
     # create binary variables
     for i in range(cqm_model.num_customers+2):
-        for s_ix in  range(cqm_model.num_time_values):
+        for s_ix in range(cqm_model.num_time_values):
             for j in range(cqm_model.num_customers+2):
                 for t_ix in  range(cqm_model.num_time_values):
                     if gen_constr.is_fixed(cqm_model, i, s_ix, j, t_ix):
