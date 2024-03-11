@@ -713,17 +713,36 @@ def setup_model_milp_DRFSMARPTWCC(time_tables, distance_matrices, T, P):
 def get_time_values(time_table):
   # assign one time value per time window
   time_values = [0]
-  for s_i, e_i, l_i in zip(time_table.s_i.values,time_table.e_i.values, time_table.l_i.values):
-  #for s_i, e_i in zip(time_table.s_i.values,time_table.e_i.values):
-      #time_values.update([e_i])
-      if e_i + s_i in time_values:
+  covered_list = []
+  for i, (s_i, e_i, l_i) in enumerate(zip(time_table.s_i.values,time_table.e_i.values, time_table.l_i.values)):
+    if i in covered_list:
+      continue
+    if e_i + s_i == 0.0:
+      continue
+    time_values.extend([e_i + s_i])
+    for j, (s_j, e_j, l_j) in enumerate(zip(time_table.s_i.values,time_table.e_i.values, time_table.l_i.values)):
+      if i==j:
         continue
-      else:
-        time_values.extend([e_i + s_i])
-      #time_values.update([l_i + s_i])
+      if all([e_i+s_i <= l_j+s_j, e_i+s_i >= e_j+s_j]):
+        covered_list.append(j)
   time_values.extend([np.inf])
-    
+        
   return list(time_values)
+
+#def get_time_values(time_table):
+#  # assign one time value per time window
+#  time_values = [0]
+#  for s_i, e_i, l_i in zip(time_table.s_i.values,time_table.e_i.values, time_table.l_i.values):
+#  #for s_i, e_i in zip(time_table.s_i.values,time_table.e_i.values):
+#      #time_values.update([e_i])
+#      if e_i + s_i in time_values:
+#        continue
+#      else:
+#        time_values.extend([e_i + s_i])
+#      #time_values.update([l_i + s_i])
+#  time_values.extend([np.inf])
+#    
+#  return list(time_values)
 
 def setup_model_arc_based(time_table, distance_matrix):
   m = pe.ConcreteModel()
@@ -874,7 +893,6 @@ def setup_fsvrptw(time_table, distance_matrix):
 def get_time_to_solution(sampleset, s=0.99):
     return np.inf
 
-
 def setup_bqm(time_table, distance_matrix):
     bqm = BinaryQuadraticModel.from_qubo({})
     bqm.distance_matrix = distance_matrix
@@ -901,4 +919,3 @@ def get_tuple_to_ix_mappings(filtered_tuples):
     tuple_to_ix_dict = dict(zip(filtered_tuples,range(len(filtered_tuples))))
     ix_to_tuple_dict = dict(zip(range(len(filtered_tuples)), filtered_tuples))
     return tuple_to_ix_dict, ix_to_tuple_dict
-# dummy  2
