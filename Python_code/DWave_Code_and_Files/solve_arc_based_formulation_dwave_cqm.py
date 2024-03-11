@@ -32,7 +32,7 @@ def solve_arc_based(time_table, distance_matrix, dwave=False, sampler=None):
         end_time = time.time()
         elapsed_time = end_time - start_time
         print('finished setting up arc_based cqm model, time was ', end_time - start_time)
-        print('the actual sampleset.runtime was', sampleset.info['run_time']*10e-6)
+        print('the actual sampleset.runtime was', sampleset.info['run_time']*1e-6)
 
         ## interpret the solution
         #samples_dict = list(sampleset.data())[0].sample

@@ -54,7 +54,7 @@ def solve_arc_based(time_table, distance_matrix, dwave=False, sampler=None, pena
         print('finished solving arc_based using dwave, time was ', end_time - start_time, flush=True)
         if sampler_name!='SAS':
             # SAS is run locally, so the elapsed time is the same as the run_time
-            print('the actual sampleset.runtime in seconds was', sampleset.info['run_time']*10e-6, flush=True)
+            print('the actual sampleset.runtime in seconds was', sampleset.info['run_time']*1e-6, flush=True)
 
         ## interpret the solution
         #samples_dict = list(sampleset.data())[0].sample
