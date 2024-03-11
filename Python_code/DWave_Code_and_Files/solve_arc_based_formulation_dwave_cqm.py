@@ -26,13 +26,15 @@ def solve_arc_based(time_table, distance_matrix, dwave=False, sampler=None):
         #print('generating constraints and objective')
         cqm_model = gen_constr.generate_constraints(cqm_model)
         cqm_model = gen_obj.generate_objective(cqm_model)
+        end_time = time.time()
+        print('finished setting up arc_based cqm model, time was ', end_time - start_time)
 
         sampler = LeapHybridCQMSampler(token='ISIN-38fedd42f95a637d5bfa9e846fbe0e15f8378b1a')
         sampleset = sampler.sample_cqm(cqm_model)
+        print('the actual sampleset.runtime was', sampleset.info['run_time']*1e-6)
         end_time = time.time()
         elapsed_time = end_time - start_time
-        print('finished setting up arc_based cqm model, time was ', end_time - start_time)
-        print('the actual sampleset.runtime was', sampleset.info['run_time']*1e-6)
+        print('the total time from setup to solve was ', elapsed_time)
 
         ## interpret the solution
         #samples_dict = list(sampleset.data())[0].sample
@@ -55,6 +57,8 @@ def solve_arc_based(time_table, distance_matrix, dwave=False, sampler=None):
         #broken_constr_dict = best_sample.constraints(only_broken=True)
         #objective_val = 0 #len(list(filter(lambda x: 'objective' in x, broken_constr_dict.keys())))
         objective_val = sampleset.first.energy
+
+        # Remember there is some lazy evaluation in the sampleset, so it doesn't actually run until you request a sample
         num_violated = sum([item[1] for item in cqm_model.iter_violations(sampleset.first.sample)])
         broken_constr_dict = list(cqm_model.iter_violations(sampleset.first.sample))
         print("number of routes is ", objective_val)
