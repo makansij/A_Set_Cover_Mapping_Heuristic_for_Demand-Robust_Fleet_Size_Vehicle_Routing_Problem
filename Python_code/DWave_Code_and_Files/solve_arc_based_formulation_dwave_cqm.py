@@ -71,4 +71,4 @@ def solve_arc_based(time_table, distance_matrix, dwave=False, sampler=None):
         print('not implemented yet')
     return cqm_model, result
    
-
+# dummy
