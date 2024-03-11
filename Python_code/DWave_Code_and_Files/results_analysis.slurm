@@ -27,19 +27,20 @@ echo "examples_list file is $examples_list"
 #python3 results_analysis_fs_only.py --examples_list examples_list_solomon_25_new.txt --out_file_name results_fs_only_test_arc_based_LeapHybridSampler.csv --solution_method arc_based --sampler LeapHybridSampler
 
 #python3 results_analysis_fs_only.py --examples_list examples_list_solomon_25_new.txt --solution_method cust_insertion  --out_file_name results_solomon_25_fs_only_cust_insertion.csv
-python3 results_analysis_fs_only.py --examples_list examples_list_solomon_new.txt --out_file_name results_solomon_new_fs_only_arc_based_BQM_SAS_4.0.csv --solution_method arc_based --model_type BQM --sampler SAS  --penalty 4.0
-# 1.5)  BQM + LeapHybridSampler, penalty=4.0
-python3 results_analysis_fs_only.py --examples_list examples_list_solomon_new.txt --out_file_name results_solomon_new_fs_only_arc_based_BQM_SAS_50.0.csv --solution_method arc_based --model_type BQM --sampler SAS --penalty 50.0
-# 1) BQM + SAS, penalty=4.0
-python3 results_analysis_fs_only.py --examples_list examples_list_solomon_new.txt --out_file_name results_solomon_new_fs_only_arc_based_BQM_LHS_4.0.csv --solution_method arc_based --model_type BQM --sampler LeapHybridSampler  --penalty 4.0
-# 1.5)  BQM + LeapHybridSampler, penalty=4.0
-python3 results_analysis_fs_only.py --examples_list examples_list_solomon_new.txt --out_file_name results_solomon_new_fs_only_arc_based_BQM_LHS_50.0.csv --solution_method arc_based --model_type BQM --sampler LeapHybridSampler --penalty 50.0
-# 1.5)  BQM + SAS, penalty=50.0
-python3 results_analysis_fs_only.py --examples_list examples_list_solomon_new.txt --out_file_name results_solomon_new_fs_only_arc_based_CQM_LHCS_4.0.csv --solution_method arc_based --model_type CQM --sampler LeapHybridConstrainedSampler  
-# 1.5)  BQM + LeapHybridSampler, penalty=4.0
-python3 results_analysis_fs_only.py --examples_list examples_list_solomon_new.txt --out_file_name results_solomon_new_fs_only_arc_based_CQM_LHCS_4.0.csv --solution_method arc_based --model_type CQM --sampler LeapHybridConstrainedSampler 
+#python3 results_analysis_fs_only.py --examples_list examples_list_solomon_new.txt --out_file_name results_solomon_new_fs_only_arc_based_BQM_SAS_4.0.csv --solution_method arc_based --model_type BQM --sampler SAS  --penalty 4.0
+## 1.5)  BQM + LeapHybridSampler, penalty=4.0
+#python3 results_analysis_fs_only.py --examples_list examples_list_solomon_new.txt --out_file_name results_solomon_new_fs_only_arc_based_BQM_SAS_50.0.csv --solution_method arc_based --model_type BQM --sampler SAS --penalty 50.0
+## 1) BQM + SAS, penalty=4.0
+#python3 results_analysis_fs_only.py --examples_list examples_list_solomon_new.txt --out_file_name results_solomon_new_fs_only_arc_based_BQM_LHS_4.0.csv --solution_method arc_based --model_type BQM --sampler LeapHybridSampler  --penalty 4.0
+## 1.5)  BQM + LeapHybridSampler, penalty=4.0
+#python3 results_analysis_fs_only.py --examples_list examples_list_solomon_new.txt --out_file_name results_solomon_new_fs_only_arc_based_BQM_LHS_50.0.csv --solution_method arc_based --model_type BQM --sampler LeapHybridSampler --penalty 50.0
+## 1.5)  BQM + SAS, penalty=50.0
+#python3 results_analysis_fs_only.py --examples_list examples_list_solomon_new.txt --out_file_name results_solomon_new_fs_only_arc_based_CQM_LHCS_4.0.csv --solution_method arc_based --model_type CQM --sampler LeapHybridConstrainedSampler  
+python3 results_analysis_fs_only.py --examples_list examples_list_solomon_new_large.txt --out_file_name results_solomon_new_fs_only_arc_based_CQM_LHCS_large_4.0.csv --solution_method arc_based --model_type CQM --sampler LeapHybridConstrainedSampler  
+## 1.5)  BQM + LeapHybridSampler, penalty=4.0
+#python3 results_analysis_fs_only.py --examples_list examples_list_solomon_new.txt --out_file_name results_solomon_new_fs_only_arc_based_CQM_LHCS_4.0.csv --solution_method arc_based --model_type CQM --sampler LeapHybridConstrainedSampler 
 # 2) CQM + LeapHybridConstrainedSampler
-python3 results_analysis_fs_only.py --examples_list examples_list_solomon_new.txt --out_file_name results_solomon_new_fs_only_cust_insertion.csv --solution_method cust_insertion --fs_only 
+#python3 results_analysis_fs_only.py --examples_list examples_list_solomon_new.txt --out_file_name results_solomon_new_fs_only_cust_insertion.csv --solution_method cust_insertion --fs_only 
 # 3) milp
-python3 results_analysis_fs_only.py --examples_list examples_list_solomon_new.txt --out_file_name results_solomon_new_fs_only_milp.csv --solution_method milp --fs_only 
+#python3 results_analysis_fs_only.py --examples_list examples_list_solomon_new.txt --out_file_name results_solomon_new_fs_only_milp.csv --solution_method milp --fs_only 
 
