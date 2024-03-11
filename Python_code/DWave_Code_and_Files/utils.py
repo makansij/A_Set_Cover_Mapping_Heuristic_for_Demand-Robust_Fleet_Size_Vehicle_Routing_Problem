@@ -727,7 +727,7 @@ def get_time_values(time_table):
         covered_list.append(j)
   time_values.extend([np.inf])
         
-  return list(time_values)
+  return sorted(time_values)
 
 #def get_time_values(time_table):
 #  # assign one time value per time window

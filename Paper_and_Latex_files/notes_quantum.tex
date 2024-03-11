@@ -338,3 +338,10 @@ According to the question https://support.dwavesys.com/hc/en-us/community/posts/
 \item Shorter chains are better
 \item Fewer chains are better
 \end{itemize}
+\subsection{Literature on Quantum Greedy Algorithms}
+A few quantum greedy algorithms based on rounding have been proposed:
+\begin{itemize}
+\item QC-11 \cite{QC-11}: By Ramin Ayanzadeh, it computes a probability using the distribution from the sampleset, rounds it, freezes some of the qubits using a threshold, and then re-solves. 
+\item QC-12 \cite{QC-12}: By Maxime Dupont, it freezes qubits some other way and re-solves. 
+\end{itemize}
+However both of the above approaches are on un-constrained, randomly-constructed Sherrington Kirkpatrik models.  They aren't practical problems like scheduling problems, etc., which involve constraints.  So, they assume that any solution is a feasible solution.

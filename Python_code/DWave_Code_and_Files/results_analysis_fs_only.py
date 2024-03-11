@@ -125,7 +125,7 @@ if __name__ == "__main__":
         #except:
         #  print('loading job ID failed')
     
-        results_line = [str(item) for item in [num_customers,solution_method,model_type,sampler,penalty,num_violated,objective_val,elapsed_time,time_to_solution]]
+        results_line = [str(item) for item in [num_customers,solution_method,model_type,sampler,penalty,num_violated,objective_val,elapsed_time]]
         results_lines.append(results_line)
        
 def func(astring):
@@ -136,7 +136,7 @@ def func(astring):
     else:
         return astring
 
-results_lines_cleaned = [['num_customers','solution_method','model_type','sampler','penalty','num_violated','objective_val','elapsed_time','time_to_solution']]
+results_lines_cleaned = [['num_customers','solution_method','model_type','sampler','penalty','num_violated','objective_val','elapsed_time']]
 results_lines_cleaned = results_lines_cleaned + [[func(astring) for astring in line] for line in results_lines]
 
 if os.path.isfile(out_file_name):
