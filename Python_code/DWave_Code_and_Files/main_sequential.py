@@ -303,7 +303,13 @@ def solve_example_fs_only(example, dwave=False, solution_method='cust_insertion'
 
     if solution_method=='greedy':
         if model_type=='CQM':
-            model, result = solve_greedy_cqm.solve_greedy(time_table, distance_matrix, dwave=dwave, sampler=sampler)
+            cqm_model, final_path_objects, elapsed_time = solve_greedy_cqm.solve_greedy(time_table, distance_matrix, dwave=dwave, sampler=sampler)
+
+            model = cqm_model
+            objective_val = len(final_path_objects)
+            data = (final_path_objects)
+            result = Result(elapsed_time, objective_val, data)
+ 
     return model, result
 
 def solve_example_MILP(example, P, timelimit=None, mipfocus=None, mipgap=None):
@@ -585,8 +591,8 @@ if __name__ == "__main__":
     model_type = args.model_type
 
     if fs_only:
-        if solution_method not in ['cust_insertion','arc_based', 'milp']:
-            raise ValueError('solution method must be either cust_insertion,arc_based or  milp')
+        if solution_method not in ['cust_insertion','arc_based', 'milp', 'greedy']:
+            raise ValueError('solution method must be either cust_insertion,arc_based, greedy or milp')
     else:
         if solution_method not in ['milp', 'drwsc', 'drwsc_dwave']:
             raise ValueError('solution method must be either milp, drwsc, or drwsc_dwave')

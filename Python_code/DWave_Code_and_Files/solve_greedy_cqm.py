@@ -35,6 +35,7 @@ def get_path_object(path):
     return new_path_obj
 
 def solve_greedy(time_table, distance_matrix, dwave=False, sampler=None):
+    start_time = time.time()
     final_path_objects = []
     sampler = LeapHybridCQMSampler()
 
@@ -53,13 +54,23 @@ def solve_greedy(time_table, distance_matrix, dwave=False, sampler=None):
         
         print('\tgetting paths from the solution')
         new_paths = get_paths(cqm_model, sampleset)
-        print('\t updating final_path_objects')
-        final_path_objects = update_paths(final_path_objects, cqm_model, new_paths)
-        cqm_model = prune_vars_and_remove_constraints(cqm_model, new_paths)
+        print('\tupdating final_path_objects')
+        if new_paths==[[]]:
+            print('new_paths is empty, skipping update paths')
+        else:
+            final_path_objects = update_paths(final_path_objects, cqm_model, new_paths)
+            cqm_model = prune_vars_and_remove_constraints(cqm_model, new_paths)
 
         STOP = check_stopping_conditions(cqm_model) 
         k +=1
-    return cqm_model, final_path_objects
+    end_time = time.time()
+    elapsed_time = end_time - start_time
+
+    ## interpret the solution
+    print('the paths are ')
+    for final_path_obj in final_path_objects:
+        print(final_path_obj.path)
+    return cqm_model, final_path_objects, elapsed_time
   
 def get_polytree(sample):
     selected_vars = filter(lambda item: item[1]==1.0, sample.items())
