@@ -107,7 +107,6 @@ def get_ix_based_path(longest_paths):
     for atuple in longest_paths:
         new_tuple = tuple(atuple[0][2:].split('_'))
         ix_based_path.append(new_tuple)
-    print('longest paths is ', longest_paths)
     ix_based_path.append(tuple(longest_paths[-1][-1].split('_')))
     return ix_based_path
 
