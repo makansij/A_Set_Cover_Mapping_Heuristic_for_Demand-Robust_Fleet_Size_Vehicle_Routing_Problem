@@ -17,7 +17,7 @@ import generate_constraints_arc_based_dwave_pruned_cqm as gen_constr
 import generate_objective_arc_based_dwave_pruned_cqm as gen_obj
 
 
-def solve_greedy_cqm(time_table, distance_matrix, dwave=False, sampler=None):
+def solve_greedy(time_table, distance_matrix, dwave=False, sampler=None):
     final_paths = []
     while not STOP:
         cqm_model, sampleset = solve_cqm(time_table, distance_matrix)
@@ -158,4 +158,3 @@ def solve_cqm(time_table, distance_matrix):
     sampleset = sampler.sample_cqm(cqm_model)
     return cqm_model, sampleset
 
-# dummy

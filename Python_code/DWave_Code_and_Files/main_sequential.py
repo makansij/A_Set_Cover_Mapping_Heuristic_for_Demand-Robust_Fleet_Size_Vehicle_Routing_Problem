@@ -23,6 +23,7 @@ import build_sets
 import solve_demand_robust_weighted_set_cover as solve_drwsc
 import solve_arc_based_formulation_dwave
 import solve_arc_based_formulation_dwave_cqm
+import solve_greedy_cqm
 import solve_milp_fsvrptw
 
 class Result:
@@ -300,6 +301,9 @@ def solve_example_fs_only(example, dwave=False, solution_method='cust_insertion'
             data= (broken_constr_dict, num_violated, time_to_solution)
             result = Result(elapsed_time, objective_val, data)
 
+    if solution_method=='greedy':
+        if model_type=='CQM':
+            model, result = solve_greedy_cqm.solve_greedy(time_table, distance_matrix, dwave=dwave, sampler=sampler)
     return model, result
 
 def solve_example_MILP(example, P, timelimit=None, mipfocus=None, mipgap=None):
