@@ -18,23 +18,41 @@ import generate_constraints_arc_based_dwave_pruned_cqm as gen_constr
 import generate_objective_arc_based_dwave_pruned_cqm as gen_obj
 
 
+class Path:
+
+    def __init__(self, start, end):
+        self.start = start 
+        self.end = end
+        self.path = None # fill this in later 
+
+def get_path_object(path):
+    # path = [('x_0_0', '1_2')]
+    ix_based_path = get_ix_based_path(path)
+    start = ix_based_path[0]
+    end = ix_based_path[-1]
+    new_path_obj = Path(start, end)
+    new_path_obj.path = ix_based_path
+    return new_path_obj
+
 def solve_greedy(time_table, distance_matrix, dwave=False, sampler=None):
-    final_paths = []
+    final_path_objects = []
     sampler = LeapHybridCQMSampler()
 
     # get initial cqm
     cqm_model = get_cqm(time_table, distance_matrix)
     sampleset = sampler.sample_cqm(cqm_model)
-   
-    k=0 
+    STOP = False   
+
+    k=0
     while not STOP:
         if k!=0:
             sampleset = sampler.sample_cqm(cqm_model)
-        paths = get_paths(cqm_model, sampleset)
-        final_paths = update_paths(final_paths, cqm_model)
-        cqm_model = prune_vars_and_remove_constraints(cqm_model, paths)
+        new_paths = get_paths(cqm_model, sampleset)
+        final_path_objects = update_paths(final_path_objects, cqm_model, new_paths)
+        cqm_model = prune_vars_and_remove_constraints(cqm_model, new_paths)
 
         STOP = check_stopping_conditions(cqm_model) 
+        k +=1
     return cqm_model
   
 def get_polytree(sample):
