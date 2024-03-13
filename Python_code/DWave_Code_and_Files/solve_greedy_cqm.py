@@ -18,40 +18,41 @@ import generate_objective_arc_based_dwave_pruned_cqm as gen_obj
 
 
 def solve_greedy_cqm(time_table, distance_matrix, dwave=False, sampler=None):
-
-
     while not STOP:
-    if dwave:
-        print('setting up the CQM model')
-        start_time = time.time()
-        cqm_model = utils.setup_model_arc_based_dwave_cqm(time_table, distance_matrix)
-        #print('The dimension of the x variable is ', bqm_arc_based_model.x.shape)
-        #print('generating constraints and objective')
-        cqm_model = gen_constr.generate_constraints(cqm_model)
-        cqm_model = gen_obj.generate_objective(cqm_model)
-        end_time = time.time()
-        print('finished setting up arc_based cqm model, time was ', end_time - start_time)
+       cqm_model, sampleset = solve_cqm(time_table, distance_matrix)
+       paths = get_paths(cqm_model, sampleset)
 
-        sampler = LeapHybridCQMSampler(token='ISIN-38fedd42f95a637d5bfa9e846fbe0e15f8378b1a')
-        sampleset = sampler.sample_cqm(cqm_model)
-        print('the actual sampleset.runtime was', sampleset.info['run_time']*1e-6)
-        end_time = time.time()
-        elapsed_time = end_time - start_time
-        print('the total time from setup to solve was ', elapsed_time)
-
-        num_violated = sum([item[1] for item in cqm_model.iter_violations(sampleset.first.sample)])
-        broken_constr_dict = list(cqm_model.iter_violations(sampleset.first.sample))
-        print("number of routes is ", objective_val)
-        print("number of violated constraints is ", num_violated)
-        s = 0.99
-        time_to_solution = utils.get_time_to_solution(sampleset, s)
-        result = (elapsed_time, objective_val, broken_constr_dict, num_violated, time_to_solution)
-
-    else:
-        print('not implemented yet')
     return cqm_model, result
-   
-# dummy
+  
+def get_polytree(sample):
+    selected_vars = filter(lambda item: item[1]==1.0, sampleset.first.sample.items())
+    lst = []
+    for atuple in selected_vars:
+        var_string=atuple[0]
+        split_string = var_string.split('_')
+        first_term = '_'.join(split_string[:3])
+        second_term = '_'.join(split_string[3:])
+        lst.append((first_term, second_term))
+        
+    d = {}
+    for i,j in lst:
+        d.setdefault(i, set()).add((i, j))
+
+    G = nx.DiGraph()
+    G.add_nodes_from(lst)
+    G.add_edges_from(((i, j), k) for i, j in lst if j in d for k in d[j])
+    return G
+
+def get_longest_paths(G):
+    # for now, just the longest path, in future maybe multiple paths
+    longest_path = nx.dag_longest_path(G)
+    return longest_path
+ 
+def get_paths(cqm_model, sampleset):
+    sample = sampleset.first.sample
+    polytree = get_polytree(sample)
+    paths = get_longest_paths(G)
+    return paths
 
 def get_ix_based_path(longest_paths):    
     ix_based_path = []
@@ -145,7 +146,7 @@ def prune_vars_and_remove_constraints(cqm_model, longest_paths):
 
     return cqm_model
 
-def solve_greedy_arc_based_dwave_cqm(time_table, distance_matrix):
+def solve_cqm(time_table, distance_matrix):
     cqm_model = utils.setup_model_arc_based_dwave_cqm(time_table, distance_matrix)
     cqm_model = gen_constr.generate_constraints(cqm_model)
     cqm_model = gen_obj.generate_objective(cqm_model)
