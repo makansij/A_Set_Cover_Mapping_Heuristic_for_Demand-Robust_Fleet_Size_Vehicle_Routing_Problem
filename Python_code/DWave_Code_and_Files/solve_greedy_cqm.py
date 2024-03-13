@@ -11,6 +11,7 @@ from pyqubo import Array, Placeholder, Constraint
 import pyomo
 import pyomo.environ as pe
 import numpy as np
+import networkx as nx
 
 import utils 
 import generate_constraints_arc_based_dwave_pruned_cqm as gen_constr
@@ -19,8 +20,16 @@ import generate_objective_arc_based_dwave_pruned_cqm as gen_obj
 
 def solve_greedy(time_table, distance_matrix, dwave=False, sampler=None):
     final_paths = []
+    sampler = LeapHybridCQMSampler()
+
+    # get initial cqm
+    cqm_model = get_cqm(time_table, distance_matrix)
+    sampleset = sampler.sample_cqm(cqm_model)
+   
+    k=0 
     while not STOP:
-        cqm_model, sampleset = solve_cqm(time_table, distance_matrix)
+        if k!=0:
+            sampleset = sampler.sample_cqm(cqm_model)
         paths = get_paths(cqm_model, sampleset)
         final_paths = update_paths(final_paths, cqm_model)
         cqm_model = prune_vars_and_remove_constraints(cqm_model, paths)
@@ -29,7 +38,7 @@ def solve_greedy(time_table, distance_matrix, dwave=False, sampler=None):
     return cqm_model
   
 def get_polytree(sample):
-    selected_vars = filter(lambda item: item[1]==1.0, sampleset.first.sample.items())
+    selected_vars = filter(lambda item: item[1]==1.0, sample.items())
     lst = []
     for atuple in selected_vars:
         var_string=atuple[0]
@@ -55,7 +64,7 @@ def get_longest_paths(G):
 def get_paths(cqm_model, sampleset):
     sample = sampleset.first.sample
     polytree = get_polytree(sample)
-    paths = get_longest_paths(G)
+    paths = get_longest_paths(polytree)
     return paths
 
 def get_ix_based_path(longest_paths):    
@@ -150,11 +159,9 @@ def prune_vars_and_remove_constraints(cqm_model, longest_paths):
 
     return cqm_model
 
-def solve_cqm(time_table, distance_matrix):
+def get_cqm(time_table, distance_matrix):
     cqm_model = utils.setup_model_arc_based_dwave_cqm(time_table, distance_matrix)
     cqm_model = gen_constr.generate_constraints(cqm_model)
     cqm_model = gen_obj.generate_objective(cqm_model)
-    sampler = LeapHybridCQMSampler()
-    sampleset = sampler.sample_cqm(cqm_model)
-    return cqm_model, sampleset
+    return cqm_model
 
