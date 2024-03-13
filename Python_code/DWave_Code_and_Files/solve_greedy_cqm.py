@@ -157,3 +157,5 @@ def solve_cqm(time_table, distance_matrix):
     sampler = LeapHybridCQMSampler()
     sampleset = sampler.sample_cqm(cqm_model)
     return cqm_model, sampleset
+
+# dummy
