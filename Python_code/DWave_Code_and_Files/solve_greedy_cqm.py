@@ -39,21 +39,27 @@ def solve_greedy(time_table, distance_matrix, dwave=False, sampler=None):
     sampler = LeapHybridCQMSampler()
 
     # get initial cqm
+    print('setting up initial cqm')
     cqm_model = get_cqm(time_table, distance_matrix)
+    print('sampling cqm')
     sampleset = sampler.sample_cqm(cqm_model)
     STOP = False   
 
     k=0
     while not STOP:
+        print('Starting iteration number k=',k,'...')
         if k!=0:
             sampleset = sampler.sample_cqm(cqm_model)
+        
+        print('\tgetting paths from the solution')
         new_paths = get_paths(cqm_model, sampleset)
+        print('\t updating final_path_objects')
         final_path_objects = update_paths(final_path_objects, cqm_model, new_paths)
         cqm_model = prune_vars_and_remove_constraints(cqm_model, new_paths)
 
         STOP = check_stopping_conditions(cqm_model) 
         k +=1
-    return cqm_model
+    return cqm_model, final_path_objects
   
 def get_polytree(sample):
     selected_vars = filter(lambda item: item[1]==1.0, sample.items())
@@ -77,7 +83,7 @@ def get_polytree(sample):
 def get_longest_paths(G):
     # for now, just the longest path, in future maybe multiple paths
     longest_path = nx.dag_longest_path(G)
-    return longest_path
+    return [longest_path]
  
 def get_paths(cqm_model, sampleset):
     sample = sampleset.first.sample
@@ -90,6 +96,7 @@ def get_ix_based_path(longest_paths):
     for atuple in longest_paths:
         new_tuple = tuple(atuple[0][2:].split('_'))
         ix_based_path.append(new_tuple)
+    print('longest paths is ', longest_paths)
     ix_based_path.append(tuple(longest_paths[-1][-1].split('_')))
     return ix_based_path
 
@@ -157,23 +164,24 @@ def remove_flow_constraints(cqm_model, ix, i, s, ix_based_path):
     return cqm_model
 
 def prune_vars_and_remove_constraints(cqm_model, longest_paths):
-    # deal with path variables
-    ix_based_path = get_ix_based_path(longest_paths)
-    N = cqm_model.num_customers+1
-    for ix, (i,s) in enumerate(ix_based_path):
-        # remove constraints first,
-        if ix!= 0:
-            if all([int(i)!=N, int(i)!=0]):
-                cqm_model = remove_constr_cover_customers_in_path(cqm_model, ix, i, s, ix_based_path)
-
-        if all([i!=0, i!=N]):
-            cqm_model = remove_flow_constraints(cqm_model, ix, i, s, ix_based_path)
-
-        cqm_model = fix_outgoing_variables(cqm_model, ix, i, s, ix_based_path)
-        cqm_model = fix_incoming_variables(cqm_model, ix, i, s, ix_based_path)
-        if ix!= len(ix_based_path)-1:
-            # this method concatenates the current and next elements in the ix_based_path, so that's why we only do this for ix!=len(ix_based_path-1)
-            cqm_model = fix_path_variable(cqm_model, ix, i, s, ix_based_path)
+    for path in longest_paths:
+        # deal with path variables
+        ix_based_path = get_ix_based_path(path)
+        N = cqm_model.num_customers+1
+        for ix, (i,s) in enumerate(ix_based_path):
+            # remove constraints first,
+            if ix!= 0:
+                if all([int(i)!=N, int(i)!=0]):
+                    cqm_model = remove_constr_cover_customers_in_path(cqm_model, ix, i, s, ix_based_path)
+    
+            if all([i!=0, i!=N]):
+                cqm_model = remove_flow_constraints(cqm_model, ix, i, s, ix_based_path)
+    
+            cqm_model = fix_outgoing_variables(cqm_model, ix, i, s, ix_based_path)
+            cqm_model = fix_incoming_variables(cqm_model, ix, i, s, ix_based_path)
+            if ix!= len(ix_based_path)-1:
+                # this method concatenates the current and next elements in the ix_based_path, so that's why we only do this for ix!=len(ix_based_path-1)
+                cqm_model = fix_path_variable(cqm_model, ix, i, s, ix_based_path)
 
     return cqm_model
 
