@@ -17,6 +17,12 @@ Brandon Augustino, Jiaqi Leng, Giacomo Nannicini, Tamás Terlaky, and Xiaodi
   Wu.
 \newblock A quantum central path algorithm for linear optimization, 2023.
 
+\bibitem{QC-11}
+Ramin Ayanzadeh, John Dorband, Milton Halem, and Tim Finin.
+\newblock Quantum-assisted greedy algorithms.
+\newblock In {\em IGARSS 2022-2022 IEEE International Geoscience and Remote
+  Sensing Symposium}, pages 4911--4914. IEEE, 2022.
+
 \bibitem{QVRP-5}
 Utkarsh Azad, Bikash~K. Behera, Emad~A. Ahmed, Prasanta~K. Panigrahi, and Ahmed
   Farouk.
@@ -48,6 +54,13 @@ Wesley da~Silva~Coelho, Lo{\"\i}c Henriet, and Louis-Paul Henry.
 \newblock Quantum pricing-based column-generation framework for hard
   combinatorial problems.
 \newblock {\em Physical Review A}, 107(3):032426, 2023.
+
+\bibitem{QC-12}
+Maxime Dupont, Bram Evert, Mark~J Hodson, Bhuvanesh Sundar, Stephen Jeffrey,
+  Yuki Yamaguchi, Dennis Feng, Filip~B Maciejewski, Stuart Hadfield, M~Sohaib
+  Alam, et~al.
+\newblock Quantum-enhanced greedy combinatorial optimization solver.
+\newblock {\em Science Advances}, 9(45):eadi0487, 2023.
 
 \bibitem{QVRP-8}
 Sebastian Feld, Christoph Roch, Thomas Gabor, Christian Seidel, Florian
