@@ -165,3 +165,38 @@ def get_cqm(time_table, distance_matrix):
     cqm_model = gen_obj.generate_objective(cqm_model)
     return cqm_model
 
+def update_paths(final_path_objects, cqm_model, new_paths):
+    # e.g. new_paths = [('x_0_0', '1_2')]
+    for new_path in new_paths:
+        new_path_obj = get_path_object(new_path)
+        final_path_objects = update_final_paths(final_path_objects, new_path_obj)
+    return final_path_objects
+
+def update_final_paths(final_path_objects, new_path_obj):
+    new_final_path_objects = []
+    if final_path_objects==[]:
+        return [new_path_obj]
+    for final_path_obj in final_path_objects:
+        if final_path_obj.start == new_path_obj.end:
+            final_path_obj = update_path_object(final_path_obj, new_path_obj, update_start=True)
+        elif final_path_obj.end == new_path_obj.start:
+            final_path_obj = update_path_object(final_path_obj, new_path_obj, update_start=False)
+        else:
+            new_final_path_objects.append(new_path_obj)
+    final_path_objects.extend(new_final_path_objects)
+    return final_path_objects
+
+def update_path_object(final_path_object, new_path_object, update_start=True):
+    if update_start:
+        print('update_start')
+        print('final_path_object.path is ', final_path_object.path)
+        print(' new_path_object.path is ',  new_path_object.path)
+        final_path_object.path = new_path_object.path[:-1] + final_path_object.path
+    else:
+        final_path_object.path = final_path_object.path + new_path_object.path[1:]
+    return final_path_object
+
+def check_stopping_conditions(cqm_model):
+    if len(cqm_model.variables)==0:
+        return True
+    return False
