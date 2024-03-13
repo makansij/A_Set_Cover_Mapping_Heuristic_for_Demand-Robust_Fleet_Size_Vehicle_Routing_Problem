@@ -18,11 +18,15 @@ import generate_objective_arc_based_dwave_pruned_cqm as gen_obj
 
 
 def solve_greedy_cqm(time_table, distance_matrix, dwave=False, sampler=None):
+    final_paths = []
     while not STOP:
-       cqm_model, sampleset = solve_cqm(time_table, distance_matrix)
-       paths = get_paths(cqm_model, sampleset)
+        cqm_model, sampleset = solve_cqm(time_table, distance_matrix)
+        paths = get_paths(cqm_model, sampleset)
+        final_paths = update_paths(final_paths, cqm_model)
+        cqm_model = prune_vars_and_remove_constraints(cqm_model, paths)
 
-    return cqm_model, result
+        STOP = check_stopping_conditions(cqm_model) 
+    return cqm_model
   
 def get_polytree(sample):
     selected_vars = filter(lambda item: item[1]==1.0, sampleset.first.sample.items())
