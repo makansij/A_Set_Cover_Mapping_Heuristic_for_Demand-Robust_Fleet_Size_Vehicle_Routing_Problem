@@ -61,6 +61,11 @@ def solve_greedy(time_table, distance_matrix, dwave=False, sampler=None):
             final_path_objects = update_paths(final_path_objects, cqm_model, new_paths)
             cqm_model = prune_vars_and_remove_constraints(cqm_model, new_paths)
 
+        ## debugging purposes
+        print('the paths at current iteration are ')
+        for final_path_obj in final_path_objects:
+            print(final_path_obj.path)
+
         STOP = check_stopping_conditions(cqm_model) 
         k +=1
     end_time = time.time()
@@ -202,7 +207,7 @@ def get_cqm(time_table, distance_matrix):
     return cqm_model
 
 def update_paths(final_path_objects, cqm_model, new_paths):
-    # e.g. new_paths = [('x_0_0', '1_2')]
+    # e.g. new_paths = [[('x_0_0', '1_2')]]
     for new_path in new_paths:
         new_path_obj = get_path_object(new_path)
         final_path_objects = update_final_paths(final_path_objects, new_path_obj)
