@@ -100,4 +100,17 @@ Davide Venturelli, D~Marchand, and Galo Rojo.
 \newblock In {\em Proc. of ICAPS-16 Workshop on Constraint Satisfaction
   Techniques for Planning and Scheduling (COPLAS)}, pages 25--34, 2016.
 
+\bibitem{QC-11}
+Ramin Ayanzadeh, John Dorband, Milton Halem, and Tim Finin.
+\newblock Quantum-assisted greedy algorithms.
+\newblock In {\em IGARSS 2022-2022 IEEE International Geoscience and Remote
+  Sensing Symposium}, pages 4911--4914. IEEE, 2022.
+
+\bibitem{QC-12}
+Maxime Dupont, Bram Evert, Mark~J Hodson, Bhuvanesh Sundar, Stephen Jeffrey,
+  Yuki Yamaguchi, Dennis Feng, Filip~B Maciejewski, Stuart Hadfield, M~Sohaib
+  Alam, et~al.
+\newblock Quantum-enhanced greedy combinatorial optimization solver.
+\newblock {\em Science Advances}, 9(45):eadi0487, 2023.
+
 \end{thebibliography}
