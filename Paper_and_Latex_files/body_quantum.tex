@@ -1,126 +1,22 @@
 \vspace{-0.2in}
 \section{Literature Review}
-Classes of papers: 
-\begin{itemize}
-\item Purely Quantum:  E.g. papers that present various QUBO formulations of a problem, such as QVRP-4 
-\item  Hybrid Classical/Quantum algorithm inspired by a classical algorithm:   An example of this is QC-2, where there is a classical algorithm that is iterative, and there is some sub-problem that is suitable for a quantum computer.  Usually those sub-problems are IPs, or CPs. 
-\item Phase-based approach:  These papers do some classical pre-processing, and then the problem becomes suitable for a quantum computer.  An example of this is QVRP-8.  They first do clustering classically, and then they solve the routing using a quantum computer. 
-\end{itemize}
-\section{Notes on QUBO}
-\subsection{QUBO for TSP with Time Windows}
-There are two formulations generally: 1) node-based where $x^i_v$ denotes if node $v$ visited at position $i$. and 2)  edge-based formulation, where $x^i_{u,v}$ denotes arc $u,v$ was taken at position $i$.
-QVRP-1 \cite{QVRP-1} uses edge-based. QVRP-4\cite{QVRP-4} presents formulations for both node-based and edge-based.
-It seems to be standard practice to convert inequalities 
-QVRP-4 \cite{QVRP-4} has the best treatment of time windows I've seen so far.  
-Key points from QVRP-4 \cite{QVRP-4}:
-\begin{itemize}
-\item They add constraints to prevent subtours (see below in section \ref{sec:subtour})  which is a flaw in formulation by QVRP-1 \cite{QVRP-1}.
-\item They use slack variables $\xi_{l,i}$, but their slack variables are binary instead of one-hot encoding.  \cite{QVRP-1}, however, uses one-hot encoding.
-\item They have auxiliary integer varables for arrival time $A_i$ and waiting time $\omega_i$ at vertex $i$, which in the final formulation are expressed using binary variables $x^i_v$.
-\item They convert all inequalities to equalities using those slack variables (which are also integer and must be converted to binary variables).
-\item They convert integer variables into binary variables using some method described in section 2.5, where $E_0^{\xi_{l,i}}$ where $0$ is lowerbound and $\xi_{l,i}$ is upper bound on the integer variables.
-\item They have "service constraints" to ensure TW are satisfied. See equation (14).
-\item They allow for the more general case where $e_v \neq 0$.
-\item They still assume $s_i=0$ (i.e. 0 service time).
-\end{itemize}
-\subsection{Notes on Subtour Elimination Constraints} \label{sec:subtour}
+\textit{insert the text from your word doc}
+\section{Problem Formulation}
+\begin{subequations} \label{eq:qubo_fsvrptw}
+\begin{alignat}{2}
+& \min_{x_{i,s,j,t}}   && \sum_{j\in W} \sum_t x_{0,0,j,t}   \label{eq:obj_qubo_fsvrptw}
+\\
+& &  & \text{s.t. } \sum_{i\in\{0,W\},s,t} = 1 , \,\, \forall j \in W  \label{eq:qubo_cover}
+\\
+& &  &   \sum_{j \in \{W_k, N\}} x^{1,k,t,p}_{0,j} \le 1, \, \forall p, t, k \label{eq:leave_original_depot_once_demand_robust}
+\\
+& &  &  x^{1,k,t,p}_{N,j} =0 \,\, \forall j \in W_k, \,\,  \forall k,t,p  \label{eq:no_leave_final_depot_demand_robust}
+\\
+& &  &  x^{1,k,t,p}_{i,j}, y^{t,p} \in \{0,1\}, \,\, \,\, \forall i,j \in W_k, \,  \forall k,t,p  
+\\
+& &  &  t^{1,k,t,p}_{i}, z \in \mathbb{R^+}, \,\, \forall i \in W_k, \, \forall k,t,p
+\end{alignat}
+\end{subequations}
+\section{Notes on Subtour Elimination Constraints} \label{sec:subtour}
 I usually see 2 ways of eliminating subtours in \textbf{MILP}:
-\begin{enumerate}
-\item For every possible subset of vertices, make sure number of arcs traversed is less than or equal to number of vertices minus 1.  E.g. see constraint (6) in VRPCC-(1), the conference version of \cite{yu2018approximation}.
-\item Ensure that the arrival time at vertices, or a similar quantity, is monotonic.  If there are no position indices then this is enough to prevent subtours, e.g. see FSM-1, \cite{FSM-1}. \label{mono_arr}
-\end{enumerate}
-However, for \textbf{QUBO}, I've seen other approaches.  Since many QUBO formulations have position-based indices, item \ref{mono_arr} above will not necessarily prevent subtours.\\
-For eliminating subtours in QVRP-4 \cite{QVRP-4}:
-\begin{itemize}
-\item They use position-based indexing, They prevent subtours by ensuring that consecutive positions $i, i+1$  are consistent with the order in which vertices are visited.
-\item Even though the arrival times are increasing, that alone doesn't prevent subtours because it doesn't ensure that consecutive positions are consistent with the order in which vertices are visited.
-\end{itemize}
-\subsection{Notes on Fleet-Sizing Objective} \label{sec:fs}
-All of the routing problems we consider have some type of flow constraint.  To allow the flow constraint to be satisfied, if an agent \textit{is not used}, then we duplicate the depot.  This allows us to create the fleet size objective by simply counting the number of vehicles leaving the depot. E.g. see FSM-1, \cite{FSM-1}
-\subsection{Formulating QUBO problems for Routing Problems with time}
-I've seen generally 4 approaches:
-\begin{enumerate}
-\item Arc-based, where each variable represents an agent traversing an arc, with discrete time. Since we know beforehand how much time it takes to traverse an arc, then we use that for ensuring time windows, etc.  see QVRP-7 \cite{QVRP-7}.
-\item Position-based, where each variable represents an agent visiting an arc at a certain position from 1 to n where $n=$ number of nodes.  This can be done with discrete or continuous time. see QVRP-7 \cite{QVRP-7}.
-\end{enumerate}
-In either of the above, if it is in continuous time, then it can't be handled by QUBO directly.  You need a hybrid approach, again see QVRP-7 \cite{QVRP-7}.\\
-\textbf{Number of variables for each}:
-\begin{itemize}
-\item Arc-based: $n^2 |T|^2$ where $n=$ number of vertices, $T$=discretizations.
-\item Position-based: $n^2 K$ where $K=$ number of agents.
-\end{itemize}
-\subsection{Notes on position-based versus no positions}
-\textit{Position-based} is same as \textit{Sequence-based} see QVRP-7, \cite{QVRP-7}.
-Usually, we want to interpret the solution to be able to know which agent traversed which arc and in which order.  If we add position indices, obviously this is much easier.  If we don't, then we can still recover the solution, but it requires is to sort of traverse the path that the agent would take. 
-\begin{itemize}
-\item  QVRP-1 \cite{QVRP-1} Uses position-based indexing. (but they mess up their formulation by forgetting to eliminate subtours, as QVRP-4 \cite{QVRP-4} points out.
-\item  QVRP-2 \cite{QVRP-2} Uses time discretization, where a single variable $x^{(i)})_{\tau, a}$ indicates agent $i$ arrived at city $a$ sometime within interval $\tau$.  
-\item  QVRP-4  \cite{QVRP-4} also uses position-based, and corrects QVRP-1 \cite{QVRP-1} by eliminating subtours by ensuring that consecutive positions are consistent with the orer in which vertices are visited.
-\item  QVRP-5 \cite{QVRP-5} doesn't use position based indexing, but ensures that $k$ vehicles leave and arrive at the depot.
-\item  QVRP-7 \cite{QVRP-7} uses position based indexing (but calls it "sequence-based") .
-\end{itemize}
-\section{Papers}
-\textbf{QVRP-8}: One of the first and most cited papers for hybrid methods solves CVRP: QVRP-8\cite{QVRP-8}.  Main points:
-\begin{itemize}
-\item For solving 2 separate QUBO problems, one for clustering, and one for routing, the clustering phase alone they struggled to find an appropriate value for the objective.  It needed to be tuned to the particular dataset,
-\item For a purely QUBO approach, since there were two objectives, one for clustering, and one for routing, the two objectives conflicted with each other.  Once a good penalty was found for one, it neglected the other, and vice versa.
-\item Hybrid approach was best:  Clustering done classically, TSP using QUBO.  They set the penalty for objective small enough such that constraints aren't violated. As suggested by QC-1 \cite{QC-1}: $0 < B \max D_{ui} < A$.
-\end{itemize}
-They use default settings for DWave:
-\begin{itemize}
-\item minor embedding
-\item qbsolve
-\end{itemize}
-\section{QUBO Formulation for DRFSP}
-First we start by finding a QUBO Formulation for the nominal problem: FSMTWCC.  In trying to borrow techniques from QVRP-4 \cite{QVRP-4} we discovered:
-\begin{enumerate}
-\item Because we have a fleet-size objective it's possible that some agents won't be used.  But, the constraints that prevent subtours would be violated by an unused agent, unless we modify them.
-\item Modifying them by just using a technique similar to QVRP-9 \cite{QVRP-9} doesn't work because the subtour elimination constraints involve a product of two different variables, so one of them can still be =1, and hence result in an isolated arc.
-\end{enumerate}
-\section{Novel Quantum Solutions}
-MILP/CP decomposition  QC-3 \cite{QC-3} works by:
-\begin{itemize}
-\item separate into constraints that are easy for MILP and easy for CP
-\item We don't need linking constraints for $y$  because we don't fix it.  We fix $x$ and $v$ after solving MILP.  CP can't handle real variables $v$ so it can't optimize over them.
-\item We need a subset of binary variables to appear in the objective because if they all appeared in the objectvie, then there would be nothing for CP to solve - CP only solves for binary/integer solutions.
-\end{itemize}
-\section{Computational Results}
-% \usepackage{booktabs}
-\begin{table}[]
-\caption{Relative time difference, and solution quality for various sizes and number of types using default Gurobi settings.  Averaged over 5 examples per line.}
-\label{tab:solomon_25_milp_drwsc_dwave}
-\begin{tabular}{@{}llllllllllllll@{}}
-\toprule
-  & N  & m & timediffperc & alphalbmean & alphaubmean & drwsctimemean & timeexc & lbzero & solomon & T \\ \midrule
-0 & 25 & 3 & -63.4        & 1.07        & 1.07        & 9.58          & 1       & 0      & r101    & 2 \\
-0 & 25 & 3 & 77.91        & 1.56        & 1.56        & 8.92          & 1       & 0      & r101    & 4 \\
-0 & 25 & 3 & 90.37        & 1.62        & 1.62        & 9.63          & 4       & 0      & r101    & 8 \\ \bottomrule
-\end{tabular}
-\end{table}
-% Please add the following required packages to your document preamble:
-% \usepackage{booktabs}
-% Please add the following required packages to your document preamble:
-% \usepackage{booktabs}
-\begin{table}[]
-\caption{drwsc vs hybrid drwsc-Dwave for various number of types, for large examples with 35 customers, 5 instances each.}
-\label{tab:my-table}
-\begin{tabular}{@{}lllllll@{}}
-\toprule
-   & num\_customers & num\_types & i & drwsc\_objective\_val & drwsc\_time & drwsc\_dwave\_time \\ \midrule
-0  & 35             & 2          & 0 & 18.0                  & 1.841       & 13.19              \\
-1  & 35             & 2          & 1 & 15.0                  & 1.818       & 23.96              \\
-2  & 35             & 2          & 2 & 15.0                  & 1.81        & 20.4               \\
-3  & 35             & 2          & 3 & 17.0                  & 1.935       & 24.17              \\
-4  & 35             & 2          & 4 & 15.0                  & 1.807       & 32.6               \\
-5  & 35             & 4          & 0 & 19.0                  & 1.68        & 41.72              \\
-6  & 35             & 4          & 1 & 18.0                  & 1.719       & 32.35              \\
-7  & 35             & 4          & 2 & 19.0                  & 1.703       & 48.63              \\
-8  & 35             & 4          & 3 & 19.0                  & 1.62        & 56.94              \\
-9  & 35             & 4          & 4 & 17.0                  & 1.675       & 68.59              \\
-10 & 35             & 8          & 0 & 15.0                  & 3.665       & 58.82              \\
-11 & 35             & 8          & 1 & 17.0                  & 2.037       & 67.77              \\
-12 & 35             & 8          & 2 & 17.0                  & 2.146       & 82.3               \\
-13 & 35             & 8          & 3 & 16.0                  & 3.191       & 99.14              \\
-14 & 35             & 8          & 4 & 18.0                  & 2.106       & 82.69              \\ \bottomrule
-\end{tabular}
-\end{table}
+
