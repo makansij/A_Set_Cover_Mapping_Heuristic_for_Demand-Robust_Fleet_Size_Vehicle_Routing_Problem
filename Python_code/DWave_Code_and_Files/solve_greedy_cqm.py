@@ -23,6 +23,7 @@ class Path:
     def __init__(self, start, end):
         self.start = start 
         self.end = end
+        # E.g.  path = [('x_0_0', '1_2')]
         self.path = None # fill this in later 
 
 def get_path_object(path):
@@ -108,6 +109,7 @@ def get_paths(cqm_model, sampleset):
     return paths
 
 def get_ix_based_path(longest_paths):    
+    # E.g. longest_paths = [('x_0_0', '1_2')]
     ix_based_path = []
     for atuple in longest_paths:
         new_tuple = tuple(atuple[0][2:].split('_'))
@@ -181,6 +183,7 @@ def remove_flow_constraints(cqm_model, ix, i, s):
 def prune_vars_and_remove_constraints(cqm_model, longest_paths):
     for path in longest_paths:
         # deal with path variables
+        # E.g. path = [('x_0_0', '1_2')]
         ix_based_path = get_ix_based_path(path)
         N = cqm_model.num_customers+1
         for ix, (i,s) in enumerate(ix_based_path):
