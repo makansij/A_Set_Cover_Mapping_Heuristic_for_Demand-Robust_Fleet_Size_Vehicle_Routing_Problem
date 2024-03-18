@@ -165,7 +165,7 @@ def fix_incoming_variables(cqm_model, ix, i, s, ix_based_path):
             pass
     return cqm_model
 
-def remove_flow_constraints(cqm_model, ix, i, s, ix_based_path): 
+def remove_flow_constraints(cqm_model, ix, i, s): 
     curr_i = str(i)
     curr_s = str(s)
     for var in filter(lambda var_string: all([var_string[2:][0]==curr_i, var_string[2:][2]!=curr_s]), list(cqm_model.variables)):
@@ -190,7 +190,7 @@ def prune_vars_and_remove_constraints(cqm_model, longest_paths):
                     cqm_model = remove_constr_cover_customers_in_path(cqm_model, ix, i, s, ix_based_path)
     
             if all([i!=0, i!=N]):
-                cqm_model = remove_flow_constraints(cqm_model, ix, i, s, ix_based_path)
+                cqm_model = remove_flow_constraints(cqm_model, ix, i, s)
     
             cqm_model = fix_outgoing_variables(cqm_model, ix, i, s, ix_based_path)
             cqm_model = fix_incoming_variables(cqm_model, ix, i, s, ix_based_path)
