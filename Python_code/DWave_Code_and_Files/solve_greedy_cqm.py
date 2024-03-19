@@ -21,9 +21,9 @@ import generate_objective_arc_based_dwave_pruned_cqm as gen_obj
 class Path:
 
     def __init__(self, start, end):
-        self.start = start 
-        self.end = end
-        # E.g.  path = [('0_0', '1_2')]
+        self.start = start  # e.g. ('0', '0')
+        self.end = end  # e.g. ('4', '4')
+        # E.g.  path = [('0', '0'), ('1', '1'), ('3', '3'), ('4', '4')]
         self.path = None # fill this in later 
 
 def get_path_object(path):
