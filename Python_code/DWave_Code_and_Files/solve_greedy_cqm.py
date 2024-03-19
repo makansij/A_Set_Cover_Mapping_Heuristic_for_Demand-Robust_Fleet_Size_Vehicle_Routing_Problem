@@ -79,22 +79,23 @@ def solve_greedy(time_table, distance_matrix, dwave=False, sampler=None):
     return cqm_model, final_path_objects, elapsed_time
   
 def get_polytree(sample):
+    # lst = [('1_2','3_3'), ('3_3','4_4')]
     selected_vars = filter(lambda item: item[1]==1.0, sample.items())
     lst = []
     for atuple in selected_vars:
         var_string=atuple[0]
-        split_string = var_string.split('_')
-        first_term = '_'.join(split_string[:3])
-        second_term = '_'.join(split_string[3:])
+        first_term = var_string[2:5]
+        second_term = var_string[6:]
         lst.append((first_term, second_term))
-        
+    
     d = {}
     for i,j in lst:
         d.setdefault(i, set()).add((i, j))
-
+    
     G = nx.DiGraph()
     G.add_nodes_from(lst)
-    G.add_edges_from(((i, j), k) for i, j in lst if j in d for k in d[j])
+    G.add_edges_from(((i, j), k) for i, j in lst
+                     if j in d for k in d[j])
     return G
 
 def get_longest_paths(G):
