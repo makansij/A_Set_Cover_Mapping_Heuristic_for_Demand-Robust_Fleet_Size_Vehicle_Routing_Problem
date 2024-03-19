@@ -198,13 +198,11 @@ def prune_vars_and_remove_constraints(cqm_model, longest_paths):
                 if all([int(i)!=N, int(i)!=0]):
                     cqm_model = remove_constr_cover_customers_in_path(cqm_model, ix, i, s, ix_based_path)
     
-            if all([i!=0, i!=N]):
+            if all([int(i)!=0, int(i)!=N]):
                 cqm_model = remove_flow_constraints(cqm_model, ix, i, s)
     
             cqm_model = fix_outgoing_variables(cqm_model, ix, i, s, ix_based_path)
-            if i!=str(N):
-                print('i is ', i)
-                print('N is ', N)
+            if int(i)!=N:
                 cqm_model = fix_incoming_variables(cqm_model, ix, i, s, ix_based_path)
             if ix!= len(ix_based_path)-1:
                 # this method concatenates the current and next elements in the ix_based_path, so that's why we only do this for ix!=len(ix_based_path-1)
