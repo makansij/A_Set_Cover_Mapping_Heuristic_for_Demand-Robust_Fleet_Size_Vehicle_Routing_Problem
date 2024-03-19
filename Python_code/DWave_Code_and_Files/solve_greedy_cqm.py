@@ -143,7 +143,7 @@ def fix_outgoing_variables(cqm_model, ix, i, s, ix_based_path):
         for var in filter(lambda var_string: all([var_string[2:][0]==curr_i, var_string[2:][2]==curr_s]) and any([var_string[2:][4]!=next_i, var_string[2:][6]!=next_s]), list(cqm_model.variables)):
             cqm_model.fix_variable(var, 0)
     
-    # for incoming variables, we know we cannot leave customer i at any other time except s.
+    # for outgoing variables, we know we cannot leave customer i at any other time except s.
     for var in filter(lambda var_string: all([var_string[2:][0]==curr_i, var_string[2:][2]!=curr_s]), list(cqm_model.variables)):
         cqm_model.fix_variable(var, 0)
     return cqm_model
@@ -157,6 +157,7 @@ def fix_incoming_variables(cqm_model, ix, i, s, ix_based_path):
         prev_s = ix_based_path[ix - 1][1]
         for var in filter(lambda var_string: all([var_string[2:][4]==curr_i, var_string[2:][6]==curr_s]) and any([var_string[2:][0]!=prev_i, var_string[2:][2]!=prev_s]), list(cqm_model.variables)):
             try:
+                print('fixing variable ', var)
                 cqm_model.fix_variable(var, 0)
             except:
                 pass
@@ -164,6 +165,7 @@ def fix_incoming_variables(cqm_model, ix, i, s, ix_based_path):
     # for incoming variables, we know we cannot leave customer j at any other time except s.
     for var in filter(lambda var_string: all([var_string[2:][4]==curr_i, var_string[2:][6]!=curr_s]), list(cqm_model.variables)):
         try:
+            print('fixing 2 variable ', var)
             cqm_model.fix_variable(var, 0)
         except:
             pass
@@ -177,6 +179,7 @@ def remove_flow_constraints(cqm_model, ix, i, s):
         s=var[2:][2]
         constr_label = 'constr_flow_i='+str(i)+'_s_ix='+str(s)
         try:
+            print('removing constraint ', constr_label)
             cqm_model.remove_constraint(constr_label, cascade=True)
         except:
             pass
@@ -188,6 +191,7 @@ def prune_vars_and_remove_constraints(cqm_model, longest_paths):
         # E.g. path = [('x_0_0', '1_2')]
         ix_based_path = get_ix_based_path(path)
         N = cqm_model.num_customers+1
+        # ix_based_path = [('0','0'), ('1','2')]
         for ix, (i,s) in enumerate(ix_based_path):
             # remove constraints first,
             if ix!= 0:
@@ -198,7 +202,10 @@ def prune_vars_and_remove_constraints(cqm_model, longest_paths):
                 cqm_model = remove_flow_constraints(cqm_model, ix, i, s)
     
             cqm_model = fix_outgoing_variables(cqm_model, ix, i, s, ix_based_path)
-            cqm_model = fix_incoming_variables(cqm_model, ix, i, s, ix_based_path)
+            if i!=str(N):
+                print('i is ', i)
+                print('N is ', N)
+                cqm_model = fix_incoming_variables(cqm_model, ix, i, s, ix_based_path)
             if ix!= len(ix_based_path)-1:
                 # this method concatenates the current and next elements in the ix_based_path, so that's why we only do this for ix!=len(ix_based_path-1)
                 cqm_model = fix_path_variable(cqm_model, ix, i, s, ix_based_path)
