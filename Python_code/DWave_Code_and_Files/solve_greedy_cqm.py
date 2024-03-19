@@ -136,7 +136,7 @@ def remove_constr_cover_customers_in_path(cqm_model, ix, i, s, ix_based_path):
         pass
     return cqm_model
 
-def fix_outgoing_variables(cqm_model, ix, i, s, ix_based_path):    
+def fix_outgoing_variables(cqm_model, ix, i, s, ix_based_path):
     curr_i = str(i)
     curr_s = str(s)
 
