@@ -123,7 +123,10 @@ def fix_path_variable(cqm_model, ix, i, s, ix_based_path):
     i_s='_'.join(ix_based_path[ix])
     j_t='_'.join(ix_based_path[ix+1])
     var_string = 'x_'+i_s+'_'+j_t
-    cqm_model.fix_variable(var_string, 1)
+    try:
+        cqm_model.fix_variable(var_string, 1)
+    except:
+        pass
     return cqm_model
 
 def remove_constr_cover_customers_in_path(cqm_model, ix, i, s, ix_based_path):
@@ -141,11 +144,17 @@ def fix_outgoing_variables(cqm_model, ix, i, s, ix_based_path):
         next_i = ix_based_path[ix + 1][0]
         next_s = ix_based_path[ix + 1][1]
         for var in filter(lambda var_string: all([var_string[2:][0]==curr_i, var_string[2:][2]==curr_s]) and any([var_string[2:][4]!=next_i, var_string[2:][6]!=next_s]), list(cqm_model.variables)):
-            cqm_model.fix_variable(var, 0)
+            try:
+                cqm_model.fix_variable(var, 0)
+            except:
+                pass
     
     # for outgoing variables, we know we cannot leave customer i at any other time except s.
     for var in filter(lambda var_string: all([var_string[2:][0]==curr_i, var_string[2:][2]!=curr_s]), list(cqm_model.variables)):
-        cqm_model.fix_variable(var, 0)
+        try:
+            cqm_model.fix_variable(var, 0)
+        except:
+            pass
     return cqm_model
 
 def fix_incoming_variables(cqm_model, ix, i, s, ix_based_path):    
@@ -169,17 +178,27 @@ def fix_incoming_variables(cqm_model, ix, i, s, ix_based_path):
             pass
     return cqm_model
 
-def remove_flow_constraints(cqm_model, ix, i, s): 
+def remove_flow_constraints(cqm_model, ix, i, s, ix_based_path): 
     curr_i = str(i)
     curr_s = str(s)
-    for var in filter(lambda var_string: all([var_string[2:][0]==curr_i, var_string[2:][2]!=curr_s]), list(cqm_model.variables)):
-        i=var[2:][0]
-        s=var[2:][2]
-        constr_label = 'constr_flow_i='+str(i)+'_s_ix='+str(s)
-        try:
-            cqm_model.remove_constraint(constr_label, cascade=True)
-        except:
-            pass
+    if any([ix==0, ix==len(ix_based_path)-1]):
+        for var in filter(lambda var_string: all([var_string[2:][0]==curr_i, var_string[2:][2]!=curr_s]), list(cqm_model.variables)):
+            i=var[2:][0]
+            s=var[2:][2]
+            constr_label = 'constr_flow_i='+str(i)+'_s_ix='+str(s)
+            try:
+                cqm_model.remove_constraint(constr_label, cascade=True)
+            except:
+                pass
+    else:
+        for var in filter(lambda var_string: var_string[2:][0]==curr_i, list(cqm_model.variables)):
+            i=var[2:][0]
+            s=var[2:][2]
+            constr_label = 'constr_flow_i='+str(i)+'_s_ix='+str(s)
+            try:
+                cqm_model.remove_constraint(constr_label, cascade=True)
+            except:
+                pass
     return cqm_model
 
 def prune_vars_and_remove_constraints(cqm_model, longest_paths):
@@ -194,9 +213,11 @@ def prune_vars_and_remove_constraints(cqm_model, longest_paths):
             if ix!= 0:
                 if all([int(i)!=N, int(i)!=0]):
                     cqm_model = remove_constr_cover_customers_in_path(cqm_model, ix, i, s, ix_based_path)
-    
+   
+            # there are no flow constraints for original depot i=0, and final depot i=N, so no need to remove them 
             if all([int(i)!=0, int(i)!=N]):
-                cqm_model = remove_flow_constraints(cqm_model, ix, i, s)
+                print('i=',i, ' and s=',s)
+                cqm_model = remove_flow_constraints(cqm_model, ix, i, s, ix_based_path)
             if int(i)!=0:  
                 cqm_model = fix_outgoing_variables(cqm_model, ix, i, s, ix_based_path)
             if int(i)!=N:

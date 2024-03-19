@@ -6,17 +6,15 @@
 \begin{alignat}{2}
 & \min_{x_{i,s,j,t}}   && \sum_{j\in W} \sum_t x_{0,0,j,t}   \label{eq:obj_qubo_fsvrptw}
 \\
-& &  & \text{s.t. } \sum_{i\in\{0,W\},s,t} = 1 , \,\, \forall j \in W  \label{eq:qubo_cover}
+& &  & \text{s.t. } \sum_{i\in\{0,W\},s,t} x_{i,s,j,t}  = 1 , \,\, \forall j \in W  \label{eq:qubo_cover}
 \\
-& &  &   \sum_{j \in \{W_k, N\}} x^{1,k,t,p}_{0,j} \le 1, \, \forall p, t, k \label{eq:leave_original_depot_once_demand_robust}
-\\
-& &  &  x^{1,k,t,p}_{N,j} =0 \,\, \forall j \in W_k, \,\,  \forall k,t,p  \label{eq:no_leave_final_depot_demand_robust}
-\\
-& &  &  x^{1,k,t,p}_{i,j}, y^{t,p} \in \{0,1\}, \,\, \,\, \forall i,j \in W_k, \,  \forall k,t,p  
-\\
-& &  &  t^{1,k,t,p}_{i}, z \in \mathbb{R^+}, \,\, \forall i \in W_k, \, \forall k,t,p
+& &  &   \sum_{j\in\{0,W\},j\neq i} \sum_{t} x_{j,t,i,s} = \sum_{j\in\{W, N\},j\neq i} \sum_{t} x_{i,s,j,t}, \, \forall i \in W, \forall s \in T \label{eq:leave_original_depot_once_demand_robust}
+\\ 
+& &  &   x_{i,s,j,t} \in \{0,1\} \label{eq:domain_fsvrptw}
 \end{alignat}
 \end{subequations}
-\section{Notes on Subtour Elimination Constraints} \label{sec:subtour}
-I usually see 2 ways of eliminating subtours in \textbf{MILP}:
-
+\section{Recursive Quantum Route-Finding Algorithm} \label{sec:algorithm}
+\subsection{Restoring Feasibility} \label{sec:algorithm}
+\section{Analysis} \label{sec:analysis}
+\section{Computational Results} \label{sec:comp_results}
+\section{Conclusion} \label{sec:algorithm}
