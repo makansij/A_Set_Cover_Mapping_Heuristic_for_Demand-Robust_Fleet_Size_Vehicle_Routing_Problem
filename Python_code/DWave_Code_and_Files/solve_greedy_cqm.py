@@ -27,7 +27,8 @@ class Path:
         self.path = None # fill this in later 
 
 def get_path_object(path):
-    # path = [('0_0', '1_2')]
+    # path = [('0_0', '1_2'), ('1_2','3_3')] gets converted to [('0','0'), ('1','2'), ('3','3')]
+    print('path is ', path)
     ix_based_path = get_ix_based_path(path)
     start = ix_based_path[0]
     end = ix_based_path[-1]
