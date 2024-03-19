@@ -271,4 +271,3 @@ def check_stopping_conditions(cqm_model):
         return True
     return False
 
-# dummy
