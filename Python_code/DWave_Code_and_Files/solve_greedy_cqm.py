@@ -23,11 +23,11 @@ class Path:
     def __init__(self, start, end):
         self.start = start 
         self.end = end
-        # E.g.  path = [('x_0_0', '1_2')]
+        # E.g.  path = [('0_0', '1_2')]
         self.path = None # fill this in later 
 
 def get_path_object(path):
-    # path = [('x_0_0', '1_2')]
+    # path = [('0_0', '1_2')]
     ix_based_path = get_ix_based_path(path)
     start = ix_based_path[0]
     end = ix_based_path[-1]
@@ -100,6 +100,7 @@ def get_polytree(sample):
 def get_longest_paths(G):
     # for now, just the longest path, in future maybe multiple paths
     longest_path = nx.dag_longest_path(G)
+    # E.g. longest_path =  [('1_1', '2_2'), ('2_2', '3_3')]
     return [longest_path]
  
 def get_paths(cqm_model, sampleset):
@@ -109,10 +110,10 @@ def get_paths(cqm_model, sampleset):
     return paths
 
 def get_ix_based_path(longest_paths):    
-    # E.g. longest_paths = [('x_0_0', '1_2')]
+    # E.g. longest_paths = [('0_0', '1_2')]
     ix_based_path = []
     for atuple in longest_paths:
-        new_tuple = tuple(atuple[0][2:].split('_'))
+        new_tuple = tuple(atuple[0].split('_'))
         ix_based_path.append(new_tuple)
     ix_based_path.append(tuple(longest_paths[-1][-1].split('_')))
     return ix_based_path
