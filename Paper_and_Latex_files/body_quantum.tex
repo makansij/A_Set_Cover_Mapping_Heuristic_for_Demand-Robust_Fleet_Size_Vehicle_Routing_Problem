@@ -5,16 +5,25 @@ One of the most important problems in operations research is servicing customers
 The problem is practically-relevant on its own, but it is also a sub-problem in many solution methods for more complex routing problems such as column generation, bender's decomposition, branch-and-price.  However, in the aforementioned solution approaches, an exact solution method to the sub-problem is not always necessary - but a computationally-tractable one, is. Therefore, the community would benefit from faster solutions to this problem. \\
 Quantum computing (QC) offers exciting possibilities to perform certain computational tasks better than classical solvers and may be able to speed up challenging optimization problems such as route planning.  Certain algorithms such as Shor's factorization or Grover's search have proven advantage over their classical counterparts in fault-tolerant conditions.  In the near future, it is not certain whether a quantum advantage can be observed due to the noise, and current size capabilities of quantum computers.  As such, many hybrid approaches, involving classical and quantum computing, have been proposed.  However, it still remains relevant to determine the best quantum approach to certain problems, so that when the QC capabilities become more advanced, the solution methods are readily available.\\
 % 2) What exactly is the problem you're solving
-In this paper we present the first quantum algorithm for generating routes to a routing problem with time windows: Given $N$ customers, each with an associated time window $\[e_i, l_i\]$, in a complete graph, determine the minimum number of agents to service all customers within their respective time windows.  \\
-% 3) Why other approaches don't solve your problem 
+In this paper we present the first quantum algorithm for generating routes to a routing problem with time windows: Given $N$ customers, each with an associated time window $[e_i, l_i]$, in a complete graph, determine the minimum number of agents to service all customers within their respective time windows.  \\
+% 3)  Why other approaches don't solve your problem 
+% 3) a)  Existing QUBO approaches
 Routing problems on quantum computers have been solved since Feld et al. (cite QVRP-8), However, no solution methods involve a quantum annealer for generating the actual routes themselves - in all existing approaches, routes are generated classically, and then combined by solving a set cover or exact cover problem.
 Both purely-quantum approaches, and also hybrid approaches have been used (cite A Systematic Literature Review of Quantum Computing for Routing Problems). 
 QVRP-4 solves TSPTW using slack variables and one-hot encoding.  Number of qubits is huge because of the one-hot encoding. 
 QVRP-1 uses position-based indexing.  While this works for TSPTW, when there's a single agent, it's not ideal for VRPTW because one must assume a maximum number of stops. 
 QVRP-2 uses time discretization but: They don't treat time windows.  And they say "the formulation of time-window has a discrepancy with our capacity and state description".  
-Remember that our problem is different, because we're not solving the original problem.  But rather, we're solving the problem under a certain discretization of continuous time. 
-QVRP-7 presents several formulations but they only present computational results for the sequence-based, and the route-based. 
+QVRP-7 presents several QUBO formulations but only computational results for the sequence-based, and the route-based. 
 QVRP- 10:  uses route-based.  QVRP-6: uses a cluster-first, route-second approach, but still generates the routes classically.
+% 3) b)  Existing Hybrid Quantum Greedy approaches
+The majority of existing QC solutions to Sherrington-Kirkpatrick Ising models involve sampling the QC a number of times, and eventually selecting the sample with the lowest energy.  However, emerging research has shown the potential to use all of the samples from the QC, to take advantage of the correlation between samples (cite Bernia's paper "Utilizing modern computer architectures to solve..."). For example:
+\begin{itemize}
+\item QC-11: Quantum Assisted Greedy Algorithms:  Doesn't solve constrained problems, so there's no need to worry about whether their resulting solution is feasible.  They just randomly generate a bunch of Ising Hamiltonians.  They did use DWave, so they do have some computational results, but they didn't solve any practical problems.  They benchmark against just str8 up Quantum Annealing. (The equivalent of solving the original QUBO). 
+\item QC-12: Quantum-Enhanced greedy combinatorial optimization Solver 
+\item  QC-13: Extending Relax-and-Round Combinatorial Optimization Solvers to Quantum Computers: https://journals-aps-org.libproxy1.usc.edu/pra/pdf/10.1103/PhysRevA.109.012429: Their algorithm works off QAOA.  They also don't solve any practical problems except Max Cut.  They only solve randomly-generated Ising models.  Also they never tried on an actual annealer.  They use an approach different from QC-11:  Instead of just using a threshold parameter "theta" to determine which variables to fix, they take the output from QAOA 
+\item QC-14: Obstacles to Variational Quantum Optimization from Symmetry Protection 
+\end{itemize}
+However, these approaches all solve un-constrained optimization problems, which, while relevant for the purpose of demonstrating their capabilities, ignore a key component for implementing such problems for logistics and routing problems.  We propose an algorithm which takes advnatage of both the emerging research to utilize the correlation between samples, and also is guaranteed to return a feasible solution to the fleet size vehicle routing problem with time windows.
 \section{Problem Formulation}
 \begin{subequations} \label{eq:qubo_fsvrptw}
 \begin{alignat}{2}
