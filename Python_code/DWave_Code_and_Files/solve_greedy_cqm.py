@@ -72,6 +72,9 @@ def solve_greedy(time_table, distance_matrix, dwave=False, sampler=None):
             print(final_path_obj.path)
 
         STOP = check_stopping_conditions(cqm_model)
+        if k>10:
+            print('the variables are ', cqm_model.variables)
+            print('the constraints are ', cqm_model.constraint_labels)
         k +=1
     end_time = time.time()
     elapsed_time = end_time - start_time

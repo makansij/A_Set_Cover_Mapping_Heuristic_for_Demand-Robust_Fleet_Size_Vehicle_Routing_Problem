@@ -1,7 +1,7 @@
 #scp makansi@discovery.usc.edu:Quantum/Python_code/DWave_Code_and_Files/*.slurm  ~/Documents/Research/PWICE/Quantum/Python_code/DWave_Code_and_Files/ 
 #scp makansi@discovery.usc.edu:Quantum/Python_code/DWave_Code_and_Files/run_all_examples_drwsc.sh ~/Documents/Research/PWICE/Quantum/Python_code/DWave_Code_and_Files/ 
 #scp makansi@discovery.usc.edu:Quantum/Python_code/DWave_Code_and_Files/test_script.slurm ~/Documents/Research/PWICE/Quantum/Python_code/DWave_Code_and_Files/ 
-#scp makansi@discovery.usc.edu:Quantum/Python_code/DWave_Code_and_Files/example_a=1_b=20_num_customers=5_max_num_entries=5_num_scenarios=1_num_agents=5_num_types=2_prob_compat=0.1_max_wait_time=10_min_wait_time=2_min_window_duration=1_drwsc_result_phi=None_rho=None.pickle ~/Documents/Research/PWICE/Quantum/Python_code/DWave_Code_and_Files/ 
+scp makansi@discovery.usc.edu:Quantum/Python_code/DWave_Code_and_Files/example_num_customers=10_num_scenarios=1_num_types=2_i=0_solomon=r101.pickle ~/Documents/Research/PWICE/Quantum/Python_code/DWave_Code_and_Files/ 
 #scp makansi@discovery.usc.edu:Quantum/Python_code/DWave_Code_and_Files/example_a=1_b=20_num_customers=50_max_num_entries=50_num_scenarios=5_num_agents=1_num_types=2_prob_compat=0.1_max_wait_time=10_min_wait_time=2_min_window_duration=1_i=0_solomon=r101_phi=1.0_rho=0.5_drwsc_result.pickle ~/Documents/Research/PWICE/Quantum/Python_code/DWave_Code_and_Files/ 
 #scp makansi@discovery.usc.edu:Quantum/Python_code/DWave_Code_and_Files/example_a=1_b=20_num_customers=50_max_num_entries=50_num_scenarios=5_num_agents=1_num_types=2_prob_compat=0.1_max_wait_time=10_min_wait_time=2_min_window_duration=1_i=1_solomon=r101_phi=1.0_rho=0.5_drwsc_result.pickle ~/Documents/Research/PWICE/Quantum/Python_code/DWave_Code_and_Files/ 
 #scp makansi@discovery.usc.edu:Quantum/Python_code/DWave_Code_and_Files/example_a=1_b=20_num_customers=50_max_num_entries=50_num_scenarios=5_num_agents=1_num_types=2_prob_compat=0.1_max_wait_time=10_min_wait_time=2_min_window_duration=1_i=0_solomon=r101_phi=1.0_rho=0.5_drwsc_dwave_result.pickle ~/Documents/Research/PWICE/Quantum/Python_code/DWave_Code_and_Files/ 
@@ -31,10 +31,10 @@
 #scp makansi@discovery.usc.edu:Quantum/Python_code/DWave_Code_and_Files/example_num_customers=5_num_scenarios=1_num_types=2_i=0_solomon=r101_fs_only_solution_method=cust_insertion_sampler=LeapHybridSampler_penalty=4.0_result.pickle ~/Documents/Research/PWICE/Quantum/Python_code/DWave_Code_and_Files/ 
 
 
-scp makansi@discovery.usc.edu:Quantum/Python_code/DWave_Code_and_Files/results_solomon_new_large_fs_only_milp.csv ~/Documents/Research/PWICE/Quantum/Python_code/DWave_Code_and_Files/
-scp makansi@discovery.usc.edu:Quantum/Python_code/DWave_Code_and_Files/results_solomon_new_large_fs_only_cust_insertion.csv ~/Documents/Research/PWICE/Quantum/Python_code/DWave_Code_and_Files/
-scp makansi@discovery.usc.edu:Quantum/Python_code/DWave_Code_and_Files/results_solomon_new_fs_only_arc_based_CQM_LHCS_large_4.0.csv ~/Documents/Research/PWICE/Quantum/Python_code/DWave_Code_and_Files/
-
+#scp makansi@discovery.usc.edu:Quantum/Python_code/DWave_Code_and_Files/results_solomon_new_large_fs_only_milp.csv ~/Documents/Research/PWICE/Quantum/Python_code/DWave_Code_and_Files/
+#scp makansi@discovery.usc.edu:Quantum/Python_code/DWave_Code_and_Files/results_solomon_new_large_fs_only_cust_insertion.csv ~/Documents/Research/PWICE/Quantum/Python_code/DWave_Code_and_Files/
+#scp makansi@discovery.usc.edu:Quantum/Python_code/DWave_Code_and_Files/results_solomon_new_fs_only_arc_based_CQM_LHCS_large_4.0.csv ~/Documents/Research/PWICE/Quantum/Python_code/DWave_Code_and_Files/
+#
 #
 #scp makansi@discovery.usc.edu:Quantum/Python_code/DWave_Code_and_Files/results_solomon_25_fs_only_arc_based_CQM.csv ~/Documents/Research/PWICE/Quantum/Python_code/DWave_Code_and_Files/ 
 #scp makansi@discovery.usc.edu:Quantum/Python_code/DWave_Code_and_Files/results_solomon_25_fs_only_arc_based_SAS_BQM_penalty=50.0.csv ~/Documents/Research/PWICE/Quantum/Python_code/DWave_Code_and_Files/
