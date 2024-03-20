@@ -40,13 +40,13 @@ def solve_greedy(time_table, distance_matrix, dwave=False, sampler=None):
     start_time = time.time()
     final_path_objects = []
     sampler = LeapHybridCQMSampler()
-
+    
     # get initial cqm
     print('setting up initial cqm')
     cqm_model = get_cqm(time_table, distance_matrix)
     print('sampling cqm')
     sampleset = sampler.sample_cqm(cqm_model)
-    STOP = False   
+    STOP = False
 
     k=0
     while not STOP:
@@ -60,15 +60,17 @@ def solve_greedy(time_table, distance_matrix, dwave=False, sampler=None):
         if new_paths==[[]]:
             print('new_paths is empty, skipping update paths')
         else:
-            final_path_objects = update_paths(final_path_objects, cqm_model, new_paths)
-            cqm_model = prune_vars_and_remove_constraints(cqm_model, new_paths)
+            new_path_objects = []
+            for new_path in new_paths:
+                new_path_objects.append(get_path_object(new_path))
+            cqm_model, final_path_objects = incorporate_new_path_objects(cqm_model, final_path_objects, new_path_objects)
 
         ## debugging purposes
         print('the paths at current iteration are ')
         for final_path_obj in final_path_objects:
             print(final_path_obj.path)
 
-        STOP = check_stopping_conditions(cqm_model) 
+        STOP = check_stopping_conditions(cqm_model)
         k +=1
     end_time = time.time()
     elapsed_time = end_time - start_time
@@ -78,7 +80,60 @@ def solve_greedy(time_table, distance_matrix, dwave=False, sampler=None):
     for final_path_obj in final_path_objects:
         print(final_path_obj.path)
     return cqm_model, final_path_objects, elapsed_time
+
+def incorporate_new_path_objects(cqm_model, final_path_objects, new_path_objects):
+    new_final_path_objects = []
+    for new_path_object in new_path_objects:
+        # old_final_path_objects are updated if necessary, and new ones are created if necessary
+        cqm_model, final_path_objects, new_final_path_objects_curr_iteration = update_paths_and_cqm_model(cqm_model, final_path_objects, new_path_object)
+        new_final_path_objects = new_final_path_objects + new_final_path_objects_curr_iteration
+    final_path_objects = final_path_objects + new_final_path_objects
+    return cqm_model, final_path_objects
+
+def update_path_object(final_path_object, new_path_object, concatenate_at_start, concatenate_at_end):
+    if concatenate_at_start:
+        final_path_object.path = new_path_object.path[:-1] + final_path_object.path
+        final_path_object.start = new_path_object.start 
+    elif concatenate_at_end:       
+        final_path_object.path = final_path_object.path + new_path_object.path[1:]
+        final_path_object.end = new_path_object.end
+    return final_path_object
   
+def update_paths_and_cqm_model(cqm_model, final_path_objects, new_path_obj):
+    # edge case
+    new_final_path_objects = []
+    if final_path_objects==[]:
+        cqm_model = prune_vars_and_remove_constraints(cqm_model, new_path_obj, concatenate_at_start=False, concatenate_at_end=False, new_path=True)
+        final_path_objects=[new_path_obj]
+    # concatenate_at_start = True IFF final_path_obj.end == new_path_obj.start
+    # concatenate_at_end = True IFF final_path_obj.start == new_path_obj.end
+    else:
+        absorbed_flag=False
+        for final_path_obj in final_path_objects:
+            if final_path_obj.start == new_path_obj.end:
+                concatenate_at_start=True
+                concatenate_at_end=False
+                new_path=False
+                cqm_model = prune_vars_and_remove_constraints(cqm_model, new_path_obj, concatenate_at_start, concatenate_at_end, new_path)
+                final_path_obj = update_path_object(final_path_obj, new_path_obj, concatenate_at_start, concatenate_at_end)
+                absorbed_flag=True
+                break
+            elif final_path_obj.end == new_path_obj.start:
+                concatenate_at_start=False
+                concatenate_at_end=True
+                new_path=False
+                cqm_model = prune_vars_and_remove_constraints(cqm_model, new_path_obj, concatenate_at_start, concatenate_at_end, new_path)
+                final_path_obj = update_path_object(final_path_obj, new_path_obj, concatenate_at_start, concatenate_at_end)
+                absorbed_flag=True
+                break
+        if not absorbed_flag:
+            concatenate_at_start = False
+            concatenate_at_end = False
+            new_path = True
+            cqm_model = prune_vars_and_remove_constraints(cqm_model, new_path_obj, concatenate_at_start, concatenate_at_end, new_path)
+            new_final_path_objects.append(new_path_obj)
+    return cqm_model, final_path_objects, new_final_path_objects
+
 def get_polytree(sample):
     # lst = [('1_2','3_3'), ('3_3','4_4')]
     selected_vars = filter(lambda item: item[1]==1.0, sample.items())
@@ -137,19 +192,18 @@ def remove_constr_cover_customers_in_path(cqm_model, ix, i, s, ix_based_path):
         pass
     return cqm_model
 
-def fix_outgoing_variables(cqm_model, ix, i, s, ix_based_path):
+def fix_outgoing_variables(cqm_model, ix, i, s, ix_based_path, concatenate_at_start, concatenate_at_end, new_path):
     curr_i = str(i)
     curr_s = str(s)
-
     if ix!=len(ix_based_path)-1:
-        next_i = ix_based_path[ix + 1][0]
+        next_i = ix_based_path[ix + 1][0] 
         next_s = ix_based_path[ix + 1][1]
         for var in filter(lambda var_string: all([var_string[2:][0]==curr_i, var_string[2:][2]==curr_s]) and any([var_string[2:][4]!=next_i, var_string[2:][6]!=next_s]), list(cqm_model.variables)):
             try:
                 cqm_model.fix_variable(var, 0)
             except:
                 pass
-    
+
     # for outgoing variables, we know we cannot leave customer i at any other time except s.
     for var in filter(lambda var_string: all([var_string[2:][0]==curr_i, var_string[2:][2]!=curr_s]), list(cqm_model.variables)):
         try:
@@ -158,10 +212,9 @@ def fix_outgoing_variables(cqm_model, ix, i, s, ix_based_path):
             pass
     return cqm_model
 
-def fix_incoming_variables(cqm_model, ix, i, s, ix_based_path):    
+def fix_incoming_variables(cqm_model, ix, i, s, ix_based_path, concatenate_at_start, concatenate_at_end, new_path):
     curr_i = str(i)
-    curr_s = str(s)
-    
+    curr_s = str(s)        
     if ix != 0:
         prev_i = ix_based_path[ix - 1][0]
         prev_s = ix_based_path[ix - 1][1]
@@ -179,53 +232,64 @@ def fix_incoming_variables(cqm_model, ix, i, s, ix_based_path):
             pass
     return cqm_model
 
-def remove_flow_constraints(cqm_model, ix, i, s, ix_based_path): 
-    curr_i = str(i)
-    curr_s = str(s)
-    if any([ix==0, ix==len(ix_based_path)-1]):
+def remove_flow_constraints(cqm_model, ix, i, s, ix_based_path, concatenate_at_start, concatenate_at_end, new_path):                                         
+    curr_i = str(i)                                                                                
+    curr_s = str(s)                                                                                
+    if concatenate_at_start:
+        exterior_indices = [0]
+    if concatenate_at_end:
+        exterior_indices = [len(ix_based_path)-1]
+    if new_path:
+        exterior_indices = [0,len(ix_based_path)-1]
+    if ix in exterior_indices:                                                            
+        # exterior 
         for var in filter(lambda var_string: all([var_string[2:][0]==curr_i, var_string[2:][2]!=curr_s]), list(cqm_model.variables)):
             i=var[2:][0]
-            s=var[2:][2]
-            constr_label = 'constr_flow_i='+str(i)+'_s_ix='+str(s)
+            s=var[2:][2]             
+            constr_label = 'constr_flow_i='+str(i)+'_s_ix='+str(s)                                  
             try:
-                cqm_model.remove_constraint(constr_label, cascade=True)
+                cqm_model.remove_constraint(constr_label, cascade=True)                             
             except:
-                pass
-    else:
+                pass                                                                                
+    else:       
+        # interior 
         for var in filter(lambda var_string: var_string[2:][0]==curr_i, list(cqm_model.variables)):
             i=var[2:][0]
-            s=var[2:][2]
-            constr_label = 'constr_flow_i='+str(i)+'_s_ix='+str(s)
+            s=var[2:][2]                                                                   
+            constr_label = 'constr_flow_i='+str(i)+'_s_ix='+str(s) 
             try:
-                cqm_model.remove_constraint(constr_label, cascade=True)
+                cqm_model.remove_constraint(constr_label, cascade=True)  
             except:
-                pass
-    return cqm_model
+                pass  
+    return cqm_model                                             
 
-def prune_vars_and_remove_constraints(cqm_model, longest_paths):
-    for path in longest_paths:
-        # deal with path variables
-        # E.g. path = [('x_0_0', '1_2')]
-        ix_based_path = get_ix_based_path(path)
-        N = cqm_model.num_customers+1
-        # ix_based_path = [('0','0'), ('1','2')]
-        for ix, (i,s) in enumerate(ix_based_path):
-            # remove constraints first,
-            if ix!= 0:
-                if all([int(i)!=N, int(i)!=0]):
-                    cqm_model = remove_constr_cover_customers_in_path(cqm_model, ix, i, s, ix_based_path)
-   
-            # there are no flow constraints for original depot i=0, and final depot i=N, so no need to remove them 
-            if all([int(i)!=0, int(i)!=N]):
-                print('i=',i, ' and s=',s)
-                cqm_model = remove_flow_constraints(cqm_model, ix, i, s, ix_based_path)
-            if int(i)!=0:  
-                cqm_model = fix_outgoing_variables(cqm_model, ix, i, s, ix_based_path)
-            if int(i)!=N:
-                cqm_model = fix_incoming_variables(cqm_model, ix, i, s, ix_based_path)
-            if ix!= len(ix_based_path)-1:
-                # this method concatenates the current and next elements in the ix_based_path, so that's why we only do this for ix!=len(ix_based_path-1)
-                cqm_model = fix_path_variable(cqm_model, ix, i, s, ix_based_path)
+def prune_vars_and_remove_constraints(cqm_model, new_path_obj, concatenate_at_start, concatenate_at_end, new_path):
+    # if update_start = True AND new_path = False -> Then the new_path_obj will get appended at the beginning of an existing path
+    # if update_start = False AND new_path = False -> Then the new_path_obj will get appended at the end of an existing path
+    # if new_path = True, then we ignore update_start -> Then the new_path_obj will become its own path
+    # deal with path variables
+    ix_based_path = new_path_obj.path
+    N = cqm_model.num_customers+1
+    # ix_based_path = [('0','0'), ('1','2')]
+    for ix, (i,s) in enumerate(ix_based_path):
+
+        # remove constraints first,
+        if ix!= 0:
+            if all([int(i)!=N, int(i)!=0]):
+                cqm_model = remove_constr_cover_customers_in_path(cqm_model, ix, i, s, ix_based_path)
+
+        # there are no flow constraints for original depot i=0, and final depot i=N, so no need to remove them 
+        if all([int(i)!=0, int(i)!=N]):
+            cqm_model = remove_flow_constraints(cqm_model, ix, i, s, ix_based_path, concatenate_at_start, concatenate_at_end, new_path)
+        if int(i)!=0:  
+            cqm_model = fix_outgoing_variables(cqm_model, ix, i, s, ix_based_path, concatenate_at_start, concatenate_at_end, new_path)
+        if int(i)!=N:
+            cqm_model = fix_incoming_variables(cqm_model, ix, i, s, ix_based_path, concatenate_at_start, concatenate_at_end, new_path)
+            # cqm_model = fix_incoming_variables(cqm_model, ix, i, s, ix_based_path, concatenate_at_start, concatenate_at_end, new_path)
+        if ix != len(ix_based_path)-1:
+            # we don't need to know concatenate_at_start, concatenate_at_end, etc., for fix_path_variable
+            # this method concatenates the current and next elements in the ix_based_path, so that's why we only do this for ix!=len(ix_based_path-1)
+            cqm_model = fix_path_variable(cqm_model, ix, i, s, ix_based_path)
 
     return cqm_model
 
