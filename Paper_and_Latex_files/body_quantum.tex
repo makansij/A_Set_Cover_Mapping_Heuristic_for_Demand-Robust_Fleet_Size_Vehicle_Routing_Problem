@@ -24,6 +24,14 @@ The majority of existing QC solutions to Sherrington-Kirkpatrick Ising models in
 \item QC-14: Obstacles to Variational Quantum Optimization from Symmetry Protection 
 \end{itemize}
 However, these approaches all solve un-constrained optimization problems, which, while relevant for the purpose of demonstrating their capabilities, ignore a key component for implementing such problems for logistics and routing problems.  We propose an algorithm which takes advnatage of both the emerging research to utilize the correlation between samples, and also is guaranteed to return a feasible solution to the fleet size vehicle routing problem with time windows.
+% 4) What are your main contributions 
+Our main contributions are as follows:
+\begin{itemize}
+\item This greedy approach is the fastest quantum heuristic for generating routes with time windows. 
+\item  Our approach is the best annealing-based approach for generating routes.  The classical sub-routine that we use is ONLY to ensure a feasible solution. 
+\item  Our approach takes advantage of additional information returned by the annealer in all of the samples it returns.  In the form of the correlation matrix and Eigenvalue Decomposition.  Regular QUBO approaches just use a single, lowest energy solution. 
+\item Our approach will also be more robust to noise.  
+\end{itemize}
 \section{Problem Formulation}
 \begin{subequations} \label{eq:qubo_fsvrptw}
 \begin{alignat}{2}
