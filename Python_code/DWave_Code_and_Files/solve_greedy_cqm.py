@@ -40,6 +40,7 @@ def solve_greedy(time_table, distance_matrix, dwave=False, sampler=None):
     start_time = time.time()
     final_path_objects = []
     sampler = LeapHybridCQMSampler()
+    print('for now, disregarding sampler provided as input and using LeapHybridCQMSampler()')
     
     # get initial cqm
     print('setting up initial cqm')
@@ -319,16 +320,6 @@ def update_final_paths(final_path_objects, new_path_obj):
             new_final_path_objects.append(new_path_obj)
     final_path_objects.extend(new_final_path_objects)
     return final_path_objects
-
-def update_path_object(final_path_object, new_path_object, update_start=True):
-    if update_start:
-        print('update_start')
-        print('final_path_object.path is ', final_path_object.path)
-        print(' new_path_object.path is ',  new_path_object.path)
-        final_path_object.path = new_path_object.path[:-1] + final_path_object.path
-    else:
-        final_path_object.path = final_path_object.path + new_path_object.path[1:]
-    return final_path_object
 
 def check_stopping_conditions(cqm_model):
     if len(cqm_model.variables)==0:
