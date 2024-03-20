@@ -27,12 +27,14 @@ However, these approaches all solve un-constrained optimization problems, which,
 % 4) What are your main contributions 
 Our main contributions are as follows:
 \begin{itemize}
-\item This greedy approach is the fastest quantum heuristic for generating routes with time windows. 
-\item  Our approach is the best annealing-based approach for generating routes.  The classical sub-routine that we use is ONLY to ensure a feasible solution. 
-\item  Our approach takes advantage of additional information returned by the annealer in all of the samples it returns.  In the form of the correlation matrix and Eigenvalue Decomposition.  Regular QUBO approaches just use a single, lowest energy solution. 
-\item Our approach will also be more robust to noise.  
+\item Present the first quantum algorithm for generating routes.  And an efficient classical algorithm for assisting in the convergence to a feasible solution, by realizing that any solution returned by the quantum annealer under our formulation can be represented as a directed acyclic graph.
+\item Offer an analysis on its running time.
+\item Prove that it converges to a feasible solution. 
+\item Show computational results on DWave benchmarking it against MILP methods and other QUBO solutions.
 \end{itemize}
 \section{Problem Formulation}
+We start by discretizing time such that for each time window $[e_i, l_i]$, there exists a time discretization $t \in [e_i, l_i]$.  Then we create variables $x_{i,s,j,t}$ representing "an agent leaves customer $i$ at time $s$, and subsequently leaves customer $j$ at time $t$".  The set $T$ is the set of time discretizations, the set $W$ is the set of customers/nodes.  We duplicate the depot $0$, and $N$, to allow expressing the flow constraints while counting the number of agents leaving the depot.  The formulation is shown in equation \ref{eq:qubo_fsvrptw}.\\
+The object counting the number of agents leaving the depot is in \ref{eq:obj_qubo_fsvrptw}, the constraint ensuring that all customers are visited is shown in  \ref{eq:qubo_cover}, and the constraint that flow between consecutive customers is maintained is shown in  \ref{eq:leave_original_depot_once_demand_robust}. To ensure that the time windows are satisified, variables $x_{i,s,j,t}$ are set =0 if the time window is not satisifed.
 \begin{subequations} \label{eq:qubo_fsvrptw}
 \begin{alignat}{2}
 & \min_{x_{i,s,j,t}}   && \sum_{j\in W} \sum_t x_{0,0,j,t}   \label{eq:obj_qubo_fsvrptw}
