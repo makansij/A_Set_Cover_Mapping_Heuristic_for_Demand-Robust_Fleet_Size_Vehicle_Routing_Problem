@@ -328,3 +328,5 @@ def check_stopping_conditions(cqm_model):
     if len(cqm_model.variables)==0:
         return True
     return False
+
+# dummy
