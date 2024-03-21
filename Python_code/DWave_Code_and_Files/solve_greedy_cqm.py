@@ -56,10 +56,12 @@ def solve_greedy(time_table, distance_matrix, dwave=False, sampler=None):
             sampleset = sampler.sample_cqm(cqm_model)
         
         print('\tgetting paths from the solution')
+        #import pdb
+        #pdb.set_trace()
         new_paths = get_paths(cqm_model, sampleset)
-        if all([new_paths==[[]], k>10]):
-            import pdb
-            pdb.set_trace()
+        #if all([new_paths==[[]], k>10]):
+        #    import pdb
+        #    pdb.set_trace()
         print('\tupdating final_path_objects')
         if new_paths==[[]]:
             print('new_paths is empty, skipping update paths')
@@ -68,7 +70,10 @@ def solve_greedy(time_table, distance_matrix, dwave=False, sampler=None):
             for new_path in new_paths:
                 new_path_objects.append(get_path_object(new_path))
             cqm_model, final_path_objects = incorporate_new_path_objects(cqm_model, final_path_objects, new_path_objects)
-
+        #if 'x_10_6_11_6' not in list(cqm_model.variables):
+        #    print('x_10_6_11_6 is not in list(cqm_model.variables)')
+        #    import pdb
+        #    pdb.set_trace()
         ## debugging purposes
         print('the paths at current iteration are ')
         for final_path_obj in final_path_objects:
@@ -147,8 +152,8 @@ def get_polytree(sample):
     lst = []
     for atuple in selected_vars:
         var_string=atuple[0]
-        first_term = var_string[2:5]
-        second_term = var_string[6:]
+        first_term = '_'.join(var_string.split('_')[1:3])
+        second_term = '_'.join(var_string.split('_')[3:])
         lst.append((first_term, second_term))
     
     d = {}
@@ -209,14 +214,14 @@ def fix_outgoing_variables(cqm_model, ix, i, s, ix_based_path, concatenate_at_st
     if ix!=len(ix_based_path)-1:
         next_i = ix_based_path[ix + 1][0] 
         next_s = ix_based_path[ix + 1][1]
-        for var in filter(lambda var_string: all([var_string[2:][0]==curr_i, var_string[2:][2]==curr_s]) and any([var_string[2:][4]!=next_i, var_string[2:][6]!=next_s]), list(cqm_model.variables)):
+        for var in filter(lambda var_string: all([var_string.split('_')[1]==curr_i, var_string.split('_')[2]==curr_s]) and any([var_string.split('_')[3]!=next_i, var_string.split('_')[4]!=next_s]), list(cqm_model.variables)):
             try:
                 cqm_model.fix_variable(var, 0)
             except:
                 pass
 
     # for outgoing variables, we know we cannot leave customer i at any other time except s.
-    for var in filter(lambda var_string: all([var_string[2:][0]==curr_i, var_string[2:][2]!=curr_s]), list(cqm_model.variables)):
+    for var in filter(lambda var_string: all([var_string.split('_')[1]==curr_i, var_string.split('_')[2]!=curr_s]), list(cqm_model.variables)):
         try:
             cqm_model.fix_variable(var, 0)
         except:
@@ -229,14 +234,14 @@ def fix_incoming_variables(cqm_model, ix, i, s, ix_based_path, concatenate_at_st
     if ix != 0:
         prev_i = ix_based_path[ix - 1][0]
         prev_s = ix_based_path[ix - 1][1]
-        for var in filter(lambda var_string: all([var_string[2:][4]==curr_i, var_string[2:][6]==curr_s]) and any([var_string[2:][0]!=prev_i, var_string[2:][2]!=prev_s]), list(cqm_model.variables)):
+        for var in filter(lambda var_string: all([var_string.split('_')[3]==curr_i, var_string.split('_')[4]==curr_s]) and any([var_string.split('_')[1]!=prev_i, var_string.split('_')[2]!=prev_s]), list(cqm_model.variables)):
             try:
                 cqm_model.fix_variable(var, 0)
             except:
                 pass
     
     # for incoming variables, we know we cannot leave customer j at any other time except s.
-    for var in filter(lambda var_string: all([var_string[2:][4]==curr_i, var_string[2:][6]!=curr_s]), list(cqm_model.variables)):
+    for var in filter(lambda var_string: all([var_string.split('_')[3]==curr_i, var_string.split('_')[4]!=curr_s]), list(cqm_model.variables)):
         try:
             cqm_model.fix_variable(var, 0)
         except:
@@ -254,9 +259,9 @@ def remove_flow_constraints(cqm_model, ix, i, s, ix_based_path, concatenate_at_s
         exterior_indices = [0,len(ix_based_path)-1]
     if ix in exterior_indices:                                                            
         # exterior 
-        for var in filter(lambda var_string: all([var_string[2:][0]==curr_i, var_string[2:][2]!=curr_s]), list(cqm_model.variables)):
-            i=var[2:][0]
-            s=var[2:][2]             
+        for var in filter(lambda var_string: all([var_string.split('_')[1]==curr_i, var_string.split('_')[2]!=curr_s]), list(cqm_model.variables)):
+            i=var.split('_')[1]
+            s=var.split('_')[2]             
             constr_label = 'constr_flow_i='+str(i)+'_s_ix='+str(s)                                  
             try:
                 #cqm_model.remove_constraint(constr_label, cascade=True)                             
@@ -265,9 +270,9 @@ def remove_flow_constraints(cqm_model, ix, i, s, ix_based_path, concatenate_at_s
                 pass                                                                                
     else:       
         # interior 
-        for var in filter(lambda var_string: var_string[2:][0]==curr_i, list(cqm_model.variables)):
-            i=var[2:][0]
-            s=var[2:][2]                                                                   
+        for var in filter(lambda var_string: var_string.split('_')[1]==curr_i, list(cqm_model.variables)):
+            i=var.split('_')[1]
+            s=var.split('_')[2]             
             constr_label = 'constr_flow_i='+str(i)+'_s_ix='+str(s) 
             try:
                 #cqm_model.remove_constraint(constr_label, cascade=True)  
