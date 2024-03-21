@@ -800,11 +800,8 @@ def setup_model_arc_based_dwave_cqm(time_table, distance_matrix):
                     if gen_constr.is_fixed(cqm_model, i, s_ix, j, t_ix):
                         continue
                     var_name_string='x_'+str(i)+'_'+str(s_ix)+'_'+str(j)+'_'+str(t_ix)
-                    #if i==10 or j==10:
-                    #    print('var_name_string is', var_name_string)
                     exec_string = 'cqm_model.' + var_name_string + '=dimod.Binary(\''+var_name_string+'\')'
                     exec(exec_string)
-                    #cqm_model.add_variable('BINARY', var_name_string)
                         
     return cqm_model
 

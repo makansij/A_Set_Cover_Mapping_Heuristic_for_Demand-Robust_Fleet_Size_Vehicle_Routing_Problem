@@ -56,12 +56,7 @@ def solve_greedy(time_table, distance_matrix, dwave=False, sampler=None):
             sampleset = sampler.sample_cqm(cqm_model)
         
         print('\tgetting paths from the solution')
-        #import pdb
-        #pdb.set_trace()
         new_paths = get_paths(cqm_model, sampleset)
-        #if all([new_paths==[[]], k>10]):
-        #    import pdb
-        #    pdb.set_trace()
         print('\tupdating final_path_objects')
         if new_paths==[[]]:
             print('new_paths is empty, skipping update paths')
@@ -70,10 +65,6 @@ def solve_greedy(time_table, distance_matrix, dwave=False, sampler=None):
             for new_path in new_paths:
                 new_path_objects.append(get_path_object(new_path))
             cqm_model, final_path_objects = incorporate_new_path_objects(cqm_model, final_path_objects, new_path_objects)
-        #if 'x_10_6_11_6' not in list(cqm_model.variables):
-        #    print('x_10_6_11_6 is not in list(cqm_model.variables)')
-        #    import pdb
-        #    pdb.set_trace()
         ## debugging purposes
         print('the paths at current iteration are ')
         for final_path_obj in final_path_objects:
@@ -91,6 +82,7 @@ def solve_greedy(time_table, distance_matrix, dwave=False, sampler=None):
     print('the paths are ')
     for final_path_obj in final_path_objects:
         print(final_path_obj.path)
+    print('total elapsed time was ', elapsed_time)
     return cqm_model, final_path_objects, elapsed_time
 
 def incorporate_new_path_objects(cqm_model, final_path_objects, new_path_objects):
@@ -174,9 +166,6 @@ def get_longest_paths(G):
  
 def get_paths(cqm_model, sampleset):
     sample = sampleset.first.sample
-    #all_ones=filter(lambda x: x==1.0, sample.values())
-    #if all_ones==[]:
-    #    print('absolutely no 1s found')
     polytree = get_polytree(sample)
     paths = get_longest_paths(polytree)
     return paths
@@ -202,8 +191,7 @@ def fix_path_variable(cqm_model, ix, i, s, ix_based_path):
 
 def remove_constr_cover_customers_in_path(cqm_model, ix, i, s, ix_based_path):
     try:
-        #cqm_model.remove_constraint('cover_customers_'+str(i), cascade=True)
-        cqm_model.remove_constraint('cover_customers_'+str(i), cascade=False)
+        cqm_model.remove_constraint('cover_customers_'+str(i), cascade=True)
     except:
         pass
     return cqm_model
@@ -264,8 +252,7 @@ def remove_flow_constraints(cqm_model, ix, i, s, ix_based_path, concatenate_at_s
             s=var.split('_')[2]             
             constr_label = 'constr_flow_i='+str(i)+'_s_ix='+str(s)                                  
             try:
-                #cqm_model.remove_constraint(constr_label, cascade=True)                             
-                cqm_model.remove_constraint(constr_label, cascade=False)                             
+                cqm_model.remove_constraint(constr_label, cascade=True)                             
             except:
                 pass                                                                                
     else:       
@@ -275,8 +262,7 @@ def remove_flow_constraints(cqm_model, ix, i, s, ix_based_path, concatenate_at_s
             s=var.split('_')[2]             
             constr_label = 'constr_flow_i='+str(i)+'_s_ix='+str(s) 
             try:
-                #cqm_model.remove_constraint(constr_label, cascade=True)  
-                cqm_model.remove_constraint(constr_label, cascade=False)  
+                cqm_model.remove_constraint(constr_label, cascade=True)  
             except:
                 pass  
     return cqm_model                                             
@@ -303,7 +289,6 @@ def prune_vars_and_remove_constraints(cqm_model, new_path_obj, concatenate_at_st
             cqm_model = fix_outgoing_variables(cqm_model, ix, i, s, ix_based_path, concatenate_at_start, concatenate_at_end, new_path)
         if int(i)!=N:
             cqm_model = fix_incoming_variables(cqm_model, ix, i, s, ix_based_path, concatenate_at_start, concatenate_at_end, new_path)
-            # cqm_model = fix_incoming_variables(cqm_model, ix, i, s, ix_based_path, concatenate_at_start, concatenate_at_end, new_path)
         if ix != len(ix_based_path)-1:
             # we don't need to know concatenate_at_start, concatenate_at_end, etc., for fix_path_variable
             # this method concatenates the current and next elements in the ix_based_path, so that's why we only do this for ix!=len(ix_based_path-1)
@@ -316,27 +301,6 @@ def get_cqm(time_table, distance_matrix):
     cqm_model = gen_constr.generate_constraints(cqm_model)
     cqm_model = gen_obj.generate_objective(cqm_model)
     return cqm_model
-
-#def update_paths(final_path_objects, cqm_model, new_paths):
-#    # e.g. new_paths = [[('x_0_0', '1_2')]]
-#    for new_path in new_paths:
-#        new_path_obj = get_path_object(new_path)
-#        final_path_objects = update_final_paths(final_path_objects, new_path_obj)
-#    return final_path_objects
-#
-#def update_final_paths(final_path_objects, new_path_obj):
-#    new_final_path_objects = []
-#    if final_path_objects==[]:
-#        return [new_path_obj]
-#    for final_path_obj in final_path_objects:
-#        if final_path_obj.start == new_path_obj.end:
-#            final_path_obj = update_path_object(final_path_obj, new_path_obj, update_start=True)
-#        elif final_path_obj.end == new_path_obj.start:
-#            final_path_obj = update_path_object(final_path_obj, new_path_obj, update_start=False)
-#        else:
-#            new_final_path_objects.append(new_path_obj)
-#    final_path_objects.extend(new_final_path_objects)
-#    return final_path_objects
 
 def check_stopping_conditions(cqm_model):
     if len(cqm_model.variables)==0:
