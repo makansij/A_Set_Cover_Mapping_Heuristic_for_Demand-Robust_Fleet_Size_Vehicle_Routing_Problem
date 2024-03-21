@@ -39,7 +39,7 @@ def get_path_object(path):
 def solve_greedy(time_table, distance_matrix, dwave=False, sampler=None):
     start_time = time.time()
     final_path_objects = []
-    sampler = LeapHybridCQMSampler()
+    sampler = LeapHybridCQMSampler(token='ISIN-38fedd42f95a637d5bfa9e846fbe0e15f8378b1a')
     print('for now, disregarding sampler provided as input and using LeapHybridCQMSampler()')
     
     # get initial cqm

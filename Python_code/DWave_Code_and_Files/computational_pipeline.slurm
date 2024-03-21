@@ -33,11 +33,11 @@ conda activate first_mamba_session
 ## 1.5)  BQM + SAS, penalty=50.0
 #python3 computational_pipeline.py --examples_list examples_list_solomon_new_large.txt --solution_method arc_based --fs_only --model_type CQM --sampler LeapHybridConstrainedSampler  
 ## 1.5)  BQM + LeapHybridSampler, penalty=4.0
-#python3 computational_pipeline.py --examples_list examples_list_solomon_new.txt --solution_method arc_based --fs_only --model_type CQM --sampler LeapHybridConstrainedSampler 
+python3 computational_pipeline.py --examples_list examples_list_solomon_new_large.txt --solution_method greedy --fs_only --model_type CQM --sampler LeapHybridConstrainedSampler 
 ## 2) CQM + LeapHybridConstrainedSampler
-python3 computational_pipeline.py --examples_list examples_list_solomon_new_large.txt --solution_method cust_insertion --fs_only 
+#python3 computational_pipeline.py --examples_list examples_list_solomon_new_large.txt --solution_method cust_insertion --fs_only 
 ## 3) milp
-python3 computational_pipeline.py --examples_list examples_list_solomon_new_large.txt --solution_method milp --fs_only 
+#python3 computational_pipeline.py --examples_list examples_list_solomon_new_large.txt --solution_method milp --fs_only 
 #python3 computational_pipeline.py --examples_list examples_list_small.txt --solution_method arc_based --fs_only --sampler LeapHybridCQMSampler
 # 3) 
 #python3 computational_pipeline.py --examples_list examples_list_small.txt --solution_method arc_based --fs_only --sampler LeapHybridCQMSampler
