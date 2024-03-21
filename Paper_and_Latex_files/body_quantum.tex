@@ -50,4 +50,79 @@ The object counting the number of agents leaving the depot is in \ref{eq:obj_qub
 \subsection{Restoring Feasibility} \label{sec:algorithm}
 \section{Analysis} \label{sec:analysis}
 \section{Computational Results} \label{sec:comp_results}
+\textit{Note:} "None" indicates that the solver ran out of memory when using 40 GB of RAM.
+\begin{table}[!ht]
+    \centering
+    \caption{Greedy results for N=25 and N=50, for Solomon Example R101 (Short scheduling horizon)}
+    \begin{tabular}{|l|l|l|l|l|l|l|}
+    \hline
+        num\_customers & solution\_method & model\_type & sampler & num\_violated & objective\_val & elapsed\_time \\ \hline
+        25 & greedy & CQM & LeapHybridConstrainedSampler & 0 & 11 & 578.7 \\ \hline
+        25 & greedy & CQM & LeapHybridConstrainedSampler & 0 & 10 & 525.7 \\ \hline
+        25 & greedy & CQM & LeapHybridConstrainedSampler & 0 & 14 & 583.2 \\ \hline
+        25 & greedy & CQM & LeapHybridConstrainedSampler & 0 & 11 & 539.1 \\ \hline
+        25 & greedy & CQM & LeapHybridConstrainedSampler & 0 & 13 & 543.9 \\ \hline
+        50 & greedy & CQM & LeapHybridConstrainedSampler & 0 & 17 & 2269. \\ \hline
+        50 & greedy & CQM & LeapHybridConstrainedSampler & 0 & 19 & 3486. \\ \hline
+        50 & greedy & CQM & LeapHybridConstrainedSampler & 0 & 18 & 2005. \\ \hline
+        50 & greedy & CQM & LeapHybridConstrainedSampler & 0 & 20 & 1730. \\ \hline
+        50 & greedy & CQM & LeapHybridConstrainedSampler & 0 & 19 & 1721. \\ \hline
+    \end{tabular}
+\end{table}
+\begin{table}[!ht]
+    \centering
+    \caption{Greedy results for N=25 and N=50, for Solomon Example R201 (Long scheduling horizon)}
+    \begin{tabular}{|l|l|l|l|l|l|l|}
+    \hline
+        num\_customers & solution\_method & model\_type & sampler & num\_violated & objective\_val & elapsed\_time \\ \hline
+        25 & greedy & CQM & LeapHybridConstrainedSampler & 0 & 6 & 253.4 \\ \hline
+        25 & greedy & CQM & LeapHybridConstrainedSampler & 0 & 7 & 737.6 \\ \hline
+        25 & greedy & CQM & LeapHybridConstrainedSampler & 0 & 9 & 658.4 \\ \hline
+        25 & greedy & CQM & LeapHybridConstrainedSampler & 0 & 7 & 363.0 \\ \hline
+        25 & greedy & CQM & LeapHybridConstrainedSampler & 0 & 8 & 568.9 \\ \hline
+        50 & greedy & CQM & LeapHybridConstrainedSampler & 0 & 11 & 4151. \\ \hline
+        50 & greedy & CQM & LeapHybridConstrainedSampler & 0 & 11 & 3767. \\ \hline
+        50 & greedy & CQM & LeapHybridConstrainedSampler & 0 & 13 & 3407. \\ \hline
+        50 & greedy & CQM & LeapHybridConstrainedSampler & 0 & 12 & 7184. \\ \hline
+        50 & greedy & CQM & LeapHybridConstrainedSampler & 0 & 13 & 2585. \\ \hline
+        50 & greedy & CQM & LeapHybridConstrainedSampler & None & None & None \\ \hline
+    \end{tabular}
+\end{table}
+\begin{table}[!ht]
+    \centering
+    \caption{MILP results for N=25 and N=50, for Solomon Example R101 (Short scheduling horizon)}
+    \begin{tabular}{|l|l|l|l|l|}
+    \hline
+        num\_customers & solution\_method & num\_violated & objective\_val & elapsed\_time \\ \hline
+        25 & milp & 0 & 7.0 & 17.34 \\ \hline
+        25 & milp & 0 & 9.0 & 212.1 \\ \hline
+        25 & milp & 0 & 8.0 & 17.45 \\ \hline
+        25 & milp & 0 & 8.0 & 11.45 \\ \hline
+        25 & milp & 0 & 7.0 & 8.024 \\ \hline
+        50 & milp & 0 & 14.0 & 2689. \\ \hline
+        50 & milp & 0 & 11.0 & 40.34 \\ \hline
+        50 & milp & 0 & 13.0 & 1393. \\ \hline
+        50 & milp & 0 & 14.0 & 4255. \\ \hline
+        50 & milp & 0 & 10.0 & 172.2 \\ \hline
+    \end{tabular}
+\end{table}
+\begin{table}[!ht]
+    \centering
+    \caption{MILP results for N=25 and N=50, for Solomon Example R201 (Long scheduling horizon)}
+    \begin{tabular}{|l|l|l|l|l|}
+    \hline
+        num\_customers & solution\_method & num\_violated & objective\_val & elapsed\_time \\ \hline
+        25 & milp & None & None & None \\ \hline
+        25 & milp & None & None & None \\ \hline
+        25 & milp & 0 & 2.0 & 1344. \\ \hline
+        25 & milp & None & None & None \\ \hline
+        25 & milp & None & None & None \\ \hline
+        50 & milp & None & None & None \\ \hline
+        50 & milp & None & None & None \\ \hline
+        50 & milp & None & None & None \\ \hline
+        50 & milp & None & None & None \\ \hline
+        50 & milp & None & None & None \\ \hline
+        50 & milp & None & None & None \\ \hline
+    \end{tabular}
+\end{table}
 \section{Conclusion} \label{sec:algorithm}

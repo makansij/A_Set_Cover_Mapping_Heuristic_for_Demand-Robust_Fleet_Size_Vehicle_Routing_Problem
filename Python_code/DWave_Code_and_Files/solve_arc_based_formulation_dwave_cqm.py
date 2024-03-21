@@ -17,7 +17,7 @@ import generate_constraints_arc_based_dwave_pruned_cqm as gen_constr
 import generate_objective_arc_based_dwave_pruned_cqm as gen_obj
 
 
-def solve_arc_based(time_table, distance_matrix, dwave=False, sampler=None):
+def solve_arc_based(time_table, distance_matrix, dwave=False, sampler=None, find_feasible_solution=False):
     if dwave:
         print('setting up the CQM model')
         start_time = time.time()
@@ -58,6 +58,8 @@ def solve_arc_based(time_table, distance_matrix, dwave=False, sampler=None):
         #objective_val = 0 #len(list(filter(lambda x: 'objective' in x, broken_constr_dict.keys())))
         objective_val = sampleset.first.energy
 
+        if find_feasible_solution:
+            get_first_feasible_solution(cqm_model
         # Remember there is some lazy evaluation in the sampleset, so it doesn't actually run until you request a sample
         num_violated = sum([item[1] for item in cqm_model.iter_violations(sampleset.first.sample)])
         broken_constr_dict = list(cqm_model.iter_violations(sampleset.first.sample))
