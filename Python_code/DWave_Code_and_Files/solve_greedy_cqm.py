@@ -28,7 +28,6 @@ class Path:
 
 def get_path_object(path):
     # path = [('0_0', '1_2'), ('1_2','3_3')] gets converted to [('0','0'), ('1','2'), ('3','3')]
-    print('path is ', path)
     ix_based_path = get_ix_based_path(path)
     start = ix_based_path[0]
     end = ix_based_path[-1]
@@ -37,7 +36,7 @@ def get_path_object(path):
     return new_path_obj
 
 def solve_greedy(time_table, distance_matrix, dwave=False, sampler=None):
-    start_time = time.time()
+    start_setup_time = time.time()
     final_path_objects = []
     sampler = LeapHybridCQMSampler(token='ISIN-38fedd42f95a637d5bfa9e846fbe0e15f8378b1a')
     print('for now, disregarding sampler provided as input and using LeapHybridCQMSampler()')
@@ -45,16 +44,23 @@ def solve_greedy(time_table, distance_matrix, dwave=False, sampler=None):
     # get initial cqm
     print('setting up initial cqm')
     cqm_model = get_cqm(time_table, distance_matrix)
+    end_setup_time = time.time()
+    setup_time = end_setup_time - start_setup_time
+    print('setup time was ', setup_time)
     print('sampling cqm')
     sampleset = sampler.sample_cqm(cqm_model)
-    STOP = False
+    sample_time = sampleset.info['run_time']*1e-6
 
+    total_solve_time = 0 
+
+    STOP = False
     k=0
     while not STOP:
         print('Starting iteration number k=',k,'...')
         if k!=0:
             sampleset = sampler.sample_cqm(cqm_model)
-        
+            sample_time = sampleset.info['run_time']*1e-6
+        start = time.time() 
         print('\tgetting paths from the solution')
         new_paths = get_paths(cqm_model, sampleset)
         print('\tupdating final_path_objects')
@@ -75,9 +81,13 @@ def solve_greedy(time_table, distance_matrix, dwave=False, sampler=None):
             print('the variables are ', cqm_model.variables)
             print('the constraints are ', cqm_model.constraint_labels)
         k +=1
-    end_time = time.time()
-    elapsed_time = end_time - start_time
+        end = time.time() 
+        post_process_time = end - start
+        curr_iter_solve_time = sample_time + post_process_time
+        print('current iteration time was ', curr_iter_solve_time)
+        total_solve_time += curr_iter_solve_time
 
+    elapsed_time = setup_time +  total_solve_time
     ## interpret the solution
     print('the paths are ')
     for final_path_obj in final_path_objects:

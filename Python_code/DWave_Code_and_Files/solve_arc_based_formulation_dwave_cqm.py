@@ -32,9 +32,6 @@ def solve_arc_based(time_table, distance_matrix, dwave=False, sampler=None, find
         sampler = LeapHybridCQMSampler(token='ISIN-38fedd42f95a637d5bfa9e846fbe0e15f8378b1a')
         sampleset = sampler.sample_cqm(cqm_model)
         print('the actual sampleset.runtime was', sampleset.info['run_time']*1e-6)
-        end_time = time.time()
-        elapsed_time = end_time - start_time
-        print('the total time from setup to solve was ', elapsed_time)
 
         ## interpret the solution
         #samples_dict = list(sampleset.data())[0].sample
@@ -73,6 +70,11 @@ def solve_arc_based(time_table, distance_matrix, dwave=False, sampler=None, find
             broken_constr_dict = list(cqm_model.iter_violations(selected_sampleset.sample))
             print("number of routes is ", objective_val)
             print("number of violated constraints is ", num_violated)
+
+        # record the time after we call "get_first_feasible_solution", because it takes time to iterate through and find samples
+        end_time = time.time()
+        elapsed_time = end_time - start_time
+        print('the total time from setup to solve was ', elapsed_time)
         # Remember there is some lazy evaluation in the sampleset, so it doesn't actually run until you request a sample
         s = 0.99
         time_to_solution = utils.get_time_to_solution(sampleset, s)
