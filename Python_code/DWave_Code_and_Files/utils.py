@@ -918,3 +918,18 @@ def get_tuple_to_ix_mappings(filtered_tuples):
     tuple_to_ix_dict = dict(zip(filtered_tuples,range(len(filtered_tuples))))
     ix_to_tuple_dict = dict(zip(range(len(filtered_tuples)), filtered_tuples))
     return tuple_to_ix_dict, ix_to_tuple_dict
+
+def get_first_feasible_solution(cqm_model, sampleset):
+    no_feasible_sample_found_flag=True
+    for curr_sampleset in sampleset.data():
+        if len(list(filter(lambda atuple: atuple[1]==1.0, cqm_model.iter_violations(curr_sampleset.sample))))==0:
+            no_feasible_sample_found_flag=False       
+            break
+    if no_feasible_sample_found_flag:
+        print('no feasible sample was found, returning the one with lowest energy')
+        curr_sampleset = sampleset.first
+    return curr_sampleset
+
+
+
+

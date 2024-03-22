@@ -56,15 +56,24 @@ def solve_arc_based(time_table, distance_matrix, dwave=False, sampler=None, find
         #best_sample = min(decoded_samples, key=lambda x: x.energy)
         #broken_constr_dict = best_sample.constraints(only_broken=True)
         #objective_val = 0 #len(list(filter(lambda x: 'objective' in x, broken_constr_dict.keys())))
-        objective_val = sampleset.first.energy
 
         if find_feasible_solution:
-            get_first_feasible_solution(cqm_model
+            print('finding first feasible solution')
+            selected_sampleset = get_first_feasible_solution(cqm_model, sampleset)
+            num_violated = sum([item[1] for item in cqm_model.iter_violations(selected_sampleset.sample)])
+            broken_constr_dict = list(cqm_model.iter_violations(selected_sampleset.sample))
+            objective_val = selected_sampleset.energy
+            print("number of routes is ", objective_val)
+            print("number of violated constraints is ", num_violated)
+        else:
+            # if we don't care about finding first feasible solution, then just grab the one with lowest energy
+            selected_sampleset = sampleset.first
+            objective_val = selected_sampleset.energy
+            num_violated = sum([item[1] for item in cqm_model.iter_violations(selected_sampleset.sample)])
+            broken_constr_dict = list(cqm_model.iter_violations(selected_sampleset.sample))
+            print("number of routes is ", objective_val)
+            print("number of violated constraints is ", num_violated)
         # Remember there is some lazy evaluation in the sampleset, so it doesn't actually run until you request a sample
-        num_violated = sum([item[1] for item in cqm_model.iter_violations(sampleset.first.sample)])
-        broken_constr_dict = list(cqm_model.iter_violations(sampleset.first.sample))
-        print("number of routes is ", objective_val)
-        print("number of violated constraints is ", num_violated)
         s = 0.99
         time_to_solution = utils.get_time_to_solution(sampleset, s)
         result = (elapsed_time, objective_val, broken_constr_dict, num_violated, time_to_solution)
