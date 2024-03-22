@@ -35,7 +35,8 @@ echo "examples_list file is $examples_list"
 ## 1.5)  BQM + LeapHybridSampler, penalty=4.0
 #python3 results_analysis_fs_only.py --examples_list examples_list_solomon_new.txt --out_file_name results_solomon_new_fs_only_arc_based_BQM_LHS_50.0.csv --solution_method arc_based --model_type BQM --sampler LeapHybridSampler --penalty 50.0
 ## 1.5)  BQM + SAS, penalty=50.0
-python3 results_analysis_fs_only.py --examples_list examples_list_solomon_new_large.txt --out_file_name results_solomon_new_fs_only_greedy_CQM.csv --solution_method greedy --model_type CQM --sampler LeapHybridConstrainedSampler  
+python3 results_analysis_fs_only.py --examples_list examples_list_solomon_new_large.txt --out_file_name results_solomon_new_fs_only_greedy_CQM.csv --solution_method greedy --model_type CQM --sampler LeapHybridCQMSampler  
+python3 results_analysis_fs_only.py --examples_list examples_list_solomon_new_large.txt --out_file_name results_solomon_new_fs_only_find_feasible_CQM.csv --solution_method arc_based --model_type CQM --sampler LeapHybridCQMSampler  --find_feasible
 #python3 results_analysis_fs_only.py --examples_list examples_list_solomon_new_large.txt --out_file_name results_solomon_new_fs_only_arc_based_CQM_LHCS_large_4.0.csv --solution_method arc_based --model_type CQM --sampler LeapHybridConstrainedSampler  
 ## 1.5)  BQM + LeapHybridSampler, penalty=4.0
 #python3 results_analysis_fs_only.py --examples_list examples_list_solomon_new.txt --out_file_name results_solomon_new_fs_only_arc_based_CQM_LHCS_4.0.csv --solution_method arc_based --model_type CQM --sampler LeapHybridConstrainedSampler 

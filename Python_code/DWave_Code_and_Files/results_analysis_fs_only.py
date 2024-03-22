@@ -40,6 +40,7 @@ if __name__ == "__main__":
     parser.add_argument('--sampler', type=str, default='LeapHybridSampler', help='which sampler?')
     parser.add_argument('--penalty', type=float, default=4.0, help='what value for penalty? ')
     parser.add_argument('--model_type', type=str, default='BQM', help='what model type? ')
+    parser.add_argument('--find_feasible', action=argparse.BooleanOptionalAction, default=False)
 
     args = parser.parse_args()
     examples_list_file_name = args.examples_list
@@ -48,6 +49,7 @@ if __name__ == "__main__":
     sampler = args.sampler
     penalty = args.penalty
     model_type = args.model_type
+    find_feasible = args.find_feasible
 
     if solution_method not in ['cust_insertion','arc_based', 'milp', 'greedy']:
         raise ValueError('solution method must be either cust_insertion,arc_based or  milp')
@@ -96,7 +98,7 @@ if __name__ == "__main__":
         example_file_name = example_string + '.pickle'
         try:
           print('example_string is ', example_string)
-          result = main_sequential.load_model_and_results_fs_only(example_string, solution_method, sampler=sampler, penalty=penalty, model_type=model_type)
+          result = main_sequential.load_model_and_results_fs_only(example_string, solution_method, sampler=sampler, penalty=penalty, model_type=model_type, find_feasible=find_feasible)
           print('\nloading model and result for example ', example_file_name, ' for solution method ', solution_method, ' SUCCEEDED!')
           objective_val = result.objective_val
           data = result.data
