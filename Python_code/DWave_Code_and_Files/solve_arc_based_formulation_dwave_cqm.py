@@ -59,7 +59,7 @@ def solve_arc_based(time_table, distance_matrix, dwave=False, sampler=None, find
 
         if find_feasible_solution:
             print('finding first feasible solution')
-            selected_sampleset = get_first_feasible_solution(cqm_model, sampleset)
+            selected_sampleset = utils.get_first_feasible_solution(cqm_model, sampleset)
             num_violated = sum([item[1] for item in cqm_model.iter_violations(selected_sampleset.sample)])
             broken_constr_dict = list(cqm_model.iter_violations(selected_sampleset.sample))
             objective_val = selected_sampleset.energy
