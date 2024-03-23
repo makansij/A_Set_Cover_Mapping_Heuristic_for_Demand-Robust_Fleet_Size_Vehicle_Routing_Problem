@@ -35,7 +35,7 @@ def get_path_object(path):
     new_path_obj.path = ix_based_path
     return new_path_obj
 
-def solve_greedy(time_table, distance_matrix, dwave=False, sampler=None):
+def solve_greedy(time_table, distance_matrix, dwave=False, sampler=None, multiple_paths=False):
     start_setup_time = time.time()
     final_path_objects = []
     sampler = LeapHybridCQMSampler(token='ISIN-38fedd42f95a637d5bfa9e846fbe0e15f8378b1a')
@@ -62,7 +62,7 @@ def solve_greedy(time_table, distance_matrix, dwave=False, sampler=None):
             sample_time = sampleset.info['run_time']*1e-6
         start = time.time() 
         print('\tgetting paths from the solution')
-        new_paths = get_paths(cqm_model, sampleset)
+        new_paths = get_paths(cqm_model, sampleset, multiple_paths=multiple_paths)
         print('\tupdating final_path_objects')
         if new_paths==[[]]:
             print('new_paths is empty, skipping update paths')
@@ -174,10 +174,56 @@ def get_longest_paths(G):
     # E.g. longest_path =  [('1_1', '2_2'), ('2_2', '3_3')]
     return [longest_path]
  
-def get_paths(cqm_model, sampleset):
+def get_multiple_longest_paths(G):
+    paths = []
+    STOP = False
+    while not STOP:
+        longest_path = nx.dag_longest_path(G)
+        G = prune_customers_and_arcs(G, longest_path, cqm_model)
+        paths.append(longest_path)
+        STOP = check_no_edges_left(G, cqm_model)
+    return paths
+
+def check_no_edges_left(G, cqm_model):
+    if len(G.edges)==0:
+        return True
+    else:
+        return False
+
+def is_customer(node, cqm_model):
+    # e.g. node = '1_3' 
+    if int(node.split('_')[0]) in range(1, cqm_model.num_customers + 2):
+        return True
+    else:
+        return False
+
+def prune_customers_and_arcs(G, longest_path, cqm_model):
+    ix_based_path = get_ix_based_path(longest_path)
+    for ix,(i,s) in enumerate(ix_based_path):
+        # E.g. arc is (('3_2', '1_3'),('1_3', '5_7'))
+        node = arc[0][0]
+        # for a customer to be "visited", 
+        if is_customer(node, cqm_model):
+            # exterior
+            if ix==0:
+                nodes_list = list(filter(lambda node: node[0].split('_')[0]==str(i), G.nodes))
+                G.remove_nodes_from(nodes_list)
+            elif ix==len(ix_based_path)-1:
+                nodes_list = list(filter(lambda node: node[1].split('_')[0]==str(i), G.nodes))
+                G.remove_nodes_from(nodes_list)
+            # interior
+            else:
+                nodes_list = list(filter(lambda node: any([node[0].split('_')[0]==str(i),node[1].split('_')[0]==str(i)]), G.nodes))
+                G.remove_nodes_from(nodes_list)
+    return G    
+
+def get_paths(cqm_model, sampleset, multiple_paths=False):
     sample = sampleset.first.sample
     polytree = get_polytree(sample)
-    paths = get_longest_paths(polytree)
+    if multiple_paths:
+        paths = get_multiple_longest_paths(polytree)
+    else:
+        paths = get_longest_paths(polytree)
     return paths
 
 def get_ix_based_path(longest_paths):    
