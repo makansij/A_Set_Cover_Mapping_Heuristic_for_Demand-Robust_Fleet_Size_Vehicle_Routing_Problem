@@ -305,7 +305,6 @@ def get_multiple_longest_paths(cqm_model, G):
         longest_path = nx.dag_longest_path(G)
         G = prune_customers_and_arcs(G, longest_path, cqm_model)
         paths.append(longest_path)
-        print(len(G.edges))
         STOP = check_no_edges_left(G)                                                                    
     return paths
     
