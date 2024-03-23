@@ -174,67 +174,6 @@ def get_longest_paths(G):
     # E.g. longest_path =  [('1_1', '2_2'), ('2_2', '3_3')]
     return [longest_path]
  
-def get_multiple_longest_paths(cqm_model, G):
-    paths = []
-    STOP = False
-    while not STOP:
-        longest_path = nx.dag_longest_path(G)
-        G = prune_customers_and_arcs(G, longest_path, cqm_model)
-        paths.append(longest_path)
-        print(len(G.edges))
-        STOP = check_no_edges_left(G)
-    return paths
-
-def check_no_edges_left(G):
-    if len(G.edges)==0:
-        return True
-    else:
-        return False
-
-def is_customer(i, cqm_model):
-    # e.g. node = '1_3' 
-    # if int(node.split('_')[0]) in range(1, cqm_model.num_customers + 2):
-    if i in range(1, cqm_model.num_customers + 2):
-        return True
-    else:
-        return False
-
-def prune_customers_and_arcs(G, longest_path, cqm_model):
-    ix_based_path = get_ix_based_path(longest_path)
-    for ix,(i,s) in enumerate(ix_based_path):
-        # E.g. arc is (('3_2', '1_3'),('1_3', '5_7'))
-        # for a customer to be "visited", 
-        if is_customer(i, cqm_model):
-            # exterior
-            if ix==0:
-                nodes_list = list(filter(lambda node: node[0].split('_')[0]==str(i), G.nodes))
-                G.remove_nodes_from(nodes_list)
-            elif ix==len(ix_based_path)-1:
-                nodes_list = list(filter(lambda node: node[1].split('_')[0]==str(i), G.nodes))
-                G.remove_nodes_from(nodes_list)
-            # interior
-            else:
-                nodes_list = list(filter(lambda node: any([node[0].split('_')[0]==str(i),node[1].split('_')[0]==str(i)]), G.nodes))
-                G.remove_nodes_from(nodes_list)
-    return G    
-
-def get_paths(cqm_model, sampleset, multiple_paths=False):
-    sample = sampleset.first.sample
-    polytree = get_polytree(sample)
-    if multiple_paths:
-        paths = get_multiple_longest_paths(cqm_model, polytree)
-    else:
-        paths = get_longest_paths(polytree)
-    return paths
-
-def get_ix_based_path(longest_paths):    
-    # E.g. longest_paths = [('0_0', '1_2')]
-    ix_based_path = []
-    for atuple in longest_paths:
-        new_tuple = tuple(atuple[0].split('_'))
-        ix_based_path.append(new_tuple)
-    ix_based_path.append(tuple(longest_paths[-1][-1].split('_')))
-    return ix_based_path
 
 def fix_path_variable(cqm_model, ix, i, s, ix_based_path):
     i_s='_'.join(ix_based_path[ix])
@@ -353,14 +292,77 @@ def prune_vars_and_remove_constraints(cqm_model, new_path_obj, concatenate_at_st
 
     return cqm_model
 
+
+def check_stopping_conditions(cqm_model):
+    if len(cqm_model.variables)==0:
+        return True
+    return False
+
+def get_multiple_longest_paths(cqm_model, G):
+    paths = []
+    STOP = False
+    while not STOP:                                                                                      
+        longest_path = nx.dag_longest_path(G)
+        G = prune_customers_and_arcs(G, longest_path, cqm_model)
+        paths.append(longest_path)
+        print(len(G.edges))
+        STOP = check_no_edges_left(G)                                                                    
+    return paths
+    
+def check_no_edges_left(G):
+    if len(G.edges)==0:
+        return True
+    else: 
+        return False
+    
+def is_customer(i, cqm_model):                                                                           
+    # e.g. node = '1_3' 
+    # if int(node.split('_')[0]) in range(1, cqm_model.num_customers + 2):                               
+    if int(i) in range(1, cqm_model.num_customers + 1):                                                       
+        return True 
+    else:
+        return False 
+        
+def get_paths(cqm_model, sampleset, multiple_paths=False):
+    sample = sampleset.first.sample
+    polytree = get_polytree(sample)
+    if multiple_paths:
+        paths = get_multiple_longest_paths(cqm_model, polytree)
+    else:
+        paths = get_longest_paths(polytree)
+    return paths
+
+def get_ix_based_path(longest_paths):
+    # E.g. longest_paths = [('0_0', '1_2')]
+    ix_based_path = []
+    for atuple in longest_paths:
+        new_tuple = tuple(atuple[0].split('_'))
+        ix_based_path.append(new_tuple)
+    ix_based_path.append(tuple(longest_paths[-1][-1].split('_')))
+    return ix_based_path
+
 def get_cqm(time_table, distance_matrix):
     cqm_model = utils.setup_model_arc_based_dwave_cqm(time_table, distance_matrix)
     cqm_model = gen_constr.generate_constraints(cqm_model)
     cqm_model = gen_obj.generate_objective(cqm_model)
     return cqm_model
 
-def check_stopping_conditions(cqm_model):
-    if len(cqm_model.variables)==0:
-        return True
-    return False
+def prune_customers_and_arcs(G, longest_path, cqm_model):
+    ix_based_path = get_ix_based_path(longest_path)
+    for ix,(i,s) in enumerate(ix_based_path):                                                            
+        # E.g. (i,s) ('3','2')
+        # for a customer to be "visited", 
+        if is_customer(i, cqm_model):                                                                    
+            # exterior                                                                                   
+            if ix==0:
+                nodes_list = list(filter(lambda node: node[0].split('_')[0]==str(i), G.nodes))           
+                G.remove_nodes_from(nodes_list)                                                          
+            elif ix==int(len(ix_based_path)-1):      
+                nodes_list = list(filter(lambda node: node[1].split('_')[0]==str(i), G.nodes))           
+                G.remove_nodes_from(nodes_list)                                                          
+            # interior                                                                                   
+            else:
+                nodes_list = list(filter(lambda node: any([node[0].split('_')[0]==str(i),node[1].split('_')[0]==str(i)]), G.nodes))
+                G.remove_nodes_from(nodes_list)
+    return G                                                                                             
 
