@@ -565,6 +565,7 @@ if __name__ == "__main__":
     parser.add_argument('--sampler', type=str, default='LeapHybridSampler', help='what type of sampler?')
     parser.add_argument('--penalty', type=float, default=4.0, help='what penalty to use? (only relevant for BQM model)')
     parser.add_argument('--find_feasible', action=argparse.BooleanOptionalAction, default=False)
+    parser.add_argument('--multiple_paths', action=argparse.BooleanOptionalAction, default=False)
     parser.add_argument('--model_type', type=str, default='BQM', help='what type of model?')
     args = parser.parse_args()
     example_string = args.example
@@ -581,6 +582,7 @@ if __name__ == "__main__":
     penalty = args.penalty
     model_type = args.model_type
     find_feasible = args.find_feasible
+    multiple_paths = args.multiple_paths
 
     if fs_only:
         if solution_method not in ['cust_insertion','arc_based', 'milp', 'greedy']:

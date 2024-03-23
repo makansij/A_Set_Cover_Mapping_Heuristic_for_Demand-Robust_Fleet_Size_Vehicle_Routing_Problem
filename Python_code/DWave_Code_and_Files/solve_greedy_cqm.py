@@ -174,7 +174,7 @@ def get_longest_paths(G):
     # E.g. longest_path =  [('1_1', '2_2'), ('2_2', '3_3')]
     return [longest_path]
  
-def get_multiple_longest_paths(G):
+def get_multiple_longest_paths(cqm_model, G):
     paths = []
     STOP = False
     while not STOP:
@@ -190,9 +190,10 @@ def check_no_edges_left(G, cqm_model):
     else:
         return False
 
-def is_customer(node, cqm_model):
+def is_customer(i, cqm_model):
     # e.g. node = '1_3' 
-    if int(node.split('_')[0]) in range(1, cqm_model.num_customers + 2):
+    # if int(node.split('_')[0]) in range(1, cqm_model.num_customers + 2):
+    if i in range(1, cqm_model.num_customers + 2):
         return True
     else:
         return False
@@ -201,9 +202,8 @@ def prune_customers_and_arcs(G, longest_path, cqm_model):
     ix_based_path = get_ix_based_path(longest_path)
     for ix,(i,s) in enumerate(ix_based_path):
         # E.g. arc is (('3_2', '1_3'),('1_3', '5_7'))
-        node = arc[0][0]
         # for a customer to be "visited", 
-        if is_customer(node, cqm_model):
+        if is_customer(i, cqm_model):
             # exterior
             if ix==0:
                 nodes_list = list(filter(lambda node: node[0].split('_')[0]==str(i), G.nodes))
@@ -221,7 +221,7 @@ def get_paths(cqm_model, sampleset, multiple_paths=False):
     sample = sampleset.first.sample
     polytree = get_polytree(sample)
     if multiple_paths:
-        paths = get_multiple_longest_paths(polytree)
+        paths = get_multiple_longest_paths(cqm_model, polytree)
     else:
         paths = get_longest_paths(polytree)
     return paths
