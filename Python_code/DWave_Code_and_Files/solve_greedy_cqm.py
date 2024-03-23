@@ -303,6 +303,8 @@ def get_multiple_longest_paths(cqm_model, G):
     STOP = False
     while not STOP:                                                                                      
         longest_path = nx.dag_longest_path(G)
+        if len(longest_path)==0:
+            break
         G = prune_customers_and_arcs(G, longest_path, cqm_model)
         paths.append(longest_path)
         STOP = check_no_edges_left(G)                                                                    
@@ -332,7 +334,7 @@ def get_paths(cqm_model, sampleset, multiple_paths=False):
     return paths
 
 def get_ix_based_path(longest_paths):
-    # E.g. longest_paths = [('0_0', '1_2')]
+    # E.g. longest_paths = [('0_0', '1_2'), ('1_2', '3_3')]
     ix_based_path = []
     for atuple in longest_paths:
         new_tuple = tuple(atuple[0].split('_'))
@@ -347,6 +349,7 @@ def get_cqm(time_table, distance_matrix):
     return cqm_model
 
 def prune_customers_and_arcs(G, longest_path, cqm_model):
+    print('longest_path is ', longest_path)
     ix_based_path = get_ix_based_path(longest_path)
     for ix,(i,s) in enumerate(ix_based_path):                                                            
         # E.g. (i,s) ('3','2')
