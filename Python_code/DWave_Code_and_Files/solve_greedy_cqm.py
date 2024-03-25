@@ -410,19 +410,19 @@ def get_all_path_info(cqm_model, G):
 
 def get_objective(cqm_model, path):
     # injecting code to remove depots (comment out this code chunk if you want to include the depots)
-    path = solve_greedy_cqm.get_ix_based_path(path)
+    path = get_ix_based_path(path)
     N = cqm_model.num_customers + 1
     # path = list(filter(lambda atuple: int(atuple[0]) not in [0, N], ix_based_path))
     num_customers = len([1 for atuple in path if int(atuple[0]) not in [0, N]])
     # rest of the code should be the same
-    
+
     first = path[0]
     last = path[-1]
     s_1 = first[1]
-    # if last==N and len(path)>1:
-    #     s_2 = path[-2][1]
-    # else:
-    s_2 = last[1]
+    if last[0]==N:
+        s_2 = cqm_model.num_time_values - 1
+    else:
+        s_2 = last[1]
     timesteps = int(s_2) - int(s_1) + 1
     num_customers=len(path)
     objective = float(num_customers)/float(timesteps)
