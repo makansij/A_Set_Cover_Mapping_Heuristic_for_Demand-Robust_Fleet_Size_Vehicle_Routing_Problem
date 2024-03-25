@@ -324,12 +324,13 @@ def is_customer(i, cqm_model):
     else:
         return False 
         
-def get_paths(cqm_model, sampleset, multiple_paths=False, path_objective=False):
+def get_paths(cqm_model, sampleset, multiple_paths=False, top_k_best_paths=False):
     sample = sampleset.first.sample
     polytree = get_polytree(sample)
     if multiple_paths:
         paths = get_multiple_longest_paths(cqm_model, polytree)
-    elif path_objective:
+    elif top_k_best_paths:
+        print('getting top_k_best_paths')
         paths = get_top_k_best_paths(cqm_model, polytree, k=2)
     else:
         paths = get_longest_paths(polytree)
@@ -370,6 +371,66 @@ def prune_customers_and_arcs(G, longest_path, cqm_model):
                 G.remove_nodes_from(nodes_list)
     return G                                                                                             
 
+def get_top_k_best_paths(cqm_model, G, k=2):                                                 
+    paths = []
+    if check_no_edges_left(G):
+        return [paths]
+    STOP = False
+    for _ in range(k):                                                                                      
+        new_path = get_best_path(cqm_model, G)                                                                             
+        G = prune_customers_and_arcs(G, new_path, cqm_model)                              
+        paths.append(new_path)                                       
+        
+        # if no edges left, before we reach "k", then terminate early
+        STOP = check_no_edges_left(G)
+        if STOP:
+            break
+    return paths                    
+
+def get_best_path(cqm_model, polytree):
+    paths_sorted = get_all_path_info(cqm_model, polytree)
+    paths_only = [path[0] for path in paths_sorted]
+    return paths_only[0]
+
+def get_all_path_info(cqm_model, G):
+    # G = nx.DiGraph([(0, 1), (2, 1), (1, 3), (1, 4)])
+    roots = (v for v, d in G.in_degree() if d == 0)
+    leaves = [v for v, d in G.out_degree() if d == 0]
+    all_paths = []
+    all_paths_objective_tuples = []
+    for k,root in enumerate(roots):
+        paths_gen = nx.all_simple_paths(G, source=root, target=leaves)
+        paths = list(paths_gen)
+        paths_objective_tuples_gen = get_path_objective_tuples(cqm_model, paths)
+        paths_objective_tuples = list(paths_objective_tuples_gen)
+        all_paths.extend(paths)
+        all_paths_objective_tuples.extend(paths_objective_tuples)
+    paths_sorted = sorted(all_paths_objective_tuples, key=lambda atuple: atuple[1], reverse=True)    
+    return paths_sorted
+
+def get_objective(cqm_model, path):
+    
+    # injecting code to remove depots (comment out this code chunk if you want to include the depots)
+    ix_based_path = get_ix_based_path(path)
+    N = cqm_model.num_customers + 1
+    path = list(filter(lambda atuple: int(atuple[0]) not in [0, N], ix_based_path))
+    # rest of the code should be the same
+    
+    first = path[0]
+    last = path[-1]
+    s_1 = first[1]
+    s_2 = last[1]
+    timesteps = int(s_2) - int(s_1)
+    num_customers=len(path)
+    objective = float(num_customers)/float(timesteps)
+    return objective
+
+def get_path_objective_tuples(cqm_model, paths):
+    objectives = []
+    for path in paths:
+        objective = get_objective(cqm_model, path)
+        objectives.append(objective)
+    return zip(paths,objectives)
 
 
 
