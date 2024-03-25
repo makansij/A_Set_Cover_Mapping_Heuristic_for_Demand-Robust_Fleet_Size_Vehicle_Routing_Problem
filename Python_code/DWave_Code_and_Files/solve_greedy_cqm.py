@@ -370,3 +370,6 @@ def prune_customers_and_arcs(G, longest_path, cqm_model):
                 G.remove_nodes_from(nodes_list)
     return G                                                                                             
 
+
+
+
