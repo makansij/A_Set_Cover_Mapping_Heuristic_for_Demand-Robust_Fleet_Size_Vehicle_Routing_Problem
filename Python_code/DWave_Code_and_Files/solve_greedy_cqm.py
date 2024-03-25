@@ -324,7 +324,7 @@ def is_customer(i, cqm_model):
     else:
         return False 
         
-def get_paths(cqm_model, sampleset, multiple_paths=False, top_k_best_paths=False):
+def get_paths(cqm_model, sampleset, multiple_paths=False, top_k_best_paths=True):
     sample = sampleset.first.sample
     polytree = get_polytree(sample)
     if multiple_paths:
@@ -409,18 +409,21 @@ def get_all_path_info(cqm_model, G):
     return paths_sorted
 
 def get_objective(cqm_model, path):
-    
     # injecting code to remove depots (comment out this code chunk if you want to include the depots)
-    ix_based_path = get_ix_based_path(path)
+    path = solve_greedy_cqm.get_ix_based_path(path)
     N = cqm_model.num_customers + 1
-    path = list(filter(lambda atuple: int(atuple[0]) not in [0, N], ix_based_path))
+    # path = list(filter(lambda atuple: int(atuple[0]) not in [0, N], ix_based_path))
+    num_customers = len([1 for atuple in path if int(atuple[0]) not in [0, N]])
     # rest of the code should be the same
     
     first = path[0]
     last = path[-1]
     s_1 = first[1]
+    # if last==N and len(path)>1:
+    #     s_2 = path[-2][1]
+    # else:
     s_2 = last[1]
-    timesteps = int(s_2) - int(s_1)
+    timesteps = int(s_2) - int(s_1) + 1
     num_customers=len(path)
     objective = float(num_customers)/float(timesteps)
     return objective
