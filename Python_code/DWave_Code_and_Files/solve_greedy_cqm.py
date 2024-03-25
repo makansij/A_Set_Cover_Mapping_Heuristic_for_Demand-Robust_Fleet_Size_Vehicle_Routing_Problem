@@ -324,11 +324,13 @@ def is_customer(i, cqm_model):
     else:
         return False 
         
-def get_paths(cqm_model, sampleset, multiple_paths=False):
+def get_paths(cqm_model, sampleset, multiple_paths=False, path_objective=False):
     sample = sampleset.first.sample
     polytree = get_polytree(sample)
     if multiple_paths:
         paths = get_multiple_longest_paths(cqm_model, polytree)
+    elif path_objective:
+        paths = get_top_k_best_paths(cqm_model, polytree, k=2)
     else:
         paths = get_longest_paths(polytree)
     return paths
