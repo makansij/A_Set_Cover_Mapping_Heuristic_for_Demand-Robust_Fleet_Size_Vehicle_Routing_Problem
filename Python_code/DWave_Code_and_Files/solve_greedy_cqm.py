@@ -338,9 +338,10 @@ def is_customer(i, cqm_model):
         return False 
         
 def get_paths(cqm_model, sampleset, multiple_paths=False, top_k_best_paths=False, threshold=None):
-    if threshold:
+    if threshold!=None:
         sample = get_threshold_sample(sampleset, threshold)
     else:
+        print('threshold = None, using only first sample')
         sample = sampleset.first.sample
     polytree = get_polytree(sample)
     if multiple_paths:

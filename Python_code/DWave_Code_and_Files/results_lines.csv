@@ -1,2 +1,2 @@
 num_customers,solution_method,model_type,sampler,penalty,num_violated,objective_val,elapsed_time
-5,greedy,CQM,LeapHybridCQMSampler,4.0,0,2,6.502
+5,greedy,CQM,LeapHybridCQMSampler,4.0,0,2,16.90
