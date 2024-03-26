@@ -242,7 +242,7 @@ def solve_example_drwsc(example, phi=None, rho=None, dwave=False, fleet_size_onl
       model.scenarios_agent_types_purchased = scenarios_agent_types_purchased
     return model, result
 
-def solve_example_fs_only(example, dwave=False, solution_method='cust_insertion', sampler=False, penalty=4.0, model_type='BQM', find_feasible=False, multiple_paths=False, threshold=threshold):
+def solve_example_fs_only(example, dwave=False, solution_method='cust_insertion', sampler=False, penalty=4.0, model_type='BQM', find_feasible=False, multiple_paths=False, threshold=None):
     print('penalty is ', penalty) 
     time_tables = []
     distance_matrices = []
