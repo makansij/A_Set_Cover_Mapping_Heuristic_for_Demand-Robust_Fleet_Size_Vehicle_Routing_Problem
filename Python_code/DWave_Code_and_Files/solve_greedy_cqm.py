@@ -63,6 +63,8 @@ def solve_greedy(time_table, distance_matrix, dwave=False, sampler=None, multipl
         start = time.time() 
         print('\tgetting paths from the solution')
         new_paths = get_paths(cqm_model, sampleset, multiple_paths=multiple_paths)
+        if k>0:
+            print(sampleset.first.sample)
         print('\tupdating final_path_objects')
         if new_paths==[[]]:
             print('new_paths is empty, skipping update paths')
@@ -77,7 +79,7 @@ def solve_greedy(time_table, distance_matrix, dwave=False, sampler=None, multipl
             print(final_path_obj.path)
 
         STOP = check_stopping_conditions(cqm_model)
-        if k>10:
+        if k>0:
             print('the variables are ', cqm_model.variables)
             print('the constraints are ', cqm_model.constraint_labels)
         k +=1
@@ -319,7 +321,7 @@ def check_no_edges_left(G):
 def is_customer(i, cqm_model):                                                                           
     # e.g. node = '1_3' 
     # if int(node.split('_')[0]) in range(1, cqm_model.num_customers + 2):                               
-    if int(i) in range(1, cqm_model.num_customers + 1):                                                       
+    if int(i) in range(1, cqm_model.num_customers + 1):                             
         return True 
     else:
         return False 
@@ -374,7 +376,10 @@ def prune_customers_and_arcs(G, longest_path, cqm_model):
 def get_top_k_best_paths(cqm_model, G, k=2):                                                 
     paths = []
     if check_no_edges_left(G):
-        return [paths]
+        if len(G.nodes)!=0:
+            return [[node] for node in G.nodes]
+        else:
+            return [paths]
     STOP = False
     for _ in range(k):                                                                                      
         new_path = get_best_path(cqm_model, G)                                                                             
