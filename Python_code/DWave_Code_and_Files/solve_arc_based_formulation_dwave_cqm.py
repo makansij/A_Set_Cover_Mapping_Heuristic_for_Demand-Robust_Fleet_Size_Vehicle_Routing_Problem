@@ -28,10 +28,12 @@ def solve_arc_based(time_table, distance_matrix, dwave=False, sampler=None, find
         cqm_model = gen_obj.generate_objective(cqm_model)
         end_time = time.time()
         print('finished setting up arc_based cqm model, time was ', end_time - start_time)
+        setup_time = end_time-start_time
 
         sampler = LeapHybridCQMSampler(token='ISIN-38fedd42f95a637d5bfa9e846fbe0e15f8378b1a')
         sampleset = sampler.sample_cqm(cqm_model)
         print('the actual sampleset.runtime was', sampleset.info['run_time']*1e-6)
+        solve_time = sampleset.info['run_time']*1e-6
 
         ## interpret the solution
         #samples_dict = list(sampleset.data())[0].sample
@@ -54,6 +56,7 @@ def solve_arc_based(time_table, distance_matrix, dwave=False, sampler=None, find
         #broken_constr_dict = best_sample.constraints(only_broken=True)
         #objective_val = 0 #len(list(filter(lambda x: 'objective' in x, broken_constr_dict.keys())))
 
+        find_feasible_start_time=time.time()
         if find_feasible:
             print('finding first feasible solution')
             selected_sampleset = utils.get_first_feasible_solution(cqm_model, sampleset)
@@ -71,9 +74,11 @@ def solve_arc_based(time_table, distance_matrix, dwave=False, sampler=None, find
             print("number of routes is ", objective_val)
             print("number of violated constraints is ", num_violated)
 
+        find_feasible_end_time = time.time()
+        find_feasible_time = find_feasible_end_time - find_feasible_start_time
         # record the time after we call "get_first_feasible_solution", because it takes time to iterate through and find samples
         end_time = time.time()
-        elapsed_time = end_time - start_time
+        elapsed_time = setup_time + solve_time + find_feasible_time
         print('the total time from setup to solve was ', elapsed_time)
         # Remember there is some lazy evaluation in the sampleset, so it doesn't actually run until you request a sample
         s = 0.99

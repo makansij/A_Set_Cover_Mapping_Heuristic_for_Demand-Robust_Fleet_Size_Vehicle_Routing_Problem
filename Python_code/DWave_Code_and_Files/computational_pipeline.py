@@ -15,7 +15,7 @@ import pandas as pd
 import pdb
 import main_sequential
 
-def create_slurm_fs_only(example, solution_method, sampler='LeapHybridSampler', penalty=4.0, model_type='BQM', find_feasible=False):
+def create_slurm_fs_only(example, solution_method, sampler='LeapHybridSampler', penalty=4.0, model_type='BQM', find_feasible=False, multiple_paths=False, threshold=None):
     if solution_method not in ['arc_based','cust_insertion','milp','greedy']:
         raise ValueError('solution method must be either milp, arc_based or cust_insertion')
 
@@ -26,7 +26,7 @@ def create_slurm_fs_only(example, solution_method, sampler='LeapHybridSampler', 
       except:
         pass
     submit_file=open(fname,'w')
-    Partition='epyc-64'
+    Partition='main'
     memory='50G'
     Time='3:00:00'
     if 'num_customers=25' in str(example):
@@ -43,6 +43,14 @@ def create_slurm_fs_only(example, solution_method, sampler='LeapHybridSampler', 
         find_feasible_str=' --find_feasible'
     else:
         find_feasible_str=' --no-find_feasible'
+    if multiple_paths:
+        multiple_paths_str=' --multiple_paths'
+    else:
+        multiple_paths_str=''
+    if threshold:
+        threshold_str=' --threshold ' + str(threshold)
+    else:
+        threshold_str=''
     Lines=[
         '#!/bin/sh \n',
         '#SBATCH --job-name='+str(fname)+'\n',
@@ -55,7 +63,7 @@ def create_slurm_fs_only(example, solution_method, sampler='LeapHybridSampler', 
         'module load gurobi/10.0.0 \n',
         'echo example = '+str(example) +' \n',
         'echo solution_method =' +str(solution_method)+' \n',
-        'python3 main_sequential.py --example '+str(example) + ' --solution_method ' + str(solution_method)+' --model_type ' + str(model_type)+ ' --fs_only' + ' --dwave' + ' --sampler ' + str(sampler)+ ' --penalty ' + str(penalty)+ str(find_feasible_str)]
+        'python3 main_sequential.py --example '+str(example) + ' --solution_method ' + str(solution_method)+' --model_type ' + str(model_type)+ ' --fs_only' + ' --dwave' + ' --sampler ' + str(sampler)+ ' --penalty ' + str(penalty)+ str(find_feasible_str)+ str(multiple_paths_str)+ str(threshold_str)]
 
     for i in range(len(Lines)):
         submit_file.write(Lines[i])
@@ -113,6 +121,8 @@ if __name__ == "__main__":
     parser.add_argument('--sampler', type=str, default='LeapHybridSampler', help='what type of sampler?')
     parser.add_argument('--penalty', type=float, default=4.0, help='what penalty to use? (only relevant for BQM model)')
     parser.add_argument('--model_type', type=str, default='BQM', help='what model type?')
+    parser.add_argument('--multiple_paths', action=argparse.BooleanOptionalAction, default=False)
+    parser.add_argument('--threshold', type=float, default=None, help='what value for the threshold to use?')
 
     # recycle code from Python_generate_examples using zip, etc.
     #examples_list = ['example_a=1_b=20_num_customers=5_max_num_entries=5_num_scenarios=1_num_agents=5_num_types=2_prob_compat=0.1_max_wait_time=10_min_wait_time=2_min_window_duration=1_i=0_milp_result_mipfocus=1_mipgap=1.0_timelimit=10.0.pickle']
@@ -124,6 +134,8 @@ if __name__ == "__main__":
     sampler = args.sampler
     find_feasible = args.find_feasible
     model_type = args.model_type
+    multiple_paths = args.multiple_paths
+    threshold = args.threshold
 
     if solution_method not in ['', 'milp', 'drwsc','drwsc_dwave', 'arc_based', 'cust_insertion', 'greedy']:
         raise ValueError('solution method must be either [\'\', milp, drwsc, drwsc_dwave, arc_based, cust_insertion, greedy]')
@@ -164,7 +176,7 @@ if __name__ == "__main__":
         for example in lines: 
              
             print('creating slurm for example ', example, ' for fleet size only ')
-            fname = create_slurm_fs_only(example, solution_method, sampler=sampler, penalty=penalty, model_type=model_type, find_feasible=find_feasible)
+            fname = create_slurm_fs_only(example, solution_method, sampler=sampler, penalty=penalty, model_type=model_type, find_feasible=find_feasible, multiple_paths=multiple_paths, threshold=threshold)
             # launch slurm job and get jobID
             result = subprocess.run(['sbatch', fname], stdout=subprocess.PIPE)
             output_string = str(result.stdout)

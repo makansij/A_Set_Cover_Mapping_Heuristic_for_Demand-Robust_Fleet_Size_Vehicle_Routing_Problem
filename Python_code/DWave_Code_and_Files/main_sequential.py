@@ -565,8 +565,8 @@ if __name__ == "__main__":
     parser.add_argument('--sampler', type=str, default='LeapHybridSampler', help='what type of sampler?')
     parser.add_argument('--penalty', type=float, default=4.0, help='what penalty to use? (only relevant for BQM model)')
     parser.add_argument('--find_feasible', action=argparse.BooleanOptionalAction, default=False)
-    parser.add_argument('--multiple_paths', action=argparse.BooleanOptionalAction, default=False)
     parser.add_argument('--model_type', type=str, default='BQM', help='what type of model?')
+    parser.add_argument('--multiple_paths', action=argparse.BooleanOptionalAction, default=False)
     parser.add_argument('--threshold', type=float, default=None, help='what value for the threshold to use?')
 
     args = parser.parse_args()
