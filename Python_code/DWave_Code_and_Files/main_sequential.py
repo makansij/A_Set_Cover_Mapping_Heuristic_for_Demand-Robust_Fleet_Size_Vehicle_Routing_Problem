@@ -659,3 +659,4 @@ if __name__ == "__main__":
             # pickle the model and results
             save_model_and_results(example_string, 'milp', model, result, timelimit=timelimit, mipfocus=mipfocus, mipgap=mipgap)
 
+#dummy
