@@ -12,6 +12,7 @@ import pyomo
 import pyomo.environ as pe
 import numpy as np
 import networkx as nx
+from scipy.sparse import coo_array
 
 import utils 
 import generate_constraints_arc_based_dwave_pruned_cqm as gen_constr
@@ -35,7 +36,7 @@ def get_path_object(path):
     new_path_obj.path = ix_based_path
     return new_path_obj
 
-def solve_greedy(time_table, distance_matrix, dwave=False, sampler=None, multiple_paths=False):
+def solve_greedy(time_table, distance_matrix, dwave=False, sampler=None, multiple_paths=False, threshold=None):
     start_setup_time = time.time()
     final_path_objects = []
     sampler = LeapHybridCQMSampler(token='ISIN-38fedd42f95a637d5bfa9e846fbe0e15f8378b1a')
@@ -62,10 +63,15 @@ def solve_greedy(time_table, distance_matrix, dwave=False, sampler=None, multipl
             sample_time = sampleset.info['run_time']*1e-6
         start = time.time() 
         print('\tgetting paths from the solution')
-        new_paths = get_paths(cqm_model, sampleset, multiple_paths=multiple_paths)
-        if k>0:
-            print(sampleset.first.sample)
+        start_time_get_paths = time.time()
+        new_paths = get_paths(cqm_model, sampleset, multiple_paths=multiple_paths, threshold=threshold)
+        end_time_get_paths = time.time()
+        print('time to get paths was ', end_time_get_paths-start_time_get_paths)
+        ## debugging purposes
+        #if k>0:
+        #    print(sampleset.first.sample)
         print('\tupdating final_path_objects')
+        start_time_incorporate_new_paths=time.time()
         if new_paths==[[]]:
             print('new_paths is empty, skipping update paths')
         else:
@@ -73,18 +79,23 @@ def solve_greedy(time_table, distance_matrix, dwave=False, sampler=None, multipl
             for new_path in new_paths:
                 new_path_objects.append(get_path_object(new_path))
             cqm_model, final_path_objects = incorporate_new_path_objects(cqm_model, final_path_objects, new_path_objects)
+        end_time_incorporate_new_paths=time.time()
+        print('time to incorporate new paths was ', end_time_incorporate_new_paths-start_time_incorporate_new_paths)
         ## debugging purposes
         print('the paths at current iteration are ')
         for final_path_obj in final_path_objects:
             print(final_path_obj.path)
 
         STOP = check_stopping_conditions(cqm_model)
-        if k>0:
-            print('the variables are ', cqm_model.variables)
-            print('the constraints are ', cqm_model.constraint_labels)
+        ## debugging purposes
+        #if k>0:
+        #    print('the variables are ', cqm_model.variables)
+        #    print('the constraints are ', cqm_model.constraint_labels)
         k +=1
         end = time.time() 
         post_process_time = end - start
+        print('sample_time time was ', sample_time)
+        print('post_process time was ', post_process_time)
         curr_iter_solve_time = sample_time + post_process_time
         print('current iteration time was ', curr_iter_solve_time)
         total_solve_time += curr_iter_solve_time
@@ -326,15 +337,20 @@ def is_customer(i, cqm_model):
     else:
         return False 
         
-def get_paths(cqm_model, sampleset, multiple_paths=False, top_k_best_paths=False, threshold=True):
-    sample = sampleset.first.sample
+def get_paths(cqm_model, sampleset, multiple_paths=False, top_k_best_paths=False, threshold=None):
+    if threshold:
+        sample = get_threshold_sample(sampleset, threshold)
+    else:
+        sample = sampleset.first.sample
     polytree = get_polytree(sample)
     if multiple_paths:
+        print('getting multiple paths')
         paths = get_multiple_longest_paths(cqm_model, polytree)
     elif top_k_best_paths:
         print('getting top_k_best_paths')
         paths = get_top_k_best_paths(cqm_model, polytree, k=2)
     else:
+        print('getting only longest path')
         paths = get_longest_paths(polytree)
     return paths
 
@@ -440,5 +456,48 @@ def get_path_objective_tuples(cqm_model, paths):
         objectives.append(objective)
     return zip(paths,objectives)
 
+def get_uncertainty(sampleset):
+    num_vars = len(sampleset.first.sample)
+    num_samples = len(sampleset)
+    totals_array = np.zeros((1,num_vars))
+    for ix,item in enumerate(sampleset.data()):
+        spin_vals = [2*x-1 for x in item.sample.values()]
+        totals_array += spin_vals
+    return totals_array/float(num_samples)
 
+def get_indices_above_threshold(normalized_totals, threshold=None):
+    num_vars = np.shape(normalized_totals)[1]
+    if threshold==None:
+        print('threshold is being set to default value of 0.5')
+        threshold = 0.5
+        k=int(num_vars*threshold)
+    else:
+        print('threshold is ', threshold)
+        k=int(num_vars*threshold)
+    print('getting top k = ', k, ' variables')
+    vals_arr = np.reshape(normalized_totals, (num_vars,))
+    max_indices = vals_arr.argsort()[-k:][::-1]
+    return max_indices
 
+def select_vars(sampleset, threshold=None):
+    normalized_totals = get_uncertainty(sampleset)
+    max_indices = get_indices_above_threshold(normalized_totals, threshold=threshold)
+    # vars=list(sampleset.first.sample.keys())
+    # vars_to_fix = [ vars[i] for i in max_indices ]
+    return max_indices
+
+def get_sample(max_indices, num_vars):
+    # max_indices
+    col  = np.array(max_indices)
+    row  = np.array([0]*len(max_indices))
+    data = np.array([1]*len(max_indices))
+    return coo_array((data, (row,col)), shape=(1,num_vars)).toarray()
+
+def get_threshold_sample(sampleset, threshold=None):
+    max_indices = select_vars(sampleset, threshold=threshold)
+    num_vars = len(sampleset.first.sample)
+    sample = get_sample(max_indices, num_vars)
+    values=[val for val in np.reshape(sample, (len(list(sampleset.first.sample))))]
+    keys=list(sampleset.first.sample.keys())
+    final_sample=dict(zip(keys,values))
+    return final_sample

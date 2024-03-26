@@ -242,7 +242,7 @@ def solve_example_drwsc(example, phi=None, rho=None, dwave=False, fleet_size_onl
       model.scenarios_agent_types_purchased = scenarios_agent_types_purchased
     return model, result
 
-def solve_example_fs_only(example, dwave=False, solution_method='cust_insertion', sampler=False, penalty=4.0, model_type='BQM', find_feasible=False, multiple_paths=False):
+def solve_example_fs_only(example, dwave=False, solution_method='cust_insertion', sampler=False, penalty=4.0, model_type='BQM', find_feasible=False, multiple_paths=False, threshold=threshold):
     print('penalty is ', penalty) 
     time_tables = []
     distance_matrices = []
@@ -303,7 +303,7 @@ def solve_example_fs_only(example, dwave=False, solution_method='cust_insertion'
 
     if solution_method=='greedy':
         if model_type=='CQM':
-            cqm_model, final_path_objects, elapsed_time = solve_greedy_cqm.solve_greedy(time_table, distance_matrix, dwave=dwave, sampler=sampler, multiple_paths=multiple_paths)
+            cqm_model, final_path_objects, elapsed_time = solve_greedy_cqm.solve_greedy(time_table, distance_matrix, dwave=dwave, sampler=sampler, multiple_paths=multiple_paths, threshold=threshold)
 
             model = cqm_model
             objective_val = len(final_path_objects)
@@ -416,8 +416,8 @@ def load_model_and_results(example_string, solution_method, phi=None, rho=None, 
 
     return  loaded_result
 
-def load_model_and_results_fs_only(example_string, solution_method, sampler=None, penalty=4.0, model_type='BQM', find_feasible=False, multiple_paths=False):
-    result_file_name = example_string  + '_fs_only_solution_method=' + solution_method + '_sampler='+ sampler + '_penalty='+ str(penalty) + '_model_type='+str(model_type)+ '_find_feasible='+str(find_feasible)+ '_multiple_paths='+str(multiple_paths)  + '_result' +  '.pickle'
+def load_model_and_results_fs_only(example_string, solution_method, sampler=None, penalty=4.0, model_type='BQM', find_feasible=False, multiple_paths=False, threshold=None):
+    result_file_name = example_string  + '_fs_only_solution_method=' + solution_method + '_sampler='+ sampler + '_penalty='+ str(penalty) + '_model_type='+str(model_type)+ '_find_feasible='+str(find_feasible)+ '_multiple_paths='+str(multiple_paths)+ '_threshold='+str(threshold)  + '_result' +  '.pickle'
     print('result_file_name is ',result_file_name)
 
     with open(result_file_name, 'rb') as f:
@@ -476,8 +476,8 @@ def save_model_and_results(example_string, solution_method, model, result, phi=N
       with open(example_string  + '_phi='+str(phi)+'_rho='+str(rho)+ '_' + solution_method + '_result'+  '.pickle', 'wb') as f:
           cloudpickle.dump(result, f)
 
-def save_model_and_results_fs_only(example_string, solution_method, model, result, sampler='LeapHybridSampler', penalty=4.0, model_type='BQM', find_feasible=False, multiple_paths=False):
-    result_file_name = example_string  + '_fs_only_solution_method=' + solution_method + '_sampler='+ sampler + '_penalty='+ str(penalty) + '_model_type='+str(model_type)+ '_find_feasible='+str(find_feasible)+ '_multiple_paths='+str(multiple_paths)  + '_result' +  '.pickle'
+def save_model_and_results_fs_only(example_string, solution_method, model, result, sampler='LeapHybridSampler', penalty=4.0, model_type='BQM', find_feasible=False, multiple_paths=False, threshold=None):
+    result_file_name = example_string  + '_fs_only_solution_method=' + solution_method + '_sampler='+ sampler + '_penalty='+ str(penalty) + '_model_type='+str(model_type)+ '_find_feasible='+str(find_feasible)+ '_multiple_paths='+str(multiple_paths) + '_threshold='+str(threshold) + '_result' +  '.pickle'
     if os.path.isfile(result_file_name):
       try:
         os.remove(result_file_name)
@@ -567,6 +567,8 @@ if __name__ == "__main__":
     parser.add_argument('--find_feasible', action=argparse.BooleanOptionalAction, default=False)
     parser.add_argument('--multiple_paths', action=argparse.BooleanOptionalAction, default=False)
     parser.add_argument('--model_type', type=str, default='BQM', help='what type of model?')
+    parser.add_argument('--threshold', type=float, default=None, help='what value for the threshold to use?')
+
     args = parser.parse_args()
     example_string = args.example
     phi = args.phi
@@ -583,6 +585,7 @@ if __name__ == "__main__":
     model_type = args.model_type
     find_feasible = args.find_feasible
     multiple_paths = args.multiple_paths
+    threshold = args.threshold
 
     if fs_only:
         if solution_method not in ['cust_insertion','arc_based', 'milp', 'greedy']:
@@ -600,9 +603,9 @@ if __name__ == "__main__":
     
     if fs_only:
         print('solving fs_only')
-        model, result = solve_example_fs_only(example, dwave=dwave, solution_method=solution_method, sampler=sampler, penalty=penalty, model_type=model_type, find_feasible=find_feasible, multiple_paths=multiple_paths)
+        model, result = solve_example_fs_only(example, dwave=dwave, solution_method=solution_method, sampler=sampler, penalty=penalty, model_type=model_type, find_feasible=find_feasible, multiple_paths=multiple_paths, threshold=threshold)
         # save model and result
-        save_model_and_results_fs_only(example_string, solution_method, model, result, sampler=sampler, penalty=penalty, model_type=model_type, find_feasible=find_feasible, multiple_paths=multiple_paths)
+        save_model_and_results_fs_only(example_string, solution_method, model, result, sampler=sampler, penalty=penalty, model_type=model_type, find_feasible=find_feasible, multiple_paths=multiple_paths, threshold=threshold)
 
     # solving drwsc   
     else: 
