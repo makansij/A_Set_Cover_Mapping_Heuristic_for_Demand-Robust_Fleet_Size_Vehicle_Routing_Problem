@@ -110,10 +110,13 @@ def solve_greedy(time_table, distance_matrix, dwave=False, sampler=None, multipl
 
 def incorporate_new_path_objects(cqm_model, final_path_objects, new_path_objects):
     new_final_path_objects = []
-    for new_path_object in new_path_objects:
+    for i,new_path_object in enumerate(new_path_objects):
+        start_time = time.time()
         # old_final_path_objects are updated if necessary, and new ones are created if necessary
         cqm_model, final_path_objects, new_final_path_objects_curr_iteration = update_paths_and_cqm_model(cqm_model, final_path_objects, new_path_object)
         new_final_path_objects = new_final_path_objects + new_final_path_objects_curr_iteration
+        end_time = time.time()
+        print('time to incorporate new_path_object ', i, ' was ', end_time-start_time)
     final_path_objects = final_path_objects + new_final_path_objects
     return cqm_model, final_path_objects
 
@@ -245,7 +248,7 @@ def fix_incoming_variables(cqm_model, ix, i, s, ix_based_path, concatenate_at_st
             pass
     return cqm_model
 
-def remove_flow_constraints(cqm_model, ix, i, s, ix_based_path, concatenate_at_start, concatenate_at_end, new_path):                                         
+def remove_flow_constraints(cqm_model, ix, i, s, ix_based_path, concatenate_at_start, concatenate_at_end, new_path):
     curr_i = str(i)                                                                                
     curr_s = str(s)                                                                                
     if concatenate_at_start:
