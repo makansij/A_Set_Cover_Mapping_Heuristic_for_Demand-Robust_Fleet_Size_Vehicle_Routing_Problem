@@ -46,46 +46,94 @@ The object counting the number of agents leaving the depot is in \ref{eq:obj_qub
 & &  &   x_{i,s,j,t} \in \{0,1\} \label{eq:domain_fsvrptw}
 \end{alignat}
 \end{subequations}
-\section{Recursive Quantum Route-Finding Algorithm} \label{sec:algorithm}
-\subsection{Restoring Feasibility} \label{sec:algorithm}
+\section{Greedy Quantum Route-Finding Algorithm} \label{sec:algorithm}
+\begin{algorithm}
+\caption{Greedy Quantum Route-Finding Algorithm}\label{alg:greedy}
+\begin{algorithmic}[1]
+\Require $X=\{x_{i,s,j,t}\}$, $\theta$. Initially, all variables "active"
+\Ensure $X',\text{subset of variables representing paths found}$
+\While {$X \neq \emptyset$}: 
+    \State Solve QUBO (\ref{eq:qubo_fsvrptw}) using annealer. 
+    \For {$i \in 1....|X|$} \label{exp}
+        \State Compute one-body expectation value $|<Z_i>|$.
+    \EndFor
+    \State Select variables $i$ whose expectation are above threshold, $\theta$: $|<Z_i>|>\theta$ \label{select}
+    \State Construct DAG using selected variables \label{construct}
+    \State Find set of variables corresponding to edge disjoint paths within DAG. ($P$) \label{find_paths}
+    \State Prune variables from $X$ corresponding to edge disjoint paths.  And prune constraints that are satisfied by the edge disjoint paths. \label{prune}
+    \State $X \gets X \setminus P$  
+\EndWhile
+\end{algorithmic}
+\end{algorithm}
+\subsection{Restoring Feasibility} \label{sec:restore_feas}
+Notice that any path returned from step \ref{find_paths} we can eliminate constraints corresponding to customers along the path (\ref{eq:qubo_cover}), and also constraints corresponding to flow conservation along the path, (\ref{eq:leave_original_depot_once_demand_robust}).\\
+However, variables connecting customers to the beginning and end of the path have not been eliminated, so this still allows the annealer to find a feasible solution given the same problem, with the remaining "active" variables.
 \section{Analysis} \label{sec:analysis}
+The main efficiency of this algorithm is in step \ref{find_paths}, which is linear time in a DAG. \\
+The higher the threshold $\theta$, the quicker the algorithm will converge, at the sacrifice of optimality.
+\begin{itemize}
+\item Step \ref{exp} is $|X|*n$ where $n$ is the number of samples returned by the annealer. 
+\item Step \ref{select} is $|X| \log |X|$ to sort the samples. 
+\item Step \ref{find_paths} is $O(V+E)$ to enumerate paths in the DAG. 
+\item Step \ref{prune} is $O(|E|^2)$ if $|E|$ is the number of arcs returned by paths from the annealer. 
+\end{itemize}
 \section{Computational Results} \label{sec:comp_results}
 \textit{Note:} "None" indicates that the solver ran out of memory when using 40 GB of RAM.
+We benchmark with the approach typically used for constrained problems: Run the quantum annealer to obtain a distribution of samples, sort them by their energy, and select the first feasible sample.  This approach is denoted  \textit{Quantum Annealing by "first-feasible"} in the tables.
 \begin{table}[!ht]
     \centering
-    \caption{Greedy results for N=25 and N=50, for Solomon Example R101 (Short scheduling horizon)}
-    \begin{tabular}{|l|l|l|l|l|l|l|}
+    \caption{Greedy Route-Finding Algorithm results for N=25 and N=50, for Solomon Examples R101 (Short Horizon) and R201 (Long Horizon)}
+    \begin{tabular}{|l|l|l|l|l|l|l|l|}
     \hline
-        num\_customers & solution\_method & model\_type & sampler & num\_violated & objective\_val & elapsed\_time \\ \hline
-        25 & greedy & CQM & LeapHybridConstrainedSampler & 0 & 11 & 578.7 \\ \hline
-        25 & greedy & CQM & LeapHybridConstrainedSampler & 0 & 10 & 525.7 \\ \hline
-        25 & greedy & CQM & LeapHybridConstrainedSampler & 0 & 14 & 583.2 \\ \hline
-        25 & greedy & CQM & LeapHybridConstrainedSampler & 0 & 11 & 539.1 \\ \hline
-        25 & greedy & CQM & LeapHybridConstrainedSampler & 0 & 13 & 543.9 \\ \hline
-        50 & greedy & CQM & LeapHybridConstrainedSampler & 0 & 17 & 2269. \\ \hline
-        50 & greedy & CQM & LeapHybridConstrainedSampler & 0 & 19 & 3486. \\ \hline
-        50 & greedy & CQM & LeapHybridConstrainedSampler & 0 & 18 & 2005. \\ \hline
-        50 & greedy & CQM & LeapHybridConstrainedSampler & 0 & 20 & 1730. \\ \hline
-        50 & greedy & CQM & LeapHybridConstrainedSampler & 0 & 19 & 1721. \\ \hline
+        num\_customers & solution\_method & model\_type & sampler & penalty & num\_violated & objective\_val & elapsed\_time \\ \hline
+        25 & greedy & CQM & CQMSampler & 4.0 & 0 & 9 & 61.47 \\ \hline
+        25 & greedy & CQM & CQMSampler & 4.0 & 0 & 9 & 49.42 \\ \hline
+        25 & greedy & CQM & CQMSampler & 4.0 & 0 & 13 & 19.01 \\ \hline
+        25 & greedy & CQM & CQMSampler & 4.0 & 0 & 12 & 33.19 \\ \hline
+        25 & greedy & CQM & CQMSampler & 4.0 & 0 & 9 & 61.38 \\ \hline
+        50 & greedy & CQM & CQMSampler & 4.0 & 0 & 16 & 2754. \\ \hline
+        50 & greedy & CQM & CQMSampler & 4.0 & 0 & 15 & 2677. \\ \hline
+        50 & greedy & CQM & CQMSampler & 4.0 & 0 & 16 & 1277. \\ \hline
+        50 & greedy & CQM & CQMSampler & 4.0 & 0 & 19 & 1695. \\ \hline
+        50 & greedy & CQM & CQMSampler & 4.0 & 0 & 16 & 894.3 \\ \hline
+        25 & greedy & CQM & CQMSampler & 4.0 & 0 & 6 & 23.82 \\ \hline
+        25 & greedy & CQM & CQMSampler & 4.0 & 0 & 6 & 158.8 \\ \hline
+        25 & greedy & CQM & CQMSampler & 4.0 & 0 & 6 & 52.86 \\ \hline
+        25 & greedy & CQM & CQMSampler & 4.0 & 0 & 5 & 83.84 \\ \hline
+        25 & greedy & CQM & CQMSampler & 4.0 & 0 & 8 & 24.72 \\ \hline
+        50 & greedy & CQM & CQMSampler & 4.0 & 0 & 7 & 3919. \\ \hline
+        50 & greedy & CQM & CQMSampler & 4.0 & 0 & 7 & 3049. \\ \hline
+        50 & greedy & CQM & CQMSampler & 4.0 & 0 & 7 & 2849. \\ \hline
+        50 & greedy & CQM & CQMSampler & 4.0 & I/O error & I/O error & I/O error \\ \hline
+        50 & greedy & CQM & CQMSampler & 4.0 & 0 & 9 & 2524. \\ \hline
     \end{tabular}
 \end{table}
 \begin{table}[!ht]
     \centering
-    \caption{Greedy results for N=25 and N=50, for Solomon Example R201 (Long scheduling horizon)}
-    \begin{tabular}{|l|l|l|l|l|l|l|}
+    \caption{Quantum Annealing by "first-feasible",  for N=25 and N=50, for Solomon Examples R101 (Short Horizon) and R201 (Long Horizon)}
+    \begin{tabular}{|l|l|l|l|l|l|l|l|}
     \hline
-        num\_customers & solution\_method & model\_type & sampler & num\_violated & objective\_val & elapsed\_time \\ \hline
-        25 & greedy & CQM & LeapHybridConstrainedSampler & 0 & 6 & 253.4 \\ \hline
-        25 & greedy & CQM & LeapHybridConstrainedSampler & 0 & 7 & 737.6 \\ \hline
-        25 & greedy & CQM & LeapHybridConstrainedSampler & 0 & 9 & 658.4 \\ \hline
-        25 & greedy & CQM & LeapHybridConstrainedSampler & 0 & 7 & 363.0 \\ \hline
-        25 & greedy & CQM & LeapHybridConstrainedSampler & 0 & 8 & 568.9 \\ \hline
-        50 & greedy & CQM & LeapHybridConstrainedSampler & 0 & 11 & 4151. \\ \hline
-        50 & greedy & CQM & LeapHybridConstrainedSampler & 0 & 11 & 3767. \\ \hline
-        50 & greedy & CQM & LeapHybridConstrainedSampler & 0 & 13 & 3407. \\ \hline
-        50 & greedy & CQM & LeapHybridConstrainedSampler & 0 & 12 & 7184. \\ \hline
-        50 & greedy & CQM & LeapHybridConstrainedSampler & 0 & 13 & 2585. \\ \hline
-        50 & greedy & CQM & LeapHybridConstrainedSampler & None & None & None \\ \hline
+        num\_customers & solution\_method & model\_type & sampler & penalty & num\_violated & objective\_val & elapsed\_time \\ \hline
+        25 & arc\_based & CQM & CQMSampler & 4.0 & 0.0 & 10.0 & 11.33 \\ \hline
+        25 & arc\_based & CQM & CQMSampler & 4.0 & 0.0 & 10.0 & 9.952 \\ \hline
+        25 & arc\_based & CQM & CQMSampler & 4.0 & 0.0 & 13.0 & 12.88 \\ \hline
+        25 & arc\_based & CQM & CQMSampler & 4.0 & 0.0 & 11.0 & 9.915 \\ \hline
+        25 & arc\_based & CQM & CQMSampler & 4.0 & 0.0 & 10.0 & 10.24 \\ \hline
+        50 & arc\_based & CQM & CQMSampler & 4.0 & 0.0 & 22.0 & 82.30 \\ \hline
+        50 & arc\_based & CQM & CQMSampler & 4.0 & 0.0 & 20.0 & 94.16 \\ \hline
+        50 & arc\_based & CQM & CQMSampler & 4.0 & 0.0 & 22.0 & 61.50 \\ \hline
+        50 & arc\_based & CQM & CQMSampler & 4.0 & 0.0 & 22.0 & 47.19 \\ \hline
+        50 & arc\_based & CQM & CQMSampler & 4.0 & 0.0 & 20.0 & 48.56 \\ \hline
+        25 & arc\_based & CQM & CQMSampler & 4.0 & 0.0 & 7.0 & 7.518 \\ \hline
+        25 & arc\_based & CQM & CQMSampler & 4.0 & 0.0 & 7.0 & 13.71 \\ \hline
+        25 & arc\_based & CQM & CQMSampler & 4.0 & 0.0 & 7.0 & 9.684 \\ \hline
+        25 & arc\_based & CQM & CQMSampler & 4.0 & 0.0 & 8.0 & 12.18 \\ \hline
+        25 & arc\_based & CQM & CQMSampler & 4.0 & 0.0 & 8.0 & 7.914 \\ \hline
+        50 & arc\_based & CQM & CQMSampler & 4.0 & 0.0 & 14.0 & 180.8 \\ \hline
+        50 & arc\_based & CQM & CQMSampler & 4.0 & 0.0 & 13.0 & 85.02 \\ \hline
+        50 & arc\_based & CQM & CQMSampler & 4.0 & 0.0 & 13.0 & 72.83 \\ \hline
+        50 & arc\_based & CQM & CQMSampler & 4.0 & 0.0 & 15.0 & 161.4 \\ \hline
+        50 & arc\_based & CQM & CQMSampler & 4.0 & 0.0 & 17.0 & 69.15 \\ \hline
     \end{tabular}
 \end{table}
 \begin{table}[!ht]
