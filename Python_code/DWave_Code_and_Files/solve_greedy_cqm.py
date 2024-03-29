@@ -120,50 +120,6 @@ def incorporate_new_path_objects(cqm_model, final_path_objects, new_path_objects
     final_path_objects = final_path_objects + new_final_path_objects
     return cqm_model, final_path_objects
 
-def update_path_object(final_path_object, new_path_object, concatenate_at_start, concatenate_at_end):
-    if concatenate_at_start:
-        final_path_object.path = new_path_object.path[:-1] + final_path_object.path
-        final_path_object.start = new_path_object.start 
-    elif concatenate_at_end:       
-        final_path_object.path = final_path_object.path + new_path_object.path[1:]
-        final_path_object.end = new_path_object.end
-    return final_path_object
-  
-def update_paths_and_cqm_model(cqm_model, final_path_objects, new_path_obj):
-    # edge case
-    new_final_path_objects = []
-    if final_path_objects==[]:
-        cqm_model = prune_vars_and_remove_constraints(cqm_model, new_path_obj, concatenate_at_start=False, concatenate_at_end=False, new_path=True)
-        final_path_objects=[new_path_obj]
-    # concatenate_at_start = True IFF final_path_obj.end == new_path_obj.start
-    # concatenate_at_end = True IFF final_path_obj.start == new_path_obj.end
-    else:
-        absorbed_flag=False
-        for final_path_obj in final_path_objects:
-            if final_path_obj.start == new_path_obj.end:
-                concatenate_at_start=True
-                concatenate_at_end=False
-                new_path=False
-                cqm_model = prune_vars_and_remove_constraints(cqm_model, new_path_obj, concatenate_at_start, concatenate_at_end, new_path)
-                final_path_obj = update_path_object(final_path_obj, new_path_obj, concatenate_at_start, concatenate_at_end)
-                absorbed_flag=True
-                break
-            elif final_path_obj.end == new_path_obj.start:
-                concatenate_at_start=False
-                concatenate_at_end=True
-                new_path=False
-                cqm_model = prune_vars_and_remove_constraints(cqm_model, new_path_obj, concatenate_at_start, concatenate_at_end, new_path)
-                final_path_obj = update_path_object(final_path_obj, new_path_obj, concatenate_at_start, concatenate_at_end)
-                absorbed_flag=True
-                break
-        if not absorbed_flag:
-            concatenate_at_start = False
-            concatenate_at_end = False
-            new_path = True
-            cqm_model = prune_vars_and_remove_constraints(cqm_model, new_path_obj, concatenate_at_start, concatenate_at_end, new_path)
-            new_final_path_objects.append(new_path_obj)
-    return cqm_model, final_path_objects, new_final_path_objects
-
 def get_polytree(sample):
     # lst = [('1_2','3_3'), ('3_3','4_4')]
     selected_vars = filter(lambda item: item[1]==1.0, sample.items())
@@ -279,35 +235,243 @@ def remove_flow_constraints(cqm_model, ix, i, s, ix_based_path, concatenate_at_s
                 pass  
     return cqm_model                                             
 
-def prune_vars_and_remove_constraints(cqm_model, new_path_obj, concatenate_at_start, concatenate_at_end, new_path):
-    # if update_start = True AND new_path = False -> Then the new_path_obj will get appended at the beginning of an existing path
-    # if update_start = False AND new_path = False -> Then the new_path_obj will get appended at the end of an existing path
-    # if new_path = True, then we ignore update_start -> Then the new_path_obj will become its own path
-    # deal with path variables
-    ix_based_path = new_path_obj.path
+def check_path_variable(cqm_model, var, ix, ix_based_path):
+    if ix==len(ix_based_path)-1:
+        return False
+    else:
+        i_s='_'.join(ix_based_path[ix])
+        j_t='_'.join(ix_based_path[ix+1])
+        var_string = 'x_'+i_s+'_'+j_t
+        if var_string==var:
+            try:
+                cqm_model.fix_variable(var_string, 1)
+            except: 
+                pass
+            return True
+
+def check_outgoing(curr_i, curr_s, ix, var, ix_based_path, cqm_model):
     N = cqm_model.num_customers+1
-    # ix_based_path = [('0','0'), ('1','2')]
-    for ix, (i,s) in enumerate(ix_based_path):
+    # no such thing as variables outgoing from the final depot, so return False
+    if curr_i == str(N):
+        return False
+    interior_flag = get_interior_flag(ix, ix_based_path)
+    invalid_flow = check_invalid_flow_outgoing(curr_i, curr_s, ix, var, ix_based_path, cqm_model, interior_flag)
+    if invalid_flow:
+        try:
+            cqm_model.fix_variable(var, 0)
+        except:
+            pass
+        return True
+    return False
 
-        # remove constraints first,
-        if ix!= 0:
-            if all([int(i)!=N, int(i)!=0]):
-                cqm_model = remove_constr_cover_customers_in_path(cqm_model, ix, i, s, ix_based_path)
+def get_interior_flag(ix, ix_based_path):
+    if ix in [0,len(ix_based_path)-1]:                                                                               
+        return False
+    else:
+        return True
 
-        # there are no flow constraints for original depot i=0, and final depot i=N, so no need to remove them 
-        if all([int(i)!=0, int(i)!=N]):
-            cqm_model = remove_flow_constraints(cqm_model, ix, i, s, ix_based_path, concatenate_at_start, concatenate_at_end, new_path)
-        if int(i)!=0:  
-            cqm_model = fix_outgoing_variables(cqm_model, ix, i, s, ix_based_path, concatenate_at_start, concatenate_at_end, new_path)
-        if int(i)!=N:
-            cqm_model = fix_incoming_variables(cqm_model, ix, i, s, ix_based_path, concatenate_at_start, concatenate_at_end, new_path)
-        if ix != len(ix_based_path)-1:
-            # we don't need to know concatenate_at_start, concatenate_at_end, etc., for fix_path_variable
-            # this method concatenates the current and next elements in the ix_based_path, so that's why we only do this for ix!=len(ix_based_path-1)
-            cqm_model = fix_path_variable(cqm_model, ix, i, s, ix_based_path)
+def check_invalid_flow_outgoing(curr_i, curr_s, ix, var, ix_based_path, cqm_model, interior_flag):
+    i=var.split('_')[1]
+    s=var.split('_')[2]
+    j=var.split('_')[3]
+    t=var.split('_')[4]
+    if interior_flag:
+        if all([i==curr_i, s!=curr_s]):
+            # return True -> invalid flow by condition (1)
+            return True
+        next_i = ix_based_path[ix+1][0]
+        next_s = ix_based_path[ix+1][1]
+        if all([i==curr_i, s==curr_s]) and any([j!=next_i, t!=next_s]):
+            # return True -> invalid flow by condition (2) 
+            return True
+    else:
+        # print('exterior')
+        # if ix is exterior, and curr_i is depot, then only need to check that if j,t is not equal to next element in ix_based_path
+        N=cqm_model.num_customers+1
+        if curr_i==str(N):
+            print('something is wrong - it should never get here')
+            return False
+        if curr_i==str(0) and curr_s==str(0):
+            next_i = ix_based_path[ix+1][0]
+            next_s = ix_based_path[ix+1][1]
+            if all([j==next_i, t!=next_s]):
+                return True #-> invalid flow
+        else: 
+            if ix==0:
+                if all([i==curr_i, s!=curr_s]):
+                    # return True -> invalid flow by condition (1)
+                    return True
+                next_i = ix_based_path[ix+1][0]
+                next_s = ix_based_path[ix+1][1]
+                if all([i==curr_i, s==curr_s]) and any([j!=next_i, t!=next_s]):
+                    # return True -> invalid flow by condition (2) 
+                    return True
+            if ix==len(ix_based_path)-1:
+                if all([i==curr_i, s!=curr_s]):
+                    # return True -> invalid flow by condition (1)
+                    return True
+                # return True -> invalid flow
+    # if none of the conditions for pruning are met, then return False
+    return False
 
+def check_incoming(curr_i, curr_s, ix, var, ix_based_path, cqm_model):
+    # no such thing as variables incoming into original depot, so return False
+    if curr_i == str(0):
+        return False
+    interior_flag = get_interior_flag(ix, ix_based_path)
+    invalid_flow = check_invalid_flow_incoming(curr_i, curr_s, ix, var, ix_based_path, cqm_model, interior_flag)
+    if invalid_flow:
+        try:
+            cqm_model.fix_variable(var, 0)
+        except:
+            pass
+        return True
+    return False
+
+def check_invalid_flow_incoming(curr_i, curr_s, ix, var, ix_based_path, cqm_model, interior_flag):
+    N = cqm_model.num_customers + 1
+    i=var.split('_')[1]
+    s=var.split('_')[2]
+    j=var.split('_')[3]
+    t=var.split('_')[4]
+    if interior_flag:
+        # print('interior')
+        if all([j==curr_i, t!=curr_s]):
+            # return True -> invalid flow by condition (1)
+            return True
+        prev_i = ix_based_path[ix-1][0]
+        prev_s = ix_based_path[ix-1][1]
+        if all([j==curr_i, t==curr_s]) and any([i!=prev_i, s!=prev_s]):
+            # return True -> invalid flow by condition (2)
+            return True
+    else:
+        # if ix is exterior, and curr_i is depot, then only need to check that if j,t is not equal to next element in ix_based_path
+        if curr_i=='0':
+            print('something is wrong - should never get here.  No incoming variables to original depot')
+            return False
+        if curr_i==str(N):
+            return False
+        else: 
+            if ix==0:                
+                if all([j==curr_i, t!=curr_s]):
+                    # return True -> invalid flow
+                    return True
+            if ix==len(ix_based_path)-1:
+                if all([j==curr_i, t!=curr_s]):
+                    # return True -> invalid flow by condition (1)
+                    return True
+                prev_i = ix_based_path[ix-1][0]
+                prev_s = ix_based_path[ix-1][1]
+                if all([j==curr_i, t==curr_s]) and any([i!=prev_i, s!=prev_s]):
+                    # return True -> invalid flow by condition (2)
+                    return True
+    # if none of the conditions for pruning are met, then return False
+    return False
+
+def remove_constr_cover_customers_in_path(cqm_model, i):
+    try:
+        cqm_model.remove_constraint('cover_customers_'+str(i), cascade=True)
+    except: 
+        pass
     return cqm_model
 
+def remove_flow_constraints(curr_i, curr_s, ix, var, ix_based_path, cqm_model, concatenate_at_start, concatenate_at_end, new_path):
+    if concatenate_at_start:
+        exterior_indices = [0]
+    if concatenate_at_end:
+        exterior_indices = [len(ix_based_path)-1]
+    if new_path:
+        exterior_indices = [0,len(ix_based_path)-1]
+    # only remove if ix is interior
+    if ix not in exterior_indices:
+        i=var.split('_')[1]
+        s=var.split('_')[2]
+        if curr_i==i:
+            constr_label = 'constr_flow_i='+str(i)+'_s_ix='+str(s)
+            try:
+                cqm_model.remove_constraint(constr_label, cascade=True)
+            except:
+                pass
+    else:
+        return
+
+def incorporate_new_path_objects(cqm_model, final_path_objects, new_path_objects):
+    new_final_path_objects = []
+    for i,new_path_object in enumerate(new_path_objects):
+        start_time = time.time()
+        # old_final_path_objects are updated if necessary, and new ones are created if necessary
+        cqm_model, final_path_objects, new_final_path_objects_curr_iteration = update_paths_and_cqm_model(cqm_model, final_path_objects, new_path_object)
+        new_final_path_objects = new_final_path_objects + new_final_path_objects_curr_iteration
+        end_time = time.time()
+        print('time to incorporate new_path_object ', i, ' was ', end_time-start_time)
+    final_path_objects = final_path_objects + new_final_path_objects
+    return cqm_model, final_path_objects
+
+def prune_vars_and_constraints_eff(cqm_model, new_path_obj, concatenate_at_start, concatenate_at_end, new_path):
+    # deal with path variables
+    ix_based_path = new_path_obj.path
+    N = cqm_model.num_customers + 1
+    # ix_based_path = [('0','0'), ('1','2')]
+    for ix, (i,s) in enumerate(ix_based_path):
+        curr_i = i
+        curr_s = s
+        cqm_model = remove_constr_cover_customers_in_path(cqm_model, i)          
+        for var in list(cqm_model.variables):            
+            ### remove constraints first because they cascade
+            remove_flow_constraints(curr_i, curr_s, ix, var, ix_based_path, cqm_model, concatenate_at_start, concatenate_at_end, new_path)
+            if check_outgoing(curr_i, curr_s, ix, var, ix_based_path, cqm_model):
+                # if variable was already fixed for some reason - no need to check the others, so might as well continue
+                continue
+            if check_incoming(curr_i, curr_s, ix, var, ix_based_path, cqm_model):
+                # if variable was already fixed for some reason - no need to check the others, so might as well continue
+                continue
+            if check_path_variable(cqm_model, var, ix, ix_based_path):
+                continue
+    return cqm_model
+
+def update_paths_and_cqm_model(cqm_model, final_path_objects, new_path_obj):
+    # edge case
+    new_final_path_objects = []
+    if final_path_objects==[]:
+        cqm_model = prune_vars_and_constraints_eff(cqm_model, new_path_obj, concatenate_at_start=False, concatenate_at_end=False, new_path=True)
+        final_path_objects=[new_path_obj]
+    # concatenate_at_start = True IFF final_path_obj.end == new_path_obj.start
+    # concatenate_at_end = True IFF final_path_obj.start == new_path_obj.end
+    else:
+        absorbed_flag=False
+        for final_path_obj in final_path_objects:
+            if final_path_obj.start == new_path_obj.end:
+                concatenate_at_start=True
+                concatenate_at_end=False
+                new_path=False
+                cqm_model = prune_vars_and_constraints_eff(cqm_model, new_path_obj, concatenate_at_start, concatenate_at_end, new_path)
+                final_path_obj = update_path_object(final_path_obj, new_path_obj, concatenate_at_start, concatenate_at_end)
+                absorbed_flag=True
+                break
+            elif final_path_obj.end == new_path_obj.start:
+                concatenate_at_start=False
+                concatenate_at_end=True
+                new_path=False
+                cqm_model = prune_vars_and_constraints_eff(cqm_model, new_path_obj, concatenate_at_start, concatenate_at_end, new_path)
+                final_path_obj = update_path_object(final_path_obj, new_path_obj, concatenate_at_start, concatenate_at_end)
+                absorbed_flag=True
+                break
+        if not absorbed_flag:
+            concatenate_at_start = False
+            concatenate_at_end = False
+            new_path = True
+            cqm_model = prune_vars_and_constraints_eff(cqm_model, new_path_obj, concatenate_at_start, concatenate_at_end, new_path)
+            new_final_path_objects.append(new_path_obj)
+    return cqm_model, final_path_objects, new_final_path_objects
+
+def update_path_object(final_path_object, new_path_object, concatenate_at_start, concatenate_at_end):
+    if concatenate_at_start:
+        final_path_object.path = new_path_object.path[:-1] + final_path_object.path
+        final_path_object.start = new_path_object.start
+    elif concatenate_at_end:
+        final_path_object.path = final_path_object.path + new_path_object.path[1:]
+        final_path_object.end = new_path_object.end
+    return final_path_object
 
 def check_stopping_conditions(cqm_model):
     if len(cqm_model.variables)==0:
