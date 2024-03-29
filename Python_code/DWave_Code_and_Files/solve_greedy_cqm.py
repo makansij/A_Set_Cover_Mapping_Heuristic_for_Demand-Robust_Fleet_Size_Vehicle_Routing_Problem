@@ -201,7 +201,7 @@ def fix_path_variable(cqm_model, ix, i, s, ix_based_path):
         pass
     return cqm_model
 
-def remove_constr_cover_customers_in_path(cqm_model, ix, i, s, ix_based_path):
+def remove_constr_cover_customers_in_path(cqm_model, ix, i, s):
     try:
         cqm_model.remove_constraint('cover_customers_'+str(i), cascade=True)
     except:
