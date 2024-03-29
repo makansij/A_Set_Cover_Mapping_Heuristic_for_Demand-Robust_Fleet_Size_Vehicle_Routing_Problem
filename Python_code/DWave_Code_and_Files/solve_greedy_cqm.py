@@ -157,13 +157,6 @@ def fix_path_variable(cqm_model, ix, i, s, ix_based_path):
         pass
     return cqm_model
 
-def remove_constr_cover_customers_in_path(cqm_model, ix, i, s):
-    try:
-        cqm_model.remove_constraint('cover_customers_'+str(i), cascade=True)
-    except:
-        pass
-    return cqm_model
-
 def fix_outgoing_variables(cqm_model, ix, i, s, ix_based_path, concatenate_at_start, concatenate_at_end, new_path):
     curr_i = str(i)
     curr_s = str(s)
@@ -204,36 +197,6 @@ def fix_incoming_variables(cqm_model, ix, i, s, ix_based_path, concatenate_at_st
             pass
     return cqm_model
 
-def remove_flow_constraints(cqm_model, ix, i, s, ix_based_path, concatenate_at_start, concatenate_at_end, new_path):
-    curr_i = str(i)                                                                                
-    curr_s = str(s)                                                                                
-    if concatenate_at_start:
-        exterior_indices = [0]
-    if concatenate_at_end:
-        exterior_indices = [len(ix_based_path)-1]
-    if new_path:
-        exterior_indices = [0,len(ix_based_path)-1]
-    if ix in exterior_indices:                                                            
-        # exterior 
-        for var in filter(lambda var_string: all([var_string.split('_')[1]==curr_i, var_string.split('_')[2]!=curr_s]), list(cqm_model.variables)):
-            i=var.split('_')[1]
-            s=var.split('_')[2]             
-            constr_label = 'constr_flow_i='+str(i)+'_s_ix='+str(s)                                  
-            try:
-                cqm_model.remove_constraint(constr_label, cascade=True)                             
-            except:
-                pass                                                                                
-    else:       
-        # interior 
-        for var in filter(lambda var_string: var_string.split('_')[1]==curr_i, list(cqm_model.variables)):
-            i=var.split('_')[1]
-            s=var.split('_')[2]             
-            constr_label = 'constr_flow_i='+str(i)+'_s_ix='+str(s) 
-            try:
-                cqm_model.remove_constraint(constr_label, cascade=True)  
-            except:
-                pass  
-    return cqm_model                                             
 
 def check_path_variable(cqm_model, var, ix, ix_based_path):
     if ix==len(ix_based_path)-1:
@@ -408,6 +371,7 @@ def incorporate_new_path_objects(cqm_model, final_path_objects, new_path_objects
     return cqm_model, final_path_objects
 
 def prune_vars_and_constraints_eff(cqm_model, new_path_obj, concatenate_at_start, concatenate_at_end, new_path):
+    print('pruning is hopefully more efficient')
     # deal with path variables
     ix_based_path = new_path_obj.path
     N = cqm_model.num_customers + 1
@@ -418,7 +382,7 @@ def prune_vars_and_constraints_eff(cqm_model, new_path_obj, concatenate_at_start
         cqm_model = remove_constr_cover_customers_in_path(cqm_model, i)          
         for var in list(cqm_model.variables):            
             ### remove constraints first because they cascade
-            remove_flow_constraints(curr_i, curr_s, ix, var, ix_based_path, cqm_model, concatenate_at_start, concatenate_at_end, new_path)
+            cqm_model = remove_flow_constraints(curr_i, curr_s, ix, var, ix_based_path, cqm_model, concatenate_at_start, concatenate_at_end, new_path)
             if check_outgoing(curr_i, curr_s, ix, var, ix_based_path, cqm_model):
                 # if variable was already fixed for some reason - no need to check the others, so might as well continue
                 continue
