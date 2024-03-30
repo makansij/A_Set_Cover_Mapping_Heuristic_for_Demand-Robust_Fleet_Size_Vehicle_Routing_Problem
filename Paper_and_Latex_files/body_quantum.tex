@@ -50,32 +50,32 @@ The object counting the number of agents leaving the depot is in \ref{eq:obj_qub
 \begin{algorithm}
 \caption{Greedy Quantum Route-Finding Algorithm}\label{alg:greedy}
 \begin{algorithmic}[1]
-\Require $X=\{x_{i,s,j,t}\}$, $\theta$. Initially, all variables "active"
-\Ensure $X',\text{subset of variables representing paths found}$
+\Require $X=\{x_{i,s,j,t}\}$, $\theta$. Initially, all variables "active".
+\Ensure $S,\text{subset of variables representing paths found}$
 \While {$X \neq \emptyset$}: 
-    \State Solve QUBO (\ref{eq:qubo_fsvrptw}) using annealer. 
+    \State $X \gets$ Solve QUBO (\ref{eq:qubo_fsvrptw}) using annealer with current set of active variables $X$. 
     \For {$i \in 1....|X|$} \label{exp}
         \State Compute one-body expectation value $|<Z_i>|$.
     \EndFor
     \State Select variables $i$ whose expectation are above threshold, $\theta$: $|<Z_i>|>\theta$ \label{select}
     \State Construct DAG using selected variables \label{construct}
     \State Find set of variables corresponding to new set of edge disjoint paths within DAG. ($Q$) \label{find_paths}
-    \State $S,X \gets $ \Call{RestoreFeas}{$X,Q$}\label{prune}
-    \State $X \gets X \setminus Q$  
+    \State $S,X \gets $ \Call{RestoreFeas}{$S,X,Q$}\label{prune}
 \EndWhile
 \end{algorithmic}
 \end{algorithm}
 \subsection{Restoring Feasibility} \label{sec:restore_feas}
+The subroutine \Call{RestoreFeas}{$X,Q$} is shown in algorithm \ref{alg:restore_feas} below.
 Notice that any path returned from step \ref{find_paths} we can eliminate constraints corresponding to customers along the path (\ref{eq:qubo_cover}), and also constraints corresponding to flow conservation along the path, (\ref{eq:leave_original_depot_once_demand_robust}).\\
 However, variables connecting customers to the beginning and end of the path have not been eliminated, so this still allows the annealer to find a feasible solution given the same problem, with the remaining "active" variables.
 We use $Q$ to denote both the subset of variables representing paths found, and also the set of paths found previously, when clear from context.  Use $P$ to denote a sinle path in $Q$.
 \begin{algorithm}
 \caption{Restoring Feasibility}\label{alg:restore_feas}
 \begin{algorithmic}[1]
-\Require $S$, set of paths found previously, $Q$, new set of paths found.
-\Ensure $S'$, updated set of paths found, $X$, updated set of active variables 
+\Require $S$, set of paths found previously, $Q$, new set of paths found.$X$, current set of active variables.
+\Ensure $S'$, updated set of paths found, $X'$, updated set of active variables 
     \For {$P \in Q$} \label{exp}
-        \For {$(i_k, s_k) \in P$} 
+        \For {$(i_k, s_k) \in P$}
             \State 
         \EndFor
     \EndFor
