@@ -47,29 +47,30 @@ The object counting the number of agents leaving the depot is in \ref{eq:obj_qub
 \end{alignat}
 \end{subequations}
 \section{Greedy Quantum Route-Finding Algorithm} \label{sec:algorithm}
-Our algorithm for solving \ref{eq:qubo_fsvrptw} is shown in \label{alg:greedy}. The main idea, is that at each iteration the set of active variables $X$, gets smaller, while the set of feasible paths returned $S$, gets larger.  The algorithm terminates when $X=\emptyset$, although in practice may be terminated when the number of active variables is small enough to solve the problem exactly.
+% Notation for this section here
+We use $Q$ to denote the new set of edge-and-vertex-disjoint paths found in the DAG, and $P$ to denote a single path in $Q$.  Paths consist of a sequence of tuples $\{(i_k, s_k)\}_{k=0}^{|P|}$.
+We use (\ref{eq:qubo_cover}, $i$) to denote the coverage constraints for customer $i$, and (\ref{eq:flow}, $i,s$) to denote the coverage constraints for customer $i$ and timestep $s$.
+Our algorithm for solving \ref{eq:qubo_fsvrptw} is shown in Algorithm \ref{alg:greedy}. The main idea, is that at each iteration the set of active variables $X$, gets smaller, while the set of feasible paths returned $S$, gets larger.  The algorithm terminates when $X=\emptyset$, although in practice may be terminated when the number of active variables is small enough to solve the problem exactly.
 \begin{algorithm}
 \caption{Greedy Quantum Route-Finding Algorithm}\label{alg:greedy}
 \begin{algorithmic}[1]
 \Require $X=\{x_{i,s,j,t}\}$, $\theta$. Initially, all variables "active".
-\Ensure $S,\text{subset of variables representing paths found}$
+\Ensure $S,\text{paths found}$
 \While {$X \neq \emptyset$}: 
     \State $X \gets$ Solve QUBO (\ref{eq:qubo_fsvrptw}) using annealer with current set of active variables $X$. 
     \For {$i \in 1....|X|$} \label{exp}
         \State Compute one-body expectation value $|<Z_i>|$.
     \EndFor
     \State Select variables $i$ whose expectation are above threshold, $\theta$: $|<Z_i>|>\theta$ \label{select}
-    \State Construct DAG using selected variables \label{construct}
-    \State Find set of variables corresponding to new set of edge disjoint paths within DAG. ($Q$) \label{find_paths}
+    \State $Q \gets$ Find disjoint paths within DAG represented by selected variables. \label{find_paths}
     \State $S,X \gets $ \Call{RestoreFeas}{$S,X,Q$}\label{prune}
 \EndWhile
 \end{algorithmic}
 \end{algorithm}
 \subsection{Restoring Feasibility} \label{sec:restore_feas}
-The subroutine \Call{RestoreFeas}{$X,Q$} is shown in algorithm \ref{alg:restore_feas} below.
+The subroutine \Call{RestoreFeas}{$S,X,Q$} is shown in algorithm \ref{alg:restore_feas} below.
 Notice that any path returned from step \ref{find_paths} we can eliminate constraints corresponding to customers along the path (\ref{eq:qubo_cover}), and also constraints corresponding to flow conservation along the path, (\ref{eq:flow}).\\
-However, variables connecting customers to the beginning and end of the path have not been eliminated, so this still allows the annealer to find a feasible solution given the same problem, with the remaining "active" variables.
-We use $Q$ to denote both the subset of variables representing paths found, and also the set of paths found previously, when clear from context.  Use $P$ to denote a single path in $Q$.  Paths consist of a sequence of tuples $(i_k, s_k)$.
+However, variables connecting unvisited customers to the beginning and end of the path are still "active", so the annealer may still find a feasible solution given the same problem, by optimizing only over the remaining "active" variables.
 \begin{algorithm}
 \caption{Restoring Feasibility}\label{alg:restore_feas}
 \begin{algorithmic}[1]
@@ -77,7 +78,10 @@ We use $Q$ to denote both the subset of variables representing paths found, and 
 \Ensure $S'$, updated set of paths found, $X'$, updated set of active variables 
     \For {$P \in Q$} \label{exp}
         \For {$(i_k, s_k) \in P$}
-            \State 
+            \State Remove constraint (\ref{eq:qubo_cover}, $i_k$).
+            \State If start/end customers coincide, concatenate new paths to existing paths in $Q$. 
+            \State Fix variables according to "fixing rules".
+            \State Fix variables corresponding to consecutive tuples along the path to 1.
         \EndFor
     \EndFor
 \end{algorithmic}
@@ -86,10 +90,10 @@ We use $Q$ to denote both the subset of variables representing paths found, and 
 The main efficiency of this algorithm is in step \ref{find_paths}, which is linear time in a DAG. \\
 The higher the threshold $\theta$, the quicker the algorithm will converge, at the sacrifice of optimality.
 \begin{lemma}
-Algorithm \ref{alg:greedy} converges to a feasible solution..
+Algorithm \ref{alg:greedy} converges to a feasible solution.
 \end{lemma}
 \begin{proof}
-The proof sketch is the following: % summy
+The proof sketch is the following.
 \begin{itemize}
 \item Along each path $P=\{i_k, s_k\}$, we fix variables $x_{i,s,j,t}=1$ if $i_k=i,s_k=s$ and  $j=i_{k+1}, t=s_{k+1}$.
 \item All other variables involving the same customers $i_k$ along the path, but left at different times $s_k$, are fixed to $0$, since otherwise they would violate constraint \ref{eq:qubo_cover}.
@@ -98,6 +102,7 @@ The proof sketch is the following: % summy
 \item Since the paths are always edge and vertex disjoint, then by continuing to fix variables in this way, there will be one unique variable $x_{i,s,j,t}$ leaving each customer $i$ fixed to $1$, thus satisfying constraint \ref{eq:qubo_cover}
 \item And since variables are fixed to $1$ if and only if they lie along a path, constraint \ref{eq:flow} is also satisfied.
 \end{itemize}
+Details regarding when path includes depots $0,N$, and other edge cases, are left to the appendix.
 \end{proof}
 \begin{itemize}
 \item Step \ref{exp} is $|X|*n$ where $n$ is the number of samples returned by the annealer. 
@@ -202,3 +207,5 @@ We benchmark with the approach typically used for constrained problems: Run the 
     \end{tabular}
 \end{table}
 \section{Conclusion} \label{sec:algorithm}
+\section{Appendix} \label{sec:appendix}
+    Appendix:% If $\exists P' \in S$ such that $i^P_{|P|} = i^P'_{0}$
