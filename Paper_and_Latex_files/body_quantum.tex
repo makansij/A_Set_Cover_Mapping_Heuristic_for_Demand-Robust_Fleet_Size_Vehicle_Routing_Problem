@@ -59,18 +59,38 @@ The object counting the number of agents leaving the depot is in \ref{eq:obj_qub
     \EndFor
     \State Select variables $i$ whose expectation are above threshold, $\theta$: $|<Z_i>|>\theta$ \label{select}
     \State Construct DAG using selected variables \label{construct}
-    \State Find set of variables corresponding to edge disjoint paths within DAG. ($P$) \label{find_paths}
+    \State Find set of variables corresponding to new set of edge disjoint paths within DAG. ($Q$) \label{find_paths}
     \State Prune variables from $X$ corresponding to edge disjoint paths.  And prune constraints that are satisfied by the edge disjoint paths. \label{prune}
-    \State $X \gets X \setminus P$  
+    \State $X \gets X \setminus Q$  
 \EndWhile
 \end{algorithmic}
 \end{algorithm}
 \subsection{Restoring Feasibility} \label{sec:restore_feas}
 Notice that any path returned from step \ref{find_paths} we can eliminate constraints corresponding to customers along the path (\ref{eq:qubo_cover}), and also constraints corresponding to flow conservation along the path, (\ref{eq:leave_original_depot_once_demand_robust}).\\
 However, variables connecting customers to the beginning and end of the path have not been eliminated, so this still allows the annealer to find a feasible solution given the same problem, with the remaining "active" variables.
+We use $Q$ to denote both the subset of variables representing paths found, and also the set of paths found previously, when clear from context.  Use $P$ to denote a sinle path in $Q$.
+\begin{algorithm}
+\caption{Restoring Feasibility}\label{alg:restore_feas}
+\begin{algorithmic}[1]
+\Require $S$, set of paths found previously, $Q$, new set of paths found.
+\Ensure $S'$, updated set of paths found.
+    \For {$P \in Q$} \label{exp}
+        \For {$(i_k, s_k) \in P$} 
+            \State Do stuff.
+        \EndFor
+    \EndFor
+\end{algorithmic}
+\end{algorithm}
 \section{Analysis} \label{sec:analysis}
 The main efficiency of this algorithm is in step \ref{find_paths}, which is linear time in a DAG. \\
 The higher the threshold $\theta$, the quicker the algorithm will converge, at the sacrifice of optimality.
+\begin{lemma}
+Algorithm \ref{alg:greedy} converges to a feasible solution..
+\end{lemma}
+\begin{proof}
+If we let $W=\max_k |G_k|$, then the worst case time complexity of algorithm \ref{alg:generate_routes} is $O(W^3 T m)$. For a fixed type and scenario, for all routes, for all potential customers, all possible locations are evaluated - each of which may involve $W$ operations, leading to $O(W^3)$ \cite{campbell2004efficient}.  The complexity of algorithm \ref{alg:construct_route_sets} is $O(W T)$.    
+In our implementation, we solve problems \ref{eq:demand_robust_weighted_set_cover} and \ref{eq:milp_demand_robust} using the same MIP solver, Gurobi 10.0.0.   The number of binary variables in solving problem \ref{eq:milp_demand_robust} is $2mTPW^2 +TP$. Since problem \ref{eq:milp_demand_robust} is directly given to Gurobi, the time complexity of MIP is $O(M_{MIP}2^{2mTPW^2 +TP})$.  The maximum number of sets as input to problem \ref{eq:demand_robust_weighted_set_cover} is $WT$, and there are $m+1$ variables for each set $S$, leading to $WT(m+1)$ binary variables. Hence the worst case time complexity of DRWSC is $O(W^3 T m + WT + M_{DRWSC}2^{WT(m+1)})$.
+\end{proof}
 \begin{itemize}
 \item Step \ref{exp} is $|X|*n$ where $n$ is the number of samples returned by the annealer. 
 \item Step \ref{select} is $|X| \log |X|$ to sort the samples. 

@@ -382,7 +382,7 @@ def prune_vars_and_constraints_eff(cqm_model, new_path_obj, concatenate_at_start
         cqm_model = remove_constr_cover_customers_in_path(cqm_model, i)          
         for var in list(cqm_model.variables):            
             ### remove constraints first because they cascade
-            cqm_model = remove_flow_constraints(curr_i, curr_s, ix, var, ix_based_path, cqm_model, concatenate_at_start, concatenate_at_end, new_path)
+            remove_flow_constraints(curr_i, curr_s, ix, var, ix_based_path, cqm_model, concatenate_at_start, concatenate_at_end, new_path)
             if check_outgoing(curr_i, curr_s, ix, var, ix_based_path, cqm_model):
                 # if variable was already fixed for some reason - no need to check the others, so might as well continue
                 continue
