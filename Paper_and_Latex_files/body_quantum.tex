@@ -60,7 +60,7 @@ The object counting the number of agents leaving the depot is in \ref{eq:obj_qub
     \State Select variables $i$ whose expectation are above threshold, $\theta$: $|<Z_i>|>\theta$ \label{select}
     \State Construct DAG using selected variables \label{construct}
     \State Find set of variables corresponding to new set of edge disjoint paths within DAG. ($Q$) \label{find_paths}
-    \State Prune variables from $X$ corresponding to edge disjoint paths.  And prune constraints that are satisfied by the edge disjoint paths. \label{prune}
+    \State $S,X \gets $ \Call{RestoreFeas}{$X,Q$}\label{prune}
     \State $X \gets X \setminus Q$  
 \EndWhile
 \end{algorithmic}
@@ -73,10 +73,10 @@ We use $Q$ to denote both the subset of variables representing paths found, and 
 \caption{Restoring Feasibility}\label{alg:restore_feas}
 \begin{algorithmic}[1]
 \Require $S$, set of paths found previously, $Q$, new set of paths found.
-\Ensure $S'$, updated set of paths found.
+\Ensure $S'$, updated set of paths found, $X$, updated set of active variables 
     \For {$P \in Q$} \label{exp}
         \For {$(i_k, s_k) \in P$} 
-            \State Do stuff.
+            \State 
         \EndFor
     \EndFor
 \end{algorithmic}
