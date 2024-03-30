@@ -81,7 +81,7 @@ However, variables connecting unvisited customers to the beginning and end of th
             \State Remove constraint (\ref{eq:qubo_cover}, $i_k$).
             \State If start/end customers coincide, concatenate new paths to existing paths in $Q$. 
             \State Fix variables according to "fixing rules".
-            \State Fix variables corresponding to consecutive tuples along the path to 1.
+            \State Fix variables corresponding to consecutive tuples $x_{i_k,s_k,i_{k+1},s_{k+1}}$ along the path to 1.
         \EndFor
     \EndFor
 \end{algorithmic}
