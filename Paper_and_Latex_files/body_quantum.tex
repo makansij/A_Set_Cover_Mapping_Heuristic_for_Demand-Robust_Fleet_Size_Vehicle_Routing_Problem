@@ -34,19 +34,20 @@ Our main contributions are as follows:
 \end{itemize}
 \section{Problem Formulation}
 We start by discretizing time such that for each time window $[e_i, l_i]$, there exists a time discretization $t \in [e_i, l_i]$.  Then we create variables $x_{i,s,j,t}$ representing "an agent leaves customer $i$ at time $s$, and subsequently leaves customer $j$ at time $t$".  The set $T$ is the set of time discretizations, the set $W$ is the set of customers/nodes.  We duplicate the depot $0$, and $N$, to allow expressing the flow constraints while counting the number of agents leaving the depot.  The formulation is shown in equation \ref{eq:qubo_fsvrptw}.\\
-The object counting the number of agents leaving the depot is in \ref{eq:obj_qubo_fsvrptw}, the constraint ensuring that all customers are visited is shown in  \ref{eq:qubo_cover}, and the constraint that flow between consecutive customers is maintained is shown in  \ref{eq:leave_original_depot_once_demand_robust}. To ensure that the time windows are satisified, variables $x_{i,s,j,t}$ are set =0 if the time window is not satisifed.
+The object counting the number of agents leaving the depot is in \ref{eq:obj_qubo_fsvrptw}, the constraint ensuring that all customers are visited is shown in  \ref{eq:qubo_cover}, and the constraint that flow between consecutive customers is maintained is shown in  \ref{eq:flow}. To ensure that the time windows are satisified, variables $x_{i,s,j,t}$ are set =0 if the time window is not satisifed.
 \begin{subequations} \label{eq:qubo_fsvrptw}
 \begin{alignat}{2}
 & \min_{x_{i,s,j,t}}   && \sum_{j\in W} \sum_t x_{0,0,j,t}   \label{eq:obj_qubo_fsvrptw}
 \\
 & &  & \text{s.t. } \sum_{i\in\{0,W\},s,t} x_{i,s,j,t}  = 1 , \,\, \forall j \in W  \label{eq:qubo_cover}
 \\
-& &  &   \sum_{j\in\{0,W\},j\neq i} \sum_{t} x_{j,t,i,s} = \sum_{j\in\{W, N\},j\neq i} \sum_{t} x_{i,s,j,t}, \, \forall i \in W, \forall s \in T \label{eq:leave_original_depot_once_demand_robust}
+& &  &   \sum_{j\in\{0,W\},j\neq i} \sum_{t} x_{j,t,i,s} = \sum_{j\in\{W, N\},j\neq i} \sum_{t} x_{i,s,j,t}, \, \forall i \in W, \forall s \in T \label{eq:flow}
 \\ 
 & &  &   x_{i,s,j,t} \in \{0,1\} \label{eq:domain_fsvrptw}
 \end{alignat}
 \end{subequations}
 \section{Greedy Quantum Route-Finding Algorithm} \label{sec:algorithm}
+Our algorithm for solving \ref{eq:qubo_fsvrptw} is shown in \label{alg:greedy}. The main idea, is that at each iteration the set of active variables $X$, gets smaller, while the set of feasible paths returned $S$, gets larger.  The algorithm terminates when $X=\emptyset$, although in practice may be terminated when the number of active variables is small enough to solve the problem exactly.
 \begin{algorithm}
 \caption{Greedy Quantum Route-Finding Algorithm}\label{alg:greedy}
 \begin{algorithmic}[1]
@@ -66,9 +67,9 @@ The object counting the number of agents leaving the depot is in \ref{eq:obj_qub
 \end{algorithm}
 \subsection{Restoring Feasibility} \label{sec:restore_feas}
 The subroutine \Call{RestoreFeas}{$X,Q$} is shown in algorithm \ref{alg:restore_feas} below.
-Notice that any path returned from step \ref{find_paths} we can eliminate constraints corresponding to customers along the path (\ref{eq:qubo_cover}), and also constraints corresponding to flow conservation along the path, (\ref{eq:leave_original_depot_once_demand_robust}).\\
+Notice that any path returned from step \ref{find_paths} we can eliminate constraints corresponding to customers along the path (\ref{eq:qubo_cover}), and also constraints corresponding to flow conservation along the path, (\ref{eq:flow}).\\
 However, variables connecting customers to the beginning and end of the path have not been eliminated, so this still allows the annealer to find a feasible solution given the same problem, with the remaining "active" variables.
-We use $Q$ to denote both the subset of variables representing paths found, and also the set of paths found previously, when clear from context.  Use $P$ to denote a sinle path in $Q$.
+We use $Q$ to denote both the subset of variables representing paths found, and also the set of paths found previously, when clear from context.  Use $P$ to denote a single path in $Q$.  Paths consist of a sequence of tuples $(i_k, s_k)$.
 \begin{algorithm}
 \caption{Restoring Feasibility}\label{alg:restore_feas}
 \begin{algorithmic}[1]
@@ -88,8 +89,14 @@ The higher the threshold $\theta$, the quicker the algorithm will converge, at t
 Algorithm \ref{alg:greedy} converges to a feasible solution..
 \end{lemma}
 \begin{proof}
-If we let $W=\max_k |G_k|$, then the worst case time complexity of algorithm \ref{alg:generate_routes} is $O(W^3 T m)$. For a fixed type and scenario, for all routes, for all potential customers, all possible locations are evaluated - each of which may involve $W$ operations, leading to $O(W^3)$ \cite{campbell2004efficient}.  The complexity of algorithm \ref{alg:construct_route_sets} is $O(W T)$.    
-In our implementation, we solve problems \ref{eq:demand_robust_weighted_set_cover} and \ref{eq:milp_demand_robust} using the same MIP solver, Gurobi 10.0.0.   The number of binary variables in solving problem \ref{eq:milp_demand_robust} is $2mTPW^2 +TP$. Since problem \ref{eq:milp_demand_robust} is directly given to Gurobi, the time complexity of MIP is $O(M_{MIP}2^{2mTPW^2 +TP})$.  The maximum number of sets as input to problem \ref{eq:demand_robust_weighted_set_cover} is $WT$, and there are $m+1$ variables for each set $S$, leading to $WT(m+1)$ binary variables. Hence the worst case time complexity of DRWSC is $O(W^3 T m + WT + M_{DRWSC}2^{WT(m+1)})$.
+The proof sketch is the following:
+\begin{itemize}
+\item Along each path $P=\{i_k, s_k\}$, we fix variables $x_{i,s,j,t}=1$ if $i_k=i,s_k=s$ and  $j=i_{k+1}, t=s_{k+1}$.
+\item All other variables involving the same customers $i_k$ along the path, but left at different times $s_k$, are fixed to $0$, since otherwise they would violate constraint \ref{eq:qubo_cover}.
+\item Similarly, all other variables involving the same customers $i_k$ along the path, and left at the \textit{same} time $s_k$, but coming from a different previous customer, are set to $0$ since otherwise they would violate constraint \ref{eq:flow}.
+\item Given a new path, $P$, if the first/last customer of the new path matches the last/first customer in an existing path in $Q$ then the paths are joined together.  
+\item Since the paths are always edge and vertex disjoint, then by continuing to fix variables in this way, there will be one unique variable $x_{i,s,j,t}$ leaving each customer $i$ fixed to $1$, thus satisfying both constraints \ref{eq:qubo_cover} and \ref{eq:flow}.
+\end{itemize}
 \end{proof}
 \begin{itemize}
 \item Step \ref{exp} is $|X|*n$ where $n$ is the number of samples returned by the annealer. 
