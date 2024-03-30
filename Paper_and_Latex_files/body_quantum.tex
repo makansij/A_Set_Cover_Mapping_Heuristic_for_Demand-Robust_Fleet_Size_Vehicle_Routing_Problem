@@ -89,13 +89,14 @@ The higher the threshold $\theta$, the quicker the algorithm will converge, at t
 Algorithm \ref{alg:greedy} converges to a feasible solution..
 \end{lemma}
 \begin{proof}
-The proof sketch is the following:
+The proof sketch is the following: % summy
 \begin{itemize}
 \item Along each path $P=\{i_k, s_k\}$, we fix variables $x_{i,s,j,t}=1$ if $i_k=i,s_k=s$ and  $j=i_{k+1}, t=s_{k+1}$.
 \item All other variables involving the same customers $i_k$ along the path, but left at different times $s_k$, are fixed to $0$, since otherwise they would violate constraint \ref{eq:qubo_cover}.
 \item Similarly, all other variables involving the same customers $i_k$ along the path, and left at the \textit{same} time $s_k$, but coming from a different previous customer, are set to $0$ since otherwise they would violate constraint \ref{eq:flow}.
 \item Given a new path, $P$, if the first/last customer of the new path matches the last/first customer in an existing path in $Q$ then the paths are joined together.  
-\item Since the paths are always edge and vertex disjoint, then by continuing to fix variables in this way, there will be one unique variable $x_{i,s,j,t}$ leaving each customer $i$ fixed to $1$, thus satisfying both constraints \ref{eq:qubo_cover} and \ref{eq:flow}.
+\item Since the paths are always edge and vertex disjoint, then by continuing to fix variables in this way, there will be one unique variable $x_{i,s,j,t}$ leaving each customer $i$ fixed to $1$, thus satisfying constraint \ref{eq:qubo_cover}
+\item And since variables are fixed to $1$ if and only if they lie along a path, constraint \ref{eq:flow} is also satisfied.
 \end{itemize}
 \end{proof}
 \begin{itemize}
