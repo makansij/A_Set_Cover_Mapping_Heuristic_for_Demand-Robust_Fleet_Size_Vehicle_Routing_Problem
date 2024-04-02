@@ -358,18 +358,6 @@ def remove_flow_constraints(curr_i, curr_s, ix, var, ix_based_path, cqm_model, c
     else:
         return
 
-def incorporate_new_path_objects(cqm_model, final_path_objects, new_path_objects):
-    new_final_path_objects = []
-    for i,new_path_object in enumerate(new_path_objects):
-        start_time = time.time()
-        # old_final_path_objects are updated if necessary, and new ones are created if necessary
-        cqm_model, final_path_objects, new_final_path_objects_curr_iteration = update_paths_and_cqm_model(cqm_model, final_path_objects, new_path_object)
-        new_final_path_objects = new_final_path_objects + new_final_path_objects_curr_iteration
-        end_time = time.time()
-        print('time to incorporate new_path_object ', i, ' was ', end_time-start_time)
-    final_path_objects = final_path_objects + new_final_path_objects
-    return cqm_model, final_path_objects
-
 def prune_vars_and_constraints_eff(cqm_model, new_path_obj, concatenate_at_start, concatenate_at_end, new_path):
     print('pruning is hopefully more efficient')
     # deal with path variables
