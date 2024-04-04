@@ -1,5 +1,5 @@
 #!/bin/bash
-#SBATCH --ntasks=1
+#SBATCH --ntasks=4
 #SBATCH --mem=4G
 #SBATCH --cpus-per-task=1
 #SBATCH --time=6:00:00
@@ -37,7 +37,7 @@ conda activate first_mamba_session
 #python3 computational_pipeline.py --examples_list examples_list_solomon_new_large.txt --solution_method greedy --fs_only --model_type CQM --sampler LeapHybridCQMSampler --multiple_paths --threshold 0.3
 #python3 computational_pipeline.py --examples_list examples_list_solomon_new_large.txt --solution_method greedy --fs_only --model_type CQM --sampler LeapHybridCQMSampler --multiple_paths --threshold 0.5
 #python3 computational_pipeline.py --examples_list examples_list_solomon_new_large.txt --solution_method greedy --fs_only --model_type CQM --sampler LeapHybridCQMSampler --multiple_paths --threshold 0.8
-python3 computational_pipeline.py --examples_list examples_list_one.txt --solution_method greedy --fs_only --model_type CQM --sampler LeapHybridCQMSampler --multiple_paths --threshold 0.8
+mpirun -n 4 python3 main_sequential.py --example example_num_customers=5_num_scenarios=1_num_types=8_i=0_solomon=r101.pickle --solution_method greedy --dwave --fs_only --penalty 4.0 --model_type CQM --sampler LeapHybridCQMSampler --threshold=0.8 --multiple_paths --mpi_flag
 #python3 computational_pipeline.py --examples_list examples_list_solomon_new_large.txt --solution_method greedy --fs_only --model_type CQM --sampler LeapHybridCQMSampler  # no threshold
 #python3 computational_pipeline.py --examples_list examples_list_solomon_new_large.txt --solution_method greedy --fs_only --model_type CQM --sampler LeapHybridCQMSampler  --threshold 0.3
 #python3 computational_pipeline.py --examples_list examples_list_solomon_new_large.txt --solution_method greedy --fs_only --model_type CQM --sampler LeapHybridCQMSampler  --threshold 0.5

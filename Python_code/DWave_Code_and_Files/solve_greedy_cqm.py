@@ -53,7 +53,8 @@ def solve_greedy(time_table, distance_matrix, dwave=False, sampler=None, multipl
     sample_time = sampleset.info['run_time']*1e-6
 
     total_solve_time = 0 
-    ## inject some MPI code
+
+    ## =================== inject some MPI code
     print('='*30, 'injecting MPI code', '='*30)
     input_data = ['a','b','c','d','w','t','w','g','d','c','s','d','e','s','a','f','g','t','a','q','d','v','e','f','e','f','e']
     def divide_list_into_chunks(lst, num_chunks):
@@ -99,7 +100,7 @@ def solve_greedy(time_table, distance_matrix, dwave=False, sampler=None, multipl
     
     process_data(input_data)
     print('='*30,'MPI code finished','='*30)
-    # done MPI code injection
+    # ====================== done MPI code injection
 
     STOP = False
     k=0

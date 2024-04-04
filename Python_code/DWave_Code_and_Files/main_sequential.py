@@ -476,7 +476,8 @@ def save_model_and_results(example_string, solution_method, model, result, phi=N
       with open(example_string  + '_phi='+str(phi)+'_rho='+str(rho)+ '_' + solution_method + '_result'+  '.pickle', 'wb') as f:
           cloudpickle.dump(result, f)
 
-def save_model_and_results_fs_only(example_string, solution_method, model, result, sampler='LeapHybridSampler', penalty=4.0, model_type='BQM', find_feasible=False, multiple_paths=False, threshold=None):
+def save_model_and_results_fs_only(example_string, solution_method, model, result, sampler='LeapHybridSampler', penalty=4.0, model_type='BQM', find_feasible=False, multiple_paths=False, threshold=None, mpi_flag=False):
+    print('for now - ignore mpi_flag when saving results')
     result_file_name = example_string  + '_fs_only_solution_method=' + solution_method + '_sampler='+ sampler + '_penalty='+ str(penalty) + '_model_type='+str(model_type)+ '_find_feasible='+str(find_feasible)+ '_multiple_paths='+str(multiple_paths) + '_threshold='+str(threshold) + '_result' +  '.pickle'
     if os.path.isfile(result_file_name):
       try:
