@@ -12,13 +12,9 @@ def divide_list_into_chunks(lst, num_chunks):
 
     return chunks
 
-# # Example usage:
-# my_list = input_data #[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
-# num_chunks = 3
-# result = divide_list_into_chunks(my_list, num_chunks)
-
-def process_chunk(chunk):
-    return [x for x in chunk if x in ['a','d','f']]
+def process_chunk(include_list, chunk):
+    print('i am processing chunk ', chunk)
+    return [x for x in chunk if x in include_list]
 
 def process_data(input_data):
     from mpi4py import MPI
@@ -29,10 +25,13 @@ def process_data(input_data):
     data = None
     if rank == 0:
         data = divide_list_into_chunks(input_data, size)
-        print('we will be scattering:',data)
+        print('we will be scattering:', data)
 
+    include_list = ['a','d','f']
+    #include_list = comm.bcast(include_list, root=0)
+    #print('rank = ', rank, ' and include_list is ', include_list)
     data = comm.scatter(data, root=0)
-    data = process_chunk(data)
+    data = process_chunk(include_list, data)
     newData = comm.gather(data, root=0)
 
     if rank == 0:
