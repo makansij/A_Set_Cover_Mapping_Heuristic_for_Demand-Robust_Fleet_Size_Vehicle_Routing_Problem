@@ -28,15 +28,15 @@ def process_data(input_data):
 
     data = None
     if rank == 0:
-       data = divide_list_into_chunks(input_data, size)
-       print('we will be scattering:',data)
+        data = divide_list_into_chunks(input_data, size)
+        print('we will be scattering:',data)
 
     data = comm.scatter(data, root=0)
     data = process_chunk(data)
     newData = comm.gather(data, root=0)
 
     if rank == 0:
-       print('master:',newData)
+        print('master:',newData)
 
     return
 

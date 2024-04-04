@@ -242,7 +242,7 @@ def solve_example_drwsc(example, phi=None, rho=None, dwave=False, fleet_size_onl
       model.scenarios_agent_types_purchased = scenarios_agent_types_purchased
     return model, result
 
-def solve_example_fs_only(example, dwave=False, solution_method='cust_insertion', sampler=False, penalty=4.0, model_type='BQM', find_feasible=False, multiple_paths=False, threshold=None):
+def solve_example_fs_only(example, dwave=False, solution_method='cust_insertion', sampler=False, penalty=4.0, model_type='BQM', find_feasible=False, multiple_paths=False, threshold=None, mpi_flag=False):
     print('penalty is ', penalty) 
     time_tables = []
     distance_matrices = []
@@ -568,6 +568,7 @@ if __name__ == "__main__":
     parser.add_argument('--model_type', type=str, default='BQM', help='what type of model?')
     parser.add_argument('--multiple_paths', action=argparse.BooleanOptionalAction, default=False)
     parser.add_argument('--threshold', type=float, default=None, help='what value for the threshold to use?')
+    parser.add_argument('--mpi_flag', action=argparse.BooleanOptionalAction, default=False)
 
     args = parser.parse_args()
     example_string = args.example
@@ -586,6 +587,7 @@ if __name__ == "__main__":
     find_feasible = args.find_feasible
     multiple_paths = args.multiple_paths
     threshold = args.threshold
+    mpi_flag = args.mpi_flag
 
     if fs_only:
         if solution_method not in ['cust_insertion','arc_based', 'milp', 'greedy']:
@@ -603,9 +605,9 @@ if __name__ == "__main__":
     
     if fs_only:
         print('solving fs_only')
-        model, result = solve_example_fs_only(example, dwave=dwave, solution_method=solution_method, sampler=sampler, penalty=penalty, model_type=model_type, find_feasible=find_feasible, multiple_paths=multiple_paths, threshold=threshold)
+        model, result = solve_example_fs_only(example, dwave=dwave, solution_method=solution_method, sampler=sampler, penalty=penalty, model_type=model_type, find_feasible=find_feasible, multiple_paths=multiple_paths, threshold=threshold, mpi_flag=mpi_flag)
         # save model and result
-        save_model_and_results_fs_only(example_string, solution_method, model, result, sampler=sampler, penalty=penalty, model_type=model_type, find_feasible=find_feasible, multiple_paths=multiple_paths, threshold=threshold)
+        save_model_and_results_fs_only(example_string, solution_method, model, result, sampler=sampler, penalty=penalty, model_type=model_type, find_feasible=find_feasible, multiple_paths=multiple_paths, threshold=threshold, mpi_flag=mpi_flag)
 
     # solving drwsc   
     else: 
