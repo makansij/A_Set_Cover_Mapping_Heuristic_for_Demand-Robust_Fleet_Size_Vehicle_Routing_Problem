@@ -622,4 +622,3 @@ def get_threshold_sample(sampleset, threshold=None):
     final_sample=dict(zip(keys,values))
     return final_sample
 
-# dummy
