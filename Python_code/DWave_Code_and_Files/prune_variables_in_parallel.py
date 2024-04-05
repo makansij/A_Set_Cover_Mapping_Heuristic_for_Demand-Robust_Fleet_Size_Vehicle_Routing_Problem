@@ -1,5 +1,6 @@
 import pyomo
-import dimod import pyomo.environ as pe
+import dimod 
+import pyomo.environ as pe
 import pandas as pd
 import numpy as np
 from pyqubo import Array, Placeholder, Constraint
@@ -18,13 +19,6 @@ import networkx as nx
 import utils    
 import generate_constraints_arc_based_dwave_pruned_cqm as gen_constr
 import generate_objective_arc_based_dwave_pruned_cqm as gen_obj
-time_table = pd.DataFrame({'e_i': [0, 1, 4.5,  0],
-             'l_i': [np.inf, 1.5, 5, np.inf],
-             'type': [[1,1], [1,1], [1,0], [1,1]],
-             's_i': [0, 1, 1, 0]})
-# time_table=time_table.drop([0,4])
-distance_matrix = np.array([[0,1,3,0], [1,0,1,2], [3,1,0,1], [0,2,1,0]])
-
 from solve_greedy_cqm import get_multiple_longest_paths, get_cqm, get_polytree, get_paths, get_ix_based_path, Path, check_path_variable, check_outgoing, get_interior_flag, check_invalid_flow_outgoing, check_incoming, check_invalid_flow_incoming, remove_constr_cover_customers_in_path, remove_flow_constraints
 import time
 
@@ -92,11 +86,17 @@ def process_variable_block(ix_based_path, block, N):
 # N = cqm_model.num_customers + 1 
 # var_value_tuples_block = process_variable_block(ix_based_path, block, N)
 
+time_table = pd.DataFrame({'e_i': [0, 1, 4.5,  0],
+             'l_i': [np.inf, 1.5, 5, np.inf],
+             'type': [[1,1], [1,1], [1,0], [1,1]],
+             's_i': [0, 1, 1, 0]})
+# time_table=time_table.drop([0,4])
+distance_matrix = np.array([[0,1,3,0], [1,0,1,2], [3,1,0,1], [0,2,1,0]])
+
 # get graph
 cqm_model = get_cqm(time_table, distance_matrix)
 
 # prune_vars_and_constraints_parallel
-
 new_path_obj = solve_greedy_cqm.Path(('0','0'),('3','2'))
 new_path_obj.path = [('0','0'),('1','1'),('3','2')]
 concatenate_at_start = False
