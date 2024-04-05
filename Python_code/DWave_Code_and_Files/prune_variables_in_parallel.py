@@ -44,12 +44,7 @@ def divide_list_into_chunks(lst, num_chunks):
 
 
 #### In parallel
-def prune_vars_and_constraints_parallel(cqm_model, new_path_obj, concatenate_at_start, concatenate_at_end, new_path):
-    from mpi4py import MPI
-    comm = MPI.COMM_WORLD
-    size = comm.Get_size()
-    rank = comm.Get_rank()
-
+def prune_vars_and_constraints_parallel(cqm_model, new_path_obj, concatenate_at_start, concatenate_at_end, new_path, rank, size):
     ix_based_path = new_path_obj.path
     N = cqm_model.num_customers + 1
     # ix_based_path = [('0','0'), ('1','2')]
@@ -68,8 +63,9 @@ def prune_vars_and_constraints_parallel(cqm_model, new_path_obj, concatenate_at_
     data = process_variable_block(ix_based_path, block, N)
     newData = comm.gather(data, root=0)
         
-    cqm_model.fix_variables(dict(zip(newData)))
-    return cqm_model
+#    cqm_model.fix_variables(dict(zip(newData)))
+#    return cqm_model
+    return newData
 
 
 def process_variable_block(ix_based_path, block, N):
@@ -106,6 +102,14 @@ new_path_obj.path = [('0','0'),('1','1'),('3','2')]
 concatenate_at_start = False
 concatenate_at_end = False
 new_path = True
-cqm_model = prune_vars_and_constraints_parallel(cqm_model, new_path_obj, concatenate_at_start, concatenate_at_end, new_path)
+
+from mpi4py import MPI
+comm = MPI.COMM_WORLD
+size = comm.Get_size()
+rank = comm.Get_rank()
+
+#cqm_model = prune_vars_and_constraints_parallel(cqm_model, new_path_obj, concatenate_at_start, concatenate_at_end, new_path, rank, size)
+newData = prune_vars_and_constraints_parallel(cqm_model, new_path_obj, concatenate_at_start, concatenate_at_end, new_path, rank, size)
+print('newData is ', newData)
 
 
