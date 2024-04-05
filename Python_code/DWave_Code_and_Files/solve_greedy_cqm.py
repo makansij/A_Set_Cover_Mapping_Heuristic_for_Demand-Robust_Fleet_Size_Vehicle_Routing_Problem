@@ -79,7 +79,7 @@ def solve_greedy(time_table, distance_matrix, dwave=False, sampler=None, multipl
             for new_path in new_paths:
                 new_path_objects.append(get_path_object(new_path))
             cqm_model, final_path_objects = incorporate_new_path_objects(cqm_model, final_path_objects, new_path_objects)
-        end_time_incorporate_new_paths=time.time()
+        end_time_incorporate_new_paths = time.time()
         print('time to incorporate new paths was ', end_time_incorporate_new_paths-start_time_incorporate_new_paths)
         ## debugging purposes
         print('the paths at current iteration are ')
