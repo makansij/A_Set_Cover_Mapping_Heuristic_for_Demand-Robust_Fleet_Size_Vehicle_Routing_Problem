@@ -536,8 +536,6 @@ def prune_vars_and_constraints_parallel(cqm_model, new_path_obj, concatenate_at_
     data = process_variable_block(ix_based_path, block, N)
     newData = comm.gather(data, root=0)
     if rank==0:
-        print('newData is', newData)
-        print('zip(newData[0]) ', zip(newData[0]))
         cqm_model.fix_variables(dict(newData[0]))
         return cqm_model
     return cqm_model
