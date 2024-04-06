@@ -214,6 +214,16 @@ def check_path_variable(cqm_model, var, ix, ix_based_path):
                 pass
             return True
 
+def check_path_variable_par(var, ix, ix_based_path):
+    if ix==len(ix_based_path)-1:
+        return False
+    else:
+        i_s='_'.join(ix_based_path[ix])
+        j_t='_'.join(ix_based_path[ix+1])
+        var_string = 'x_'+i_s+'_'+j_t
+        if var_string==var:
+            return True
+
 def check_outgoing(curr_i, curr_s, ix, var, ix_based_path, cqm_model):
     N = cqm_model.num_customers+1
     # no such thing as variables outgoing from the final depot, so return False
@@ -226,6 +236,16 @@ def check_outgoing(curr_i, curr_s, ix, var, ix_based_path, cqm_model):
             cqm_model.fix_variable(var, 0)
         except:
             pass
+        return True
+    return False
+
+def check_outgoing_par(curr_i, curr_s, ix, var, ix_based_path, N):
+    # no such thing as variables outgoing from the final depot, so return False
+    if curr_i == str(N):
+        return False
+    interior_flag = get_interior_flag(ix, ix_based_path)
+    invalid_flow = check_invalid_flow_outgoing_par(curr_i, curr_s, ix, var, ix_based_path, interior_flag, N)
+    if invalid_flow:
         return True
     return False
 
@@ -382,6 +402,49 @@ def prune_vars_and_constraints_eff(cqm_model, new_path_obj, concatenate_at_start
             if check_path_variable(cqm_model, var, ix, ix_based_path):
                 continue
     return cqm_model
+
+def prune_vars_and_constraints_parallel(cqm_model, new_path_obj, concatenate_at_start, concatenate_at_end, new_path, rank, size):
+
+    ix_based_path = new_path_obj.path
+    N = cqm_model.num_customers + 1
+    # ix_based_path = [('0','0'), ('1','2')]
+    
+    send_data = None
+    if rank == 0:
+        send_data = divide_list_into_chunks(cqm_model.variables, size)
+        print('we will be scattering:', send_data)
+
+    recv_data = comm.scatter(send_data, root=0)
+
+    # broadcast ix_based_path to all processes
+    # ix_based_path = comm.bcast(ix_based_path, root=0)
+    # print('Rank: ',rank,', ix_based_path: ' , ix_based_path)
+    block = recv_data
+    data = process_variable_block(ix_based_path, block, N)
+    newData = comm.gather(data, root=0)
+        
+#    cqm_model.fix_variables(dict(zip(newData)))
+#    return cqm_model
+    return newData
+
+
+def process_variable_block(ix_based_path, block, N):
+    var_value_tuples_block = []
+    for ix, (i,s) in enumerate(ix_based_path):
+        curr_i = i
+        curr_s = s
+        # cqm_model = remove_constr_cover_customers_in_path(cqm_model, i)          
+        for var in block:            
+            ### remove constraints first because they cascade
+            # remove_flow_constraints(curr_i, curr_s, ix, var, ix_based_path, cqm_model, concatenate_at_start, concatenate_at_end, new_path)
+            if check_outgoing(curr_i, curr_s, ix, var, ix_based_path, N):
+                var_value_tuples_block.append((var,0))
+            if check_incoming(curr_i, curr_s, ix, var, ix_based_path, N):
+                var_value_tuples_block.append((var,0))
+            if check_path_variable(var, ix, ix_based_path):
+                # path variables are the only ones we fix to 1
+                var_value_tuples_block.append((var,1))
+    return var_value_tuples_block
 
 def update_paths_and_cqm_model(cqm_model, final_path_objects, new_path_obj):
     # edge case
