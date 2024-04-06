@@ -39,6 +39,7 @@ def divide_list_into_chunks(lst, num_chunks):
 
 #### In parallel
 def prune_vars_and_constraints_parallel(cqm_model, new_path_obj, concatenate_at_start, concatenate_at_end, new_path, rank, size):
+
     ix_based_path = new_path_obj.path
     N = cqm_model.num_customers + 1
     # ix_based_path = [('0','0'), ('1','2')]
@@ -222,13 +223,11 @@ concatenate_at_start = False
 concatenate_at_end = False
 new_path = True
 
-from mpi4py import MPI
-comm = MPI.COMM_WORLD
-size = comm.Get_size()
-rank = comm.Get_rank()
-
-#cqm_model = prune_vars_and_constraints_parallel(cqm_model, new_path_obj, concatenate_at_start, concatenate_at_end, new_path, rank, size)
+# cqm_model = prune_vars_and_constraints_parallel(cqm_model, new_path_obj, concatenate_at_start, concatenate_at_end, new_path, rank, size)
 newData = prune_vars_and_constraints_parallel(cqm_model, new_path_obj, concatenate_at_start, concatenate_at_end, new_path, rank, size)
-print('newData is ', newData)
+if rank == 0:
+    final_list=[]
+    for alist in newData:
+        final_list.extend(alist)
 
-
+    print('master:',final_list)

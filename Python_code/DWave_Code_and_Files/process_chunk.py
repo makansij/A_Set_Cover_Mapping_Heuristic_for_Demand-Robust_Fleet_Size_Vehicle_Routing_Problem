@@ -35,7 +35,11 @@ def process_data(input_data):
     newData = comm.gather(data, root=0)
 
     if rank == 0:
-        print('master:',newData)
+        final_list=[]
+        for alist in newData:
+            final_list.extend(alist)
+
+        print('master:',final_list)
 
     return
 
