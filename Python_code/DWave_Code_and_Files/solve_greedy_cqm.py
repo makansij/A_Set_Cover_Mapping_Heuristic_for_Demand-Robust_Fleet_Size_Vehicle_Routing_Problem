@@ -472,30 +472,38 @@ def remove_flow_constraints(curr_i, curr_s, ix, var, ix_based_path, cqm_model, c
     else:
         return
 
-def prune_vars_and_constraints_eff(cqm_model, new_path_obj, concatenate_at_start, concatenate_at_end, new_path):
-    print('pruning is hopefully more efficient')
-    # deal with path variables
-    ix_based_path = new_path_obj.path
-    N = cqm_model.num_customers + 1
-    # ix_based_path = [('0','0'), ('1','2')]
-    for ix, (i,s) in enumerate(ix_based_path):
-        curr_i = i
-        curr_s = s
-        cqm_model = remove_constr_cover_customers_in_path(cqm_model, i)          
-        for var in list(cqm_model.variables):            
-            ### remove constraints first because they cascade
-            remove_flow_constraints(curr_i, curr_s, ix, var, ix_based_path, cqm_model, concatenate_at_start, concatenate_at_end, new_path)
-            if check_outgoing(curr_i, curr_s, ix, var, ix_based_path, cqm_model):
-                # if variable was already fixed for some reason - no need to check the others, so might as well continue
-                continue
-            if check_incoming(curr_i, curr_s, ix, var, ix_based_path, cqm_model):
-                # if variable was already fixed for some reason - no need to check the others, so might as well continue
-                continue
-            if check_path_variable(cqm_model, var, ix, ix_based_path):
-                continue
-    return cqm_model
+def prune_vars_and_constraints_eff(cqm_model, new_path_obj, concatenate_at_start, concatenate_at_end, new_path, mpi_flag=True):
+    if mpi_flag:
+        cqm_model = prune_vars_and_constraints_parallel(cqm_model, new_path_obj, concatenate_at_start, concatenate_at_end, new_path)
+        return cqm_model
+    else:
+        print('pruning is hopefully more efficient')
+        # deal with path variables
+        ix_based_path = new_path_obj.path
+        N = cqm_model.num_customers + 1
+        # ix_based_path = [('0','0'), ('1','2')]
+        for ix, (i,s) in enumerate(ix_based_path):
+            curr_i = i
+            curr_s = s
+            cqm_model = remove_constr_cover_customers_in_path(cqm_model, i)          
+            for var in list(cqm_model.variables):            
+                ### remove constraints first because they cascade
+                remove_flow_constraints(curr_i, curr_s, ix, var, ix_based_path, cqm_model, concatenate_at_start, concatenate_at_end, new_path)
+                if check_outgoing(curr_i, curr_s, ix, var, ix_based_path, cqm_model):
+                    # if variable was already fixed for some reason - no need to check the others, so might as well continue
+                    continue
+                if check_incoming(curr_i, curr_s, ix, var, ix_based_path, cqm_model):
+                    # if variable was already fixed for some reason - no need to check the others, so might as well continue
+                    continue
+                if check_path_variable(cqm_model, var, ix, ix_based_path):
+                    continue
+        return cqm_model
 
-def prune_vars_and_constraints_parallel(cqm_model, new_path_obj, concatenate_at_start, concatenate_at_end, new_path, rank, size):
+def prune_vars_and_constraints_parallel(cqm_model, new_path_obj, concatenate_at_start, concatenate_at_end, new_path):
+    from mpi4py import MPI
+    comm  = MPI.COMM_WORLD
+    size = comm.Get_size()
+    rank = comm.Get_rank()
 
     ix_based_path = new_path_obj.path
     N = cqm_model.num_customers + 1
