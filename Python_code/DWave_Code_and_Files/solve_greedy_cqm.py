@@ -499,6 +499,19 @@ def prune_vars_and_constraints_eff(cqm_model, new_path_obj, concatenate_at_start
                     continue
         return cqm_model
 
+def divide_list_into_chunks(lst, num_chunks):
+    avg_chunk_size = len(lst) // num_chunks
+    remainder = len(lst) % num_chunks
+
+    chunks = []
+    start = 0
+    for i in range(num_chunks):
+        chunk_size = avg_chunk_size + 1 if i < remainder else avg_chunk_size
+        chunks.append(lst[start:start + chunk_size])
+        start += chunk_size
+
+    return chunks
+
 def prune_vars_and_constraints_parallel(cqm_model, new_path_obj, concatenate_at_start, concatenate_at_end, new_path):
     from mpi4py import MPI
     comm  = MPI.COMM_WORLD
@@ -522,8 +535,11 @@ def prune_vars_and_constraints_parallel(cqm_model, new_path_obj, concatenate_at_
     block = recv_data
     data = process_variable_block(ix_based_path, block, N)
     newData = comm.gather(data, root=0)
-        
-    cqm_model.fix_variables(dict(zip(newData)))
+    if rank==0:
+        print('newData is', newData)
+        print('zip(newData[0]) ', zip(newData[0]))
+        cqm_model.fix_variables(dict(newData[0]))
+        return cqm_model
     return cqm_model
 
 
