@@ -224,8 +224,11 @@ def find_best_insertion_location(loc, route, service_start_times, compatible_tim
         if printing_flag:
             print('No feasible insertions found.')
         min_key=() 
-
-    return new_route_and_objective_val_dict, min_key, min_objective
+    try:
+        return new_route_and_objective_val_dict, min_key, min_objective
+    except:
+        import pdb
+        pdb.set_trace()
 
 def is_feasible_for_remaining_route(loc, ix, route, service_start_times, compatible_time_table, distance_matrix, b_new_ip, PF_ip):
     route_length = len(route)
