@@ -1,6 +1,5 @@
 import copy
 input_data = ['a','b','c','d','w','t','w','g','d','c','s','d','e','s','a','f','g','t','a','q','d','v','e','f','e','f','e']
-input_data_2 = [['a','b','c','d','w','t','w','g','d','c','s','d','e','s','a','f','g','t','a','q','d','v','e','f','e','f','e'],['a','b','c','d','w','t','w','g','d','c','s','d','e','s','a','f','g','t','a','q','d','v','e','f','e','f','e']]
 def divide_list_into_chunks(lst, num_chunks):
     avg_chunk_size = len(lst) // num_chunks
     remainder = len(lst) % num_chunks
@@ -61,5 +60,4 @@ def main(input_data):
     print('finally finished')
     return 
 
-#process_data(input_data)
 main(input_data)
