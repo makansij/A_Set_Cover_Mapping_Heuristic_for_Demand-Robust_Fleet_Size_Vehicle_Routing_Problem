@@ -472,10 +472,11 @@ def remove_flow_constraints(curr_i, curr_s, ix, var, ix_based_path, cqm_model, c
     else:
         return
 
-def prune_vars_and_constraints_eff(cqm_model, new_path_obj, concatenate_at_start, concatenate_at_end, new_path, mpi_flag=False):
+def prune_vars_and_constraints_eff(cqm_model, new_path_obj, concatenate_at_start, concatenate_at_end, new_path, mpi_flag=True):
     if mpi_flag:
-        cqm_model = prune_vars_and_constraints_parallel(cqm_model, new_path_obj, concatenate_at_start, concatenate_at_end, new_path)
-        return cqm_model
+        cqm_model, rank = prune_vars_and_constraints_parallel(cqm_model, new_path_obj, concatenate_at_start, concatenate_at_end, new_path)
+        if rank==0:
+            return cqm_model
     else:
         print('pruning is hopefully more efficient')
         # deal with path variables
@@ -537,8 +538,10 @@ def prune_vars_and_constraints_parallel(cqm_model, new_path_obj, concatenate_at_
     newData = comm.gather(data, root=0)
     if rank==0:
         cqm_model.fix_variables(dict(newData[0]))
-        return cqm_model
-    return cqm_model
+        print('master has new set of active variables: \n:')
+        print(cqm_model.variables)
+        return cqm_model, rank
+    return None, rank
 
 
 def process_variable_block(ix_based_path, block, N):
