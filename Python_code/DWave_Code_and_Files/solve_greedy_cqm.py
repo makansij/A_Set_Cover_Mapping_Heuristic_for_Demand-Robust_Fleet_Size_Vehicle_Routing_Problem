@@ -472,7 +472,7 @@ def remove_flow_constraints(curr_i, curr_s, ix, var, ix_based_path, cqm_model, c
     else:
         return
 
-def prune_vars_and_constraints_eff(cqm_model, new_path_obj, concatenate_at_start, concatenate_at_end, new_path, mpi_flag=True):
+def prune_vars_and_constraints_eff(cqm_model, new_path_obj, concatenate_at_start, concatenate_at_end, new_path, mpi_flag=False):
     if mpi_flag:
         cqm_model = prune_vars_and_constraints_parallel(cqm_model, new_path_obj, concatenate_at_start, concatenate_at_end, new_path)
         return cqm_model
