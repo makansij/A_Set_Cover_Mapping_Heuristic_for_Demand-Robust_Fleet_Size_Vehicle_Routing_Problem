@@ -2,6 +2,7 @@ import copy
 from mpi4py import MPI
 
 input_data = ['a','b','c','d','w','t','w','g','d','c','s','d','e','s','a','f','g','t','a','q','d','v','e','f','e','f','e']
+input_data = ['a','b','c', 'd', 'e']
 def divide_list_into_chunks(lst, num_chunks):
     avg_chunk_size = len(lst) // num_chunks
     remainder = len(lst) % num_chunks
@@ -33,10 +34,15 @@ def process_data(input_data, rank, comm):
     #include_list = ['a','d','f']
     #include_list = comm.bcast(include_list, root=0)
     #print('rank = ', rank, ' and include_list is ', include_list)
-    data = comm.scatter(data, root=0)
-    data = process_chunk(data, rank)
-    newData = comm.gather(data, root=0)
-
+    if len(data) > size:
+        data = comm.scatter(data, root=0)
+        data = process_chunk(data, rank)
+        newData = comm.gather(data, root=0)
+    else:
+        data = process_chunk(data, rank)
+       
+    # newData = [[<proc 1 results>],[<proc 2 results>]]
+    # final_list = [<proc 1 results>,<proc 2 results>]]
     final_list=[]
     if rank==0:
         for alist in newData:
@@ -49,12 +55,10 @@ def process_data(input_data, rank, comm):
 
 def main(input_data):
     final_data = copy.deepcopy(input_data)
-
     comm = MPI.COMM_WORLD
     rank = comm.Get_rank()
 
     while final_data!=[]:
- 
         processed_data = process_data(final_data, rank, comm)
         final_data = processed_data
 
