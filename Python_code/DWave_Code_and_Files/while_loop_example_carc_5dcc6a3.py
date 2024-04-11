@@ -58,7 +58,7 @@ def process_data(input_data, rank, comm):
         return data, rank
 
 def main(input_data):
-    final_data = copy.deepcopy(input_data)
+    processed_data = copy.deepcopy(input_data)
 
     comm = MPI.COMM_WORLD
     rank = comm.Get_rank()
@@ -66,8 +66,18 @@ def main(input_data):
     break_flag = False
     while not break_flag:
  
-        processed_data, rank = process_data(final_data, rank, comm)
-
+        processed_data, rank = process_data(processed_data, rank, comm)
+        if rank==0:
+            # receive messages from all processes
+            recv = comm.recv()
+            if recv == True: # (if all processes report DONE),
+                break_flag=True
+        else # if rank!=0:
+            if processed_data==[]:
+                # send message to root: DONE 
+            else:
+                # send message to root: NOT DONE
+        
     print('finally finished, rank=',rank)
     return 
 
