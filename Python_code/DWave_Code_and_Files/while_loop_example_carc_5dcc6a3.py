@@ -11,7 +11,11 @@ def divide_list_into_chunks(lst, num_chunks):
     start = 0
     for i in range(num_chunks):
         chunk_size = avg_chunk_size + 1 if i < remainder else avg_chunk_size
-        chunks.append(lst[start:start + chunk_size])
+        chunk = lst[start:start + chunk_size] 
+        #if chunk == []:
+        #    continue
+        #else:
+        chunks.append(chunk)
         start += chunk_size
 
     return chunks
@@ -20,8 +24,10 @@ def process_chunk(chunk, rank):
     print('i am rank = ', rank, ', processing chunk ', chunk)
     #return [x for x in chunk if x in include_list]
     if chunk==[]:
+        print('if: returning chunk = ', chunk)
         return chunk
     else:
+        print('else: returning chunk = ', chunk[:-1])
         return chunk[:-1]
 
 def process_data(input_data, rank, comm):
@@ -33,6 +39,10 @@ def process_data(input_data, rank, comm):
 
     #include_list = ['a','d','f']
     #include_list = comm.bcast(include_list, root=0)
+#    if len(data)==1:
+#        newData = 
+#    else:
+    print('size is ', size)
     data = comm.scatter(data, root=0)
     data = process_chunk(data, rank)
     newData = comm.gather(data, root=0)
@@ -42,11 +52,11 @@ def process_data(input_data, rank, comm):
     if rank==0:
         for alist in newData:
             final_list.extend(alist)
-    
-        print('master:',final_list)
-        return final_list
-    else: #if rank!=0:
-        return data
+
+        print('master:', final_list)
+        return final_list, rank
+    else: # if rank!=0:
+        return data, rank
 
 def main(input_data):
     final_data = copy.deepcopy(input_data)
@@ -54,10 +64,10 @@ def main(input_data):
     comm = MPI.COMM_WORLD
     rank = comm.Get_rank()
 
-    while final_data!=[]:
+    break_flag = False
+    while not break_flag:
  
-        processed_data = process_data(final_data, rank, comm)
-        final_data = processed_data
+        processed_data, rank = process_data(final_data, rank, comm)
 
     print('finally finished, rank=',rank)
     return 
