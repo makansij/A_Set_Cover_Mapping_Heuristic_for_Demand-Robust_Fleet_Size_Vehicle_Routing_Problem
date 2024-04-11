@@ -72,7 +72,7 @@ def main(input_data):
             recv = comm.recv()
             if recv == True: # (if all processes report DONE),
                 break_flag=True
-        else # if rank!=0:
+        else: # if rank!=0:
             if processed_data==[]:
                 # send message to root: DONE 
             else:
