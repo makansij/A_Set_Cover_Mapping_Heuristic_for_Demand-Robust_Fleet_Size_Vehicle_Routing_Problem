@@ -27,19 +27,23 @@ def process_chunk(chunk, rank):
 def process_data(input_data, rank, comm):
     data = None
     size = comm.Get_size()
+
     if rank == 0:
+#        if input_data==[]:
+#            new_list=[['0']*size]
+#        else:
+#            data = divide_list_into_chunks(input_data, size)
+  
         data = divide_list_into_chunks(input_data, size)
+        data = list(map(lambda x: ['1'] if x==[] else x, data))
         print('we will be scattering:', data)
 
     #include_list = ['a','d','f']
     #include_list = comm.bcast(include_list, root=0)
     #print('rank = ', rank, ' and include_list is ', include_list)
-    if len(data) > size:
-        data = comm.scatter(data, root=0)
-        data = process_chunk(data, rank)
-        newData = comm.gather(data, root=0)
-    else:
-        data = process_chunk(data, rank)
+    data = comm.scatter(data, root=0)
+    data = process_chunk(data, rank)
+    newData = comm.gather(data, root=0) 
        
     # newData = [[<proc 1 results>],[<proc 2 results>]]
     # final_list = [<proc 1 results>,<proc 2 results>]]
@@ -51,6 +55,11 @@ def process_data(input_data, rank, comm):
         print('master:',final_list)
         return final_list
     else: #if rank!=0:
+        # case 1):  we're still processing:  we return data
+        # case 2):  zombie mode:             we return ['0']
+        if data==[] and <not all done>:
+            return ['0']
+        # case 3):  we terminate:            we return []
         return data
 
 def main(input_data):
