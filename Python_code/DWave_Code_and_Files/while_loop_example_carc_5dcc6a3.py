@@ -42,7 +42,6 @@ def process_data(input_data, rank, comm):
 #    if len(data)==1:
 #        newData = 
 #    else:
-    print('size is ', size)
     data = comm.scatter(data, root=0)
     data = process_chunk(data, rank)
     newData = comm.gather(data, root=0)
