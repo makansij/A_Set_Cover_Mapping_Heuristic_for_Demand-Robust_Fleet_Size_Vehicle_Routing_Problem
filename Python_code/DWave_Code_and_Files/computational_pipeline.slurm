@@ -9,8 +9,8 @@ module purge
 eval "$(conda shell.bash hook)"
 conda activate first_mamba_session
 # you could add phi and rho as arguments
-python3 computational_pipeline.py --examples_list examples_list_solomon_35_one.txt --solution_method drwsc
-python3 computational_pipeline.py --examples_list examples_list_solomon_35_one.txt --solution_method drwsc_dwave
+#python3 computational_pipeline.py --examples_list examples_list_solomon_35_one.txt --solution_method drwsc
+#python3 computational_pipeline.py --examples_list examples_list_solomon_35_one.txt --solution_method drwsc_dwave
 #python3 computational_pipeline.py --examples_list examples_list_solomon_35_trunc.txt --solution_method drwsc_dwave
 #python3 computational_pipeline.py --examples_list examples_list_solomon_50_trunc.txt --solution_method drwsc
 #python3 computational_pipeline.py --examples_list examples_list_solomon_50_trunc.txt --solution_method drwsc_dwave
@@ -35,8 +35,8 @@ python3 computational_pipeline.py --examples_list examples_list_solomon_35_one.t
 #python3 computational_pipeline.py --examples_list examples_list_solomon_new_large.txt --solution_method arc_based --fs_only --model_type CQM --sampler LeapHybridCQMSampler --find_feasible
 ## 1.5)  BQM + LeapHybridSampler, penalty=4.0
 #python3 computational_pipeline.py --examples_list examples_list_solomon_new_large.txt --solution_method greedy --fs_only --model_type CQM --sampler LeapHybridCQMSampler --multiple_paths # no threshold
-#python3 computational_pipeline.py --examples_list examples_list_solomon_new_large.txt --solution_method greedy --fs_only --model_type CQM --sampler LeapHybridCQMSampler --multiple_paths --threshold 0.3
-#python3 computational_pipeline.py --examples_list examples_list_solomon_new_large.txt --solution_method greedy --fs_only --model_type CQM --sampler LeapHybridCQMSampler --multiple_paths --threshold 0.5
+python3 computational_pipeline.py --examples_list examples_list_solomon_new_large.txt --solution_method greedy --fs_only --model_type CQM --sampler LeapHybridCQMSampler --multiple_paths --threshold 0.1
+python3 computational_pipeline.py --examples_list examples_list_solomon_new_large.txt --solution_method greedy --fs_only --model_type CQM --sampler LeapHybridCQMSampler --multiple_paths --threshold 0.5
 #python3 computational_pipeline.py --examples_list examples_list_solomon_new_large.txt --solution_method greedy --fs_only --model_type CQM --sampler LeapHybridCQMSampler --multiple_paths --threshold 0.8
 #python3 computational_pipeline.py --examples_list examples_list_one.txt --solution_method greedy --fs_only --model_type CQM --sampler LeapHybridCQMSampler --multiple_paths --threshold 0.8
 #python3 computational_pipeline.py --examples_list examples_list_solomon_new_large.txt --solution_method greedy --fs_only --model_type CQM --sampler LeapHybridCQMSampler  # no threshold

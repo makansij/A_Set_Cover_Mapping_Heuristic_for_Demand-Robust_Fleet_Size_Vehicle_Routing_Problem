@@ -472,7 +472,7 @@ def remove_flow_constraints(curr_i, curr_s, ix, var, ix_based_path, cqm_model, c
     else:
         return
 
-def prune_vars_and_constraints_eff(cqm_model, new_path_obj, concatenate_at_start, concatenate_at_end, new_path, mpi_flag=True):
+def prune_vars_and_constraints_eff(cqm_model, new_path_obj, concatenate_at_start, concatenate_at_end, new_path, mpi_flag=False):
     if mpi_flag:
         cqm_model, rank = prune_vars_and_constraints_parallel(cqm_model, new_path_obj, concatenate_at_start, concatenate_at_end, new_path)
         if rank==0:
@@ -483,11 +483,16 @@ def prune_vars_and_constraints_eff(cqm_model, new_path_obj, concatenate_at_start
         ix_based_path = new_path_obj.path
         N = cqm_model.num_customers + 1
         # ix_based_path = [('0','0'), ('1','2')]
+        # filter variables down to ONLY those which involve customers along the path 
+        customers = [atuple[0] for atuple in ix_based_path]
+        variables = filter(lambda var: any([var.split('_')[1] in customers, var.split('_')[3] in customers]), cqm_model.variables)
+        print('variables are ', list(variables))
         for ix, (i,s) in enumerate(ix_based_path):
             curr_i = i
             curr_s = s
             cqm_model = remove_constr_cover_customers_in_path(cqm_model, i)          
-            for var in list(cqm_model.variables):            
+            #for var in list(cqm_model.variables):            
+            for var in list(variables):            
                 ### remove constraints first because they cascade
                 remove_flow_constraints(curr_i, curr_s, ix, var, ix_based_path, cqm_model, concatenate_at_start, concatenate_at_end, new_path)
                 if check_outgoing(curr_i, curr_s, ix, var, ix_based_path, cqm_model):
