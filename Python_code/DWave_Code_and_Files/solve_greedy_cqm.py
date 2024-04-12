@@ -36,7 +36,7 @@ def get_path_object(path):
     new_path_obj.path = ix_based_path
     return new_path_obj
 
-def solve_greedy(time_table, distance_matrix, dwave=False, sampler=None, multiple_paths=False, threshold=None):
+def solve_greedy(time_table, distance_matrix, dwave=False, sampler=None, multiple_paths=False, threshold=None, filter_flag=False):
     start_setup_time = time.time()
     final_path_objects = []
     sampler = LeapHybridCQMSampler(token='ISIN-38fedd42f95a637d5bfa9e846fbe0e15f8378b1a')
@@ -78,7 +78,7 @@ def solve_greedy(time_table, distance_matrix, dwave=False, sampler=None, multipl
             new_path_objects = []
             for new_path in new_paths:
                 new_path_objects.append(get_path_object(new_path))
-            cqm_model, final_path_objects = incorporate_new_path_objects(cqm_model, final_path_objects, new_path_objects)
+            cqm_model, final_path_objects = incorporate_new_path_objects(cqm_model, final_path_objects, new_path_objects, filter_flag=False)
         end_time_incorporate_new_paths = time.time()
         print('time to incorporate new paths was ', end_time_incorporate_new_paths-start_time_incorporate_new_paths)
         ## debugging purposes
@@ -110,7 +110,7 @@ def solve_greedy(time_table, distance_matrix, dwave=False, sampler=None, multipl
 
     return cqm_model, final_path_objects, elapsed_time
 
-def incorporate_new_path_objects(cqm_model, final_path_objects, new_path_objects):
+def incorporate_new_path_objects(cqm_model, final_path_objects, new_path_objects, filter_flag=False):
     new_final_path_objects = []
     for i,new_path_object in enumerate(new_path_objects):
         start_time = time.time()
@@ -472,7 +472,7 @@ def remove_flow_constraints(curr_i, curr_s, ix, var, ix_based_path, cqm_model, c
     else:
         return
 
-def prune_vars_and_constraints_eff(cqm_model, new_path_obj, concatenate_at_start, concatenate_at_end, new_path, mpi_flag=False):
+def prune_vars_and_constraints_eff(cqm_model, new_path_obj, concatenate_at_start, concatenate_at_end, new_path, mpi_flag=False, filter_flag=False):
     if mpi_flag:
         cqm_model, rank = prune_vars_and_constraints_parallel(cqm_model, new_path_obj, concatenate_at_start, concatenate_at_end, new_path)
         if rank==0:
@@ -483,16 +483,17 @@ def prune_vars_and_constraints_eff(cqm_model, new_path_obj, concatenate_at_start
         ix_based_path = new_path_obj.path
         N = cqm_model.num_customers + 1
         # ix_based_path = [('0','0'), ('1','2')]
-        # filter variables down to ONLY those which involve customers along the path 
-        customers = [atuple[0] for atuple in ix_based_path]
-        variables = filter(lambda var: any([var.split('_')[1] in customers, var.split('_')[3] in customers]), cqm_model.variables)
-        print('variables are ', list(variables))
+        if filter_flag:
+            # filter variables down to ONLY those which involve customers along the path 
+            customers = [atuple[0] for atuple in ix_based_path]
+            variables = list(filter(lambda var: any([var.split('_')[1] in customers, var.split('_')[3] in customers]), cqm_model.variables))
+        else:
+            variables = list(cqm_model.variables)
         for ix, (i,s) in enumerate(ix_based_path):
             curr_i = i
             curr_s = s
             cqm_model = remove_constr_cover_customers_in_path(cqm_model, i)          
-            #for var in list(cqm_model.variables):            
-            for var in list(variables):            
+            for var in variables:            
                 ### remove constraints first because they cascade
                 remove_flow_constraints(curr_i, curr_s, ix, var, ix_based_path, cqm_model, concatenate_at_start, concatenate_at_end, new_path)
                 if check_outgoing(curr_i, curr_s, ix, var, ix_based_path, cqm_model):
@@ -567,7 +568,7 @@ def process_variable_block(ix_based_path, block, N):
                 var_value_tuples_block.append((var, 1))
     return var_value_tuples_block
 
-def update_paths_and_cqm_model(cqm_model, final_path_objects, new_path_obj):
+def update_paths_and_cqm_model(cqm_model, final_path_objects, new_path_obj, filter_flag=False):
     # edge case
     new_final_path_objects = []
     if final_path_objects==[]:
@@ -582,7 +583,7 @@ def update_paths_and_cqm_model(cqm_model, final_path_objects, new_path_obj):
                 concatenate_at_start=True
                 concatenate_at_end=False
                 new_path=False
-                cqm_model = prune_vars_and_constraints_eff(cqm_model, new_path_obj, concatenate_at_start, concatenate_at_end, new_path)
+                cqm_model = prune_vars_and_constraints_eff(cqm_model, new_path_obj, concatenate_at_start, concatenate_at_end, new_path, filter_flag=False)
                 final_path_obj = update_path_object(final_path_obj, new_path_obj, concatenate_at_start, concatenate_at_end)
                 absorbed_flag=True
                 break
@@ -590,7 +591,7 @@ def update_paths_and_cqm_model(cqm_model, final_path_objects, new_path_obj):
                 concatenate_at_start=False
                 concatenate_at_end=True
                 new_path=False
-                cqm_model = prune_vars_and_constraints_eff(cqm_model, new_path_obj, concatenate_at_start, concatenate_at_end, new_path)
+                cqm_model = prune_vars_and_constraints_eff(cqm_model, new_path_obj, concatenate_at_start, concatenate_at_end, new_path, filter_flag=False)
                 final_path_obj = update_path_object(final_path_obj, new_path_obj, concatenate_at_start, concatenate_at_end)
                 absorbed_flag=True
                 break
@@ -598,7 +599,7 @@ def update_paths_and_cqm_model(cqm_model, final_path_objects, new_path_obj):
             concatenate_at_start = False
             concatenate_at_end = False
             new_path = True
-            cqm_model = prune_vars_and_constraints_eff(cqm_model, new_path_obj, concatenate_at_start, concatenate_at_end, new_path)
+            cqm_model = prune_vars_and_constraints_eff(cqm_model, new_path_obj, concatenate_at_start, concatenate_at_end, new_path, filter_flag=False)
             new_final_path_objects.append(new_path_obj)
     return cqm_model, final_path_objects, new_final_path_objects
 
