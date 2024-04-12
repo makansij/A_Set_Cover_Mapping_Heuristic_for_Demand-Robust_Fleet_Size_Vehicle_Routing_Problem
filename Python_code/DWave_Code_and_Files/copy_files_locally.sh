@@ -33,6 +33,8 @@
 
 
 #scp makansi@discovery.usc.edu:Quantum/Python_code/DWave_Code_and_Files/results_solomon_new_fs_only_greedy_CQM_threshold=0.8.csv ~/Documents/Research/PWICE/Quantum/Python_code/DWave_Code_and_Files/
+scp makansi@discovery.usc.edu:Quantum/Python_code/DWave_Code_and_Files/results_solomon_new_fs_only_greedy_CQM_threshold=0.1.csv ~/Documents/Research/PWICE/Quantum/Python_code/DWave_Code_and_Files/
+scp makansi@discovery.usc.edu:Quantum/Python_code/DWave_Code_and_Files/results_solomon_new_fs_only_greedy_CQM_threshold=0.5.csv ~/Documents/Research/PWICE/Quantum/Python_code/DWave_Code_and_Files/
 #scp makansi@discovery.usc.edu:Quantum/Python_code/DWave_Code_and_Files/results_solomon_new_fs_only_find_feasible_CQM.csv ~/Documents/Research/PWICE/Quantum/Python_code/DWave_Code_and_Files/
 #scp makansi@discovery.usc.edu:Quantum/Python_code/DWave_Code_and_Files/example_num_customers=25_num_scenarios=1_num_types=2_i=4_solomon=r201.pickle ~/Documents/Research/PWICE/Quantum/Python_code/DWave_Code_and_Files/
 #scp makansi@discovery.usc.edu:Quantum/Python_code/DWave_Code_and_Files/results_solomon_new_fs_only_arc_based_CQM_LHCS_large_4.0.csv ~/Documents/Research/PWICE/Quantum/Python_code/DWave_Code_and_Files/
@@ -42,4 +44,4 @@
 #scp makansi@discovery.usc.edu:Quantum/Python_code/DWave_Code_and_Files/results_solomon_25_fs_only_arc_based_SAS_BQM_penalty=50.0.csv ~/Documents/Research/PWICE/Quantum/Python_code/DWave_Code_and_Files/
 #scp makansi@discovery.usc.edu:Quantum/Python_code/DWave_Code_and_Files/results_solomon_25_fs_only_arc_based_LeapHybridSampler_BQM_penalty=4.0.csv ~/Documents/Research/PWICE/Quantum/Python_code/DWave_Code_and_Files/
 #scp makansi@discovery.usc.edu:Quantum/Python_code/DWave_Code_and_Files/results_solomon_25_fs_only_arc_based_SAS_BQM_penalty=4.0.csv ~/Documents/Research/PWICE/Quantum/Python_code/DWave_Code_and_Files/
-scp makansi@discovery.usc.edu:Quantum/Python_code/DWave_Code_and_Files/while_loop_example_carc.py ~/Documents/Research/PWICE/Quantum/Python_code/DWave_Code_and_Files/
+#scp makansi@discovery.usc.edu:Quantum/Python_code/DWave_Code_and_Files/while_loop_example_carc.py ~/Documents/Research/PWICE/Quantum/Python_code/DWave_Code_and_Files/
