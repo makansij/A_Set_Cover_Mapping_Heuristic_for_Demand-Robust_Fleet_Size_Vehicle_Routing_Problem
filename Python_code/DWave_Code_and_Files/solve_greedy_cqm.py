@@ -67,9 +67,14 @@ def solve_greedy(time_table, distance_matrix, dwave=False, sampler=None, multipl
         new_paths = get_paths(cqm_model, sampleset, multiple_paths=multiple_paths, threshold=threshold)
         end_time_get_paths = time.time()
         print('time to get paths was ', end_time_get_paths-start_time_get_paths)
-        ## debugging purposes
-        #if k>0:
-        #    print(sampleset.first.sample)
+        print('new_paths is ', new_paths)
+        # check if paths are already a complete solution
+#        complete_solution = check_complete_solution(new_paths)
+#        if complete_solution:
+#            print('To write the code most generally, we would need to see if the final path objects AND the new_paths together make a complete solution. \n \
+#                   \t For now, however, we just check if the new_paths are a complete solution')
+#            final_path_objects = get_final_path_objects(new_paths)
+#            break
         print('\tupdating final_path_objects')
         start_time_incorporate_new_paths=time.time()
         if new_paths==[[]]:
@@ -478,7 +483,7 @@ def prune_vars_and_constraints_eff(cqm_model, new_path_obj, concatenate_at_start
         if rank==0:
             return cqm_model
     else:
-        print('pruning is hopefully more efficient')
+        print('pruning is hopefully more efficient in the library code')
         # deal with path variables
         ix_based_path = new_path_obj.path
         N = cqm_model.num_customers + 1
