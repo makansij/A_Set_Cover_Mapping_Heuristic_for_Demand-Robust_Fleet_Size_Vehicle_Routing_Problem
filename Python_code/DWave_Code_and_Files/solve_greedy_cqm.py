@@ -649,6 +649,7 @@ def is_customer(i, cqm_model):
         return False 
         
 def get_paths(cqm_model, sampleset, multiple_paths=False, top_k_best_paths=False, threshold=None):
+    print('threshold is ', threshold)
     if threshold!=None:
         sample = get_threshold_sample(sampleset, threshold)
     else:
