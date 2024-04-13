@@ -41,7 +41,7 @@ def solve_greedy(time_table, distance_matrix, dwave=False, sampler=None, multipl
     final_path_objects = []
     sampler = LeapHybridCQMSampler(token='ISIN-38fedd42f95a637d5bfa9e846fbe0e15f8378b1a')
     print('for now, disregarding sampler provided as input and using LeapHybridCQMSampler()')
-    
+
     # get initial cqm
     print('setting up initial cqm')
     cqm_model = get_cqm(time_table, distance_matrix)
@@ -52,7 +52,7 @@ def solve_greedy(time_table, distance_matrix, dwave=False, sampler=None, multipl
     sampleset = sampler.sample_cqm(cqm_model)
     sample_time = sampleset.info['run_time']*1e-6
 
-    total_solve_time = 0 
+    total_solve_time = 0
 
     STOP = False
     k=0
@@ -61,7 +61,7 @@ def solve_greedy(time_table, distance_matrix, dwave=False, sampler=None, multipl
         if k!=0:
             sampleset = sampler.sample_cqm(cqm_model)
             sample_time = sampleset.info['run_time']*1e-6
-        start = time.time() 
+        start = time.time()
         print('\tgetting paths from the solution')
         start_time_get_paths = time.time()
         new_paths = get_paths(cqm_model, sampleset, multiple_paths=multiple_paths, threshold=threshold)
@@ -69,12 +69,21 @@ def solve_greedy(time_table, distance_matrix, dwave=False, sampler=None, multipl
         print('time to get paths was ', end_time_get_paths-start_time_get_paths)
         print('new_paths is ', new_paths)
         # check if paths are already a complete solution
-#        complete_solution = check_complete_solution(new_paths)
-#        if complete_solution:
-#            print('To write the code most generally, we would need to see if the final path objects AND the new_paths together make a complete solution. \n \
-#                   \t For now, however, we just check if the new_paths are a complete solution')
-#            final_path_objects = get_final_path_objects(new_paths)
-#            break
+        complete_solution = check_complete_solution(cqm_model, new_paths)
+        if complete_solution:
+            print('To write the code most generally, we would need to see if the final path objects AND the new_paths together make a complete solution. \n \
+                  \t For now, however, we just check if the new_paths are a complete solution')
+            final_path_objects = get_final_path_objects(new_paths)
+            
+            # get the times before breaking
+            end = time.time()
+            post_process_time = end - start
+            print('sample_time time was ', sample_time)
+            print('post_process time was ', post_process_time)
+            curr_iter_solve_time = sample_time + post_process_time
+            print('current iteration time was ', curr_iter_solve_time)
+            total_solve_time += curr_iter_solve_time
+            break
         print('\tupdating final_path_objects')
         start_time_incorporate_new_paths=time.time()
         if new_paths==[[]]:
@@ -92,12 +101,8 @@ def solve_greedy(time_table, distance_matrix, dwave=False, sampler=None, multipl
             print(final_path_obj.path)
 
         STOP = check_stopping_conditions(cqm_model)
-        ## debugging purposes
-        #if k>0:
-        #    print('the variables are ', cqm_model.variables)
-        #    print('the constraints are ', cqm_model.constraint_labels)
         k +=1
-        end = time.time() 
+        end = time.time()
         post_process_time = end - start
         print('sample_time time was ', sample_time)
         print('post_process time was ', post_process_time)
@@ -111,8 +116,6 @@ def solve_greedy(time_table, distance_matrix, dwave=False, sampler=None, multipl
     for final_path_obj in final_path_objects:
         print(final_path_obj.path)
     print('total elapsed time was ', elapsed_time)
-
-
     return cqm_model, final_path_objects, elapsed_time
 
 def incorporate_new_path_objects(cqm_model, final_path_objects, new_path_objects, filter_flag=False):
@@ -814,4 +817,46 @@ def get_threshold_sample(sampleset, threshold=None):
     keys=list(sampleset.first.sample.keys())
     final_sample=dict(zip(keys,values))
     return final_sample
+
+def check_complete_solution(cqm_model, new_paths):
+    # If 1) all customers covered, 2) all paths start/end at original/final depot
+    # THEN complete_solution = True
+    # check if all customers covered
+    uncovered_customers = list(range(1, cqm_model.num_customers+1))
+    final_depot = cqm_model.num_customers + 1
+    start_at_depot_flag = True
+    end_at_depot_flag = True
+    for new_path in new_paths:
+        new_path = get_ix_based_path(new_path)
+        # if we already know one of the paths doesn't start at original depot ---> return False
+        if new_path[0][0]!='0':
+            print('doesn\'t start at original depot ---> return False')
+            return False
+        # if we already know one of the paths doesn't end at final depot ---> return False
+        if new_path[-1][0] != str(final_depot):
+            print('doesn\'t end at final depot ---> return False')
+            return False
+        for (i,s) in new_path:
+            if i in ['0',str(cqm_model.num_customers+1)]:
+                continue
+            try:
+                uncovered_customers.remove(int(i))
+            except:
+                pass
+
+    # if some customers not covered, return False
+    if uncovered_customers!=[]:
+        print('uncovered_customers is ', uncovered_customers, '---> return False')
+        return False
+    else:
+        return True
+
+def get_final_path_objects(new_paths):
+    final_path_objects = []
+    for path in new_paths:
+        new_path_obj=Path(path[0], path[-1])
+        new_path_obj.path = path
+        final_path_objects.append(new_path_obj)
+    return final_path_objects
+ 
 #dummy
