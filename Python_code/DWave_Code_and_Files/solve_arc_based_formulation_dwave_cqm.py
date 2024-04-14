@@ -4,6 +4,7 @@
 import sys
 sys.path.append('/usr/local/lib/python3.11/site-packages/')
 import time
+import dimod
 
 from dwave.system import LeapHybridCQMSampler, DWaveSampler, EmbeddingComposite, LeapHybridSampler
 from pyqubo import Array, Placeholder, Constraint
@@ -17,7 +18,7 @@ import generate_constraints_arc_based_dwave_pruned_cqm as gen_constr
 import generate_objective_arc_based_dwave_pruned_cqm as gen_obj
 
 
-def solve_arc_based(time_table, distance_matrix, dwave=False, sampler=None, find_feasible=False):
+def solve_arc_based(time_table, distance_matrix, dwave=False, sampler=None, find_feasible=False, penalty=4.0):
     if dwave:
         print('setting up the CQM model')
         start_time = time.time()
@@ -29,12 +30,17 @@ def solve_arc_based(time_table, distance_matrix, dwave=False, sampler=None, find
         end_time = time.time()
         print('finished setting up arc_based cqm model, time was ', end_time - start_time)
         setup_time = end_time-start_time
+       
+        if sampler == 'LeapHybridCQMSampler':
+            sampler = LeapHybridCQMSampler(token='ISIN-38fedd42f95a637d5bfa9e846fbe0e15f8378b1a')
+            sampleset = sampler.sample_cqm(cqm_model)
 
-        sampler = LeapHybridCQMSampler(token='ISIN-38fedd42f95a637d5bfa9e846fbe0e15f8378b1a')
-        sampleset = sampler.sample_cqm(cqm_model)
-        print('the actual sampleset.runtime was', sampleset.info['run_time']*1e-6)
-        solve_time = sampleset.info['run_time']*1e-6
-
+        elif sampler == 'DWaveSampler':
+            print('converting cqm_model into bqm and adding penalty....')
+            (bqm, func) = dimod.cqm_to_bqm(cqm_model, lagrange_multiplier=penalty)
+            sampleset = sampler.sample(bqm, num_reads=1000)
+            print('==== STILL need to get the sampleset time ====')
+            solve_time = 'error'
         ## interpret the solution
         #samples_dict = list(sampleset.data())[0].sample
         #for i in range(bqm_arc_based_model.num_customers + 2):

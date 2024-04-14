@@ -859,4 +859,3 @@ def get_final_path_objects(new_paths):
         final_path_objects.append(new_path_obj)
     return final_path_objects
  
-#dummy
