@@ -39,21 +39,29 @@ def get_path_object(path):
 def solve_greedy(time_table, distance_matrix, dwave=False, sampler=None, multiple_paths=False, threshold=None, filter_flag=False):
     start_setup_time = time.time()
     final_path_objects = []
-    sampler = LeapHybridCQMSampler(token='ISIN-38fedd42f95a637d5bfa9e846fbe0e15f8378b1a')
-    print('for now, disregarding sampler provided as input and using LeapHybridCQMSampler()')
-
+    
     # get initial cqm
     print('setting up initial cqm')
     cqm_model = get_cqm(time_table, distance_matrix)
     end_setup_time = time.time()
     setup_time = end_setup_time - start_setup_time
     print('setup time was ', setup_time)
+
+    if sampler == 'LeapHybridCQMSampler':
+        sampler = LeapHybridCQMSampler(token='ISIN-38fedd42f95a637d5bfa9e846fbe0e15f8378b1a')
+        sampleset = sampler.sample_cqm(cqm_model)
+
+    elif sampler == 'DWaveSampler':
+        print('converting cqm_model into bqm and adding penalty....')
+        (bqm, func) = dimod.cqm_to_bqm(cqm_model, lagrange_multiplier=penalty)
+        sampler = EmbeddingComposite(DWaveSampler(token='ISIN-38fedd42f95a637d5bfa9e846fbe0e15f8378b1a'))
+        sampleset = sampler.sample(bqm, num_reads=1000)
+
     print('sampling cqm')
     sampleset = sampler.sample_cqm(cqm_model)
     sample_time = sampleset.info['run_time']*1e-6
 
     total_solve_time = 0
-
     STOP = False
     k=0
     while not STOP:
