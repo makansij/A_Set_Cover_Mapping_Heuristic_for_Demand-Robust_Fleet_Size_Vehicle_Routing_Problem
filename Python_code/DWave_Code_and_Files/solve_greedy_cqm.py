@@ -47,7 +47,7 @@ def get_sampleset(sampler, cqm_model, penalty=None):
         print('converting cqm_model into bqm and adding penalty....')
         (bqm, func) = dimod.cqm_to_bqm(cqm_model, lagrange_multiplier=penalty)
         sampler = EmbeddingComposite(DWaveSampler(token='ISIN-38fedd42f95a637d5bfa9e846fbe0e15f8378b1a'))
-        sampleset = sampler.sample(bqm, num_reads=1000)
+        sampleset = sampler.sample(bqm)
         sample_time = sampleset.info['timing']['qpu_access_time']*1e-6
         return sampleset, sample_time
 
@@ -121,7 +121,6 @@ def solve_greedy(time_table, distance_matrix, dwave=False, sampler=None, multipl
         total_solve_time += curr_iter_solve_time
 
     elapsed_time = setup_time +  total_solve_time
-    ## interpret the solution
     print('the paths are ')
     for final_path_obj in final_path_objects:
         print(final_path_obj.path)

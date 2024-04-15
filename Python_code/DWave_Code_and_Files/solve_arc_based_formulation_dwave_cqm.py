@@ -34,6 +34,8 @@ def solve_arc_based(time_table, distance_matrix, dwave=False, sampler=None, find
         if sampler == 'LeapHybridCQMSampler':
             sampler = LeapHybridCQMSampler(token='ISIN-38fedd42f95a637d5bfa9e846fbe0e15f8378b1a')
             sampleset = sampler.sample_cqm(cqm_model)
+            solve_time = sampleset.info['run_time']*1e-6
+
 
         elif sampler == 'DWaveSampler':
             print('converting cqm_model into bqm and adding penalty....')
@@ -41,26 +43,6 @@ def solve_arc_based(time_table, distance_matrix, dwave=False, sampler=None, find
             sampler = EmbeddingComposite(DWaveSampler(token='ISIN-38fedd42f95a637d5bfa9e846fbe0e15f8378b1a'))
             sampleset = sampler.sample(bqm, num_reads=1000)
             solve_time = sampleset.info['timing']['qpu_access_time']*1e-6
-        ## interpret the solution
-        #samples_dict = list(sampleset.data())[0].sample
-        #for i in range(bqm_arc_based_model.num_customers + 2):
-        #    for s_ix in range(bqm_arc_based_model.num_time_values):
-        #        for j in range(bqm_arc_based_model.num_customers + 2):
-        #            for t_ix in range(bqm_arc_based_model.num_time_values):
-        #                var_string='c'+'['+str(i)+']'+'['+str(s_ix)+']'+'['+str(j)+']'+'['+str(t_ix)+']'
-        #                try:
-        #                    if samples_dict[var_string]==1:
-        #                        print('variable ', var_string, 'the value is ', samples_dict[var_string])
-        #                except:
-        #                    pass
-        #                    # print('failed to find ', var_string)
-        # check Number of violated constraints
-        #model = qubo_model
-        #print(' the number of variables is ', len(model.variables))
-        #decoded_samples = model.decode_sampleset(sampleset, feed_dict=feed_dict)
-        #best_sample = min(decoded_samples, key=lambda x: x.energy)
-        #broken_constr_dict = best_sample.constraints(only_broken=True)
-        #objective_val = 0 #len(list(filter(lambda x: 'objective' in x, broken_constr_dict.keys())))
 
         find_feasible_start_time=time.time()
         if find_feasible:
