@@ -30,7 +30,9 @@ def solve_arc_based(time_table, distance_matrix, dwave=False, sampler=None, find
         end_time = time.time()
         print('finished setting up arc_based cqm model, time was ', end_time - start_time)
         setup_time = end_time-start_time
-       
+
+        if sampler not in ['LeapHybridCQMSampler','DWaveSampler']:
+            raise ValueError('sampler must be in  LeapHybridCQMSampler, DWaveSampler')
         if sampler == 'LeapHybridCQMSampler':
             sampler = LeapHybridCQMSampler(token='ISIN-38fedd42f95a637d5bfa9e846fbe0e15f8378b1a')
             sampleset = sampler.sample_cqm(cqm_model)
@@ -42,10 +44,9 @@ def solve_arc_based(time_table, distance_matrix, dwave=False, sampler=None, find
             (bqm, func) = dimod.cqm_to_bqm(cqm_model, lagrange_multiplier=penalty)
             sampler = EmbeddingComposite(DWaveSampler(token='ISIN-38fedd42f95a637d5bfa9e846fbe0e15f8378b1a'))
 
-            #sampleset = sampler.sample(bqm, num_reads=1000)
-            annealing_time=500
+            annealing_time=500 # time for a single anneal, in microseconds. default is 20 microseconds.
             print('trying annealing_time = ',annealing_time) 
-            sampleset = sampler.sample(bqm, num_reads=1000,  annealing_time=annealing_time)
+            sampleset = sampler.sample(bqm, num_reads=1000,  annealing_time=500)
             solve_time = sampleset.info['timing']['qpu_access_time']*1e-6
 
         find_feasible_start_time=time.time()
