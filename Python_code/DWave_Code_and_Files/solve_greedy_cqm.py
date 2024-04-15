@@ -50,16 +50,17 @@ def solve_greedy(time_table, distance_matrix, dwave=False, sampler=None, multipl
     if sampler == 'LeapHybridCQMSampler':
         sampler = LeapHybridCQMSampler(token='ISIN-38fedd42f95a637d5bfa9e846fbe0e15f8378b1a')
         sampleset = sampler.sample_cqm(cqm_model)
+        sample_time = sampleset.info['run_time']*1e-6
 
     elif sampler == 'DWaveSampler':
         print('converting cqm_model into bqm and adding penalty....')
         (bqm, func) = dimod.cqm_to_bqm(cqm_model, lagrange_multiplier=penalty)
         sampler = EmbeddingComposite(DWaveSampler(token='ISIN-38fedd42f95a637d5bfa9e846fbe0e15f8378b1a'))
         sampleset = sampler.sample(bqm, num_reads=1000)
+        sample_time = sampleset.info['timing']['qpu_access_time']*1e-6
 
     print('sampling cqm')
     sampleset = sampler.sample_cqm(cqm_model)
-    sample_time = sampleset.info['run_time']*1e-6
 
     total_solve_time = 0
     STOP = False
