@@ -36,17 +36,7 @@ def get_path_object(path):
     new_path_obj.path = ix_based_path
     return new_path_obj
 
-def solve_greedy(time_table, distance_matrix, dwave=False, sampler=None, multiple_paths=False, threshold=None, filter_flag=False):
-    start_setup_time = time.time()
-    final_path_objects = []
-    
-    # get initial cqm
-    print('setting up initial cqm')
-    cqm_model = get_cqm(time_table, distance_matrix)
-    end_setup_time = time.time()
-    setup_time = end_setup_time - start_setup_time
-    print('setup time was ', setup_time)
-
+def get_sample(sampler, cqm_model, penalty=None): 
     if sampler == 'LeapHybridCQMSampler':
         sampler = LeapHybridCQMSampler(token='ISIN-38fedd42f95a637d5bfa9e846fbe0e15f8378b1a')
         sampleset = sampler.sample_cqm(cqm_model)
@@ -58,18 +48,28 @@ def solve_greedy(time_table, distance_matrix, dwave=False, sampler=None, multipl
         sampler = EmbeddingComposite(DWaveSampler(token='ISIN-38fedd42f95a637d5bfa9e846fbe0e15f8378b1a'))
         sampleset = sampler.sample(bqm, num_reads=1000)
         sample_time = sampleset.info['timing']['qpu_access_time']*1e-6
+        return sampleset, sample_time
 
-    print('sampling cqm')
-    sampleset = sampler.sample_cqm(cqm_model)
 
+def solve_greedy(time_table, distance_matrix, dwave=False, sampler=None, multiple_paths=False, threshold=None, filter_flag=False, penalty=None):
+    start_setup_time = time.time()
+    final_path_objects = []
+    
+    # get initial cqm
+    print('setting up initial cqm')
+    cqm_model = get_cqm(time_table, distance_matrix)
+    end_setup_time = time.time()
+    setup_time = end_setup_time - start_setup_time
+    print('setup time was ', setup_time)
+
+    sampleset, sample_time = get_sample(sampler, cqm_model, penalty=penalty)
     total_solve_time = 0
     STOP = False
     k=0
     while not STOP:
         print('Starting iteration number k=',k,'...')
         if k!=0:
-            sampleset = sampler.sample_cqm(cqm_model)
-            sample_time = sampleset.info['run_time']*1e-6
+            sampleset, sample_time = get_sample(sampler, cqm_model, penalty=penalty)
         start = time.time()
         print('\tgetting paths from the solution')
         start_time_get_paths = time.time()

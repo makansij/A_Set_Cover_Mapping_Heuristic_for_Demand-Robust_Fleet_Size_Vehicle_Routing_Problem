@@ -292,7 +292,7 @@ def solve_example_fs_only(example, dwave=False, solution_method='cust_insertion'
         if model_type=='BQM':
             model, result = solve_arc_based_formulation_dwave.solve_arc_based(time_table, distance_matrix, dwave=dwave, sampler=sampler, penalty=penalty)
             #model, result = solve_arc_based_formulation_dwave_cqm.solve_arc_based(time_table, distance_matrix, dwave=dwave)
-            elapsed_time, objective_val, broken_constr_dict, num_violated, time_to_solution = result 
+            elapsed_time, objective_val, broken_constr_dict, num_violated, time_to_solution = result
             data= (broken_constr_dict, num_violated, time_to_solution)
             result = Result(elapsed_time, objective_val, data)
         if model_type=='CQM':
@@ -303,7 +303,7 @@ def solve_example_fs_only(example, dwave=False, solution_method='cust_insertion'
 
     if solution_method=='greedy':
         if model_type=='CQM':
-            cqm_model, final_path_objects, elapsed_time = solve_greedy_cqm.solve_greedy(time_table, distance_matrix, dwave=dwave, sampler=sampler, multiple_paths=multiple_paths, threshold=threshold, filter_flag=False)
+            cqm_model, final_path_objects, elapsed_time = solve_greedy_cqm.solve_greedy(time_table, distance_matrix, dwave=dwave, sampler=sampler, multiple_paths=multiple_paths, threshold=threshold, filter_flag=filter_flag, penalty=penalty)
 
             model = cqm_model
             objective_val = len(final_path_objects)
