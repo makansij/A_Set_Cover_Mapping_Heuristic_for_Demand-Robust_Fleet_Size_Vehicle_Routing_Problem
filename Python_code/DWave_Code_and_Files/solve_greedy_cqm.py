@@ -5,6 +5,7 @@ import sys
 sys.path.append('/usr/local/lib/python3.11/site-packages/')
 import time
 
+import dimod
 from dwave.system import LeapHybridCQMSampler, DWaveSampler, EmbeddingComposite, LeapHybridSampler
 from pyqubo import Array, Placeholder, Constraint
 
@@ -36,7 +37,7 @@ def get_path_object(path):
     new_path_obj.path = ix_based_path
     return new_path_obj
 
-def get_sample(sampler, cqm_model, penalty=None): 
+def get_sampleset(sampler, cqm_model, penalty=None): 
     if sampler == 'LeapHybridCQMSampler':
         sampler = LeapHybridCQMSampler(token='ISIN-38fedd42f95a637d5bfa9e846fbe0e15f8378b1a')
         sampleset = sampler.sample_cqm(cqm_model)
@@ -62,14 +63,14 @@ def solve_greedy(time_table, distance_matrix, dwave=False, sampler=None, multipl
     setup_time = end_setup_time - start_setup_time
     print('setup time was ', setup_time)
 
-    sampleset, sample_time = get_sample(sampler, cqm_model, penalty=penalty)
+    sampleset, sample_time = get_sampleset(sampler, cqm_model, penalty=penalty)
     total_solve_time = 0
     STOP = False
     k=0
     while not STOP:
         print('Starting iteration number k=',k,'...')
         if k!=0:
-            sampleset, sample_time = get_sample(sampler, cqm_model, penalty=penalty)
+            sampleset, sample_time = get_sampleset(sampler, cqm_model, penalty=penalty)
         start = time.time()
         print('\tgetting paths from the solution')
         start_time_get_paths = time.time()
