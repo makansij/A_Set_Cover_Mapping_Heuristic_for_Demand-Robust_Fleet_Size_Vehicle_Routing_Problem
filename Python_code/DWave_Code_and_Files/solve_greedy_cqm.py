@@ -49,7 +49,7 @@ def get_sampleset(sampler, cqm_model, penalty=None):
         sampler = EmbeddingComposite(DWaveSampler(token='ISIN-38fedd42f95a637d5bfa9e846fbe0e15f8378b1a'))
         sampleset = sampler.sample(bqm)
         sample_time = sampleset.info['timing']['qpu_access_time']*1e-6
-        return sampleset, sample_time
+    return sampleset, sample_time
 
 
 def solve_greedy(time_table, distance_matrix, dwave=False, sampler=None, multiple_paths=False, threshold=None, filter_flag=False, penalty=None):
