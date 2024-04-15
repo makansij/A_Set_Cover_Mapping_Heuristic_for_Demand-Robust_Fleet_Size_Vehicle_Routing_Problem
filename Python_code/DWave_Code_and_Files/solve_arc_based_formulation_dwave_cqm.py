@@ -38,9 +38,10 @@ def solve_arc_based(time_table, distance_matrix, dwave=False, sampler=None, find
         elif sampler == 'DWaveSampler':
             print('converting cqm_model into bqm and adding penalty....')
             (bqm, func) = dimod.cqm_to_bqm(cqm_model, lagrange_multiplier=penalty)
+            sampler = EmbeddingComposite(DWaveSampler(token='ISIN-38fedd42f95a637d5bfa9e846fbe0e15f8378b1a'))
             sampleset = sampler.sample(bqm, num_reads=1000)
             print('==== STILL need to get the sampleset time ====')
-            solve_time = 'error'
+            solve_time = sampleset.info['timing']['qpu_access_time']*1e-6
         ## interpret the solution
         #samples_dict = list(sampleset.data())[0].sample
         #for i in range(bqm_arc_based_model.num_customers + 2):
