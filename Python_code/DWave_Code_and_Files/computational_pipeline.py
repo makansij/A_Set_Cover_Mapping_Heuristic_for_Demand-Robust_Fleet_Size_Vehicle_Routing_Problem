@@ -149,8 +149,8 @@ if __name__ == "__main__":
     mpi_flag = args.mpi_flag
     filter_flag = args.filter_flag
 
-    if solution_method not in ['', 'milp', 'drwsc','drwsc_dwave', 'arc_based', 'cust_insertion', 'greedy']:
-        raise ValueError('solution method must be either [\'\', milp, drwsc, drwsc_dwave, arc_based, cust_insertion, greedy]')
+    if solution_method not in ['', 'milp', 'drwsc','drwsc_dwave', 'arc_based','arc_based_milp', 'cust_insertion', 'greedy']:
+        raise ValueError('solution method must be either [\'\', milp, drwsc, drwsc_dwave, arc_based_milp, arc_based, cust_insertion, greedy]')
 
     os.chdir('/home1/makansi/Quantum/Python_code/DWave_Code_and_Files')
     

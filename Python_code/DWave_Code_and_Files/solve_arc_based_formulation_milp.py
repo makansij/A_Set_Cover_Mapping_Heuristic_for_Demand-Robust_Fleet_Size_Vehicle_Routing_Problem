@@ -30,7 +30,7 @@ def solve_arc_based(time_table, distance_matrix):
     
     start_time = time.time() 
     print('solving')
-    sovler= pe.SolverFactory('gurobi')
+    solver= pe.SolverFactory('gurobi')
     results = solver.solve(model)
     end_time = time.time()
     solve_time = end_time - start_time
@@ -38,8 +38,9 @@ def solve_arc_based(time_table, distance_matrix):
     elapsed_time = setup_time + solve_time 
     print('the total time from setup to solve was ', elapsed_time)
     # Remember there is some lazy evaluation in the sampleset, so it doesn't actually run until you request a sample
+    objective_val = model.objective_fn_expression.expr()
+    print('objective is ', objective_val)
     result = (elapsed_time, objective_val, results)
 
     return model, result
 
-# dummy

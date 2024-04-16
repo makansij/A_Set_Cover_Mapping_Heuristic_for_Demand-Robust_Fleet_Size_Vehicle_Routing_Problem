@@ -23,6 +23,7 @@ import build_sets
 import solve_demand_robust_weighted_set_cover as solve_drwsc
 import solve_arc_based_formulation_dwave
 import solve_arc_based_formulation_dwave_cqm
+import solve_arc_based_formulation_milp 
 import solve_greedy_cqm
 import solve_milp_fsvrptw
 
@@ -263,6 +264,16 @@ def solve_example_fs_only(example, dwave=False, solution_method='cust_insertion'
         # get result
         print('objective value is ', objective_val)
         data = None
+        result = Result(elapsed_time, objective_val, data)
+        model = m
+
+    if solution_method=='arc_based_milp':
+        m, result = solve_arc_based_formulation_milp.solve_arc_based(time_table, distance_matrix)
+        print('finished solving using milp, took ', result[0])
+        objective_val = m.objective_fn_expression.expr()
+        # get result
+        print('objective value is ', objective_val)
+        data = result[2]
         result = Result(elapsed_time, objective_val, data)
         model = m
 
@@ -586,7 +597,7 @@ if __name__ == "__main__":
     filter_flag = args.filter_flag
 
     if fs_only:
-        if solution_method not in ['cust_insertion','arc_based', 'milp', 'greedy']:
+        if solution_method not in ['cust_insertion','arc_based_milp','arc_based', 'milp', 'greedy']:
             raise ValueError('solution method must be either cust_insertion,arc_based, greedy or milp')
     else:
         if solution_method not in ['milp', 'drwsc', 'drwsc_dwave']:
