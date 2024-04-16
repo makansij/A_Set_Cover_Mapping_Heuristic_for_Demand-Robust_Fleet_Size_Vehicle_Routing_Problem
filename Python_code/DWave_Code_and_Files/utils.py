@@ -10,6 +10,7 @@ import functools
 import dimod
 from pyqubo import Array, Placeholder, Constraint
 import generate_constraints_arc_based_dwave_pruned_cqm as gen_constr
+import generate_constraints_arc_based_milp as gen_constr_arc_based_milp
 import build_sets
 
 def get_distance_matrix(time_table, distance_matrix_graph):
@@ -812,26 +813,16 @@ def setup_model_arc_based_milp(time_table, distance_matrix):
     model.time_values = get_time_values(time_table)
     model.num_time_values = len(model.time_values)
     model.num_customers = len(time_table)-2
-  
-    # add variables x
-    def x_init(m,k,i,j):
-      x = np.zeros((m.num_agents, m.num_customers+2, m.num_customers+2))
-      return x[k,i,j]
-        
-    m.del_component('x')
-    m.del_component('x_index')
-    m.add_component('x', pe.Var(range(m.num_agents), range(m.num_customers+2), range(m.num_customers+2), initialize=x_init, within=pe.Binary))
-
 
     # create binary variables
     for i in range(model.num_customers+2):
         for s_ix in range(model.num_time_values):
             for j in range(model.num_customers+2):
                 for t_ix in  range(model.num_time_values):
-                    if gen_constr.is_fixed(model, i, s_ix, j, t_ix):
+                    if gen_constr_arc_based_milp.is_fixed(model, i, s_ix, j, t_ix):
                         continue
                     var_name_string='x_'+str(i)+'_'+str(s_ix)+'_'+str(j)+'_'+str(t_ix)
-                    exec_string = 'model.' + var_name_string + '=dimod.Binary(\''+var_name_string+'\')'
+                    exec_string = 'model.' + var_name_string + '=pe.Var(within=pe.Binary)'
                     exec(exec_string)
                         
     return model
