@@ -274,6 +274,7 @@ def solve_example_fs_only(example, dwave=False, solution_method='cust_insertion'
         # get result
         print('objective value is ', objective_val)
         data = result[2]
+        elapsed_time = result[0]
         result = Result(elapsed_time, objective_val, data)
         model = m
 
