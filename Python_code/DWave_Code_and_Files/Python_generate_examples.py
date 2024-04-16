@@ -24,32 +24,18 @@ import solve_demand_robust_weighted_set_cover as solve_drwsc
 from main_sequential import *
 
 # Size of Problem
-num_customers_vals = [240]
-max_num_entries_vals = [240]
-num_scenarios_vals = [1]
-
-#num_customers_vals = [200]
-#max_num_entries_vals = [200]
-#num_scenarios_vals = [5]
-
-#num_customers_vals = [99]
-#max_num_entries_vals = [99]
-#num_scenarios_vals = [5]
-
-#num_customers_vals = [35, 50]
-#max_num_entries_vals = [35, 50]
-#num_scenarios_vals = [3, 5]
-
-#num_customers_vals = [5, 10, 15, 25]
-#max_num_entries_vals = [5, 10, 15, 25]
-#num_scenarios_vals = [2, 3, 5, 3]
-
-#num_customers_vals = [5, 10, 25, 50]
+### small
+#num_customers_vals = [5, 10, 15]
 #num_scenarios_vals = [1]*len(num_customers_vals)
 
-#num_customers_vals = [5,7]
-#max_num_entries_vals = [5,7]
-#num_scenarios_vals = [2,3]
+### large
+#num_customers_vals = [25, 50]
+#num_scenarios_vals = [1]*len(num_customers_vals)
+
+### large and very_large
+num_customers_vals = [25, 50, 100, 200]
+num_scenarios_vals = [1]*len(num_customers_vals)
+
 ## we guess what the maximum number of agents per type will be for solving MILP
 max_num_agents = [1]*len(num_scenarios_vals)
 assert(len(max_num_agents)==len(num_scenarios_vals))
@@ -79,8 +65,8 @@ time_window_tuples = list(zip(max_wait_time_vals, min_wait_time_vals, min_window
 a = 1 
 b = 20
 N = 5
-solomon_list = ['r101'] # 'c101', 'r201', 'c201']  # 'r201', 'c101', 'c201', 'rc101', 'rc201']
-solomon_list = ['r101'] # 'c101', 'r201', 'c201']  # 'r201', 'c101', 'c201', 'rc101', 'rc201']
+#solomon_list = ['r101'] # 'c101', 'r201', 'c201']  # 'r201', 'c101', 'c201', 'rc101', 'rc201']
+solomon_list = ['r101', 'r201'] # 'c101', 'r201', 'c201']  # 'r201', 'c101', 'c201', 'rc101', 'rc201']
 # num_customers = number of customers in universe
 np.random.seed(0)
 # max_wait_time is the maximum amount of time that, after leaving the depot at time 0, and traveling directly to a customer, an agent can wait before servicing that customer.
@@ -110,7 +96,13 @@ for solomon in solomon_list:
                     with open(example_file_name, 'wb') as f:
                         cloudpickle.dump(example, f)
    
-with open('examples_list_solomon_new.txt', 'w') as f:
+#with open('examples_list_solomon_new_small.txt', 'w') as f:
+#    for line in examples_list:
+#        f.write(line+'\n')
+#with open('examples_list_solomon_new_large.txt', 'w') as f:
+#    for line in examples_list:
+#        f.write(line+'\n')
+with open('examples_list_solomon_new_large_and_very_large.txt', 'w') as f:
     for line in examples_list:
         f.write(line+'\n')
 #
