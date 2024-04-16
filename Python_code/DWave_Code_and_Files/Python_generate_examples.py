@@ -24,8 +24,12 @@ import solve_demand_robust_weighted_set_cover as solve_drwsc
 from main_sequential import *
 
 # Size of Problem
+### very small
+num_customers_vals = [5,6,7,8,9]
+num_scenarios_vals = [1]*len(num_customers_vals)
+
 ### small
-#num_customers_vals = [5, 10, 15]
+#num_customers_vals = [10, 15]
 #num_scenarios_vals = [1]*len(num_customers_vals)
 
 ### large
@@ -33,8 +37,8 @@ from main_sequential import *
 #num_scenarios_vals = [1]*len(num_customers_vals)
 
 ### large and very_large
-num_customers_vals = [25, 50, 100, 200]
-num_scenarios_vals = [1]*len(num_customers_vals)
+#num_customers_vals = [25, 50, 100, 200]
+#num_scenarios_vals = [1]*len(num_customers_vals)
 
 ## we guess what the maximum number of agents per type will be for solving MILP
 max_num_agents = [1]*len(num_scenarios_vals)
@@ -96,15 +100,18 @@ for solomon in solomon_list:
                     with open(example_file_name, 'wb') as f:
                         cloudpickle.dump(example, f)
    
+with open('examples_list_solomon_new_very_small.txt', 'w') as f:
+    for line in examples_list:
+        f.write(line+'\n')
 #with open('examples_list_solomon_new_small.txt', 'w') as f:
 #    for line in examples_list:
 #        f.write(line+'\n')
 #with open('examples_list_solomon_new_large.txt', 'w') as f:
 #    for line in examples_list:
 #        f.write(line+'\n')
-with open('examples_list_solomon_new_large_and_very_large.txt', 'w') as f:
-    for line in examples_list:
-        f.write(line+'\n')
+#with open('examples_list_solomon_new_large_and_very_large.txt', 'w') as f:
+#    for line in examples_list:
+#        f.write(line+'\n')
 #
 #with open('examples_list_solomon_50_new.txt', 'w') as f:
 #    for line in examples_list:
