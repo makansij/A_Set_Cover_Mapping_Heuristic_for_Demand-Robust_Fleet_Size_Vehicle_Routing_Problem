@@ -114,6 +114,7 @@ Details regarding when path includes depots $0,N$, and other edge cases, are lef
 \textit{Note:} "None" indicates that the solver ran out of memory when using 40 GB of RAM.
 We benchmark with the approach typically used for constrained problems: Run the quantum annealer to obtain a distribution of samples, sort them by their energy, and select the first feasible sample.  This approach is denoted  \textit{Quantum Annealing by "first-feasible"} in the tables.\\
 We did not benchmark by solving the FSVRPTW using slack variables for the inequality time window constraints, because many studies have shown that formulation to not perform well so it's not considered state of the art (cite "Unbalanced Penalization" paper).\\
+We did not benchmark by generating routes classically and then solving the set cover problem using QUBO because we emphasize that our contribution is the best approach for generating \textit{routes} on a quantum computer.
 \begin{table}[!ht]
     \centering
     \caption{Greedy Route-Finding Algorithm results for N=25 and N=50, for Solomon Examples R101 (Short Horizon) and R201 (Long Horizon)}
