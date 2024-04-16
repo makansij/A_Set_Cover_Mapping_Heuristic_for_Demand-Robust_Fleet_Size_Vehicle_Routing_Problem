@@ -806,25 +806,35 @@ def setup_model_arc_based_dwave_cqm(time_table, distance_matrix):
     return cqm_model
 
 def setup_model_arc_based_milp(time_table, distance_matrix):
-    cqm_model = dimod.ConstrainedQuadraticModel()
-    cqm_model.distance_matrix = distance_matrix
-    cqm_model.time_table = time_table
-    cqm_model.time_values = get_time_values(time_table)
-    cqm_model.num_time_values = len(cqm_model.time_values)
-    cqm_model.num_customers = len(time_table)-2
+    model = pe.ConcreteModel()
+    model.distance_matrix = distance_matrix
+    model.time_table = time_table
+    model.time_values = get_time_values(time_table)
+    model.num_time_values = len(model.time_values)
+    model.num_customers = len(time_table)-2
   
+    # add variables x
+    def x_init(m,k,i,j):
+      x = np.zeros((m.num_agents, m.num_customers+2, m.num_customers+2))
+      return x[k,i,j]
+        
+    m.del_component('x')
+    m.del_component('x_index')
+    m.add_component('x', pe.Var(range(m.num_agents), range(m.num_customers+2), range(m.num_customers+2), initialize=x_init, within=pe.Binary))
+
+
     # create binary variables
-    for i in range(cqm_model.num_customers+2):
-        for s_ix in range(cqm_model.num_time_values):
-            for j in range(cqm_model.num_customers+2):
-                for t_ix in  range(cqm_model.num_time_values):
-                    if gen_constr.is_fixed(cqm_model, i, s_ix, j, t_ix):
+    for i in range(model.num_customers+2):
+        for s_ix in range(model.num_time_values):
+            for j in range(model.num_customers+2):
+                for t_ix in  range(model.num_time_values):
+                    if gen_constr.is_fixed(model, i, s_ix, j, t_ix):
                         continue
                     var_name_string='x_'+str(i)+'_'+str(s_ix)+'_'+str(j)+'_'+str(t_ix)
-                    exec_string = 'cqm_model.' + var_name_string + '=dimod.Binary(\''+var_name_string+'\')'
+                    exec_string = 'model.' + var_name_string + '=dimod.Binary(\''+var_name_string+'\')'
                     exec(exec_string)
                         
-    return cqm_model
+    return model
 
 def setup_model_weighted_set_cover(mp, routes, k):
   m = pe.ConcreteModel()
