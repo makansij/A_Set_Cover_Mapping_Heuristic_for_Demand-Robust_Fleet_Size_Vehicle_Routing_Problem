@@ -805,6 +805,27 @@ def setup_model_arc_based_dwave_cqm(time_table, distance_matrix):
                         
     return cqm_model
 
+def setup_model_arc_based_milp(time_table, distance_matrix):
+    cqm_model = dimod.ConstrainedQuadraticModel()
+    cqm_model.distance_matrix = distance_matrix
+    cqm_model.time_table = time_table
+    cqm_model.time_values = get_time_values(time_table)
+    cqm_model.num_time_values = len(cqm_model.time_values)
+    cqm_model.num_customers = len(time_table)-2
+  
+    # create binary variables
+    for i in range(cqm_model.num_customers+2):
+        for s_ix in range(cqm_model.num_time_values):
+            for j in range(cqm_model.num_customers+2):
+                for t_ix in  range(cqm_model.num_time_values):
+                    if gen_constr.is_fixed(cqm_model, i, s_ix, j, t_ix):
+                        continue
+                    var_name_string='x_'+str(i)+'_'+str(s_ix)+'_'+str(j)+'_'+str(t_ix)
+                    exec_string = 'cqm_model.' + var_name_string + '=dimod.Binary(\''+var_name_string+'\')'
+                    exec(exec_string)
+                        
+    return cqm_model
+
 def setup_model_weighted_set_cover(mp, routes, k):
   m = pe.ConcreteModel()
   m.num_types = mp.num_types
@@ -929,7 +950,5 @@ def get_first_feasible_solution(cqm_model, sampleset):
         print('no feasible sample was found, returning the one with lowest energy')
         curr_sampleset = sampleset.first
     return curr_sampleset
-
-
 
 
