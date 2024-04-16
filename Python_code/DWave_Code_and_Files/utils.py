@@ -952,4 +952,4 @@ def get_first_feasible_solution(cqm_model, sampleset):
         curr_sampleset = sampleset.first
     return curr_sampleset
 
-
+# dummy
