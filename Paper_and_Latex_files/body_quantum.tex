@@ -105,6 +105,18 @@ However, variables connecting unvisited customers to the beginning and end of th
     \EndFor
 \end{algorithmic}
 \end{algorithm}
+\begin{figure}[H]
+  \centering
+    \includegraphics[width=0.5\textwidth]{Figures/QA_soln.png}
+  \caption{Solution returned by annealer, represented as a DAG}
+  \label{fig:Fig_1}
+\end{figure} 
+\begin{figure}[H]
+  \centering
+    \includegraphics[width=0.5\textwidth]{Figures/Paths.png}
+  \caption{Edge/Vertex disjoint paths found from annealer solution}
+  \label{fig:Fig_2}
+\end{figure} 
 \section{Analysis} \label{sec:analysis}
 The main efficiency of this algorithm is in step \ref{find_paths}, which is linear time in a DAG. \\
 The higher the threshold $\theta$, the quicker the algorithm will converge, at the sacrifice of optimality.
@@ -114,8 +126,8 @@ Algorithm \ref{alg:greedy} converges to a feasible solution.
 \begin{proof}
 The proof sketch is the following.
 \begin{itemize}
-\item Along each path $P=\{i_k, s_k\}$, we fix variables $x_{i,s,j,t}=1$ if $i_k=i,s_k=s$ and  $j=i_{k+1}, t=s_{k+1}$.
-\item All other variables involving the same customers $i_k$ along the path, but left at different times $s_k$, are fixed to $0$, since otherwise they would violate constraint \ref{eq:qubo_cover}.
+\item Along each path $P=\{i_k, s_k\}$, we fix variables $x_{i,s,j,t}=1$ if $i_k=i,s_k=s$ and  $j=i_{k+1}, t=s_{k+1}$.  In \ref{fig:Fig_2}, this corresponds to fixing variables along the blue path: $x_{A,0,B,1}=1$, $x_{B,1,C,2}=1$, etc.
+\item All other variables involving the same customers $i_k$ along the path, but left at different times $s_k$, are fixed to $0$, since otherwise they would violate constraint \ref{eq:qubo_cover}. In \ref{fig:Fig_2}, this corresponds to fixing variables $x_{A,0,B,2}=0$, $x_{A,0,C,2}=0$,$x_{D,0,E,2}=0$.
 \item Similarly, all other variables involving the same customers $i_k$ along the path, and left at the \textit{same} time $s_k$, but coming from a different previous customer, are set to $0$ since otherwise they would violate constraint \ref{eq:flow}.
 \item Given a new path, $P$, if the first/last customer of the new path matches the last/first customer in an existing path in $Q$ then the paths are joined together.  
 \item Since the paths are always edge and vertex disjoint, then by continuing to fix variables in this way, there will be one unique variable $x_{i,s,j,t}$ leaving each customer $i$ fixed to $1$, thus satisfying constraint \ref{eq:qubo_cover}

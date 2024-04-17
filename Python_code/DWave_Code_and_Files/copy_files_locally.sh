@@ -43,7 +43,7 @@
 #
 #
 #####===== DWaveSampler ======
-scp makansi@discovery.usc.edu:Quantum/Python_code/DWave_Code_and_Files/results_solomon_new_very_small_fs_only_greedy_DWaveSampler.csv ~/Documents/Research/PWICE/Quantum/Python_code/DWave_Code_and_Files/
-scp makansi@discovery.usc.edu:Quantum/Python_code/DWave_Code_and_Files/results_solomon_new_very_small_fs_only_arc_based_find_feasible_DWaveSampler.csv ~/Documents/Research/PWICE/Quantum/Python_code/DWave_Code_and_Files/
-#scp makansi@discovery.usc.edu:Quantum/Python_code/DWave_Code_and_Files/results_solomon_new_large_fs_only_milp.csv ~/Documents/Research/PWICE/Quantum/Python_code/DWave_Code_and_Files/
-#scp makansi@discovery.usc.edu:Quantum/Python_code/DWave_Code_and_Files/results_solomon_new_fs_only_cust_insertion.csv ~/Documents/Research/PWICE/Quantum/Python_code/DWave_Code_and_Files/
+#scp makansi@discovery.usc.edu:Quantum/Python_code/DWave_Code_and_Files/results_solomon_new_very_small_fs_only_greedy_DWaveSampler.csv ~/Documents/Research/PWICE/Quantum/Python_code/DWave_Code_and_Files/
+#scp makansi@discovery.usc.edu:Quantum/Python_code/DWave_Code_and_Files/results_solomon_new_very_small_fs_only_arc_based_find_feasible_DWaveSampler.csv ~/Documents/Research/PWICE/Quantum/Python_code/DWave_Code_and_Files/
+scp makansi@discovery.usc.edu:Quantum/Python_code/DWave_Code_and_Files/results_arc_based_milp_large.csv ~/Documents/Research/PWICE/Quantum/Python_code/DWave_Code_and_Files/
+scp makansi@discovery.usc.edu:Quantum/Python_code/DWave_Code_and_Files/results_greedy_LeapHybridCQMSampler_large.csv ~/Documents/Research/PWICE/Quantum/Python_code/DWave_Code_and_Files/
