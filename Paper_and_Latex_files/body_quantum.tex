@@ -35,7 +35,7 @@ Our main contributions are as follows:
 \end{itemize}
 \section{Problem Formulation}
 We start by discretizing time such that for each time window $[e_i, l_i]$, there exists a time discretization $t \in [e_i, l_i]$.  Then we create variables $x_{i,s,j,t}$ representing "an agent leaves customer $i$ at time $s$, and subsequently leaves customer $j$ at time $t$".  The set $T$ is the set of time discretizations, the set $W$ is the set of customers/nodes.  We duplicate the depot $0$, and $N$, to allow expressing the flow constraints while counting the number of agents leaving the depot.  The formulation is shown in equation \ref{eq:qubo_fsvrptw}.\\
-The object counting the number of agents leaving the depot is in \ref{eq:obj_qubo_fsvrptw}, the constraint ensuring that all customers are visited is shown in  \ref{eq:qubo_cover}, and the constraint that flow between consecutive customers is maintained is shown in  \ref{eq:flow}. To ensure that the time windows are satisified, variables $x_{i,s,j,t}$ are set =0 if the time window is not satisifed.
+The object counting the number of agents leaving the depot is in \ref{eq:obj_qubo_fsvrptw}, the constraint ensuring that all customers are visited is shown in  \ref{eq:qubo_cover}, and the constraint that flow between consecutive customers is maintained is shown in  \ref{eq:flow}. 
 \begin{subequations} \label{eq:qubo_fsvrptw}
 \begin{alignat}{2}
 & \min_{x_{i,s,j,t}}   && \sum_{j\in W} \sum_t x_{0,0,j,t}   \label{eq:obj_qubo_fsvrptw}
@@ -44,9 +44,21 @@ The object counting the number of agents leaving the depot is in \ref{eq:obj_qub
 \\
 & &  &   \sum_{j\in\{0,W\},j\neq i} \sum_{t} x_{j,t,i,s} = \sum_{j\in\{W, N\},j\neq i} \sum_{t} x_{i,s,j,t}, \, \forall i \in W, \forall s \in T \label{eq:flow}
 \\ 
+& &  &    x_{i,s,0,t} = 0, \, \forall s,t, \forall i \in \{0, W, N\} \label{eq:no_enter_original_depot}
+\\ 
+& &  &    x_{N,s,j,t} = 0, \, \forall s,t, \forall j \in \{0, W, N\} \label{eq:no_leave_final_depot}
+\\ 
+& &  &    x_{N,s,j,t} = 0, \, \forall s,t, \forall j \in \{0, W, N\} \label{eq:no_leave_final_depot}
+\\ 
+& &  &   \sum_{j\in\{0,W\},j\neq i} \sum_{t} x_{j,t,i,s} = \sum_{j\in\{W, N\},j\neq i} \sum_{t} x_{i,s,j,t}, \, \forall i \in W, \forall s \in T \label{eq:flow}
+\\ 
+& &  &   \sum_{j\in\{0,W\},j\neq i} \sum_{t} x_{j,t,i,s} = \sum_{j\in\{W, N\},j\neq i} \sum_{t} x_{i,s,j,t}, \, \forall i \in W, \forall s \in T \label{eq:flow}
+\\ 
 & &  &   x_{i,s,j,t} \in \{0,1\} \label{eq:domain_fsvrptw}
 \end{alignat}
 \end{subequations}
+\subsection{Pre-processing}
+Our formulation initially may appear to have a formidable number of variables.  However, by making a few observations, we are able to "prune" many of the variables by fixing their values ttto $0$, and removing them from the model: 
 \section{Greedy Quantum Route-Finding Algorithm} \label{sec:algorithm}
 % Notation for this section here
 We use $Q$ to denote the new set of edge-and-vertex-disjoint paths found in the DAG, and $P$ to denote a single path in $Q$.  Paths consist of a sequence of tuples $\{(i_k, s_k)\}_{k=0}^{|P|}$.
