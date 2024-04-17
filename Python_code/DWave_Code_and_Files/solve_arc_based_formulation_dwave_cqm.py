@@ -45,8 +45,10 @@ def solve_arc_based(time_table, distance_matrix, dwave=False, sampler=None, find
             sampler = EmbeddingComposite(DWaveSampler(token='ISIN-38fedd42f95a637d5bfa9e846fbe0e15f8378b1a'))
 
             annealing_time=50 # time for a single anneal, in microseconds. default is 20 microseconds.
+            num_reads=2000
             print('trying annealing_time = ',annealing_time) 
-            sampleset = sampler.sample(bqm, num_reads=1000,  annealing_time=annealing_time)
+            print('trying num_reads = ',num_reads) 
+            sampleset = sampler.sample(bqm, num_reads=num_reads,  annealing_time=annealing_time)
             solve_time = sampleset.info['timing']['qpu_access_time']*1e-6
 
         find_feasible_start_time=time.time()

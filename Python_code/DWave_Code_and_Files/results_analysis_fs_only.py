@@ -59,7 +59,7 @@ if __name__ == "__main__":
     mpi_flag = args.mpi_flag
     filter_flag = args.filter_flag
 
-    if solution_method not in ['cust_insertion','arc_based', 'milp', 'greedy']:
+    if solution_method not in ['cust_insertion','arc_based','arc_based_milp', 'milp', 'greedy']:
         raise ValueError('solution method must be either cust_insertion,arc_based or  milp')
 
     # removing the new line characters

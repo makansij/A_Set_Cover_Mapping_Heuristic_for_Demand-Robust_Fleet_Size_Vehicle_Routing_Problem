@@ -10,5 +10,5 @@ scp ~/Documents/Research/PWICE/Quantum/Python_code/DWave_Code_and_Files/*.slurm 
 #scp ~/Documents/Research/PWICE/Quantum/Python_code/DWave_Code_and_Files/example_case_study_50.pickle makansi@discovery.usc.edu:Quantum/Python_code/DWave_Code_and_Files/
 #scp ~/Documents/Research/PWICE/Quantum/Python_code/DWave_Code_and_Files/example_case_study_100.pickle makansi@discovery.usc.edu:Quantum/Python_code/DWave_Code_and_Files/
 #scp ~/Documents/Research/PWICE/Quantum/Python_code/DWave_Code_and_Files/example_case_study_200.pickle makansi@discovery.usc.edu:Quantum/Python_code/DWave_Code_and_Files/
-scp ~/Documents/Research/PWICE/Quantum/Python_code/DWave_Code_and_Files/example_num_customers=240_num_scenarios=1_num_types=2_i=0_solomon=r101.pickle makansi@discovery.usc.edu:Quantum/Python_code/DWave_Code_and_Files/
+#scp ~/Documents/Research/PWICE/Quantum/Python_code/DWave_Code_and_Files/example_num_customers=240_num_scenarios=1_num_types=2_i=0_solomon=r101.pickle makansi@discovery.usc.edu:Quantum/Python_code/DWave_Code_and_Files/
 #scp ~/Documents/Research/PWICE/Quantum/Python_code/DWave_Code_and_Files/main_sequential_phi=1.0_rho=0.5_timelimit=10.0_mipfocus=1_mipgap=1.0.sh makansi@discovery.usc.edu:Quantum/Python_code/DWave_Code_and_Files/main_sequential_phi=1.0_rho=0.5_timelimit=10.0_mipfocus=1_mipgap=1.0.sh
