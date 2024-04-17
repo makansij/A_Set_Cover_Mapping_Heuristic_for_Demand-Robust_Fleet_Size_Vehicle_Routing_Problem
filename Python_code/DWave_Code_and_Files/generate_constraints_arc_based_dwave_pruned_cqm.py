@@ -91,45 +91,13 @@ def generate_constraint_flow(cqm_model):
 def no_enter_original_depot_constr(bqm_arc_based_model, i, s_ix, t_ix):
     return bqm_arc_based_model.x[i, s_ix, 0, t_ix]
    
-def generate_constraint_no_enter_original_depot(bqm_arc_based_model):
-    constr_no_enter_original_depot = 0.0
-    for i in range(bqm_arc_based_model.num_customers+2):
-        for s_ix in  range(bqm_arc_based_model.num_time_values):
-            for t_ix in  range(bqm_arc_based_model.num_time_values):
-                single_term = no_enter_original_depot_constr(bqm_arc_based_model, i, s_ix, t_ix)
-                single_constraint = Constraint(single_term, label="constr_no_enter_original_i={}_s_ix={}_t_ix={}".format(i, s_ix, t_ix))
-                constr_no_enter_original_depot += single_constraint
-    return constr_no_enter_original_depot
-
 def no_leave_final_depot_constr(bqm_arc_based_model, j, s_ix, t_ix):
     N = bqm_arc_based_model.num_customers + 1
     return bqm_arc_based_model.x[N, s_ix, j, t_ix] 
    
-def generate_constraint_no_leave_final_depot(bqm_arc_based_model):
-    constr_no_leave_final_depot = 0.0
-    for j in range(bqm_arc_based_model.num_customers+2):
-        for s_ix in  range(bqm_arc_based_model.num_time_values):
-            for t_ix in  range(bqm_arc_based_model.num_time_values):
-                single_term = no_leave_final_depot_constr(bqm_arc_based_model, j, s_ix, t_ix)
-                single_constraint = Constraint(single_term, label="constr_no_leave_final_j={}_s_ix={}_t_ix={}".format(j, s_ix, t_ix))
-                constr_no_leave_final_depot += single_constraint
-    return constr_no_leave_final_depot
-
 def leave_original_time_0_constr(bqm_arc_based_model, j, s_ix, t_ix):
     return Constraint(bqm_arc_based_model.x[0, s_ix, j, t_ix], label="constr_no_leave_final_j={}_s_ix={}_t_ix={}".format(j, s_ix, t_ix))
    
-def generate_constraint_leave_original_time_0(bqm_arc_based_model):
-    constr_leave_original_time_0 = 0.0
-    for j in range(bqm_arc_based_model.num_customers+2):
-        for t_ix in  range(bqm_arc_based_model.num_time_values):
-            for s_ix in  range(bqm_arc_based_model.num_time_values):
-                if s_ix==0:
-                    continue
-                single_term = leave_original_time_0_constr(bqm_arc_based_model, j, s_ix, t_ix)
-                single_constraint = Constraint(single_term, label="constr_leave_original_time_0_j={}_s_ix={}_t_ix={}".format(j, s_ix, t_ix))
-                constr_leave_original_time_0 += single_constraint
-    return constr_leave_original_time_0
-
 def get_b_j(m, i, j, s):
     e_j = m.time_table['e_i'].values[j]
     d_ij = m.distance_matrix[i,j]

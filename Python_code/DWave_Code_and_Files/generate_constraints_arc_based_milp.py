@@ -12,11 +12,6 @@ from itertools import chain, combinations
 from dimod import BinaryQuadraticModel
 from pyqubo import Array, Placeholder, Constraint
 
-def generate_constraints(cqm_model):
-    cqm_model = generate_constraint_cover_customers(cqm_model)
-    cqm_model = generate_constraint_flow(cqm_model)
-    return cqm_model
-
 def generate_constraints(model):                                                                         
     model = generate_constraint_coverage(model)                                                          
     model = generate_constraint_flow(model)                                                              

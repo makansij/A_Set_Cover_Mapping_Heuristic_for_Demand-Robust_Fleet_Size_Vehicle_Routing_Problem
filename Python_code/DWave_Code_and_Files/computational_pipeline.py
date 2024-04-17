@@ -15,7 +15,7 @@ import pandas as pd
 import pdb
 import main_sequential
 
-def create_slurm_fs_only(example, solution_method, sampler='LeapHybridSampler', penalty=4.0, model_type='BQM', find_feasible=False, multiple_paths=False, threshold=None, mpi_flag=False, filter_flag=False):
+def create_slurm_fs_only(example, solution_method, sampler='LeapHybridSampler', penalty=4.0, model_type='BQM', find_feasible=False, multiple_paths=False, threshold=None, mpi_flag=False, filter_flag=False, ignore_setup_time=False):
     if solution_method not in ['arc_based','arc_based_milp','cust_insertion','milp','greedy']:
         raise ValueError('solution method must be either milp, arc_based or cust_insertion')
 
@@ -59,6 +59,10 @@ def create_slurm_fs_only(example, solution_method, sampler='LeapHybridSampler', 
         filter_flag_str=' --filter_flag '
     else:
         filter_flag_str=' --no-filter_flag'
+    if ignore_setup_time:
+        ignore_setup_time_str=' --ignore_setup_time '
+    else:
+        ignore_setup_time_str=' --no-ignore_setup_time'
     Lines=[
         '#!/bin/sh \n',
         '#SBATCH --job-name='+str(fname)+'\n',
@@ -71,7 +75,7 @@ def create_slurm_fs_only(example, solution_method, sampler='LeapHybridSampler', 
         'module load gurobi/10.0.0 \n',
         'echo example = '+str(example) +' \n',
         'echo solution_method =' +str(solution_method)+' \n',
-        'python3 main_sequential.py --example '+str(example) + ' --solution_method ' + str(solution_method)+' --model_type ' + str(model_type)+ ' --fs_only' + ' --dwave' + ' --sampler ' + str(sampler)+ ' --penalty ' + str(penalty)+ str(find_feasible_str)+ str(multiple_paths_str)+ str(threshold_str)+ str(mpi_flag_str) + str(filter_flag_str)]
+        'python3 main_sequential.py --example '+str(example) + ' --solution_method ' + str(solution_method)+' --model_type ' + str(model_type)+ ' --fs_only' + ' --dwave' + ' --sampler ' + str(sampler)+ ' --penalty ' + str(penalty)+ str(find_feasible_str)+ str(multiple_paths_str)+ str(threshold_str)+ str(mpi_flag_str) + str(filter_flag_str) + str(ignore_setup_time_str)]
 
     for i in range(len(Lines)):
         submit_file.write(Lines[i])
@@ -132,6 +136,7 @@ if __name__ == "__main__":
     parser.add_argument('--multiple_paths', action=argparse.BooleanOptionalAction, default=False)
     parser.add_argument('--mpi_flag', action=argparse.BooleanOptionalAction, default=False)
     parser.add_argument('--filter_flag', action=argparse.BooleanOptionalAction, default=False)
+    parser.add_argument('--ignore_setup_time', action=argparse.BooleanOptionalAction, default=False)
     parser.add_argument('--threshold', type=float, default=None, help='what value for the threshold to use?')
 
     # recycle code from Python_generate_examples using zip, etc.
@@ -148,6 +153,7 @@ if __name__ == "__main__":
     threshold = args.threshold
     mpi_flag = args.mpi_flag
     filter_flag = args.filter_flag
+    ignore_setup_time = args.ignore_setup_time
 
     if solution_method not in ['', 'milp', 'drwsc','drwsc_dwave', 'arc_based','arc_based_milp', 'cust_insertion', 'greedy']:
         raise ValueError('solution method must be either [\'\', milp, drwsc, drwsc_dwave, arc_based_milp, arc_based, cust_insertion, greedy]')
@@ -188,7 +194,7 @@ if __name__ == "__main__":
         for example in lines: 
              
             print('creating slurm for example ', example, ' for fleet size only ')
-            fname = create_slurm_fs_only(example, solution_method, sampler=sampler, penalty=penalty, model_type=model_type, find_feasible=find_feasible, multiple_paths=multiple_paths, threshold=threshold, mpi_flag=mpi_flag, filter_flag=filter_flag)
+            fname = create_slurm_fs_only(example, solution_method, sampler=sampler, penalty=penalty, model_type=model_type, find_feasible=find_feasible, multiple_paths=multiple_paths, threshold=threshold, mpi_flag=mpi_flag, filter_flag=filter_flag, ignore_setup_time=ignore_setup_time)
             # launch slurm job and get jobID
             result = subprocess.run(['sbatch', fname], stdout=subprocess.PIPE)
             output_string = str(result.stdout)

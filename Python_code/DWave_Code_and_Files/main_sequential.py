@@ -243,7 +243,7 @@ def solve_example_drwsc(example, phi=None, rho=None, dwave=False, fleet_size_onl
       model.scenarios_agent_types_purchased = scenarios_agent_types_purchased
     return model, result
 
-def solve_example_fs_only(example, dwave=False, solution_method='cust_insertion', sampler=False, penalty=4.0, model_type='BQM', find_feasible=False, multiple_paths=False, threshold=None, mpi_flag=False, filter_flag=False):
+def solve_example_fs_only(example, dwave=False, solution_method='cust_insertion', sampler=False, penalty=4.0, model_type='BQM', find_feasible=False, multiple_paths=False, threshold=None, mpi_flag=False, filter_flag=False, ignore_setup_time=False):
     print('penalty is ', penalty) 
     time_tables = []
     distance_matrices = []
@@ -268,7 +268,7 @@ def solve_example_fs_only(example, dwave=False, solution_method='cust_insertion'
         model = m
 
     if solution_method=='arc_based_milp':
-        m, result = solve_arc_based_formulation_milp.solve_arc_based(time_table, distance_matrix)
+        m, result = solve_arc_based_formulation_milp.solve_arc_based(time_table, distance_matrix, ignore_setup_time=ignore_setup_time)
         print('finished solving using milp, took ', result[0])
         objective_val = m.objective_fn_expression.expr()
         # get result
@@ -315,7 +315,7 @@ def solve_example_fs_only(example, dwave=False, solution_method='cust_insertion'
 
     if solution_method=='greedy':
         if model_type=='CQM':
-            cqm_model, final_path_objects, elapsed_time = solve_greedy_cqm.solve_greedy(time_table, distance_matrix, dwave=dwave, sampler=sampler, multiple_paths=multiple_paths, threshold=threshold, filter_flag=filter_flag, penalty=penalty)
+            cqm_model, final_path_objects, elapsed_time = solve_greedy_cqm.solve_greedy(time_table, distance_matrix, dwave=dwave, sampler=sampler, multiple_paths=multiple_paths, threshold=threshold, filter_flag=filter_flag, penalty=penalty, ignore_setup_time=ignore_setup_time)
 
             model = cqm_model
             objective_val = len(final_path_objects)
@@ -576,6 +576,7 @@ if __name__ == "__main__":
     parser.add_argument('--threshold', type=float, default=None, help='what value for the threshold to use?')
     parser.add_argument('--mpi_flag', action=argparse.BooleanOptionalAction, default=False)
     parser.add_argument('--filter_flag', action=argparse.BooleanOptionalAction, default=False)
+    parser.add_argument('--ignore_setup_time', action=argparse.BooleanOptionalAction, default=False)
 
     args = parser.parse_args()
     example_string = args.example
@@ -596,6 +597,7 @@ if __name__ == "__main__":
     threshold = args.threshold
     mpi_flag = args.mpi_flag
     filter_flag = args.filter_flag
+    ignore_setup_time = args.ignore_setup_time
 
     if fs_only:
         if solution_method not in ['cust_insertion','arc_based_milp','arc_based', 'milp', 'greedy']:
@@ -613,7 +615,7 @@ if __name__ == "__main__":
     
     if fs_only:
         print('solving fs_only')
-        model, result = solve_example_fs_only(example, dwave=dwave, solution_method=solution_method, sampler=sampler, penalty=penalty, model_type=model_type, find_feasible=find_feasible, multiple_paths=multiple_paths, threshold=threshold, mpi_flag=mpi_flag, filter_flag=filter_flag)
+        model, result = solve_example_fs_only(example, dwave=dwave, solution_method=solution_method, sampler=sampler, penalty=penalty, model_type=model_type, find_feasible=find_feasible, multiple_paths=multiple_paths, threshold=threshold, mpi_flag=mpi_flag, filter_flag=filter_flag, ignore_setup_time=ignore_setup_time)
         # save model and result
         save_model_and_results_fs_only(example_string, solution_method, model, result, sampler=sampler, penalty=penalty, model_type=model_type, find_feasible=find_feasible, multiple_paths=multiple_paths, threshold=threshold, mpi_flag=mpi_flag, filter_flag=filter_flag)
 

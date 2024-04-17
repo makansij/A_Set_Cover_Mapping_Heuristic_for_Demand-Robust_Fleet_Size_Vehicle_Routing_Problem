@@ -38,8 +38,10 @@ def get_path_object(path):
     return new_path_obj
 
 def get_sampleset(sampler, cqm_model, penalty=None): 
+    print('getting sampleset')
     if sampler == 'LeapHybridCQMSampler':
         sampler = LeapHybridCQMSampler(token='ISIN-38fedd42f95a637d5bfa9e846fbe0e15f8378b1a')
+        print('waiting for sampleset')
         sampleset = sampler.sample_cqm(cqm_model)
         sample_time = sampleset.info['run_time']*1e-6
 
@@ -52,7 +54,7 @@ def get_sampleset(sampler, cqm_model, penalty=None):
     return sampleset, sample_time
 
 
-def solve_greedy(time_table, distance_matrix, dwave=False, sampler=None, multiple_paths=False, threshold=None, filter_flag=False, penalty=None):
+def solve_greedy(time_table, distance_matrix, dwave=False, sampler=None, multiple_paths=False, threshold=None, filter_flag=False, penalty=None, ignore_setup_time=False):
     start_setup_time = time.time()
     final_path_objects = []
     
@@ -119,8 +121,12 @@ def solve_greedy(time_table, distance_matrix, dwave=False, sampler=None, multipl
         curr_iter_solve_time = sample_time + post_process_time
         print('current iteration time was ', curr_iter_solve_time)
         total_solve_time += curr_iter_solve_time
-
+ 
     elapsed_time = setup_time +  total_solve_time
+    if ignore_setup_time:
+        print('since ignore_setup_time=True, then we substract off setup time')
+        print('reported time is ', elapsed_time - setup_time)
+        elapsed_time = total_solve_time
     print('the paths are ')
     for final_path_obj in final_path_objects:
         print(final_path_obj.path)
@@ -689,8 +695,14 @@ def get_ix_based_path(longest_paths):
     return ix_based_path
 
 def get_cqm(time_table, distance_matrix):
+    start_time_setup = time.time()
     cqm_model = utils.setup_model_arc_based_dwave_cqm(time_table, distance_matrix)
+    print('time to setup only:', time.time() - start_time_setup)
+
+    start_time_gen_constr = time.time()
     cqm_model = gen_constr.generate_constraints(cqm_model)
+    print('time to gen_constr only:', time.time() - start_time_gen_constr)
+
     cqm_model = gen_obj.generate_objective(cqm_model)
     return cqm_model
 
