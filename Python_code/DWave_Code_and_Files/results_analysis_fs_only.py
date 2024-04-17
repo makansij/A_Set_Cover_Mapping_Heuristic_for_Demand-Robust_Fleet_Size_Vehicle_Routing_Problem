@@ -114,6 +114,8 @@ if __name__ == "__main__":
           elapsed_time = result.time
           if solution_method=='cust_insertion':
             num_violated='0'
+          if solution_method=='arc_based_milp':
+            num_violated = '0'
           if solution_method=='arc_based':
             num_violated = data[1]
           if solution_method=='greedy':
