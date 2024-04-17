@@ -48,11 +48,17 @@ The object counting the number of agents leaving the depot is in \ref{eq:obj_qub
 \\ 
 & &  &    x_{N,s,j,t} = 0, \, \forall s,t, \forall j \in \{0, W, N\} \label{eq:no_leave_final_depot}
 \\ 
-& &  &    x_{N,s,j,t} = 0, \, \forall s,t, \forall j \in \{0, W, N\} \label{eq:no_leave_final_depot}
+& &  &    x_{0,s,j,t} = 0, \, \forall s \neq 0 , \forall t, \forall j \in \{0, W, N\} \label{eq:leave_original_time_0}
 \\ 
-& &  &   \sum_{j\in\{0,W\},j\neq i} \sum_{t} x_{j,t,i,s} = \sum_{j\in\{W, N\},j\neq i} \sum_{t} x_{i,s,j,t}, \, \forall i \in W, \forall s \in T \label{eq:flow}
+& &  &    x_{i,s,j,t} = 0, \, \forall i,s,t, \forall b_j > l_j, \forall j \in \{0, W, N\} \label{eq:time_consistent_late}
 \\ 
-& &  &   \sum_{j\in\{0,W\},j\neq i} \sum_{t} x_{j,t,i,s} = \sum_{j\in\{W, N\},j\neq i} \sum_{t} x_{i,s,j,t}, \, \forall i \in W, \forall s \in T \label{eq:flow}
+& &  &    x_{i,s,j,t} = 0, \, \forall i,s,t, \forall t < b_j + s_j, \forall j \in \{0, W, N\} \label{eq:time_consistent_early}
+\\ 
+& &  &    x_{i,s,i,t} = 0, \, \forall s, t, \forall i \in \{0, W, N\} \label{eq:no_self_loop}
+\\ 
+& &  &    x_{i,0,j,t} = 0, \, \forall i \neq 0,  \forall t, \forall j \in \{0, W, N\} \label{eq:no_leave_cust_at_time_0}
+\\ 
+& &  &    x_{i,s,j,0} = 0, \, \forall i, s, \forall j \in \{0, W, N\} \label{eq:no_leave_final_depot_time_0}
 \\ 
 & &  &   x_{i,s,j,t} \in \{0,1\} \label{eq:domain_fsvrptw}
 \end{alignat}
