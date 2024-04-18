@@ -80,9 +80,9 @@ Our algorithm for solving \ref{eq:qubo_fsvrptw} is shown in Algorithm \ref{alg:g
     \For {$i \in 1....|X|$} \label{exp}
         \State Compute one-body expectation value $|<Z_i>|$.
     \EndFor
-    \State Select variables $i$ whose expectation are above threshold, $\theta$: $|<Z_i>|>\theta$ \label{select}
+    \State $\bar{X}, \gets$ Select variables whose expectation are above threshold, $\theta$: $|<Z_i>|>\theta$ \label{select}
     \State $Q \gets$ Find paths in DAG created from selected variables \label{find_paths} 
-    \State $S,X \gets $ \Call{Prune}{$S,X,Q$}\label{prune}
+    \State $S,X \gets $ \Call{Prune}{$S,\bar{X},Q$}\label{prune}
 \EndWhile
 \end{algorithmic}
 \end{algorithm}
@@ -120,14 +120,27 @@ However, variables connecting unvisited customers to the beginning and end of th
 \section{Analysis} \label{sec:analysis}
 The main efficiency of this algorithm is in step \ref{find_paths}, which is linear time in a DAG. \\
 The higher the threshold $\theta$, the quicker the algorithm will converge, at the sacrifice of optimality.
-\begin{lemma} \label{cvg}
-Algorithm \ref{alg:greedy} converges to a feasible solution to problem (\ref{qubo_fsvrptw}).
+\begin{lemma} \label{dag}
+Any solution returned by the annealer may be represented as a directed acyclic graph (DAG), where the nodes are tuples $(i,s)$, and an arc is present from $(i,s)$ to $(j,t)$ if and only if $x_{i,s,j,t}=1$.
 \end{lemma}
 \begin{proof}
-The proof sketch is the following.  The phrase "fixing a varible" is synonymous with "pruning" and means the variable is set to the value specified and removed from the model.  \\
+Since $s<t$, then there cannot exist a cycle.  Otherwise it would imply that there exists a variable $x_{i,s,j,t}$ such that $s \geq t$. \\
+\end{proof}
+\begin{lemma} \label{cvg}
+Algorithm \ref{alg:greedy} converges to a feasible solution to problem (\ref{eq:qubo_fsvrptw}).
+\end{lemma}
+\begin{proof}
+ The phrase "pruning" and means the variable is set to the value specified and removed from the model.  \\
 The first part proves convergence (i.e. eventually $X=\emptyset$). Let $X_k$ denote the set of variables "active" at iteration $k$.   
 \begin{itemize}
-\item Along each path $P=\{i_k, s_k\}$, we fix variables $x_{i,s,j,t}=1$ if $i_k=i,s_k=s$ and  $j=i_{k+1}, t=s_{k+1}$.  In Figure \ref{fig:Fig_2}, this corresponds to fixing variables along the blue path: $x_{A,0,B,1}=1$, $x_{B,1,C,2}=1$, etc.
+\item The set of variables $X_0$ can be represented as a DAG by lemma \ref{cvg}.  In step \ref{exp} we select a subset of these variables $\bar{X}$.  Since any subset of arcs of a DAG is a DAG, $\bar{X}_k$ is a DAG.
+\item We prune variables for each path $P=\{i_k, s_k\}$ returned in step \ref{find_paths}, separately (this may be done in parallel) in algorithm \ref{alg:prune}.
+\item For each tuple along the path $\{i_k, s_k\}$, any variable $x_{i,s,j,t}$ with either $(i,s)=(i_k,s_k)$ or$(j,t)=(i_k,s_k)$ there are 3 cases:  
+\begin{enumerate}
+\item $x_{i,s,j,t}$ is along the path. Fix $x_{i,s,j,t}=1$ and prune.  In Figure \ref{fig:Fig_2}, this corresponds to fixing variables along the blue path: $x_{A,0,B,1}=1$, $x_{B,1,C,2}=1$, etc.
+\item $(i,s)=(i_k,s_k)$ and $(j,t) \neq (i_{k+1},s_{k+1})$.  Fix to $0$ and prune. 
+\item $(j,t)=(i_{k+1},s_{k+1})$ and $(i,s) \neq (i_k,s_k)$.  Fix to $0$ and prune. 
+\end{enumerate}
 \item All other variables involving the same customers $i_k$ along the path, but left at different times $s_k$, are fixed to $0$, since otherwise they would violate constraint \ref{eq:qubo_cover}. In Figure \ref{fig:Fig_2}, this corresponds to fixing variables $x_{A,0,B,2}=0$, $x_{A,0,C,2}=0$,$x_{D,0,E,2}=0$.
 \item Similarly, all other variables involving the same customers $i_k$ along the path, and left at the \textit{same} time $s_k$, but coming from a different previous customer, are set to $0$ since otherwise they would violate constraint \ref{eq:flow}.
 \item At each iteration we solve a QUBO with variables only corresponding to customers which are not in paths $S$, and thus haven't been fixed yet.  So, eventually for each customer $i'$, all variables that involve that customer, i.e. $x_{i',s,j,t}$, and $x_{i,s,i',t}$ for all $i,s,t$, have been fixed.So, all variables have been fixed to either $0$ or $1$.
