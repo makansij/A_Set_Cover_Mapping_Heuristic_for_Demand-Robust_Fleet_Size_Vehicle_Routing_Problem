@@ -81,11 +81,12 @@ Our algorithm for solving \ref{eq:qubo_fsvrptw} is shown in Algorithm \ref{alg:g
         \State Compute one-body expectation value $|<Z_i>|$.
     \EndFor
     \State Select variables $i$ whose expectation are above threshold, $\theta$: $|<Z_i>|>\theta$ \label{select}
-    \State $Q \gets$ Find disjoint paths within DAG represented by selected variables. \label{find_paths}
+    \State $Q \gets$ Find paths in DAG created from selected variables \label{find_paths} 
     \State $S,X \gets $ \Call{RestoreFeas}{$S,X,Q$}\label{prune}
 \EndWhile
 \end{algorithmic}
 \end{algorithm}
+For step \ref{find_paths}, several heuristics may be used.  Two examples are: returning the longest path, or returning multiple paths.  Multiple paths may be returned by an iterative procedure: 1. Select the longest path in the DAG. 2. Remove all nodes (and their adjacent edges) in the DAG with the same customers $i_k$ (excluding depots $0,N$) along the currently-selected longest path, 3. Remove the nodes and arcs along the current path from the DAG. Repeat until the DAG is empty.  In the simulation results, we returned multiple paths. 
 \subsection{Restoring Feasibility} \label{sec:restore_feas}
 The subroutine \Call{RestoreFeas}{$S,X,Q$} is shown in algorithm \ref{alg:restore_feas} below.
 Notice that any path returned from step \ref{find_paths} we can eliminate constraints corresponding to customers along the path (\ref{eq:qubo_cover}), and also constraints corresponding to flow conservation along the path, (\ref{eq:flow}).\\
