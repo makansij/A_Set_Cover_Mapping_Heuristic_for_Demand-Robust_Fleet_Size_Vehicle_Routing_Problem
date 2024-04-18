@@ -48,6 +48,9 @@ def solve_arc_based(time_table, distance_matrix, dwave=False, sampler=None, find
             num_reads=2000
             print('trying annealing_time = ',annealing_time) 
             print('trying num_reads = ',num_reads) 
+
+            # estimate the annealing time it will require
+         
             sampleset = sampler.sample(bqm, num_reads=num_reads,  annealing_time=annealing_time)
             solve_time = sampleset.info['timing']['qpu_access_time']*1e-6
 

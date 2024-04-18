@@ -153,6 +153,7 @@ We benchmark with the approach typically used for constrained problems: Run the 
 We did not benchmark by solving the FSVRPTW using slack variables for the inequality time window constraints, because many studies have shown that formulation to not perform well so it's not considered state of the art (cite "Unbalanced Penalization" paper).\\
 We did not benchmark by generating routes classically and then solving the set cover problem using QUBO because we emphasize that our contribution is the best approach for generating \textit{routes} on a quantum computer.\\
 We also show results for solving the arc based formulation (QUBO) \ref{eq:qubo_fsvrptw} using Gurobi.  However, Gurobi takes advantage of multi-threading, etc. which may result in a faster solution.
+We benchmark with state-of-the-art annealing settings for such problems, which are to pause the annealing schedule, according to this source: https://arxiv.org/pdf/1810.05881.pdf.  
 \begin{table}[!ht]
     \centering
     \caption{Greedy Route-Finding Algorithm results for N=25 and N=50, for Solomon Examples R101 (Short Horizon) and R201 (Long Horizon)}
