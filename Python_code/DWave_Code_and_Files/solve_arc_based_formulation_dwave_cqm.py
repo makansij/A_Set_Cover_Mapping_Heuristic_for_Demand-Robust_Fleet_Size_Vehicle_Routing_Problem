@@ -12,6 +12,7 @@ from pyqubo import Array, Placeholder, Constraint
 import pyomo
 import pyomo.environ as pe
 import numpy as np
+from dwave.samplers import SimulatedAnnealingSampler
 
 import utils 
 import generate_constraints_arc_based_dwave_pruned_cqm as gen_constr
@@ -49,10 +50,15 @@ def solve_arc_based(time_table, distance_matrix, dwave=False, sampler=None, find
             print('trying annealing_time = ',annealing_time) 
             print('trying num_reads = ',num_reads) 
 
-            # estimate the annealing time it will require
+        elif sampler == 'SAS':
+            print('converting cqm_model into bqm and adding penalty....')
+            (bqm, func) = dimod.cqm_to_bqm(cqm_model, lagrange_multiplier=penalty)
+            sampler = SimulatedAnnealingSampler()
+
+            print('sampling using SAS')
          
-            sampleset = sampler.sample(bqm, num_reads=num_reads,  annealing_time=annealing_time)
-            solve_time = sampleset.info['timing']['qpu_access_time']*1e-6
+            sampleset = sampler.sample(bqm)
+            solve_time = 10
 
         find_feasible_start_time=time.time()
         if find_feasible:
