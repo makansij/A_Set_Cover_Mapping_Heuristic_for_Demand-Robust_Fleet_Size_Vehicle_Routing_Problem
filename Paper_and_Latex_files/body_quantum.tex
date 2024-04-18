@@ -124,17 +124,24 @@ The higher the threshold $\theta$, the quicker the algorithm will converge, at t
 Any solution returned by the annealer may be represented as a directed acyclic graph (DAG), where the nodes are tuples $(i,s)$, and an arc is present from $(i,s)$ to $(j,t)$ if and only if $x_{i,s,j,t}=1$.
 \end{lemma}
 \begin{proof}
-Since $s<t$, then there cannot exist a cycle.  Otherwise it would imply that there exists a variable $x_{i,s,j,t}$ such that $s \geq t$. \\
+By the way the variables are defined $s<t$.  So there cannot exist a cycle.  Otherwise it would imply that there exists a variable $x_{i,s,j,t}$ such that $s \geq t$. \\
+\end{proof}
+\begin{lemma} \label{cvg_to_feasible}
+Algorithm \ref{alg:greedy} converges to a feasible solution to problem (\ref{eq:qubo_fsvrptw}).
+\end{lemma}
+\begin{proof}
+The proof follows from lemmas \ref{cvg} and \ref{feasible}.
 \end{proof}
 \begin{lemma} \label{cvg}
-Algorithm \ref{alg:greedy} converges to a feasible solution to problem (\ref{eq:qubo_fsvrptw}).
+Algorithm \ref{alg:greedy} converges with all variables fixed to a value and pruned.
 \end{lemma}
 \begin{proof}
  The phrase "pruning" means the variable is set to the value specified and removed from the model.  \\
 The first part proves convergence (i.e. eventually $X=\emptyset$). Let $X^k$ denote the set of variables "active" at iteration $k$.   
 \begin{itemize}
-\item The set of variables $X_0$ can be represented as a DAG by lemma \ref{cvg}.  In step \ref{exp} we select a subset of these variables $\bar{X}$.  Since any subset of arcs of a DAG is a DAG, $\bar{X}_k$ is a DAG.
+\item The set of variables $X^0$ can be represented as a DAG by lemma \ref{cvg}.  In step \ref{exp} we select a subset of these variables $\bar{X}$.  Since any subset of arcs of a DAG is a DAG, $\bar{X}_k$ is a DAG.
 \item We prune variables for each path $P=\{i_k, s_k\}$ returned in step \ref{find_paths}, separately (this may be done in parallel) in algorithm \ref{alg:prune}.
+\item For each pair of consequtive \textit{tuples} along the path $\{i_k, s_k\}, \{i_{k+1}, s_{k+1}\}$, variable $x_{i_k, s_k, i_{k+1}, s_{k+1}}$ are set to $1$ and pruned.
 \item For each \textit{tuple} along the path $\{i_k, s_k\}$, for variables $x_{i,s,j,t}$ may be classified as:
 \begin{enumerate}
 \item $i=i_k$: "outgoing" variables.
@@ -153,20 +160,25 @@ The first part proves convergence (i.e. eventually $X=\emptyset$). Let $X^k$ den
 \item $i_k \neq 0$.
 \item $k \neq 0$.
 \end{enumerate}
-\begin{enumerate}
-\item $x_{i,s,j,t}$ is along the path. Fix $x_{i,s,j,t}=1$ and prune.  In Figure \ref{fig:Fig_2}, this corresponds to fixing variables along the blue path: $x_{A,0,B,1}=1$, $x_{B,1,C,2}=1$, etc.
-\item $(i,s)=(i_k,s_k)$ and $(j,t) \neq (i_{k+1},s_{k+1})$.  Fix to $0$ and prune.  (This includes the case when $j = i_{k+1}$ and  $t \neq s_{k+1}$).
-\item $(j,t)=(i_{k+1},s_{k+1})$ and $(i,s) \neq (i_k,s_k)$.  Fix to $0$ and prune. (This includes the case when $i = i_{k+1}$ and  $s \neq s_{k+1}$).
-\end{enumerate}
-\item For each \textit{customer} along the path $\{i_k\}$, any variable $x_{i,s,j,t}$ with $i=i_k$ there are the following cases:   % outgoing
-\begin{enumerate}
-\item $i=i_k$ and $s$
-\end{enumerate}
-\item All other variables involving the same customers $i_k$ along the path, but left at different times $s_k$, are fixed to $0$, since otherwise they would violate constraint \ref{eq:qubo_cover}. In Figure \ref{fig:Fig_2}, this corresponds to fixing variables $x_{A,0,B,2}=0$, $x_{A,0,C,2}=0$,$x_{D,0,E,2}=0$.
-\item Similarly, all other variables involving the same customers $i_k$ along the path, and left at the \textit{same} time $s_k$, but coming from a different previous customer, are set to $0$ since otherwise they would violate constraint \ref{eq:flow}.
-\item At each iteration we solve a QUBO with variables only corresponding to customers which are not in paths $S$, and thus haven't been fixed yet.  So, eventually for each customer $i'$, all variables that involve that customer, i.e. $x_{i',s,j,t}$, and $x_{i,s,i',t}$ for all $i,s,t$, have been fixed.So, all variables have been fixed to either $0$ or $1$.
+So far, we have pruned all variables that contain customers that are not first or last along the path $P$. This is repeated for all edge and vertex disjoint paths. In the next iteration, $X^{k+1} \subseteq X^k$, and $X^{k+1}$ will only contain variables involving customers that are not first or last along a previously-found paths $S$. \\
+Sampled enough times, for each customer $i'$, the annealer will eventually return a sample with some variable $x_{i,s,j,t}=1$ for either $i'=i$ or $i'=j$ assuming the penalty is sufficiently high for constraint \ref{eq:qubo_cover}).  So, every customer will at some iteration be represented in the DAG in step \ref{dag}.\\
+Since all variables are either "incoming" or "outgoing" to some customer, then eventually all variables will be pruned.   
+%\begin{enumerate}
+%\item $x_{i,s,j,t}$ is along the path. Fix $x_{i,s,j,t}=1$ and prune.  In Figure \ref{fig:Fig_2}, this corresponds to fixing variables along the blue path: $x_{A,0,B,1}=1$, $x_{B,1,C,2}=1$, etc.
+%\item $(i,s)=(i_k,s_k)$ and $(j,t) \neq (i_{k+1},s_{k+1})$.  Fix to $0$ and prune.  (This includes the case when $j = i_{k+1}$ and  $t \neq s_{k+1}$).
+%\item $(j,t)=(i_{k+1},s_{k+1})$ and $(i,s) \neq (i_k,s_k)$.  Fix to $0$ and prune. (This includes the case when $i = i_{k+1}$ and  $s \neq s_{k+1}$).
+%\end{enumerate}
+%\item For each \textit{customer} along the path $\{i_k\}$, any variable $x_{i,s,j,t}$ with $i=i_k$ there are the following cases:   % outgoing
+%\begin{enumerate}
+%\item $i=i_k$ and $s$
+%\end{enumerate}
+%\item All other variables involving the same customers $i_k$ along the path, but left at different times $s_k$, are fixed to $0$, since otherwise they would violate constraint \ref{eq:qubo_cover}. In Figure \ref{fig:Fig_2}, this corresponds to fixing variables $x_{A,0,B,2}=0$, $x_{A,0,C,2}=0$,$x_{D,0,E,2}=0$.
+%\item Similarly, all other variables involving the same customers $i_k$ along the path, and left at the \textit{same} time $s_k$, but coming from a different previous customer, are set to $0$ since otherwise they would violate constraint \ref{eq:flow}.
+%\item At each iteration we solve a QUBO with variables only corresponding to customers which are not in paths $S$, and thus haven't been fixed yet.  So, eventually for each customer $i'$, all variables that involve that customer, i.e. $x_{i',s,j,t}$, and $x_{i,s,i',t}$ for all $i,s,t$, have been fixed.So, all variables have been fixed to either $0$ or $1$.
 \end{itemize}
-Next we prove that this solution is feasible:
+\begin{lemma} \label{feasible}
+Algorithm \ref{alg:greedy} terminates with a feasible solution to problem \ref{eq:qubo_fsvrptw}.
+\end{lemma}
 \begin{itemize}
 \item Given a new path, $P$, if the last customer of the new path matches the first customer in an existing path in $Q$ then the paths are joined together in step \ref{step:concat} of algorithm \ref{alg:prune}.   
 \item We then fix variables corresponding to start of the existing path. If $P$'s first tuple $\{i^{P}_0, s^{P}_0\}$ matches the last tuple of a path in $Q$, then we fix the variables incoming/outgoing from the tuple $\{i^{P}_0, s^{P}_0\}$ using a similar procedure.
