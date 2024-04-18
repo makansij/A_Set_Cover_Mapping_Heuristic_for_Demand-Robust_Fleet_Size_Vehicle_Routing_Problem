@@ -130,16 +130,37 @@ Since $s<t$, then there cannot exist a cycle.  Otherwise it would imply that the
 Algorithm \ref{alg:greedy} converges to a feasible solution to problem (\ref{eq:qubo_fsvrptw}).
 \end{lemma}
 \begin{proof}
- The phrase "pruning" and means the variable is set to the value specified and removed from the model.  \\
-The first part proves convergence (i.e. eventually $X=\emptyset$). Let $X_k$ denote the set of variables "active" at iteration $k$.   
+ The phrase "pruning" means the variable is set to the value specified and removed from the model.  \\
+The first part proves convergence (i.e. eventually $X=\emptyset$). Let $X^k$ denote the set of variables "active" at iteration $k$.   
 \begin{itemize}
 \item The set of variables $X_0$ can be represented as a DAG by lemma \ref{cvg}.  In step \ref{exp} we select a subset of these variables $\bar{X}$.  Since any subset of arcs of a DAG is a DAG, $\bar{X}_k$ is a DAG.
 \item We prune variables for each path $P=\{i_k, s_k\}$ returned in step \ref{find_paths}, separately (this may be done in parallel) in algorithm \ref{alg:prune}.
-\item For each tuple along the path $\{i_k, s_k\}$, any variable $x_{i,s,j,t}$ with either $(i,s)=(i_k,s_k)$ or$(j,t)=(i_k,s_k)$ there are 3 cases:  
+\item For each \textit{tuple} along the path $\{i_k, s_k\}$, for variables $x_{i,s,j,t}$ may be classified as:
+\begin{enumerate}
+\item $i=i_k$: "outgoing" variables.
+\item $j=i_k$: "incoming" variables.
+\item Neither incoming nor outgoing.
+\end{enumerate}  
+\item "outgoing" variables are set to $0$ and pruned if 3 conditions hold:
+\begin{enumerate}
+\item  Either 1) $i = i_k$ and $s \neq s_k$ (and $j,t$ can be anything) OR 2) $i=i_k$, and $s=s_k$, and either $j\neq i_{k+1}$ OR $t \neq s_{k+1}$.
+\item $i_k \neq N$.
+\item $k \neq |P|$.
+\end{enumerate}
+\item "incoming" variables are set to $0$ and pruned if 3 conditions hold:
+\begin{enumerate}
+\item  Either 1) $j = i_k$ and $t \neq s_k$ (and $i,s$ can be anything) OR 2) $j=i_k$, and $t=s_k$, and either $i\neq i_{k-1}$ OR $t \neq s_{k-1}$.
+\item $i_k \neq 0$.
+\item $k \neq 0$.
+\end{enumerate}
 \begin{enumerate}
 \item $x_{i,s,j,t}$ is along the path. Fix $x_{i,s,j,t}=1$ and prune.  In Figure \ref{fig:Fig_2}, this corresponds to fixing variables along the blue path: $x_{A,0,B,1}=1$, $x_{B,1,C,2}=1$, etc.
-\item $(i,s)=(i_k,s_k)$ and $(j,t) \neq (i_{k+1},s_{k+1})$.  Fix to $0$ and prune. 
-\item $(j,t)=(i_{k+1},s_{k+1})$ and $(i,s) \neq (i_k,s_k)$.  Fix to $0$ and prune. 
+\item $(i,s)=(i_k,s_k)$ and $(j,t) \neq (i_{k+1},s_{k+1})$.  Fix to $0$ and prune.  (This includes the case when $j = i_{k+1}$ and  $t \neq s_{k+1}$).
+\item $(j,t)=(i_{k+1},s_{k+1})$ and $(i,s) \neq (i_k,s_k)$.  Fix to $0$ and prune. (This includes the case when $i = i_{k+1}$ and  $s \neq s_{k+1}$).
+\end{enumerate}
+\item For each \textit{customer} along the path $\{i_k\}$, any variable $x_{i,s,j,t}$ with $i=i_k$ there are the following cases:   % outgoing
+\begin{enumerate}
+\item $i=i_k$ and $s$
 \end{enumerate}
 \item All other variables involving the same customers $i_k$ along the path, but left at different times $s_k$, are fixed to $0$, since otherwise they would violate constraint \ref{eq:qubo_cover}. In Figure \ref{fig:Fig_2}, this corresponds to fixing variables $x_{A,0,B,2}=0$, $x_{A,0,C,2}=0$,$x_{D,0,E,2}=0$.
 \item Similarly, all other variables involving the same customers $i_k$ along the path, and left at the \textit{same} time $s_k$, but coming from a different previous customer, are set to $0$ since otherwise they would violate constraint \ref{eq:flow}.
