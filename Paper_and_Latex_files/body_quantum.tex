@@ -82,17 +82,17 @@ Our algorithm for solving \ref{eq:qubo_fsvrptw} is shown in Algorithm \ref{alg:g
     \EndFor
     \State Select variables $i$ whose expectation are above threshold, $\theta$: $|<Z_i>|>\theta$ \label{select}
     \State $Q \gets$ Find paths in DAG created from selected variables \label{find_paths} 
-    \State $S,X \gets $ \Call{RestoreFeas}{$S,X,Q$}\label{prune}
+    \State $S,X \gets $ \Call{Prune}{$S,X,Q$}\label{prune}
 \EndWhile
 \end{algorithmic}
 \end{algorithm}
-For step \ref{find_paths}, any sub-routine may be used that guarantees that no 2 paths returned visit same customer.  This ensures that the paths are edge-and-vertex-disjoint.  Two examples are: returning the longest path, or returning multiple paths.  Multiple paths may be returned by an iterative procedure: 1. Select the longest path in the DAG. 2. Remove all nodes (and their adjacent edges) in the DAG with the same customers $i_k$ (excluding depots $0,N$) along the currently-selected longest path, 3. Remove the nodes and arcs along the current path from the DAG. Repeat until the DAG is empty.  In the simulation results, we returned multiple paths, to prune as many variables as possible in each iteration, without much loss in optimality.  
-\subsection{Restoring Feasibility} \label{sec:restore_feas}
-The subroutine \Call{RestoreFeas}{$S,X,Q$} is shown in algorithm \ref{alg:restore_feas} below.
+For step \ref{find_paths}, any sub-routine may be used that guarantees that no 2 paths returned visit same customer.  This ensures that the paths are edge-and-vertex-disjoint.  Two examples are: returning the longest path, or returning multiple paths.  Multiple paths may be returned by an iterative procedure: 1. Select the longest path in the DAG. 2. Remove all nodes (and their adjacent edges) in the DAG with the same customers $i_k$ (excluding depots $0,N$) along the currently-selected longest path, 3. Remove the nodes and arcs along the currently-selected longest path from the DAG. Repeat until the DAG is empty.  In the simulation results, we returned multiple paths using this procedure.  
+\subsection{Pruning} \label{sec:pruning}
+The subroutine \Call{Prune}{$S,X,Q$} is shown in algorithm \ref{alg:prune} below.
 Notice that any path returned from step \ref{find_paths} we can eliminate constraints corresponding to customers along the path (\ref{eq:qubo_cover}), and also constraints corresponding to flow conservation along the path, (\ref{eq:flow}).\\
 However, variables connecting unvisited customers to the beginning and end of the path are still "active", so the annealer may still find a feasible solution given the same problem, by optimizing only over the remaining "active" variables.
 \begin{algorithm}
-\caption{Restoring Feasibility}\label{alg:restore_feas}
+\caption{Prune}\label{alg:prune}
 \begin{algorithmic}[1]
 \Require $S$, set of paths found previously, $Q$, new set of paths found.$X$, current set of active variables.
 \Ensure $S'$, updated set of paths found, $X'$, updated set of active variables 
@@ -100,8 +100,7 @@ However, variables connecting unvisited customers to the beginning and end of th
         \For {$(i_k, s_k) \in P$}
             \State Remove constraint (\ref{eq:qubo_cover}, $i_k$).
             \State If start/end customers coincide, concatenate new paths to existing paths in $Q$. \label{step:concat}
-            \State Fix variables according to "fixing rules".
-            \State Fix variables corresponding to consecutive tuples $x_{i_k,s_k,i_{k+1},s_{k+1}}$ along the path to 1.
+            \State Fix variables according to "pruning rules" (see lemma \ref{cvg} in section \ref{sec:analysis}).
         \EndFor
     \EndFor
 \end{algorithmic}
@@ -121,7 +120,7 @@ However, variables connecting unvisited customers to the beginning and end of th
 \section{Analysis} \label{sec:analysis}
 The main efficiency of this algorithm is in step \ref{find_paths}, which is linear time in a DAG. \\
 The higher the threshold $\theta$, the quicker the algorithm will converge, at the sacrifice of optimality.
-\begin{lemma}
+\begin{lemma} \label{cvg}
 Algorithm \ref{alg:greedy} converges to a feasible solution to problem (\ref{qubo_fsvrptw}).
 \end{lemma}
 \begin{proof}
@@ -135,7 +134,7 @@ The first part proves convergence (i.e. eventually $X=\emptyset$). Let $X_k$ den
 \end{itemize}
 Next we prove that this solution is feasible:
 \begin{itemize}
-\item Given a new path, $P$, if the last customer of the new path matches the first customer in an existing path in $Q$ then the paths are joined together in step \ref{step:concat} of algorithm \ref{alg:restore_feas}.   
+\item Given a new path, $P$, if the last customer of the new path matches the first customer in an existing path in $Q$ then the paths are joined together in step \ref{step:concat} of algorithm \ref{alg:prune}.   
 \item We then fix variables corresponding to start of the existing path. If $P$'s first tuple $\{i^{P}_0, s^{P}_0\}$ matches the last tuple of a path in $Q$, then we fix the variables incoming/outgoing from the tuple $\{i^{P}_0, s^{P}_0\}$ using a similar procedure.
 \item Since the paths are always edge and vertex disjoint, then by continuing to fix variables in this way, there will be one unique variable $x_{i,s,j,t}$ leaving each customer $i$ fixed to $1$, thus satisfying constraint \ref{eq:qubo_cover}
 \item And since variables are fixed to $1$ if and only if they lie along a path, constraint \ref{eq:flow} is also satisfied.
