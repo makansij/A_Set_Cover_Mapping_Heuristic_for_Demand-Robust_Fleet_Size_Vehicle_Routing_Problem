@@ -69,7 +69,7 @@ Our formulation initially may appear to have a formidable number of variables.  
 % Notation for this section here
 We use $Q$ to denote the new set of edge-and-vertex-disjoint paths found in the DAG, and $P$ to denote a single path in $Q$.  Paths consist of a sequence of tuples $\{(i_k, s_k)\}_{k=0}^{|P|}$.
 We use (\ref{eq:qubo_cover}, $i$) to denote the coverage constraints for customer $i$, and (\ref{eq:flow}, $i,s$) to denote the coverage constraints for customer $i$ and timestep $s$.
-Our algorithm for solving \ref{eq:qubo_fsvrptw} is shown in Algorithm \ref{alg:greedy}. The main idea, is that at each iteration the set of active variables $X$, gets smaller, while the set of feasible paths returned $S$, gets larger.  The algorithm terminates when $X=\emptyset$, although in practice may be terminated when the number of active variables is small enough to solve the problem exactly.
+Our algorithm for solving \ref{eq:qubo_fsvrptw} is shown in Algorithm \ref{alg:greedy}. The main idea, is that at each iteration the set of active variables $X$, gets smaller, while the set of feasible paths returned $S$, gets larger.  The algorithm terminates when $X=\emptyset$, although in practice may be terminated when the number of active variables is small enough to solve the problem exactly.\\
 \begin{algorithm}
 \caption{Greedy Quantum Route-Finding Algorithm}\label{alg:greedy}
 \begin{algorithmic}[1]
@@ -86,7 +86,7 @@ Our algorithm for solving \ref{eq:qubo_fsvrptw} is shown in Algorithm \ref{alg:g
 \EndWhile
 \end{algorithmic}
 \end{algorithm}
-For step \ref{find_paths}, several heuristics may be used.  Two examples are: returning the longest path, or returning multiple paths.  Multiple paths may be returned by an iterative procedure: 1. Select the longest path in the DAG. 2. Remove all nodes (and their adjacent edges) in the DAG with the same customers $i_k$ (excluding depots $0,N$) along the currently-selected longest path, 3. Remove the nodes and arcs along the current path from the DAG. Repeat until the DAG is empty.  In the simulation results, we returned multiple paths. 
+For step \ref{find_paths}, any sub-routine may be used that guarantees that no 2 paths returned visit same customer.  This ensures that the paths are edge-and-vertex-disjoint.  Two examples are: returning the longest path, or returning multiple paths.  Multiple paths may be returned by an iterative procedure: 1. Select the longest path in the DAG. 2. Remove all nodes (and their adjacent edges) in the DAG with the same customers $i_k$ (excluding depots $0,N$) along the currently-selected longest path, 3. Remove the nodes and arcs along the current path from the DAG. Repeat until the DAG is empty.  In the simulation results, we returned multiple paths, to prune as many variables as possible in each iteration, without much loss in optimality.  
 \subsection{Restoring Feasibility} \label{sec:restore_feas}
 The subroutine \Call{RestoreFeas}{$S,X,Q$} is shown in algorithm \ref{alg:restore_feas} below.
 Notice that any path returned from step \ref{find_paths} we can eliminate constraints corresponding to customers along the path (\ref{eq:qubo_cover}), and also constraints corresponding to flow conservation along the path, (\ref{eq:flow}).\\
@@ -122,11 +122,11 @@ However, variables connecting unvisited customers to the beginning and end of th
 The main efficiency of this algorithm is in step \ref{find_paths}, which is linear time in a DAG. \\
 The higher the threshold $\theta$, the quicker the algorithm will converge, at the sacrifice of optimality.
 \begin{lemma}
-Algorithm \ref{alg:greedy} converges to a feasible solution.
+Algorithm \ref{alg:greedy} converges to a feasible solution to problem (\ref{qubo_fsvrptw}).
 \end{lemma}
 \begin{proof}
 The proof sketch is the following.  The phrase "fixing a varible" is synonymous with "pruning" and means the variable is set to the value specified and removed from the model.  \\
-The first part proves convergence (i.e. eventually $X=\emptyset$).
+The first part proves convergence (i.e. eventually $X=\emptyset$). Let $X_k$ denote the set of variables "active" at iteration $k$.   
 \begin{itemize}
 \item Along each path $P=\{i_k, s_k\}$, we fix variables $x_{i,s,j,t}=1$ if $i_k=i,s_k=s$ and  $j=i_{k+1}, t=s_{k+1}$.  In Figure \ref{fig:Fig_2}, this corresponds to fixing variables along the blue path: $x_{A,0,B,1}=1$, $x_{B,1,C,2}=1$, etc.
 \item All other variables involving the same customers $i_k$ along the path, but left at different times $s_k$, are fixed to $0$, since otherwise they would violate constraint \ref{eq:qubo_cover}. In Figure \ref{fig:Fig_2}, this corresponds to fixing variables $x_{A,0,B,2}=0$, $x_{A,0,C,2}=0$,$x_{D,0,E,2}=0$.
