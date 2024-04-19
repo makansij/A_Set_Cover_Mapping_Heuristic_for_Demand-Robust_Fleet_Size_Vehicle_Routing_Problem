@@ -27,12 +27,14 @@ echo "examples_list file is $examples_list"
 #python3 results_analysis_fs_only.py --examples_list examples_list_solomon_25_new.txt --out_file_name results_fs_only_test_arc_based_LeapHybridSampler.csv --solution_method arc_based --sampler LeapHybridSampler
 # ========= DWaveSampler 
 #python3 results_analysis_fs_only.py --examples_list examples_list_solomon_new_very_small.txt --solution_method arc_based --model_type CQM --sampler DWaveSampler --out_file_name results_solomon_new_very_small_fs_only_arc_based_find_feasible_DWaveSampler.csv
-#python3 results_analysis_fs_only.py --examples_list examples_list_solomon_new_large.txt --solution_method greedy --model_type CQM --sampler LeapHybridCQMSampler --multiple_paths --threshold 0.8 --out_file_name results_greedy_LeapHybridCQMSampler_large.csv 
+#### ==== CQM
+python3 results_analysis_fs_only.py --examples_list examples_list_solomon_new_very_small.txt --solution_method arc_based --model_type CQM --sampler LeapHybridCQMSampler --find_feasible --out_file_name results_CQM_very_small.csv 
+python3 results_analysis_fs_only.py --examples_list examples_list_solomon_new_very_small.txt --solution_method greedy --model_type CQM --sampler LeapHybridCQMSampler --multiple_paths --threshold 0.8 --out_file_name results_greedy_very_small.csv 
 ##### ======= cust insertion
 #python3 results_analysis_fs_only.py --examples_list examples_list_solomon_new_large.txt --solution_method cust_insertion  --out_file_name results_solomon_new_fs_only_cust_insertion.csv
 #python3 results_analysis_fs_only.py --examples_list examples_list_solomon_new.txt --out_file_name results_solomon_new_fs_only_arc_based_BQM_SAS_4.0.csv --solution_method arc_based --model_type BQM --sampler SAS  --penalty 4.0
 # ========= SAS 
-python3 results_analysis_fs_only.py --examples_list examples_list_solomon_new_large.txt --solution_method arc_based --model_type CQM --sampler SAS --out_file_name results_arc_based_SAS_large.csv --find_feasible
+#python3 results_analysis_fs_only.py --examples_list examples_list_solomon_new_large.txt --solution_method arc_based --model_type CQM --sampler SAS --out_file_name results_arc_based_SAS_large.csv --find_feasible
 #### greedy
 #python3 results_analysis_fs_only.py --examples_list examples_list_solomon_new_large.txt --out_file_name results_solomon_new_fs_only_greedy_CQM_threshold=0.001.csv --solution_method greedy --model_type CQM --sampler LeapHybridCQMSampler --multiple_paths --threshold 0.001
 #python3 results_analysis_fs_only.py --examples_list examples_list_solomon_new_large.txt --out_file_name results_solomon_new_fs_only_greedy_CQM_threshold=0.5.csv --solution_method greedy --model_type CQM --sampler LeapHybridCQMSampler --multiple_paths --threshold 0.5
