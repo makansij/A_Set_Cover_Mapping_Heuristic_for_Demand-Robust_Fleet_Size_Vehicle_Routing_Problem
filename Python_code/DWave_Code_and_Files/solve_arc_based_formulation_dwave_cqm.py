@@ -32,8 +32,8 @@ def solve_arc_based(time_table, distance_matrix, dwave=False, sampler=None, find
         print('finished setting up arc_based cqm model, time was ', end_time - start_time)
         setup_time = end_time-start_time
 
-        if sampler not in ['LeapHybridCQMSampler','DWaveSampler']:
-            raise ValueError('sampler must be in  LeapHybridCQMSampler, DWaveSampler')
+        if sampler not in ['SAS', 'LeapHybridCQMSampler','DWaveSampler']:
+            raise ValueError('sampler must be in  LeapHybridCQMSampler, DWaveSampler', 'SAS')
         if sampler == 'LeapHybridCQMSampler':
             sampler = LeapHybridCQMSampler(token='ISIN-38fedd42f95a637d5bfa9e846fbe0e15f8378b1a')
             sampleset = sampler.sample_cqm(cqm_model)
@@ -51,14 +51,16 @@ def solve_arc_based(time_table, distance_matrix, dwave=False, sampler=None, find
             print('trying num_reads = ',num_reads) 
 
         elif sampler == 'SAS':
+            solve_start_time = time.time()
             print('converting cqm_model into bqm and adding penalty....')
             (bqm, func) = dimod.cqm_to_bqm(cqm_model, lagrange_multiplier=penalty)
             sampler = SimulatedAnnealingSampler()
-
-            print('sampling using SAS')
+            num_reads=1000
+            num_sweeps=1000
+            print('sampling using SAS, with num_reads = ', num_reads, ' and num_sweeps=', num_sweeps)
          
-            sampleset = sampler.sample(bqm)
-            solve_time = 10
+            sampleset = sampler.sample(bqm, num_reads=num_reads, num_sweeps=num_sweeps)
+            solve_time = time.time() - solve_start_time
 
         find_feasible_start_time=time.time()
         if find_feasible:
