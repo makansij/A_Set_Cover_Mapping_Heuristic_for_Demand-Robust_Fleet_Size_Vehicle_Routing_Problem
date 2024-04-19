@@ -27,18 +27,26 @@ def create_slurm_fs_only(example, solution_method, sampler='LeapHybridSampler', 
         pass
     submit_file=open(fname,'w')
     Partition='main'
-    memory='50G'
-    Time='3:00:00'
+    memory='20G'  # this just calls DWave so it shouldn't need much memory, right?
+    Time='0:40:00' # for small examples, should only need 40 minutes
     if 'num_customers=25' in str(example):
-        memory='80G'
+        memory='40G'
         Time='1:00:00'
     if 'num_customers=35' in str(example):
-        memory='80G'
-        Time='3:00:00'
+        memory='40G'
+        Time='1:00:00'
     if 'num_customers=50' in str(example):
+        memory='40G'
+        timelimit=7200 # 2 hours
+        Time='1:00:00'
+    if 'num_customers=100' in str(example):
         memory='80G'
         timelimit=7200 # 2 hours
-        Time='2:00:00'
+        Time='3:00:00' # 3 hours was not enough for neither CQM arc based, nor greedy:  see slurm-22866842.out, and slurm-22866847.out
+    if 'num_customers=200' in str(example):
+        memory='80G'
+        timelimit=7200 # 2 hours
+        Time='3:00:00'
     if find_feasible:
         find_feasible_str=' --find_feasible'
     else:
