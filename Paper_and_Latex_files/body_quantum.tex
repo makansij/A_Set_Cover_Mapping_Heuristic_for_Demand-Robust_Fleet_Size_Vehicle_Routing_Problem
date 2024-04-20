@@ -91,7 +91,7 @@ The object counting the number of agents leaving the depot is in \ref{eq:obj_qub
 \end{alignat}
 \end{subequations}
 \subsection{Pre-processing} \label{sec:pre_proc}
-Our formulation initially may appear to have a formidable number of variables.  However, by making a few observations, we are able to prune many of the variables by fixing their values to $0$, and removing them from the model.  For any pair of customers $i,j$ we can compute $b_j = max\{e_j, s+d_{ij}\}$ where $d_{ij}$ is the distance between customers $i$ and $j$. the earliest possible time we can service customer $j$. The variables that we can 
+Our formulation initially may appear to have a formidable number of variables.  However, by making a few observations, we are able to prune many of the variables by fixing their values to $0$, and removing them from the model.  For any pair of customers $i,j$ we can compute $b_j = max\{e_j, s+d_{ij}\}$  where $d_{ij}$ is the distance between customers $i$ and $j$. $b_j$ is the earliest possible time we can service customer $j$ having left customer $i$ at time $s$. The variables that we can.
 \section{Greedy Quantum Route-Finding Algorithm} \label{sec:algorithm}
 % Notation for this section here
 We use $Q$ to denote the new set of edge-and-vertex-disjoint paths found in the DAG, and $P$ to denote a single path in $Q$.  Paths consist of a sequence of tuples $\{(i_k, s_k)\}_{k=0}^{|P|}$.
