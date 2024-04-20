@@ -148,7 +148,7 @@ The higher the threshold $\theta$, the quicker the algorithm will converge, at t
 Any set of active variables $X^k$ may be represented as a directed acyclic graph (DAG) as follows:  A single node is created for each tuple $(i,s)$ and $(j,t)$, and a directed arc is present from $(i,s)$ to $(j,t)$ for each variable $x_{i,s,j,t} \in X^k$.
 \end{lemma}
 \begin{proof}
-By constraints (\ref{eq:time_consistent_late}) and (\ref{eq:time_consistent_early}) after the pre-processing mentioned in \ref{sec:pre_proc} variables are only created if $s<t$.  There cannot exist a cycle, otherwise it would imply that there exists a variable $x_{i,s,j,t}$ such that $s \geq t$. \\
+By constraints (\ref{eq:time_consistent_late}) and (\ref{eq:time_consistent_early}) after the pre-processing mentioned in \ref{sec:pre_proc} variables are only created if $s<t$.  There cannot exist a cycle, otherwise it would imply that there exists a variable $x_{i,s,j,t}$ such that $s \geq t$. This is shown on our example in figure \ref{fig:Fig_1} \\
 \end{proof}
 \begin{lemma} \label{cvg_to_feasible}
 Algorithm \ref{alg:greedy} converges to a feasible solution to problem (\ref{eq:qubo_fsvrptw}).
