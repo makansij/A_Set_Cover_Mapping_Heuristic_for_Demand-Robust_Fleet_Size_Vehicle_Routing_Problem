@@ -68,25 +68,25 @@ Our formulation initially may appear to have a formidable number of variables.  
 \section{Greedy Quantum Route-Finding Algorithm} \label{sec:algorithm}
 % Notation for this section here
 We use $Q$ to denote the new set of edge-and-vertex-disjoint paths found in the DAG, and $P$ to denote a single path in $Q$.  Paths consist of a sequence of tuples $\{(i_k, s_k)\}_{k=0}^{|P|}$.
-We use (\ref{eq:qubo_cover}, $i$) to denote the coverage constraints for customer $i$, and (\ref{eq:flow}, $i,s$) to denote the coverage constraints for customer $i$ and timestep $s$.
-Our algorithm for solving \ref{eq:qubo_fsvrptw} is shown in Algorithm \ref{alg:greedy}. The main idea, is that at each iteration the set of active variables $X$, gets smaller, while the set of feasible paths returned $S$, gets larger.  The algorithm terminates when $X=\emptyset$, although in practice may be terminated when the number of active variables is small enough to solve the problem exactly.\\
+Let $X^k$ denote the set of variables "active" at iteration $k$. We use (\ref{eq:qubo_cover}, $i$) to denote the coverage constraints for customer $i$, and (\ref{eq:flow}, $i,s$) to denote the coverage constraints for customer $i$ and timestep $s$.   DAG($X$) denotes the directed acyclic graph formed by the variables in set $X$, and QUBO($X$) denotes solving problem (\ref{eq:qubo_fsvrptw}) by optimizing over the set of variables $X$.   $\mathcal{X}$ denotes the collection of samples returned by the annealer, and $\mathcal{X}_i$ denotes single sample. \\
+Our algorithm for solving \ref{eq:qubo_fsvrptw} is shown in Algorithm \ref{alg:greedy}. The main idea, is that at each iteration the set of active variables $X$, gets smaller, while the set of feasible paths returned $S$, gets larger.  The algorithm terminates when $X^k=\emptyset$, although in practice may be terminated when the number of active variables is small enough to solve the problem exactly.\\
 \begin{algorithm}
 \caption{Greedy Quantum Route-Finding Algorithm}\label{alg:greedy}
 \begin{algorithmic}[1]
-\Require $X=\{x_{i,s,j,t}\}$, $\theta$. Initially, all variables "active".
+\Require $X^0=\{x_{i,s,j,t}\}$, $\theta$. Initially, all variables "active".
 \Ensure $S,\text{paths found}$
-\While {$X \neq \emptyset$}: 
-    \State $X \gets$ Solve QUBO (\ref{eq:qubo_fsvrptw}) using annealer with current set of active variables $X$. 
-    \For {$i \in 1....|X|$} \label{exp}
-        \State Compute one-body expectation value $|<Z_i>|$.
+\While {$X^k \neq \emptyset$}: 
+    \State $\mathcal{X} \gets$ QUBO($X^k$). 
+    \For {$i \in 1....|X^k|$} \label{exp}
+        \State Compute one-body expectation value $|<Z_i>|$ over all samples.
     \EndFor
-    \State $\bar{X}, \gets$ Select variables whose expectation are above threshold, $\theta$: $|<Z_i>|>\theta$ \label{select}
-    \State $Q \gets$ Find paths in DAG created from selected variables \label{find_paths} 
-    \State $S,X \gets $ \Call{Prune}{$S,\bar{X},Q$}\label{prune}
+    \State $\bar{X}^k, \gets$ Select variables whose expectation are above threshold, $\theta$: $|<Z_i>|>\theta$ \label{select}
+    \State $Q \gets$ Find paths in DAG($\bar{X}^k$) \label{find_paths} 
+    \State $S,X^{k+1} \gets $ \Call{Prune}{$S,X^k,Q$}\label{prune}
 \EndWhile
 \end{algorithmic}
 \end{algorithm}
-For step \ref{find_paths}, any sub-routine may be used that guarantees that no 2 paths returned visit same customer.  This ensures that the paths are edge-and-vertex-disjoint.  Two examples are: returning the longest path, or returning multiple paths.  Multiple paths may be returned by an iterative procedure: 1. Select the longest path in the DAG. 2. Remove all nodes (and their adjacent edges) in the DAG with the same customers $i_k$ (excluding depots $0,N$) along the currently-selected longest path, 3. Remove the nodes and arcs along the currently-selected longest path from the DAG. Repeat until the DAG is empty.  In the simulation results, we returned multiple paths using this procedure.  
+For step \ref{find_paths}, any sub-routine may be used that guarantees that no 2 paths returned visit same customer.  This ensures that the paths are edge-and-vertex-disjoint.  Two examples are: returning the longest path, or returning multiple paths.  Multiple paths may be returned by an iterative procedure: 1. Select the longest path in the DAG. 2. Remove all nodes (and their adjacent edges) in the DAG with the same customers $i_k$ (excluding depots $0,N$) along the currently-selected longest path, 3. Remove the nodes and arcs along the currently-selected longest path from the DAG. Repeat until the DAG is empty.  In the simulation results, we returned multiple paths using this procedure.  Heuristics such as returning a single longest path are more conservative, and may lead to longer computational time since fewer variables would be fixed at each iteration.
 \subsection{Pruning} \label{sec:pruning}
 The subroutine \Call{Prune}{$S,X,Q$} is shown in algorithm \ref{alg:prune} below.
 Notice that any path returned from step \ref{find_paths} we can eliminate constraints corresponding to customers along the path (\ref{eq:qubo_cover}), and also constraints corresponding to flow conservation along the path, (\ref{eq:flow}).\\
@@ -100,7 +100,7 @@ However, variables connecting unvisited customers to the beginning and end of th
         \For {$(i_k, s_k) \in P$}
             \State Remove constraint (\ref{eq:qubo_cover}, $i_k$).
             \State If start/end customers coincide, concatenate new paths to existing paths in $Q$. \label{step:concat}
-            \State Fix variables according to "pruning rules" (see lemma \ref{cvg} in section \ref{sec:analysis}).
+            \State Fix variables according to lemma \ref{cvg} in section \ref{sec:analysis}.
         \EndFor
     \EndFor
 \end{algorithmic}
@@ -137,7 +137,7 @@ Algorithm \ref{alg:greedy} converges with all variables fixed to a value and pru
 \end{lemma}
 \begin{proof}
  The phrase "pruning" means the variable is set to the value specified and removed from the model.  \\
-The first part proves convergence (i.e. eventually $X=\emptyset$). Let $X^k$ denote the set of variables "active" at iteration $k$.   
+The first part proves convergence (i.e. eventually $X=\emptyset$).    
 \begin{itemize}
 \item The set of variables $X^0$ can be represented as a DAG by lemma \ref{cvg}.  In step \ref{exp} we select a subset of these variables $\bar{X}$.  Since any subset of arcs of a DAG is a DAG, $\bar{X}_k$ is a DAG.
 \item We prune variables for each path $P=\{i_k, s_k\}$ returned in step \ref{find_paths}, separately (this may be done in parallel) in algorithm \ref{alg:prune}.
