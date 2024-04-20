@@ -91,8 +91,25 @@ The object counting the number of agents leaving the depot is in \ref{eq:obj_qub
 \end{alignat}
 \end{subequations}
 \subsection{Pre-processing} \label{sec:pre_proc}
-Our formulation initially may appear to have a formidable number of variables.  However, by making a few observations, we are able to prune many of the variables by fixing their values to $0$, and removing them from the model.  For any pair of customers $i,j$ we can compute $b_j = max\{e_j, s+d_{ij}\}$  where $d_{ij}$ is the distance between customers $i$ and $j$. $b_j$ is the earliest possible time we can service customer $j$ having left customer $i$ at time $s$. The variables that we can.
-\section{Greedy Quantum Route-Finding Algorithm} \label{sec:algorithm}
+Our formulation initially may appear to have a formidable number of variables.  However, by making a few observations, we are able to prune many of the variables by fixing their values to $0$, and removing them from the model.  For any pair of customers $i,j$ we can compute $b_j = max\{e_j, s+d_{ij}\}$  where $d_{ij}$ is the distance between customers $i$ and $j$. $b_j$ is the earliest possible time we can service customer $j$ having left customer $i$ at time $s$. The variables we can prune correspond to constraints \ref{eq:no_enter_original_depot}-\ref{inv_cust}, and are described in table \ref{tab:prune}.
+\begin{table}[] 
+\caption{Constraint and Description for Pre-processing variables in problem (\ref{eq:qubo_fsvrptw})}
+\label{tab:prune}
+\begin{tabular}{@{}ll@{}}
+\multicolumn{2}{c}{}\\
+\toprule
+Constraint & Description  \\ \midrule
+\ref{eq:no_enter_original_depot} & Cannot enter original depot \\ 
+\ref{eq:no_leave_final_depot}  & Cannot leave final depot \\ 
+\ref{eq:leave_original_time_0}  & Can only leave original depot at time 0 \\ 
+\ref{eq:time_consistent_late}  & Cannot be late to service customer $j$   \\ 
+\ref{eq:time_consistent_early}  & Cannot service customer $j$ too early \\ 
+\ref{eq:no_self_loop}  & No self-loops \\ 
+\ref{eq:no_leave_cust_at_time_0}  & Cannot leave customers at time 0 \\ 
+\ref{eq:no_leave_final_depot_time_0}  & Cannot leave any nodes at time 0, after node $i$ \\ 
+\ref{inv_cust}  & Cannot travel immediately from original depot to final depot \\  \bottomrule
+\end{tabular}
+\end{table}
 % Notation for this section here
 We use $Q$ to denote the new set of edge-and-vertex-disjoint paths found in the DAG, and $P$ to denote a single path in $Q$.  Paths consist of a sequence of tuples $\{(i_k, s_k)\}_{k=0}^{|P|}$.
 Let $X^k$ denote the set of variables "active" at iteration $k$. We use (\ref{eq:qubo_cover}, $i$) to denote the coverage constraints for customer $i$, and (\ref{eq:flow}, $i,s$) to denote the coverage constraints for customer $i$ and timestep $s$.   DAG($X$) denotes the directed acyclic graph formed by the variables in set $X$, and QUBO($X$) denotes solving problem (\ref{eq:qubo_fsvrptw}) by optimizing over the set of variables $X$.   $\mathcal{X}$ denotes the collection of samples returned by the annealer, and $\mathcal{X}_i$ denotes single sample. \\
