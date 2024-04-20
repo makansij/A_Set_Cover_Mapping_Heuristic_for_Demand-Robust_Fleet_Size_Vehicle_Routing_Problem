@@ -87,7 +87,7 @@ The object counting the number of agents leaving the depot is in \ref{eq:obj_qub
 & &  &   x_{i,s,j,t} \in \{0,1\} \label{eq:domain_fsvrptw}
 \end{alignat}
 \end{subequations}
-\subsection{Pre-processing}
+\subsection{Pre-processing} \label{sec:pre_proc}
 Our formulation initially may appear to have a formidable number of variables.  However, by making a few observations, we are able to "prune" many of the variables by fixing their values ttto $0$, and removing them from the model: 
 \section{Greedy Quantum Route-Finding Algorithm} \label{sec:algorithm}
 % Notation for this section here
@@ -145,10 +145,10 @@ However, variables connecting unvisited customers to the beginning and end of th
 The main efficiency of this algorithm is in step \ref{find_paths}, which is linear time in a DAG. \\
 The higher the threshold $\theta$, the quicker the algorithm will converge, at the sacrifice of optimality.
 \begin{lemma} \label{dag}
-Any solution returned by the annealer may be represented as a directed acyclic graph (DAG), where the nodes are tuples $(i,s)$, and an arc is present from $(i,s)$ to $(j,t)$ if and only if $x_{i,s,j,t}=1$.
+Any set of active variables $X^k$ may be represented as a directed acyclic graph (DAG) as follows:  A single node is created for each tuple $(i,s)$ and $(j,t)$, and a directed arc is present from $(i,s)$ to $(j,t)$ for each variable $x_{i,s,j,t} \in X^k$.
 \end{lemma}
 \begin{proof}
-By the way the variables are defined $s<t$.  So there cannot exist a cycle.  Otherwise it would imply that there exists a variable $x_{i,s,j,t}$ such that $s \geq t$. \\
+By constraints (\ref{eq:time_consistent_late}) and (\ref{eq:time_consistent_early}) after the pre-processing mentioned in \ref{sec:pre_proc} variables are only created if $s<t$.  There cannot exist a cycle, otherwise it would imply that there exists a variable $x_{i,s,j,t}$ such that $s \geq t$. \\
 \end{proof}
 \begin{lemma} \label{cvg_to_feasible}
 Algorithm \ref{alg:greedy} converges to a feasible solution to problem (\ref{eq:qubo_fsvrptw}).
