@@ -84,6 +84,8 @@ The object counting the number of agents leaving the depot is in \ref{eq:obj_qub
 \\ 
 & &  &    x_{i,s,j,0} = 0, \, \forall i, s, \forall j \in \{0, W, N\} \label{eq:no_leave_final_depot_time_0}
 \\ 
+& &  &    x_{i,0,j,N} = 0, \, \forall i, s \label{inv_cust}
+\\ 
 & &  &   x_{i,s,j,t} \in \{0,1\} \label{eq:domain_fsvrptw}
 \end{alignat}
 \end{subequations}
@@ -104,7 +106,7 @@ Our algorithm for solving \ref{eq:qubo_fsvrptw} is shown in Algorithm \ref{alg:g
     \For {$i \in 1....|X^k|$} \label{exp}
         \State Compute one-body expectation value $|<Z_i>|$ over all samples.
     \EndFor \label{exp_end}
-    \State $\bar{X}^k, \gets$ Select variables whose expectation are above threshold, $\theta$: $|<Z_i>|>\theta$ \label{select}
+    \State $\bar{X}^k, \gets$ Select variables whose one-body expectation $|<Z_i>|$ is within the top $\theta$ \%. \label{select}
     \State $Q \gets$ Find paths in DAG($\bar{X}^k$) \label{find_paths} 
     \State $S,X^{k+1} \gets $ \Call{Prune}{$S,X^k,Q$}\label{prune}
 \EndWhile
@@ -144,11 +146,12 @@ However, variables connecting unvisited customers to the beginning and end of th
 \section{Analysis} \label{sec:analysis}
 The main efficiency of this algorithm is in step \ref{find_paths}, which is linear time in a DAG. \\
 The higher the threshold $\theta$, the quicker the algorithm will converge, at the sacrifice of optimality.
-\begin{lemma} \label{dag}
-Any set of active variables $X^k$ may be represented as a directed acyclic graph (DAG) as follows:  A single node is created for each tuple $(i,s)$ and $(j,t)$, and a directed arc is present from $(i,s)$ to $(j,t)$ for each variable $x_{i,s,j,t} \in X^k$.
+Throughout this section, the phrase "prune" means the variable is set to the value specified and removed from the set of active variables $X^k$. \\
+\begin{lemma} \label{dag_lemma}
+Any set of active variables $X^k$ may be represented as a directed acyclic graph (DAG) as follows:  A single node is created for each unique tuple $(i,s)$ and $(j,t)$, and a directed arc is present from $(i,s)$ to $(j,t)$ for each variable $x_{i,s,j,t} \in X^k$.
 \end{lemma}
 \begin{proof}
-By constraints (\ref{eq:time_consistent_late}) and (\ref{eq:time_consistent_early}) after the pre-processing mentioned in \ref{sec:pre_proc} variables are only created if $s<t$.  There cannot exist a cycle, otherwise it would imply that there exists a variable $x_{i,s,j,t}$ such that $s \geq t$. This is shown on our example in figure \ref{fig:Fig_1} \\
+By constraints (\ref{eq:time_consistent_late}) and (\ref{eq:time_consistent_early}), after the pre-processing described in section \ref{sec:pre_proc} variables are only created if $s<t$.  There cannot exist a cycle, otherwise it would imply that there exists a variable $x_{i,s,j,t}$ such that $s \geq t$. The resulting DAG for our running example is shown in Figure \ref{fig:Fig_1}. \\
 \end{proof}
 \begin{lemma} \label{cvg_to_feasible}
 Algorithm \ref{alg:greedy} converges to a feasible solution to problem (\ref{eq:qubo_fsvrptw}).
@@ -160,33 +163,39 @@ The proof follows from lemmas \ref{cvg} and \ref{feasible}.
 Algorithm \ref{alg:greedy} converges with all variables fixed to a value and pruned.
 \end{lemma}
 \begin{proof}
- The phrase "pruning" means the variable is set to the value specified and removed from the model.  \\
 The first part proves convergence (i.e. eventually $X=\emptyset$).    
 \begin{itemize}
-\item The set of variables $X^0$ can be represented as a DAG by lemma \ref{cvg}.  In step \ref{exp} we select a subset of these variables $\bar{X}$.  Since any subset of arcs of a DAG is a DAG, $\bar{X}_k$ is a DAG.
+\item The set $X^k$ can be represented as a DAG by lemma \ref{dag_lemma}.  In step \ref{exp} we select a subset of these variables $\bar{X}^k$.  Since any subset of arcs of a DAG is also a DAG, DAG($\bar{X}^k$) is also a DAG.
 \item We prune variables for each path $P=\{i_k, s_k\}$ returned in step \ref{find_paths}, separately (this may be done in parallel) in algorithm \ref{alg:prune}.
 \item For each pair of consequtive \textit{tuples} along the path $\{i_k, s_k\}, \{i_{k+1}, s_{k+1}\}$, variable $x_{i_k, s_k, i_{k+1}, s_{k+1}}$ are set to $1$ and pruned.
-\item For each \textit{tuple} along the path $\{i_k, s_k\}$, for variables $x_{i,s,j,t}$ may be classified as:
+\begin{enumerate}
+\item We then prune the appropriate variables for each \textit{tuple} along the path $\{i_k, s_k\}$ by the following rules: \\
+For customer $i_k$ of tuple $\{i_k, s_k\}$, variables $x_{i,s,j,t}$ may be classified as:
 \begin{enumerate}
 \item $i=i_k$: "outgoing" variables.
 \item $j=i_k$: "incoming" variables.
 \item Neither incoming nor outgoing.
-\end{enumerate}  
-\item "outgoing" variables are set to $0$ and pruned if 3 conditions hold:
+\end{enumerate} 
+With this terminology we prune according to the following rules: 
+\item "outgoing" variables are set to $0$ and pruned if all 3 conditions hold:
 \begin{enumerate}
-\item  Either 1) $i = i_k$ and $s \neq s_k$ (and $j,t$ can be anything) OR 2) $i=i_k$, and $s=s_k$, and either $j\neq i_{k+1}$ OR $t \neq s_{k+1}$.
+\item  Either 1) $i = i_k$ and $s \neq s_k$ (and $j,t$ can be anything) OR 2) $i=i_k$, and $s=s_k$, and either $j \neq i_{k+1}$ OR $t \neq s_{k+1}$.
 \item $i_k \neq N$.
-\item $k \neq |P|$.
+\item $k \neq |P|$. \label{last}
 \end{enumerate}
-\item "incoming" variables are set to $0$ and pruned if 3 conditions hold:
+\item "incoming" variables are set to $0$ and pruned if all 3 conditions hold:
 \begin{enumerate}
 \item  Either 1) $j = i_k$ and $t \neq s_k$ (and $i,s$ can be anything) OR 2) $j=i_k$, and $t=s_k$, and either $i\neq i_{k-1}$ OR $t \neq s_{k-1}$.
 \item $i_k \neq 0$.
-\item $k \neq 0$.
+\item $k \neq 0$. \label{first}
 \end{enumerate}
-So far, we have pruned all variables that contain customers that are not first or last along the path $P$. This is repeated for all edge and vertex disjoint paths. In the next iteration, $X^{k+1} \subseteq X^k$, and $X^{k+1}$ will only contain variables involving customers that are not first or last along a previously-found paths $S$. \\
-Sampled enough times, for each customer $i'$, the annealer will eventually return a sample with some variable $x_{i,s,j,t}=1$ for either $i'=i$ or $i'=j$ assuming the penalty is sufficiently high for constraint \ref{eq:qubo_cover}).  So, every customer will at some iteration be represented in the DAG in step \ref{dag}.\\
-Since all variables are either "incoming" or "outgoing" to some customer, then eventually all variables will be pruned.   
+\end{enumerate}
+So far, we have pruned all variables that involve customers that are not first or last along path $P$.  This is repeated for all paths in $Q$, as shown in algorithm \ref{alg:prune}.\\
+In the next iteration, $X^{k+1} \subseteq X^k$, and $X^{k+1}$ will not contain variables involving customers that are not first or last along a previously-found paths $S$.  This excludes the depots $0,N$, which are not part of the set of customers $W$. \\
+To show convergence, we need to show $\exists k' > k$ such that $X^{k'} \subset X^k$.  In pre-processing, by constraint $\ref{inv_cust}$, all active variables at any iteration are either incoming or outgoing to some customer.  
+Sampled enough times, for each customer $i'$, the annealer will eventually return a sample with variable $x_{i,s,j,t}=1$ with either $i'=i$ or $i'=j$.
+So, for each customer $i'$, there is some sampleset $\mathcal{X}^{k'}$ for a future iteration $k'>k$ with a sample $\mathcal{X}^{k'}_i$ containing variable $x_{i,s,j,t}=1$ with either $i'=i$ or $i'=j$.  If there is at least one sample with a variable $x_{i,s,j,t}=1$, then the threshold parameter $\theta > 0$ will always select at least one variable for $\bar{X}^k$ in step \ref{select}.  So, for each customers $i'$, there will at some iteration be a variable $x_{i,s,j,t}=1$ with either $i'=i$ or $i'=j$ represented in DAG($\bar{X}^k$) in step \ref{find_paths}.\\
+In step \ref{find_paths} there are two cases: either customer $i'$ is part of one of the paths in $Q$, or not.  If $i'$ is in one of the paths in $Q$, then all incoming and outgoing variables to this customer will be pruned by the procedure described above and $X^{k'} \subset X^k$.    If $i'$ is not part of one of the paths, then $i'$ will have a chance to appear in a variable chosen by a future sample returned by the annealer.
 %\begin{enumerate}
 %\item $x_{i,s,j,t}$ is along the path. Fix $x_{i,s,j,t}=1$ and prune.  In Figure \ref{fig:Fig_2}, this corresponds to fixing variables along the blue path: $x_{A,0,B,1}=1$, $x_{B,1,C,2}=1$, etc.
 %\item $(i,s)=(i_k,s_k)$ and $(j,t) \neq (i_{k+1},s_{k+1})$.  Fix to $0$ and prune.  (This includes the case when $j = i_{k+1}$ and  $t \neq s_{k+1}$).
