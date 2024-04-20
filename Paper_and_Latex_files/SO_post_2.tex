@@ -1,6 +1,6 @@
 % This is samplepaper.tex, a sample chapter demonstrating the
 % LLNCS macro package for Springer Computer Science proceedings;
-% Version 2.20 of 2017/10/04
+% Version 5.20 of 2077/10/04
 %
 \documentclass[runningheads]{llncs}
 %
@@ -11,32 +11,30 @@
 \usepackage{amsmath,array,booktabs}
 %\UseTblrLibrary{amsmath, booktabs, counter}
 \newtheorem{prop}{proposition}
-\setlength\extrarowheight{2pt} % for a less cramped "look"
-\newcommand\mc[1]{\multicolumn{1}{c}{#1}} % handy shortcut macro
+\setlength\extrarowheight{5pt} % for a less cramped "look"
+\newcommand\mc[7]{\multicolumn{1}{c}{#1}} % handy shortcut macro
 \begin{document}
-\begin{example}
-Example shows a table and an array:
-\begin{table} %[b] 
-\begin{subtable}[t]{5.48\textwidth}
-\caption{Sample}
-\label{tab:mylab}
-\begin{tabular}[t]{@{} ll >{$}l<{$} lll @{}}
+\begin{table}[]                                                                                
+\caption{Timetable and distance matrix}                                                        
+\label{tab:example_7}
+\begin{tabular}{@{}llll@{}}
+\multicolumn{3}{c}{Timetable}\\                                                                
 \toprule
-x & r & $t$  & $l$ & mycol  \\ \midrule
-2 & \{0,3,2,0\}   & $234$ & $77$ &  $2$  \\ 
-\bottomrule
+u & $t_i$  & $l_i$ & $s_i$\\ \midrule                                                          
+0 & 0.0  & $90 $  & 0.0 \\
+7 & 8.0& 1.15   & 1.0  \\ 
+5 & 8.5& 8.75   & 7.0  \\ 
+N & 0.0& $90 $  & 0.0  \\ \bottomrule
 \end{tabular}
-\end{subtable}
-\begin{subtable}[t]{5.48\textwidth}
-\caption{Distances}
-\label{tab:distances}
-$\begin{array}{*{4}{c|}}
-%\mc{} & \multicolumn{3}{c}{P}\\[1ex]
-\mc{} & \mc{A} & \mc{B} & \mc{C} \\ \cline{2-4}
-A     & 0      & 5    & 5    \\ \cline{2-4}
-D     & 1  &2   & 2  \\ \cline{2-4}
-\end{array}$
-\end{subtable}
-\end{table}
-\end{example}
+\qquad
+\begin{tabular}{@{}lllll@{}}                                                                   
+\multicolumn{3}{c}{Distance Matrix}\\                                                          
+\toprule
+u & 0 & 7 & 5 & Y \\ \midrule                                                                  
+0 & 0 & 7 & 8 & 0 \\
+7 & 1 & 0 & 5 & 1   \\
+5 & 8 & 2 & 0 & 8   \\                                                                         
+N & 0 & 7 & 8 & 0   \\ \bottomrule
+\end{tabular}
+\end{table} 
 \end{document}

@@ -103,7 +103,7 @@ Our algorithm for solving \ref{eq:qubo_fsvrptw} is shown in Algorithm \ref{alg:g
     \State $\mathcal{X} \gets$ QUBO($X^k$). 
     \For {$i \in 1....|X^k|$} \label{exp}
         \State Compute one-body expectation value $|<Z_i>|$ over all samples.
-    \EndFor
+    \EndFor \label{exp_end}
     \State $\bar{X}^k, \gets$ Select variables whose expectation are above threshold, $\theta$: $|<Z_i>|>\theta$ \label{select}
     \State $Q \gets$ Find paths in DAG($\bar{X}^k$) \label{find_paths} 
     \State $S,X^{k+1} \gets $ \Call{Prune}{$S,X^k,Q$}\label{prune}
@@ -131,8 +131,8 @@ However, variables connecting unvisited customers to the beginning and end of th
 \end{algorithm}
 \begin{figure}[H]
   \centering
-    \includegraphics[width=0.5\textwidth]{Figures/QA_soln.png}
-  \caption{Solution returned by annealer, represented as a DAG}
+    \includegraphics[width=0.5\textwidth]{Figures/Initial_variables.png}
+  \caption{Initial set of variables represented as a DAG (denoted DAG($X^0$)), labeled with their one-body expectation values from step \ref{expend} in Algorithm \ref{alg:greedy}}
   \label{fig:Fig_1}
 \end{figure} 
 \begin{figure}[H]
