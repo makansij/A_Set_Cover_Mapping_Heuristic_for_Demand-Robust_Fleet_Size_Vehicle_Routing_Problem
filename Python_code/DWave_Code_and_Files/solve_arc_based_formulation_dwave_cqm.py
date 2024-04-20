@@ -58,10 +58,11 @@ def solve_arc_based(time_table, distance_matrix, dwave=False, sampler=None, find
             sampler = SimulatedAnnealingSampler()
             num_reads=1000
             num_sweeps=1000
-            beta_schedule = [(0.0,0.0),(10.0,0.5),(110.0,0.5),(120.0,1.0)]
+            #beta_schedule = [(0.0,0.0),(10.0,0.5),(110.0,0.5),(120.0,1.0)]
             print('sampling using SAS, with num_reads = ', num_reads, ' and num_sweeps=', num_sweeps)
          
-            sampleset = sampler.sample(bqm, num_reads=num_reads, num_sweeps=num_sweeps, beta_schedule = beta_schedule)
+            #sampleset = sampler.sample(bqm, num_reads=num_reads, num_sweeps=num_sweeps, beta_schedule = beta_schedule)
+            sampleset = sampler.sample(bqm, num_reads=num_reads, num_sweeps=num_sweeps)
             solve_time = time.time() - solve_start_time
 
         find_feasible_start_time=time.time()
