@@ -233,6 +233,11 @@ We did not benchmark by solving the FSVRPTW using slack variables for the inequa
 We did not benchmark by generating routes classically and then solving the set cover problem using QUBO because we emphasize that our contribution is the best approach for generating \textit{routes} on a quantum computer.\\
 We also show results for solving the arc based formulation (QUBO) \ref{eq:qubo_fsvrptw} using Gurobi.  However, Gurobi takes advantage of multi-threading, etc. which may result in a faster solution.
 We benchmark with state-of-the-art annealing settings for such problems, which are to pause the annealing schedule, according to this source: https://arxiv.org/pdf/1810.05881.pdf.  \\
+We tried the following settings:  
+\begin{enumerate}
+\item default settings: geometric schedule, 1000 sweeps. $\beta$ range is determined by the bias in the QUBO from the  problem instance (cite https://docs.ocean.dwavesys.com/projects/neal)
+\item custom schedule: We set the $\beta$ range to be from $0.05$ to the largest bias $J$ in the QUBO from the problem instance, and we "pause" the schedule mid-way through: $[0.05, \frac{J-0.05}{2}, \frac{J-0.05}{2}, J]$.
+\end{enumerate}
 We also benchmark with SimulatedAnnealingSampler provided by DWave, which is a state of the art classical annealing algorithm.
 \begin{table}[!ht]
     \centering
