@@ -239,99 +239,18 @@ We tried the following settings:
 \item custom schedule: We set the $\beta$ range to be from $0.05$ to the largest bias $J$ in the QUBO from the problem instance, and we "pause" the schedule mid-way through: $[0.05, \frac{J-0.05}{2}, \frac{J-0.05}{2}, J]$.
 \end{enumerate}
 We also benchmark with SimulatedAnnealingSampler provided by DWave, which is a state of the art classical annealing algorithm.
-\begin{table}[!ht]
-    \centering
-    \caption{Greedy Route-Finding Algorithm results for N=25 and N=50, for Solomon Examples R101 (Short Horizon) and R201 (Long Horizon)}
-    \begin{tabular}{|l|l|l|l|l|l|l|l|}
-    \hline
-        num\_customers & solution\_method & model\_type & sampler & penalty & num\_violated & objective\_val & elapsed\_time \\ \hline
-        25 & greedy & CQM & LeapHybridCQMSampler & 4.0 & 0 & 9 & 17.60 \\ \hline
-        25 & greedy & CQM & LeapHybridCQMSampler & 4.0 & 0 & 10 & 12.51 \\ \hline
-        25 & greedy & CQM & LeapHybridCQMSampler & 4.0 & 0 & 14 & 12.09 \\ \hline
-        25 & greedy & CQM & LeapHybridCQMSampler & 4.0 & 0 & 12 & 15.09 \\ \hline
-        25 & greedy & CQM & LeapHybridCQMSampler & 4.0 & 0 & 9 & 12.10 \\ \hline
-        50 & greedy & CQM & LeapHybridCQMSampler & 4.0 & 0 & 17 & 89.60 \\ \hline
-        50 & greedy & CQM & LeapHybridCQMSampler & 4.0 & 0 & 15 & 108.4 \\ \hline
-        50 & greedy & CQM & LeapHybridCQMSampler & 4.0 & 0 & 15 & 65.27 \\ \hline
-        50 & greedy & CQM & LeapHybridCQMSampler & 4.0 & 0 & 19 & 65.26 \\ \hline
-        50 & greedy & CQM & LeapHybridCQMSampler & 4.0 & 0 & 15 & 64.13 \\ \hline
-        25 & greedy & CQM & LeapHybridCQMSampler & 4.0 & 0 & 6 & 9.579 \\ \hline
-        25 & greedy & CQM & LeapHybridCQMSampler & 4.0 & 0 & 6 & 17.50 \\ \hline
-        25 & greedy & CQM & LeapHybridCQMSampler & 4.0 & 0 & 6 & 12.88 \\ \hline
-        25 & greedy & CQM & LeapHybridCQMSampler & 4.0 & 0 & 6 & 13.45 \\ \hline
-        25 & greedy & CQM & LeapHybridCQMSampler & 4.0 & 0 & 8 & 10.29 \\ \hline
-        50 & greedy & CQM & LeapHybridCQMSampler & 4.0 & 0 & 7 & 103.7 \\ \hline
-        50 & greedy & CQM & LeapHybridCQMSampler & 4.0 & 0 & 7 & 102.3 \\ \hline
-        50 & greedy & CQM & LeapHybridCQMSampler & 4.0 & 0 & 8 & 88.84 \\ \hline
-        50 & greedy & CQM & LeapHybridCQMSampler & 4.0 & 0 & 7 & 171.1 \\ \hline
-        50 & greedy & CQM & LeapHybridCQMSampler & 4.0 & 0 & 9 & 69.30 \\ \hline
-    \end{tabular}
-\end{table}
-\begin{table}[!ht]
-    \centering
-    \caption{Quantum Annealing by "first-feasible",  for N=25 and N=50, for Solomon Examples R101 (Short Horizon) and R201 (Long Horizon)}
-    \begin{tabular}{|l|l|l|l|l|l|l|l|}
-    \hline
-        num\_customers & solution\_method & model\_type & sampler & penalty & num\_violated & objective\_val & elapsed\_time \\ \hline
-        25 & arc\_based & CQM & CQMSampler & 4.0 & 0.0 & 10.0 & 11.33 \\ \hline
-        25 & arc\_based & CQM & CQMSampler & 4.0 & 0.0 & 10.0 & 9.952 \\ \hline
-        25 & arc\_based & CQM & CQMSampler & 4.0 & 0.0 & 13.0 & 12.88 \\ \hline
-        25 & arc\_based & CQM & CQMSampler & 4.0 & 0.0 & 11.0 & 9.915 \\ \hline
-        25 & arc\_based & CQM & CQMSampler & 4.0 & 0.0 & 10.0 & 10.24 \\ \hline
-        50 & arc\_based & CQM & CQMSampler & 4.0 & 0.0 & 22.0 & 82.30 \\ \hline
-        50 & arc\_based & CQM & CQMSampler & 4.0 & 0.0 & 20.0 & 94.16 \\ \hline
-        50 & arc\_based & CQM & CQMSampler & 4.0 & 0.0 & 22.0 & 61.50 \\ \hline
-        50 & arc\_based & CQM & CQMSampler & 4.0 & 0.0 & 22.0 & 47.19 \\ \hline
-        50 & arc\_based & CQM & CQMSampler & 4.0 & 0.0 & 20.0 & 48.56 \\ \hline
-        25 & arc\_based & CQM & CQMSampler & 4.0 & 0.0 & 7.0 & 7.518 \\ \hline
-        25 & arc\_based & CQM & CQMSampler & 4.0 & 0.0 & 7.0 & 13.71 \\ \hline
-        25 & arc\_based & CQM & CQMSampler & 4.0 & 0.0 & 7.0 & 9.684 \\ \hline
-        25 & arc\_based & CQM & CQMSampler & 4.0 & 0.0 & 8.0 & 12.18 \\ \hline
-        25 & arc\_based & CQM & CQMSampler & 4.0 & 0.0 & 8.0 & 7.914 \\ \hline
-        50 & arc\_based & CQM & CQMSampler & 4.0 & 0.0 & 14.0 & 180.8 \\ \hline
-        50 & arc\_based & CQM & CQMSampler & 4.0 & 0.0 & 13.0 & 85.02 \\ \hline
-        50 & arc\_based & CQM & CQMSampler & 4.0 & 0.0 & 13.0 & 72.83 \\ \hline
-        50 & arc\_based & CQM & CQMSampler & 4.0 & 0.0 & 15.0 & 161.4 \\ \hline
-        50 & arc\_based & CQM & CQMSampler & 4.0 & 0.0 & 17.0 & 69.15 \\ \hline
-    \end{tabular}
-\end{table}
-\begin{table}[!ht]
-    \centering
-    \caption{MILP results for N=25 and N=50, for Solomon Example R101 (Short scheduling horizon)}
-    \begin{tabular}{|l|l|l|l|l|}
-    \hline
-        num\_customers & solution\_method & num\_violated & objective\_val & elapsed\_time \\ \hline
-        25 & milp & 0 & 7.0 & 17.34 \\ \hline
-        25 & milp & 0 & 9.0 & 212.1 \\ \hline
-        25 & milp & 0 & 8.0 & 17.45 \\ \hline
-        25 & milp & 0 & 8.0 & 11.45 \\ \hline
-        25 & milp & 0 & 7.0 & 8.024 \\ \hline
-        50 & milp & 0 & 14.0 & 2689. \\ \hline
-        50 & milp & 0 & 11.0 & 40.34 \\ \hline
-        50 & milp & 0 & 13.0 & 1393. \\ \hline
-        50 & milp & 0 & 14.0 & 4255. \\ \hline
-        50 & milp & 0 & 10.0 & 172.2 \\ \hline
-    \end{tabular}
-\end{table}
-\begin{table}[!ht]
-    \centering
-    \caption{MILP results for N=25 and N=50, for Solomon Example R201 (Long scheduling horizon)}
-    \begin{tabular}{|l|l|l|l|l|}
-    \hline
-        num\_customers & solution\_method & num\_violated & objective\_val & elapsed\_time \\ \hline
-        25 & milp & None & None & None \\ \hline
-        25 & milp & None & None & None \\ \hline
-        25 & milp & 0 & 2.0 & 1344. \\ \hline
-        25 & milp & None & None & None \\ \hline
-        25 & milp & None & None & None \\ \hline
-        50 & milp & None & None & None \\ \hline
-        50 & milp & None & None & None \\ \hline
-        50 & milp & None & None & None \\ \hline
-        50 & milp & None & None & None \\ \hline
-        50 & milp & None & None & None \\ \hline
-        50 & milp & None & None & None \\ \hline
-    \end{tabular}
-\end{table}
+\begin{figure}[H]
+  \centering
+    \includegraphics[width=0.4\textwidth]{Figures/Perc_Optimal_R101.png}
+  \caption{Average relative optimality gap for SAS, CQM, and the proposed greedy algorithm, averaged over 10 examples. Relative optimal value is computed as $\frac{C_{A}-C_{opt}}{C_{opt}}$ where $C_A$ is the objective value found by the annealing method, and $C_{opt}$ is the optimal value found by Gurobi.  Statistics are computed only over feasible solutions.  Data not shown for SAS, $N=50$, because no feasible solutions were found.}
+  \label{fig:perc_optimal_r101}
+\end{figure} 
+\begin{figure}[H]
+  \centering
+    \includegraphics[width=0.4\textwidth]{Figures/Perc_Optimal_R201.png}
+  \caption{Relative \% Optimal for SAS, CQM, and greedy algorithm, computed only over feasible solutions.  SAS returned no feasible solutions for $N=50$.}
+  \label{fig:perc_optimal_r201}
+\end{figure} 
 \section{Conclusion} \label{sec:algorithm}
 \section{Appendix} \label{sec:appendix}
     Appendix:% If $\exists P' \in S$ such that $i^P_{|P|} = i^P'_{0}$
