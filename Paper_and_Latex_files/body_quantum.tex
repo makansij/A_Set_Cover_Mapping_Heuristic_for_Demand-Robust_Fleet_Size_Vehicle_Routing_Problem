@@ -226,19 +226,24 @@ Details regarding when path includes depots $0,N$, and other edge cases, are lef
 \item Step \ref{find_paths} is $O(V+E)$ to enumerate paths in the DAG. 
 \item Step \ref{prune} is $O(|E|^2)$ if $|E|$ is the number of arcs returned by paths from the annealer. 
 \end{itemize}
+%We tried the following settings:  
+%\begin{enumerate}
+%\item default settings: geometric schedule, 1000 sweeps. $\beta$ range is determined by the bias in the QUBO from the  problem instance (cite https://docs.ocean.dwavesys.com/projects/neal)
+%\item custom schedule: We set the $\beta$ range to be from $0.05$ to the largest bias $J$ in the QUBO from the problem instance, and we "pause" the schedule mid-way through: $[0.05, \frac{J-0.05}{2}, \frac{J-0.05}{2}, J]$.
+%\end{enumerate}
+%We did not benchmark by solving the FSVRPTW using slack variables for the inequality time window constraints, because many studies have shown that formulation to not perform well so it's not considered state of the art (cite "Unbalanced Penalization" paper).\\
+%We did not benchmark by generating routes classically and then solving the set cover problem using QUBO because we emphasize that our contribution is the best approach for generating \textit{routes} on a quantum computer.\\
+%We also show results for solving the arc based formulation (QUBO) \ref{eq:qubo_fsvrptw} using Gurobi.  However, Gurobi takes advantage of multi-threading, etc. which may result in a faster solution.
+%We benchmark with state-of-the-art annealing settings for such problems, which are to pause the annealing schedule, according to this source: https://arxiv.org/pdf/1810.05881.pdf.  \\
+%We also benchmark with SimulatedAnnealingSampler provided by DWave, which is a state of the art classical annealing algorithm.
 \section{Computational Results} \label{sec:comp_results}
-\textit{Note:} "None" indicates that the solver ran out of memory when using 40 GB of RAM.
-We benchmark with the approach typically used for constrained problems: Run the quantum annealer to obtain a distribution of samples, sort them by their energy, and select the first feasible sample.  This approach is denoted  \textit{Quantum Annealing by "first-feasible"} in the tables.\\
-We did not benchmark by solving the FSVRPTW using slack variables for the inequality time window constraints, because many studies have shown that formulation to not perform well so it's not considered state of the art (cite "Unbalanced Penalization" paper).\\
-We did not benchmark by generating routes classically and then solving the set cover problem using QUBO because we emphasize that our contribution is the best approach for generating \textit{routes} on a quantum computer.\\
-We also show results for solving the arc based formulation (QUBO) \ref{eq:qubo_fsvrptw} using Gurobi.  However, Gurobi takes advantage of multi-threading, etc. which may result in a faster solution.
-We benchmark with state-of-the-art annealing settings for such problems, which are to pause the annealing schedule, according to this source: https://arxiv.org/pdf/1810.05881.pdf.  \\
-We tried the following settings:  
-\begin{enumerate}
-\item default settings: geometric schedule, 1000 sweeps. $\beta$ range is determined by the bias in the QUBO from the  problem instance (cite https://docs.ocean.dwavesys.com/projects/neal)
-\item custom schedule: We set the $\beta$ range to be from $0.05$ to the largest bias $J$ in the QUBO from the problem instance, and we "pause" the schedule mid-way through: $[0.05, \frac{J-0.05}{2}, \frac{J-0.05}{2}, J]$.
-\end{enumerate}
-We also benchmark with SimulatedAnnealingSampler provided by DWave, which is a state of the art classical annealing algorithm.
+\subsection{Solvers} 
+We benchmark with both classical and quantum annealing approaches that attempt to find a feasible solution to the FSVRPTW.  In the absence of obvious heuristics for restoring feasibility, the standard approach is to run quantum annealer to obtain a distribution of samples, and select the feasible sample with the lowest energy.  We give a brief description of each method used:\\
+Simulated annealing (SAS) is a classical metaheuristic algorithm that mimicks the physical process of annealing.  Its algorithmic parameters include an "annealing schedule" which determines how the constraint space is sampled.  We use the SimulatedAnnealingSampler provided by D-Wave, and we use the default settings of a geometric schedule, 1000 sweeps. $\beta$ range is determined by the bias in the QUBO from the  problem instance (cite https://docs.ocean.dwavesys.com/projects/neal).\\   
+LeapHybridCQMSampler (CQM) is a hybrid classical/quantum annealer that is specifically designed to solve problems with constraints.  Its algorithmic parameters include an "num\_reads", which is the number of samples returned by the annealer.  The more samples, the greater chance of finding a solution with low energy.  We used D-Wave's CQM version 1p solver, and set num\_reads=1000.\\   
+We evaluate the performance of our proposed algorithm using Solomon's benchmark instances \cite{solomon1987algorithms}, briefly described as networks with nodes placed according to a random uniform distribution. We used instance types $R101$/$R201$ which indicates narrow/wide time windows resp. We modify an instance to suit our problem as follows: for a given number of customers,  randomly sample $N$ customers with replacement.  For each value of $N$, we construct 10 random examples independently, and aggregate their statistics.\\
+From Figures \ref{fig:perc_optimal_r101}, and \ref{fig:perc_optimal_r201} we can see that our greedy approach enjoys a small relative optimality gap as compared to SAS and CQM, in particular for large problem sizes $N>15$.  This difference is even more pronounced in the R201 examples. For $N=25$, SAS returned feasible solutions for only 2 of the 10 random examples, and for $N=50$ it returned no feasible solutions. Statistics are aggregated only over feasible solutions.\\
+Figures \ref{fig:perc_speedup_r101}, and \ref{fig:perc_speedup_r201} show the relative time difference between the greedy algorithm, and CQM/SAS.  Positive values indicate greedy algorithm is faster.  For large problem instances greedy is always faster than SAS, although CQM is faster by a small margin for $N>15$. \\
 \begin{figure}[H]
   \begin{subfigure}{0.5\textwidth}
     \includegraphics[width=\linewidth]{Figures/Perc_Optimal_R101.png}
