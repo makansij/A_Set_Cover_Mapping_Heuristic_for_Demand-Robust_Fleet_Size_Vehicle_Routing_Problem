@@ -251,6 +251,18 @@ We also benchmark with SimulatedAnnealingSampler provided by DWave, which is a s
   \end{subfigure}%
 \caption{Average relative optimality gap for SAS, CQM, and the proposed greedy algorithm, averaged over 10 examples. Relative optimal value is computed as $\frac{C_{A}-C_{opt}}{C_{opt}}$ where $C_A$ is the objective value found by the annealing method, and $C_{opt}$ is the optimal value found by Gurobi.  Statistics are computed only over feasible solutions.  Data not shown for SAS, $N=50$, because no feasible solutions were found.}
 \end{figure}
+\begin{figure}[H]
+  \begin{subfigure}{0.5\textwidth}
+    \includegraphics[width=\linewidth]{Figures/Perc_Speedup_R101.png}
+    \caption{Solomon R101 Examples} \label{fig:perc_speedup_r101}
+  \end{subfigure}%
+  \hspace*{\fill}   % maximize separation between the subfigures
+  \begin{subfigure}{0.5\textwidth}
+    \includegraphics[width=\linewidth]{Figures/Perc_Speedup_R201.png}
+    \caption{Solomon R201 Examples} \label{fig:perc_speedup_r201}
+  \end{subfigure}%
+\caption{Average relative time difference of greedy as compared to SAS and CQM averaged over 10 examples.  Relative time difference is computed as $\frac{t_{A}-t_{greedy}}{t_{A}}$ where $t_A$ is the time taken by the annealing method, and $t_{greedy}$ is the time taken by our proposed greedy algorithm.  Statistics are computed only over feasible solutions.  Data not shown for SAS, $N=50$, because no feasible solutions were found.}
+\end{figure}
 %\end{figure} 
 %\begin{figure}[H]
 %  \centering
