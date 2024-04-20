@@ -240,17 +240,24 @@ We tried the following settings:
 \end{enumerate}
 We also benchmark with SimulatedAnnealingSampler provided by DWave, which is a state of the art classical annealing algorithm.
 \begin{figure}[H]
-  \centering
-    \includegraphics[width=0.4\textwidth]{Figures/Perc_Optimal_R101.png}
-  \caption{Average relative optimality gap for SAS, CQM, and the proposed greedy algorithm, averaged over 10 examples. Relative optimal value is computed as $\frac{C_{A}-C_{opt}}{C_{opt}}$ where $C_A$ is the objective value found by the annealing method, and $C_{opt}$ is the optimal value found by Gurobi.  Statistics are computed only over feasible solutions.  Data not shown for SAS, $N=50$, because no feasible solutions were found.}
-  \label{fig:perc_optimal_r101}
-\end{figure} 
-\begin{figure}[H]
-  \centering
-    \includegraphics[width=0.4\textwidth]{Figures/Perc_Optimal_R201.png}
-  \caption{Relative \% Optimal for SAS, CQM, and greedy algorithm, computed only over feasible solutions.  SAS returned no feasible solutions for $N=50$.}
-  \label{fig:perc_optimal_r201}
-\end{figure} 
+  \begin{subfigure}{0.5\textwidth}
+    \includegraphics[width=\linewidth]{Figures/Perc_Optimal_R101.png}
+    \caption{Solomon R101 Examples} \label{fig:perc_optimal_r101}
+  \end{subfigure}%
+  \hspace*{\fill}   % maximize separation between the subfigures
+  \begin{subfigure}{0.5\textwidth}
+    \includegraphics[width=\linewidth]{Figures/Perc_Optimal_R201.png}
+    \caption{Solomon R201 Examples} \label{fig:perc_optimal_r201}
+  \end{subfigure}%
+\caption{Average relative optimality gap for SAS, CQM, and the proposed greedy algorithm, averaged over 10 examples. Relative optimal value is computed as $\frac{C_{A}-C_{opt}}{C_{opt}}$ where $C_A$ is the objective value found by the annealing method, and $C_{opt}$ is the optimal value found by Gurobi.  Statistics are computed only over feasible solutions.  Data not shown for SAS, $N=50$, because no feasible solutions were found.}
+\end{figure}
+%\end{figure} 
+%\begin{figure}[H]
+%  \centering
+%    \includegraphics[width=0.4\textwidth]{Figures/Perc_Optimal_R201.png}
+%  \caption{Relative \% Optimal for SAS, CQM, and greedy algorithm, computed only over feasible solutions.  SAS returned no feasible solutions for $N=50$.}
+%  \label{fig:perc_optimal_r201}
+%\end{figure} 
 \section{Conclusion} \label{sec:algorithm}
 \section{Appendix} \label{sec:appendix}
     Appendix:% If $\exists P' \in S$ such that $i^P_{|P|} = i^P'_{0}$
