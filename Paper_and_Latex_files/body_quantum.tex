@@ -186,15 +186,14 @@ The first part proves convergence (i.e. eventually $X=\emptyset$).
 \item The set $X^k$ can be represented as a DAG by lemma \ref{dag_lemma}.  In step \ref{exp} we select a subset of these variables $\bar{X}^k$.  Since any subset of arcs of a DAG is also a DAG, DAG($\bar{X}^k$) is also a DAG.
 \item We prune variables for each path $P=\{i_k, s_k\}$ returned in step \ref{find_paths}, separately (this may be done in parallel) in algorithm \ref{alg:prune}.
 \item For each pair of consequtive \textit{tuples} along the path $\{i_k, s_k\}, \{i_{k+1}, s_{k+1}\}$, variable $x_{i_k, s_k, i_{k+1}, s_{k+1}}$ are set to $1$ and pruned.
-\begin{enumerate}
-\item We then prune the appropriate variables for each \textit{tuple} along the path $\{i_k, s_k\}$ by the following rules: \\
 For customer $i_k$ of tuple $\{i_k, s_k\}$, variables $x_{i,s,j,t}$ may be classified as:
 \begin{enumerate}
 \item $i=i_k$: "outgoing" variables.
 \item $j=i_k$: "incoming" variables.
 \item Neither incoming nor outgoing.
 \end{enumerate} 
-With this terminology we prune according to the following rules: 
+With this terminology we then prune the appropriate variables for each \textit{tuple} along the path $\{i_k, s_k\}$ by the following rules: 
+\begin{enumerate}
 \item "outgoing" variables are set to $0$ and pruned if all 3 conditions hold:
 \begin{enumerate}
 \item  Either 1) $i = i_k$ and $s \neq s_k$ (and $j,t$ can be anything) OR 2) $i=i_k$, and $s=s_k$, and either $j \neq i_{k+1}$ OR $t \neq s_{k+1}$.
@@ -203,7 +202,17 @@ With this terminology we prune according to the following rules:
 \end{enumerate}
 \item "incoming" variables are set to $0$ and pruned if all 3 conditions hold:
 \begin{enumerate}
-\item  Either 1) $j = i_k$ and $t \neq s_k$ (and $i,s$ can be anything) OR 2) $j=i_k$, and $t=s_k$, and either $i\neq i_{k-1}$ OR $t \neq s_{k-1}$.
+\item  Either:
+\begin{enumerate}
+\item $j = i_k$ and $t \neq s_k$ (and $i,s$ can be anything) \\
+OR
+\item $j=i_k$, and $t=s_k$, and either:
+\begin{enumerate}
+\item $i\neq i_{k-1}$ \\
+OR 
+\item $t \neq s_{k-1}$
+\end{enumerate}
+\end{enumerate}
 \item $i_k \neq 0$.
 \item $k \neq 0$. \label{first}
 \end{enumerate}
