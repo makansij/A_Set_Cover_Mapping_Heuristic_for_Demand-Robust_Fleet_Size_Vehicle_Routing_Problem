@@ -191,8 +191,8 @@ For customer $i_k$ of tuple $\{i_k, s_k\}$, variables $x_{i,s,j,t}$ may be class
 \item $i=i_k$: "outgoing" variables.
 \item $j=i_k$: "incoming" variables.
 \item Neither incoming nor outgoing.
-\end{enumerate} 
-With this terminology we then prune the appropriate variables for each \textit{tuple} along the path $\{i_k, s_k\}$ by the following rules: 
+\end{enumerate}
+With this terminology we then prune the appropriate variables for each \textit{tuple} along the path $\{i_k, s_k\}$ by the following rules:
 \begin{enumerate}
 \item "outgoing" variables are set to $0$ and pruned if all 3 conditions hold: \label{outgoing}
 \begin{enumerate}
@@ -242,10 +242,35 @@ So far, we have pruned all variables that involve customers that are not first o
 \end{enumerate}
   This is repeated for all paths in $Q$, as shown in algorithm \ref{alg:prune}.\\
 In the next iteration, $X^{k+1} \subseteq X^k$, and $X^{k+1}$ will not contain variables involving customers that are not first or last along a previously-found paths $S$.  This excludes the depots $0,N$, which are not part of the set of customers $W$. \\
-To show convergence, we need to show $\exists k' > k$ such that $X^{k'} \subset X^k$.  In pre-processing, by constraint $\ref{inv_cust}$, all active variables at any iteration are either incoming or outgoing to some customer.  
-Sampled enough times, for each customer $i'$, the annealer will eventually return a sample with variable $x_{i,s,j,t}=1$ with either $i'=i$ or $i'=j$.
-So, for each customer $i'$, there is some sampleset $\mathcal{X}^{k'}$ for a future iteration $k'>k$ with a sample $\mathcal{X}^{k'}_i$ containing variable $x_{i,s,j,t}=1$ with either $i'=i$ or $i'=j$.  If there is at least one sample with a variable $x_{i,s,j,t}=1$, then the threshold parameter $\theta > 0$ will always select at least one variable for $\bar{X}^k$ in step \ref{select}.  So, for each customers $i'$, there will at some iteration be a variable $x_{i,s,j,t}=1$ with either $i'=i$ or $i'=j$ represented in DAG($\bar{X}^k$) in step \ref{find_paths}.\\
-In step \ref{find_paths} there are two cases: either customer $i'$ is part of one of the paths in $Q$, or not.  If $i'$ is in one of the paths in $Q$, then all incoming and outgoing variables to this customer will be pruned by the procedure described above and $X^{k'} \subset X^k$.    If $i'$ is not part of one of the paths, then $i'$ will have a chance to appear in a variable chosen by a future sample returned by the annealer.
+To show convergence, we need to show $\forall l$, $\exists l' > l$ such that $X^{l'} \subset X^l$.  In pre-processing, by constraint $\ref{inv_cust}$, all active variables at any iteration are either incoming or outgoing to some customer.  
+\begin{lemma} \label{feasible}
+For every customer $i'$, $\exists$ iteration $l'$ in which the paths $Q$ returned in step \ref{find_paths} will contain a path with a tuple $(i',s)$ for some $s$.
+\end{lemma}
+\begin{proof}
+Every set of samples returned from the annealer $\mathcal{X}^{l}$ there are 2 cases:
+\begin{enumerate}
+\item Annealer returns 0's for all variables, for all samples. \label{all_zero}
+\item There exists a sample $\mathcal{X}^{l}_i$ with at least one variable $x_{i,s,j,t}=1$. \label{exists_one}
+\end{enumerate}
+If case \ref{all_zero}, then no variables are pruned, and the while loop resumes its next iteration.\\
+If case \ref{exists_one}, then at least one variable will be in $\bar{X}^l$.\\ Then there are two cases: 
+\begin{enumerate} 
+\item $\bar{X}^l$ contains a variable $x_{i,s,j,t}$ with either $i'=i$ or $i'=j$.
+\item It does not.
+\end{enumerate}
+If it does not, variables containing customers along paths returned by step \ref{find_paths} will be pruned according to the pruning rules in Lemma \ref{cvg}, and the while loop resumes its next iteration with $X^{l+1} \subset X^{l}$. 
+If it does, then there are two cases: 
+\begin{enumerate}
+\item The paths returned by step \ref{find_paths} contain a tuple $(i',s)$ for some $s$. \label{contain}
+\item They do not.  \label{not_contain}
+\end{enumerate} 
+If they do not, then variables containing customers along paths returned by step \ref{find_paths} will be pruned according to the pruning rules in Lemma \ref{cvg}, and the while loop resumes its next iteration with $X^{l+1} \subset X^{l}$.\\
+If in case \ref{contain}. QED.
+For all of the cases when the paths returned in step \ref{find_paths} do not contain tuple $(i',s)$, in the next iteration $X^{l+1} \subset X^{l}$.  By the pruning rules in Lemma \ref{cvg}, all variables involving customers in previously-found paths $S$ will be pruned. So at some iteration $l'$ the only variables not pruned are those containing tuple $(i',s)$, in which case they must appear in the paths returned in step \ref{find_paths}. 
+\end{proof}
+%Sampled enough times, for each customer $i'$, the annealer will eventually return a sample with variable $x_{i,s,j,t}=1$ with either $i'=i$ or $i'=j$.
+%So, for each customer $i'$, there is some sampleset $\mathcal{X}^{l'}$ for a future iteration $l'>l$ with a sample $\mathcal{X}^{l'}_i$ containing variable $x_{i,s,j,t}=1$ with either $i'=i$ or $i'=j$.  If there is at least one sample with a variable $x_{i,s,j,t}=1$, then the threshold parameter $\theta > 0$ will always select at least one variable for $\bar{X}^l$ in step \ref{select}.  So, for each customers $i'$, there will at some iteration be a variable $x_{i,s,j,t}=1$ with either $i'=i$ or $i'=j$ represented in DAG($\bar{X}^l$) in step \ref{find_paths}.\\
+%In step \ref{find_paths} there are two cases: either customer $i'$ is part of one of the paths in $Q$, or not.  If $i'$ is in one of the paths in $Q$, then all incoming and outgoing variables to this customer will be pruned by the procedure described above and $X^{l'} \subset X^l$.    If $i'$ is not part of one of the paths, then $i'$ will have a chance to appear in a variable chosen by a future sample returned by the annealer.
 %\begin{enumerate}
 %\item $x_{i,s,j,t}$ is along the path. Fix $x_{i,s,j,t}=1$ and prune.  In Figure \ref{fig:Fig_2}, this corresponds to fixing variables along the blue path: $x_{A,0,B,1}=1$, $x_{B,1,C,2}=1$, etc.
 %\item $(i,s)=(i_k,s_k)$ and $(j,t) \neq (i_{k+1},s_{k+1})$.  Fix to $0$ and prune.  (This includes the case when $j = i_{k+1}$ and  $t \neq s_{k+1}$).
