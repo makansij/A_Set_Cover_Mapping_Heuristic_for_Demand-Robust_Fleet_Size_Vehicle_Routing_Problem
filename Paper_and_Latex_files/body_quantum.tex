@@ -59,7 +59,7 @@ i & 0 & 1 & 2 & N \\ \midrule
 N & 0 & 1 & 3 & 0   \\ \bottomrule
 \end{tabular}
 \end{table}
-We start by discretizing time such that for each time window, there exists a time discretization $t \in [e_i, l_i]$.  Then we create variables $x_{i,s,j,t}$ representing "an agent leaves customer $i$ at time $s$, and subsequently leaves customer $j$ at time $t$".  We duplicate the depot $0$, and $N$, to allow expressing the flow constraints while counting the number of agents used. The set $T$ is the set of time discretizations, the set $W$ is the set of customers, which excludes depots.   The formulation is shown in equation \ref{eq:qubo_fsvrptw}.\\
+We start by discretizing time such that for each time window, there exists a time discretization $t \in [e_i, l_i]$.  Then we create variables $x_{i,s,j,t}$ representing "an agent leaves customer $i$ at time $s$, and subsequently leaves customer $j$ at time $t$".  We duplicate the depot $0$, and $N$, to allow expressing the flow constraints while counting the number of agents used. The set $T$ is the set of time discretizations, the set $W$ is the set of customers, which excludes depots.   The quadratic unconstrained binary optimization (QUBO) formulation is shown in equation \ref{eq:qubo_fsvrptw}.\\
 The object counting the number of agents leaving the depot is in \ref{eq:obj_qubo_fsvrptw}, the constraint ensuring that all customers are visited is shown in  \ref{eq:qubo_cover}, and the constraint that flow between consecutive customers is maintained is shown in  \ref{eq:flow}.   The remaining constraints are for pre-processing and described in the next section.
 \begin{subequations} \label{eq:qubo_fsvrptw}
 \begin{alignat}{2}
