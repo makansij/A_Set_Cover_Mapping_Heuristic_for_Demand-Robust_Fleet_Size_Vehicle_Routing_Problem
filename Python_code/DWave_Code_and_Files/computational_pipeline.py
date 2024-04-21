@@ -15,7 +15,7 @@ import pandas as pd
 import pdb
 import main_sequential
 
-def create_slurm_fs_only(example, solution_method, sampler='LeapHybridSampler', penalty=4.0, model_type='BQM', find_feasible=False, multiple_paths=False, threshold=None, mpi_flag=False, filter_flag=False, ignore_setup_time=False):
+def create_slurm_fs_only(example, solution_method, sampler='LeapHybridSampler', penalty=4.0, model_type='BQM', find_feasible=False, multiple_paths=False, threshold=None, mpi_flag=False, filter_flag=False, ignore_setup_time=False, annealing_pause=False):
     if solution_method not in ['arc_based','arc_based_milp','cust_insertion','milp','greedy']:
         raise ValueError('solution method must be either milp, arc_based or cust_insertion')
 
@@ -63,6 +63,10 @@ def create_slurm_fs_only(example, solution_method, sampler='LeapHybridSampler', 
         mpi_flag_str=' --mpi_flag '
     else:
         mpi_flag_str=' --no-mpi_flag'
+    if annealing_pause:
+        annealing_pause_str=' --annealing_pause '
+    else:
+        annealing_pause_str=' --no-annealing_pause'
     if filter_flag:
         filter_flag_str=' --filter_flag '
     else:
@@ -83,7 +87,7 @@ def create_slurm_fs_only(example, solution_method, sampler='LeapHybridSampler', 
         'module load gurobi/10.0.0 \n',
         'echo example = '+str(example) +' \n',
         'echo solution_method =' +str(solution_method)+' \n',
-        'python3 main_sequential.py --example '+str(example) + ' --solution_method ' + str(solution_method)+' --model_type ' + str(model_type)+ ' --fs_only' + ' --dwave' + ' --sampler ' + str(sampler)+ ' --penalty ' + str(penalty)+ str(find_feasible_str)+ str(multiple_paths_str)+ str(threshold_str)+ str(mpi_flag_str) + str(filter_flag_str) + str(ignore_setup_time_str)]
+        'python3 main_sequential.py --example '+str(example) + ' --solution_method ' + str(solution_method)+' --model_type ' + str(model_type)+ ' --fs_only' + ' --dwave' + ' --sampler ' + str(sampler)+ ' --penalty ' + str(penalty)+ str(find_feasible_str)+ str(multiple_paths_str)+ str(threshold_str)+ str(mpi_flag_str)+ str(annealing_pause_str) + str(filter_flag_str) + str(ignore_setup_time_str)]
 
     for i in range(len(Lines)):
         submit_file.write(Lines[i])

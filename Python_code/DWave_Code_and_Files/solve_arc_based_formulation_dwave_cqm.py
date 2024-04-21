@@ -19,7 +19,7 @@ import generate_constraints_arc_based_dwave_pruned_cqm as gen_constr
 import generate_objective_arc_based_dwave_pruned_cqm as gen_obj
 
 
-def solve_arc_based(time_table, distance_matrix, dwave=False, sampler=None, find_feasible=False, penalty=4.0):
+def solve_arc_based(time_table, distance_matrix, dwave=False, sampler=None, find_feasible=False, penalty=4.0, annealing_pause=False):
     if dwave:
         print('setting up the CQM model')
         start_time = time.time()
@@ -45,10 +45,17 @@ def solve_arc_based(time_table, distance_matrix, dwave=False, sampler=None, find
             (bqm, func) = dimod.cqm_to_bqm(cqm_model, lagrange_multiplier=penalty)
             sampler = EmbeddingComposite(DWaveSampler(token='ISIN-38fedd42f95a637d5bfa9e846fbe0e15f8378b1a'))
 
-            annealing_time=50 # time for a single anneal, in microseconds. default is 20 microseconds.
             num_reads=2000
             print('trying annealing_time = ',annealing_time) 
             print('trying num_reads = ',num_reads) 
+            if annealing_pause:
+                anneal_schedule = [[0.0, 0.0], [10.0, 0.4], [50.0, 0.4], [120, 1.0]]
+                sampleset = sampler.sample(bqm, num_reads=num_reads, anneal_schedule=anneal_schedule)
+            else:
+                annealing_time=50 # time for a single anneal, in microseconds. default is 20 microseconds.
+                sampleset = sampler.sample(bqm, num_reads=num_reads, annealing_time=annealing_time)
+            raw_solve_time=sampleset.info['timing']['qpu_sampling_time']+sampleset.info['timing']['total_post_processing_time']
+            solve_time = raw_solve_time*1e-6
 
         elif sampler == 'SAS':
             solve_start_time = time.time()

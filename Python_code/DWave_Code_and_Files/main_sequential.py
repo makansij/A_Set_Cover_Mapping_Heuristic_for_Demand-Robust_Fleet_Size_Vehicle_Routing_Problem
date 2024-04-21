@@ -308,7 +308,7 @@ def solve_example_fs_only(example, dwave=False, solution_method='cust_insertion'
             data= (broken_constr_dict, num_violated, time_to_solution)
             result = Result(elapsed_time, objective_val, data)
         if model_type=='CQM':
-            model, result = solve_arc_based_formulation_dwave_cqm.solve_arc_based(time_table, distance_matrix, dwave=dwave, sampler=sampler, find_feasible=find_feasible, penalty=penalty)
+            model, result = solve_arc_based_formulation_dwave_cqm.solve_arc_based(time_table, distance_matrix, dwave=dwave, sampler=sampler, find_feasible=find_feasible, penalty=penalty, annealing_pause=annealing_pause)
             elapsed_time, objective_val, broken_constr_dict, num_violated, time_to_solution = result 
             data= (broken_constr_dict, num_violated, time_to_solution)
             result = Result(elapsed_time, objective_val, data)
@@ -575,6 +575,7 @@ if __name__ == "__main__":
     parser.add_argument('--multiple_paths', action=argparse.BooleanOptionalAction, default=False)
     parser.add_argument('--threshold', type=float, default=None, help='what value for the threshold to use?')
     parser.add_argument('--mpi_flag', action=argparse.BooleanOptionalAction, default=False)
+    parser.add_argument('--annealing_pause', action=argparse.BooleanOptionalAction, default=False)
     parser.add_argument('--filter_flag', action=argparse.BooleanOptionalAction, default=False)
     parser.add_argument('--ignore_setup_time', action=argparse.BooleanOptionalAction, default=False)
 
@@ -598,6 +599,7 @@ if __name__ == "__main__":
     mpi_flag = args.mpi_flag
     filter_flag = args.filter_flag
     ignore_setup_time = args.ignore_setup_time
+    annealing_pause = args.annealing_pause
 
     if fs_only:
         if solution_method not in ['cust_insertion','arc_based_milp','arc_based', 'milp', 'greedy']:

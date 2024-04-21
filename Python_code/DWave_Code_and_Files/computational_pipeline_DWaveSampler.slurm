@@ -18,7 +18,7 @@ conda activate first_mamba_session
 #python3 computational_pipeline.py --examples_list examples_list_solomon_new_large.txt --solution_method greedy --fs_only --model_type CQM --sampler LeapHybridCQMSampler --multiple_paths --threshold 1.0
 # ========= DWaveSampler 
 python3 computational_pipeline.py --examples_list examples_list_one.txt --solution_method arc_based --fs_only --model_type CQM --sampler DWaveSampler --find_feasible
-#python3 computational_pipeline.py --examples_list examples_list_solomon_new_very_small.txt --solution_method greedy --fs_only --model_type CQM --sampler DWaveSampler --multiple_paths --threshold 0.8
+python3 computational_pipeline.py --examples_list examples_list_one.txt --solution_method greedy --fs_only --model_type CQM --sampler DWaveSampler --multiple_paths --threshold 0.8
 #### 2========) CQM + LeapHybridConstrainedSampler
 #python3 computational_pipeline.py --examples_list examples_list_one.txt --solution_method arc_based --fs_only --model_type CQM --sampler DWaveSampler 
 #python3 computational_pipeline.py --examples_list examples_list_one.txt --solution_method greedy --fs_only --model_type CQM --sampler DWaveSampler --multiple_paths --threshold 0.8
