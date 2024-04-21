@@ -27,4 +27,3 @@ python3 computational_pipeline.py --examples_list examples_list_one.txt --soluti
 # 3) 
 #python3 computational_pipeline.py --examples_list examples_list_small.txt --solution_method arc_based --fs_only --sampler LeapHybridCQMSampler
 #python3 computational_pipeline.py --examples_list examples_list_small.txt --solution_method arc_based --fs_only --sampler LeapHybridSampler
-
