@@ -194,19 +194,29 @@ For customer $i_k$ of tuple $\{i_k, s_k\}$, variables $x_{i,s,j,t}$ may be class
 \end{enumerate} 
 With this terminology we then prune the appropriate variables for each \textit{tuple} along the path $\{i_k, s_k\}$ by the following rules: 
 \begin{enumerate}
-\item "outgoing" variables are set to $0$ and pruned if all 3 conditions hold:
-\begin{enumerate}
-\item  Either 1) $i = i_k$ and $s \neq s_k$ (and $j,t$ can be anything) OR 2) $i=i_k$, and $s=s_k$, and either $j \neq i_{k+1}$ OR $t \neq s_{k+1}$.
-\item $i_k \neq N$.
-\item $k \neq |P|$. \label{last}
-\end{enumerate}
-\item "incoming" variables are set to $0$ and pruned if all 3 conditions hold:
+\item "outgoing" variables are set to $0$ and pruned if all 3 conditions hold: \label{outgoing}
 \begin{enumerate}
 \item  Either:
 \begin{enumerate}
-\item $j = i_k$ and $t \neq s_k$ (and $i,s$ can be anything) \\
+\item  $i = i_k$ and $s \neq s_k$ (and $j,t$ can be anything)\\ 
+OR 
+\item $i=i_k$, and $s=s_k$, and either:
+\begin{enumerate}
+\item $j \neq i_{k+1}$\\
+ OR
+\item $t \neq s_{k+1}$
+\end{enumerate}
+\end{enumerate}
+\item $i_k \neq N$.
+\item $k \neq |P|$. \label{last}
+\end{enumerate}
+\item "incoming" variables are set to $0$ and pruned if all 3 conditions hold: \label{incoming}
+\begin{enumerate}
+\item  Either:
+\begin{enumerate}
+\item $j = i_k$ and $t \neq s_k$ (and $i,s$ can be anything) \\ \label{incoming_final_depot}
 OR
-\item $j=i_k$, and $t=s_k$, and either:
+\item $j=i_k$, and $t=s_k$, and either:\label{incoming_not_final_depot}
 \begin{enumerate}
 \item $i\neq i_{k-1}$ \\
 OR 
@@ -217,7 +227,20 @@ OR
 \item $k \neq 0$. \label{first}
 \end{enumerate}
 \end{enumerate}
-So far, we have pruned all variables that involve customers that are not first or last along path $P$.  This is repeated for all paths in $Q$, as shown in algorithm \ref{alg:prune}.\\
+So far, we have pruned all variables that involve customers that are not first or last along path $P$. If $k \in \{0,|P|\}$, there are 2 cases:
+\begin{enumerate}
+\item $k=0$:
+\begin{enumerate}
+\item $i_k =0$:  This is the only time we do not prune outgoing variables because multiple outgoing arcs may exist from the original depot (e.g. see Figure \ref{fig:Fig_2}). Incoming variables to the depot have been eliminated during pre-processing.
+\item $i_k \neq 0$: Prune only according to "outgoing", rule \ref{outgoing}.
+\end{enumerate}
+\item $k=|P|$:
+\begin{enumerate}
+\item $i_k =N$:  Prune incoming variables according to only rule \ref{incoming_final_depot}, and not \ref{incoming_not_final_depot}.  Incoming arcs to final depot at different times is allowed.
+\item $i_k \neq N$: Prune only incoming variables under rule \ref{incoming}.
+\end{enumerate}
+\end{enumerate}
+  This is repeated for all paths in $Q$, as shown in algorithm \ref{alg:prune}.\\
 In the next iteration, $X^{k+1} \subseteq X^k$, and $X^{k+1}$ will not contain variables involving customers that are not first or last along a previously-found paths $S$.  This excludes the depots $0,N$, which are not part of the set of customers $W$. \\
 To show convergence, we need to show $\exists k' > k$ such that $X^{k'} \subset X^k$.  In pre-processing, by constraint $\ref{inv_cust}$, all active variables at any iteration are either incoming or outgoing to some customer.  
 Sampled enough times, for each customer $i'$, the annealer will eventually return a sample with variable $x_{i,s,j,t}=1$ with either $i'=i$ or $i'=j$.
