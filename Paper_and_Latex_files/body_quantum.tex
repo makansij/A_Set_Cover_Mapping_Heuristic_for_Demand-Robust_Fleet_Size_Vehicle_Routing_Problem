@@ -119,14 +119,14 @@ Our algorithm for solving \ref{eq:qubo_fsvrptw} is shown in Algorithm \ref{alg:g
 \begin{algorithmic}[1]
 \Require $X^0=\{x_{i,s,j,t}\}$, $\theta$. Initially, all variables "active".
 \Ensure $S,\text{paths found}$
-\While {$X^k \neq \emptyset$}: 
-    \State $\mathcal{X} \gets$ QUBO($X^k$). 
-    \For {$i \in 1....|X^k|$} \label{exp}
+\While {$X^l \neq \emptyset$}:
+    \State $\mathcal{X} \gets$ QUBO($X^l$). 
+    \For {$i \in 1....|X^l|$} \label{exp}
         \State Compute one-body expectation value $|<Z_i>|$ over all samples.
     \EndFor \label{exp_end}
-    \State $\bar{X}^k, \gets$ Select variables whose one-body expectation $|<Z_i>|$ is within the top $\theta$ \%. \label{select}
-    \State $Q \gets$ Find paths in DAG($\bar{X}^k$) \label{find_paths} 
-    \State $S,X^{k+1} \gets $ \Call{Prune}{$S,X^k,Q$}\label{prune}
+    \State $\bar{X}^l, \gets$ Select variables whose one-body expectation $|<Z_i>|$ is within the top $\theta$ \%. \label{select}
+    \State $Q \gets$ Find paths in DAG($\bar{X}^l$) \label{find_paths} 
+    \State $S,X^{l+1} \gets $ \Call{Prune}{$S,X^l,Q$}\label{prune}
 \EndWhile
 \end{algorithmic}
 \end{algorithm}
@@ -144,7 +144,7 @@ However, variables connecting unvisited customers to the beginning and end of th
         \For {$(i_k, s_k) \in P$}
             \State Remove constraint (\ref{eq:qubo_cover}, $i_k$).
             \State If start/end customers coincide, concatenate new paths to existing paths in $Q$. \label{step:concat}
-            \State Fix variables according to lemma \ref{cvg} in section \ref{sec:analysis}.
+            \State $X \gets $ Fix variables according to Pruning Rules section \ref{sec:pruning_rules}.
         \EndFor
     \EndFor
 \end{algorithmic}
@@ -161,31 +161,11 @@ However, variables connecting unvisited customers to the beginning and end of th
   \caption{Variables selected in step \ref{select} in Algorithm \ref{alg:greedy}, using $\theta = 0.8$, represented as a DAG (denoted DAG($\bar{X}^k$)) are marked with solid arrows.  Paths found in step \ref{find_paths} are highlighted in blue.}
   \label{fig:Fig_2}
 \end{figure} 
-\section{Analysis} \label{sec:analysis}
-The main efficiency of this algorithm is in step \ref{find_paths}, which is linear time in a DAG. \\
-The higher the threshold $\theta$, the quicker the algorithm will converge, at the sacrifice of optimality.
-Throughout this section, the phrase "prune" means the variable is set to the value specified and removed from the set of active variables $X^k$. \\
-\begin{lemma} \label{dag_lemma}
-Any set of active variables $X^k$ may be represented as a directed acyclic graph (DAG) as follows:  A single node is created for each unique tuple $(i,s)$ and $(j,t)$, and a directed arc is present from $(i,s)$ to $(j,t)$ for each variable $x_{i,s,j,t} \in X^k$.
-\end{lemma}
-\begin{proof}
-By constraints (\ref{eq:time_consistent_late}) and (\ref{eq:time_consistent_early}), after the pre-processing described in section \ref{sec:pre_proc} variables are only created if $s<t$.  There cannot exist a cycle, otherwise it would imply that there exists a variable $x_{i,s,j,t}$ such that $s \geq t$. The resulting DAG for our running example is shown in Figure \ref{fig:Fig_1}. \\
-\end{proof}
-\begin{lemma} \label{cvg_to_feasible}
-Algorithm \ref{alg:greedy} converges to a feasible solution to problem (\ref{eq:qubo_fsvrptw}).
-\end{lemma}
-\begin{proof}
-The proof follows from lemmas \ref{cvg} and \ref{feasible}.
-\end{proof}
-\begin{lemma} \label{cvg}
-Algorithm \ref{alg:greedy} converges with all variables fixed to a value and pruned.
-\end{lemma}
-\begin{proof}
-The first part proves convergence (i.e. eventually $X=\emptyset$).    
-\begin{itemize}
-\item The set $X^k$ can be represented as a DAG by lemma \ref{dag_lemma}.  In step \ref{exp} we select a subset of these variables $\bar{X}^k$.  Since any subset of arcs of a DAG is also a DAG, DAG($\bar{X}^k$) is also a DAG.
-\item We prune variables for each path $P=\{i_k, s_k\}$ returned in step \ref{find_paths}, separately (this may be done in parallel) in algorithm \ref{alg:prune}.
-\item For each pair of consequtive \textit{tuples} along the path $\{i_k, s_k\}, \{i_{k+1}, s_{k+1}\}$, variable $x_{i_k, s_k, i_{k+1}, s_{k+1}}$ are set to $1$ and pruned.
+\subsubsection{Pruning Rules} \label{sec:pruning_rules}
+Throughout this section, the phrase "prune" means the variable is set to the value specified and removed from the set of active variables $X^l$. \\
+%%% ====  Begin pruning rules
+We prune variables for each path $P=\{i_k, s_k\}$ returned in step \ref{find_paths}, separately (this may be done in parallel) in algorithm \ref{alg:prune}.
+For each pair of consequtive \textit{tuples} along the path $\{i_k, s_k\}, \{i_{k+1}, s_{k+1}\}$, variable $x_{i_k, s_k, i_{k+1}, s_{k+1}}$ are set to $1$ and pruned.
 For customer $i_k$ of tuple $\{i_k, s_k\}$, variables $x_{i,s,j,t}$ may be classified as:
 \begin{enumerate}
 \item $i=i_k$: "outgoing" variables.
@@ -227,7 +207,8 @@ OR
 \item $k \neq 0$. \label{first}
 \end{enumerate}
 \end{enumerate}
-So far, we have pruned all variables that involve customers that are not first or last along path $P$. If $k \in \{0,|P|\}$, there are 2 cases:
+So far, we have pruned all variables that involve customers that are not first or last along path $P$. \\
+If $k \in \{0,|P|\}$, there are 2 cases:
 \begin{enumerate}
 \item $k=0$:
 \begin{enumerate}
@@ -240,6 +221,29 @@ So far, we have pruned all variables that involve customers that are not first o
 \item $i_k \neq N$: Prune only incoming variables under rule \ref{incoming}.
 \end{enumerate}
 \end{enumerate}
+%%% ===== End pruning rules
+\section{Analysis} \label{sec:analysis}
+The main efficiency of this algorithm is in step \ref{find_paths}, which is linear time in a DAG. \\
+The higher the threshold $\theta$, the quicker the algorithm will converge, at the sacrifice of optimality.
+\begin{lemma} \label{dag_lemma}
+Any set of active variables $X^k$ may be represented as a directed acyclic graph (DAG) as follows:  A single node is created for each unique tuple $(i,s)$ and $(j,t)$, and a directed arc is present from $(i,s)$ to $(j,t)$ for each variable $x_{i,s,j,t} \in X^k$.
+\end{lemma}
+\begin{proof}
+By constraints (\ref{eq:time_consistent_late}) and (\ref{eq:time_consistent_early}), after the pre-processing described in section \ref{sec:pre_proc} variables are only created if $s<t$.  There cannot exist a cycle, otherwise it would imply that there exists a variable $x_{i,s,j,t}$ such that $s \geq t$. The resulting DAG for our running example is shown in Figure \ref{fig:Fig_1}. \\
+\end{proof}
+\begin{lemma} \label{cvg_to_feasible}
+Algorithm \ref{alg:greedy} converges to a feasible solution to problem (\ref{eq:qubo_fsvrptw}).
+\end{lemma}
+\begin{proof}
+The proof follows from lemmas \ref{cvg} and \ref{feasible}.
+\end{proof}
+\begin{lemma} \label{cvg}
+Algorithm \ref{alg:greedy} converges with all variables fixed to a value and pruned.
+\end{lemma}
+\begin{proof}
+The first part proves convergence (i.e. eventually $X=\emptyset$).    
+\begin{itemize}
+\item The set $X^k$ can be represented as a DAG by lemma \ref{dag_lemma}.  In step \ref{exp} we select a subset of these variables $\bar{X}^k$.  Since any subset of arcs of a DAG is also a DAG, DAG($\bar{X}^k$) is also a DAG.
   This is repeated for all paths in $Q$, as shown in algorithm \ref{alg:prune}.\\
 In the next iteration, $X^{k+1} \subseteq X^k$, and $X^{k+1}$ will not contain variables involving customers that are not first or last along a previously-found paths $S$.  This excludes the depots $0,N$, which are not part of the set of customers $W$. \\
 To show convergence, we need to show $\forall l$, $\exists l' > l$ such that $X^{l'} \subset X^l$.  In pre-processing, by constraint $\ref{inv_cust}$, all active variables at any iteration are either incoming or outgoing to some customer.  
