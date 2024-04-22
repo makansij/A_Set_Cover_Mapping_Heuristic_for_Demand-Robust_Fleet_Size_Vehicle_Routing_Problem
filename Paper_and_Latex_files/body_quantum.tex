@@ -12,15 +12,14 @@ Routing problems on quantum computers have been solved since Feld et al \cite{QV
 \cite{QVRP-1} uses position-based indexing.  While this works under the single-agent setting in TSPTW, it loses much in optimality in VRPTW because it assumes an agent makes a maximum number of stops. 
 \cite{QVRP-2} creatively discretizes time using a state-based description, but acknowledges that "the formulation of time-windows has a discrepancy with our capacity and state description".  
 \cite{QVRP-7} presents several QUBO formulations but only solves small-sized problems, and, aside from the route-based formulation has difficulty obtaining feasible solutions. 
-\cite{QVRP-6} and \cite{QVRP-10} both present creative hybrid solution methods, but still generate routes classically.
+\cite{QVRP-6}, \cite{QVRP-11} and \cite{QVRP-10} all present creative hybrid solution methods, but still generate routes classically.
 % 3) b)  Existing Hybrid Quantum Greedy approaches
 \\
 The majority of existing QC solutions to Sherrington-Kirkpatrick (SK) Ising models involve sampling the QC a number of times, and eventually selecting the sample with the lowest energy.  However, emerging research has shown the potential to use all of the samples from the QC, to take advantage of the correlation between samples \cite{QC-15}. We review them briefly here.
-\cite{QC-11} uses an iterative approach that fixes qubits based on their one-body expectation value$|<Z_i>|$, computed by using all of the samples returned from the annealer.  Qubits with expectation values above a certain threshold are fixed to a particular value based on a majority vote, and a smaller SK Ising model is solved at the next iteration.  The expectation value in some sense measures how "certain" we are of its value.
+\cite{QC-11} uses an iterative approach that fixes qubits based on their one-body expectation value, computed by using all of the samples returned from the annealer.  Qubits with expectation values above a certain threshold are fixed to a particular value based on a majority vote, and a smaller SK Ising model is solved at the next iteration.  The expectation value in some sense measures how "certain" we are of its value.
 \cite{QC-12}, unlike \cite{QC-11}, this paper has two separate procedures for selecting which qubits to prune, and the values they are fixed to.  After selecting qubits, their values are determined by brute-force evaluation of the expectation value of the objective function, over all possible values of the selected variables. 
-\cite{QC-13} uses two phases, instead of an iterative approach: 1) Run QAOA.  2) Compute the correlation matrix given by the output from sampling the QC circuit constructed from QAOA.  The values of the principal eigenvector are then rounded to obtain a final solution.  
-\end{itemize}
-Other efforts to improve solution quality, e.g. unbalanced penalization \cite{QAPP-3}, still cannot guarantee a feasible solution, and require heavy classical pre-processing for tuning penalty parameters.  They also do not disclose computation time in their computational results. 
+\cite{QC-13} uses two phases, instead of an iterative approach: 1) Run QAOA.  2) Compute the correlation matrix given by the output from sampling the QC circuit constructed from QAOA.  The values of the principal eigenvector are then rounded to obtain a final solution. 
+Other efforts to improve solution quality, e.g. unbalanced penalization \cite{QAPP-3}, still cannot guarantee a feasible solution, and require heavy classical pre-processing for tuning penalty parameters.  They also do not disclose computation time in their computational results. \\
 However, these approaches do not directly apply to solve constrained optimization problems;  the process of fixing variables may decrease the expectation value of the energy, but it might also violate constraints.  The fixed values are maintained permanently throughout the remainder of the algorithm.  For constrained problems, a delicate approach for ensuring a feasible solution can still be maintained from the remaining variables is required.  We propose an algorithm which takes advantage of both the emerging research to utilize the correlation between samples, and also is guaranteed to return a feasible solution to the FSVRPTW.
 % 4) What are your main contributions 
 In this paper we present an annealing-based algorithm for generating routes under time window constraints that is suitable for the NISQ era \cite{Preskill_2018} by its robustness to noise, convergence to a feasible solution, and competitive computation time and solution quality.
@@ -31,6 +30,12 @@ Our main contributions are as follows:
 \item Prove that it converges to a feasible solution. 
 \item Show computational results on DWave, benchmarking it against other annealing-based approaches based on computation time, and optimality.
 \end{itemize}
+\section{Preliminaries}
+\subsection{Quadratic Unconstrained Binary Optimization}
+Many discrete optimization problems can be formulated as a Quadratic Unconcstrained Binary Optimization (QUBO) problem.  It is the common format used to input optimization problems into quantum annealers.  Given square matrix $Q \in \mathbb{R}^{n \times n}$, the problem is to minimize $x^T Q x$ over binary variables $x_i \in \{0,1\}^n$:  $$\min_{x\in\{0,1\}^n} x^T Q x $$.
+To represent this optimization problem on a quantum device, the QUBO is transformed into an Ising model with the Hamiltonian consisting of a weighted sum of tensor products of Pauli $Z$ operators.  We may convert binary variables $x_i$ into spin variables $Z_i \in \{-1,1\}$ by $x_i = \frac{Z_i +1}{2}$ and represent them in an Ising model of the following Hamiltonian 
+$$ \mathcal{H} := \sum^N_{i=1} v_i Z_i + \sum^N_{j<i} J_{ij} Z_i Z_j$$
+where $J_{ij}, v_i$ encode the elements in the matrix $Q$.  Throughout our paper there is a one-to-one correspondence between the spin variables $Z_i$ and the binary variables $x_i$.
 \section{Problem Formulation}
 We are given a timetable of customers, each with a time window $[e_i, l_i]$, and a service time $s_i$; an example is shown in Figure \ref{tab:example_1}. \\
 The start of service must being within the time window.
@@ -58,7 +63,7 @@ N & 0 & 1 & 3 & 0   \\ \bottomrule
 \end{tabular}
 \end{table}
 We start by discretizing time such that for each time window, there exists a time discretization $t \in [e_i, l_i]$.  Then we create variables $x_{i,s,j,t}$ representing "an agent leaves customer $i$ at time $s$, and subsequently leaves customer $j$ at time $t$".  We duplicate the depot $0$, and $N$, to allow expressing the flow constraints while counting the number of agents used. The set $T$ is the set of time discretizations, the set $W$ is the set of customers, which excludes depots.   The quadratic unconstrained binary optimization (QUBO) formulation is shown in equation \ref{eq:qubo_fsvrptw}.\\
-The object counting the number of agents leaving the depot is in \ref{eq:obj_qubo_fsvrptw}, the constraint ensuring that all customers are visited is shown in  \ref{eq:qubo_cover}, and the constraint that flow between consecutive customers is maintained is shown in  \ref{eq:flow}.   The remaining constraints are for pre-processing and described in the next section.
+The objective is shown in \ref{eq:obj_qubo_fsvrptw}. Constraint \ref{eq:qubo_cover} ensures that all customers are visited.  Constraint \ref{eq:flow} enforces flow between consecutive customers.   The remaining constraints are for pre-processing, and domain constraints.
 \begin{subequations} \label{eq:qubo_fsvrptw}
 \begin{alignat}{2}
 & \min_{x_{i,s,j,t}}   && \sum_{j\in W} \sum_t x_{0,0,j,t}   \label{eq:obj_qubo_fsvrptw}
@@ -89,7 +94,7 @@ The object counting the number of agents leaving the depot is in \ref{eq:obj_qub
 \end{alignat}
 \end{subequations}
 \subsection{Pre-processing} \label{sec:pre_proc}
-Our formulation initially may appear to have a formidable number of variables.  However, by making a few observations, we are able to prune many of the variables by fixing their values to $0$, and removing them from the model.  For any pair of customers $i,j$ we can compute $b_j = max\{e_j, s+d_{ij}\}$  where $d_{ij}$ is the distance between customers $i$ and $j$. $b_j$ is the earliest possible time we can service customer $j$ having left customer $i$ at time $s$. The variables we can prune correspond to constraints \ref{eq:no_enter_original_depot}-\ref{inv_cust}, and are described in table \ref{tab:prune}.
+Our formulation initially may appear to have a formidable number of variables.  However, by making a few observations, we are able to prune many of the variables by fixing their values to $0$, and removing them from the model.  For any pair of customers $i,j$ we can compute $b_j = max\{e_j, s+d_{ij}\}$  where $d_{ij}$ is the distance between customers $i$ and $j$. $b_j$ is the earliest possible time we can service customer $j$ having left customer $i$ at time $s$. The variables we can prune correspond to constraints \ref{eq:no_enter_original_depot}-\ref{inv_cust}, and are described in Table \ref{tab:prune}.\\
 \begin{table}[] 
 \caption{Constraint and Description for Pre-processing variables in problem (\ref{eq:qubo_fsvrptw})}
 \label{tab:prune}
@@ -109,9 +114,10 @@ Constraint & Description  \\ \midrule
 \end{tabular}
 \end{table}
 % Notation for this section here
+\section{Greedy Quantum Route-Finding Algorithm}
 We use $Q$ to denote the new set of edge-and-vertex-disjoint paths found in the DAG, and $P$ to denote a single path in $Q$.  Paths consist of a sequence of tuples $\{(i_k, s_k)\}_{k=0}^{|P|}$.
-Let $X^k$ denote the set of variables "active" at iteration $k$. We use (\ref{eq:qubo_cover}, $i$) to denote the coverage constraints for customer $i$, and (\ref{eq:flow}, $i,s$) to denote the coverage constraints for customer $i$ and timestep $s$.   DAG($X$) denotes the directed acyclic graph formed by the variables in set $X$, and QUBO($X$) denotes solving problem (\ref{eq:qubo_fsvrptw}) by optimizing over the set of variables $X$.   $\mathcal{X}$ denotes the collection of samples returned by the annealer, and $\mathcal{X}_i$ denotes single sample. \\
-Our algorithm for solving \ref{eq:qubo_fsvrptw} is shown in Algorithm \ref{alg:greedy}. The main idea, is that at each iteration the set of active variables $X$, gets smaller, while the set of feasible paths returned $S$, gets larger.  The algorithm terminates when $X^k=\emptyset$, although in practice may be terminated when the number of active variables is small enough to solve the problem exactly.\\
+Let $X^l$ denote the set of variables "active" at iteration $l$. We use (\ref{eq:qubo_cover}, $i$) to denote the coverage constraints for customer $i$, and (\ref{eq:flow}, $i,s$) to denote the flow constraints for customer $i$ at timestep $s$.  DAG($X$) denotes the DAG formed by the variables in set $X$, and QUBO($X$) denotes solving problem (\ref{eq:qubo_fsvrptw}) by optimizing over the set of variables $X$.   $\mathcal{X}$ denotes the collection of samples returned by the annealer, and $\mathcal{X}_i$ denotes single sample. \\
+Our algorithm for solving \ref{eq:qubo_fsvrptw} is shown in Algorithm \ref{alg:greedy}. The main idea, is that at each iteration the set of active variables $X$, gets smaller, while the set of feasible paths returned $S$, gets larger.  The algorithm terminates when $X^l=\emptyset$, although in practice may be terminated when the number of active variables is small enough to solve the problem exactly.\\
 \begin{algorithm}
 \caption{Greedy Quantum Route-Finding Algorithm}\label{alg:greedy}
 \begin{algorithmic}[1]
@@ -128,6 +134,7 @@ Our algorithm for solving \ref{eq:qubo_fsvrptw} is shown in Algorithm \ref{alg:g
 \EndWhile
 \end{algorithmic}
 \end{algorithm}
+Steps \ref{exp} to \ref{end_exp} compute an ensemble statistic used in \ref{select} to determine which variables will participate in the DAG for finding paths. In our algorithm, we used one-body expectation values $|<Z_i>|$. \\
 For step \ref{find_paths}, any sub-routine may be used that guarantees that no 2 paths returned visit same customer.  This ensures that the paths are edge-and-vertex-disjoint.  Two examples are: returning the longest path, or returning multiple paths.  Multiple paths may be returned by an iterative procedure: 1. Select the longest path in the DAG. 2. Remove all nodes (and their adjacent edges) in the DAG with the same customers $i_k$ (excluding depots $0,N$) along the currently-selected longest path, 3. Remove the nodes and arcs along the currently-selected longest path from the DAG. Repeat until the DAG is empty.  In the simulation results, we returned multiple paths using this procedure.  Heuristics such as returning a single longest path are more conservative, and may lead to longer computational time since fewer variables would be fixed at each iteration.
 \subsection{Pruning} \label{sec:pruning}
 The subroutine \Call{Prune}{$S,X,Q$} is shown in algorithm \ref{alg:prune} below.
