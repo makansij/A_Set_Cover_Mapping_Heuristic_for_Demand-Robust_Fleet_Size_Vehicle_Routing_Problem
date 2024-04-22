@@ -1,0 +1,538 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+% The preceding line is only needed to identify funding in the first footnote. If that is unneeded, please comment it out.
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{algorithm}
+\usepackage{tabulary}
+\usepackage{algpseudocode}
+\usepackage{booktabs}
+\usepackage{cleveref}
+\usepackage{enumitem}
+\usepackage{subcaption}
+\usepackage{amsmath,amssymb,amsthm,bbm,color,psfrag,amsfonts}
+\algrenewcommand\algorithmicrequire{\textbf{Input:}}
+\algrenewcommand\algorithmicensure{\textbf{Output:}}
+
+% \usepackage{amsmath}
+% \usepackage{geometry}
+% \usepackage{mathtools}
+% \usepackage{amsmath}
+% \usepackage{amssymb}
+% \usepackage{graphicx}
+% \usepackage{braket}
+% \usepackage{pdfpages}
+% \usepackage{multirow}
+\usepackage{url}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{asu}{Assumption}
+\newtheorem{remark}{Remark}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}[section]
+\crefname{lemma}{Lemma}{Lemmas}
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+\algrenewcommand\algorithmicrequire{\textbf{Input:}}
+\algrenewcommand\algorithmicensure{\textbf{Output:}}
+
+\newtheorem{problem}{Problem}
+\makeatletter
+\renewcommand{\Function}[2]{%
+  \csname ALG@cmd@\ALG@L @Function\endcsname{#1}{#2}%
+  \def\jayden@currentfunction{#1}%
+}
+\newcommand{\funclabel}[1]{%
+  \@bsphack
+  \protected@write\@auxout{}{%
+    \string\newlabel{#1}{{\jayden@currentfunction}{\thepage}}%
+  }%
+  \@esphack
+}
+
+\begin{document}
+
+\title{Conference Paper Title*\\
+% {\footnotesize \textsuperscript{*}Note: Sub-titles are not captured in Xplore and
+% should not be used}
+\thanks{Identify applicable funding agency here. If none, delete this.}
+}
+
+\author{\IEEEauthorblockN{Jordan Makansi}
+\IEEEauthorblockA{\textit{dept. name of organization (of Aff.)} \\
+\textit{name of organization (of Aff.)}\\
+City, Country \\
+email address or ORCID}
+\and
+\IEEEauthorblockN{Ketan Savla}
+\IEEEauthorblockA{\textit{dept. name of organization (of Aff.)} \\
+\textit{name of organization (of Aff.)}\\
+City, Country \\
+email address or ORCID}
+}
+
+\maketitle
+
+\begin{abstract}
+This document is a model and instructions for \LaTeX.
+This and the IEEEtran.cls file define the components of your paper [title, text, heads, etc.]. *CRITICAL: Do Not Use Symbols, Special Characters, Footnotes, 
+or Math in Paper Title or Abstract.
+\end{abstract}
+
+\begin{IEEEkeywords}
+component, formatting, style, styling, insert
+\end{IEEEkeywords}
+
+\section{Introduction}
+% 1) Why is the problem important?  Problem context? 
+One of the most important problems in operations research is servicing customers within a certain time window.  The simplest version of this is the travelling salesman problem with time windows, but more complex versions of this problem have also become relevant as transportation and logistics problems have become more complex.  In this paper we study the Fleet Size Vehicle Routing Problem with Time Windows (FSVRPTW), which determines the minimum number of vehicles required to service all customers within their respective time windows.\\
+The problem is practically-relevant on its own, but it is also a sub-problem in many solution methods for more complex routing problems such as column generation, bender's decomposition, branch-and-price.  However, in the aforementioned solution approaches, an exact solution method to the sub-problem is not always necessary - but a computationally-tractable one, is. Therefore, the community would benefit from faster solutions to this problem. \\
+Quantum computing (QC) offers exciting possibilities to perform certain computational tasks better than classical solvers and may be able to speed up challenging optimization problems such as route planning.  Certain algorithms such as Shor's factorization or Grover's search have proven advantage over their classical counterparts in fault-tolerant conditions.  In the near future, it is not certain whether a quantum advantage can be observed due to the noise, and current size capabilities of quantum computers.  As such, many hybrid approaches, involving classical and quantum computing, have been proposed.  However, it still remains relevant to determine the best quantum approach to certain problems, so that when the QC capabilities become more advanced, the solution methods are readily available.\\
+% 2) What exactly is the problem you're solving
+% 3)  Why other approaches don't solve your problem 
+% 3) a)  Existing QUBO approaches
+Routing problems on quantum computers have been solved since Feld et al \cite{QVRP-8}. However, no annealing-based methods have shown to be practical for generating routes themselves. Existing approaches that have shown to be capable of solving problems at scale generate routes classically, and then solve a set cover or exact cover problem.  On the other hand, the existing annealing-based approaches do not scale well, due to slack variables and other inefficient encoding schemes \cite{9781399}.  We review them briefly:
+\cite{QVRP-4} solves the traveling salesperson problem with time windows (TSPTW) using slack variables and one-hot encoding.   This makes the number of qubits impractical because of the one-hot encoding. 
+\cite{QVRP-1} uses position-based indexing.  While this works under the single-agent setting in TSPTW, it loses much in optimality in VRPTW because it assumes an agent makes a maximum number of stops. 
+\cite{QVRP-2} creatively discretizes time using a state-based description, but acknowledges that "the formulation of time-windows has a discrepancy with our capacity and state description".  
+\cite{QVRP-7} presents several QUBO formulations but only solves small-sized problems, and, aside from the route-based formulation has difficulty obtaining feasible solutions. 
+\cite{QVRP-6}, \cite{QVRP-11} and \cite{QVRP-10} all present creative hybrid solution methods, but still generate routes classically.
+% 3) b)  Existing Hybrid Quantum Greedy approaches
+\\
+The majority of existing QC solutions to Sherrington-Kirkpatrick (SK) Ising models involve sampling the QC a number of times, and eventually selecting the sample with the lowest energy.  However, emerging research has shown the potential to use all of the samples from the QC, to take advantage of the correlation between samples \cite{QC-15}. We review them briefly here.
+\cite{QC-11} uses an iterative approach that fixes qubits based on their one-body expectation value, computed by using all of the samples returned from the annealer.  Qubits with expectation values above a certain threshold are fixed to a particular value based on a majority vote, and a smaller SK Ising model is solved at the next iteration.  The expectation value in some sense measures how "certain" we are of its value.
+\cite{QC-12}, unlike \cite{QC-11}, this paper has two separate procedures for selecting which qubits to prune, and the values they are fixed to.  After selecting qubits, their values are determined by brute-force evaluation of the expectation value of the objective function, over all possible values of the selected variables. 
+\cite{QC-13} uses two phases, instead of an iterative approach: 1) Run QAOA.  2) Compute the correlation matrix given by the output from sampling the QC circuit constructed from QAOA.  The values of the principal eigenvector are then rounded to obtain a final solution. 
+Other efforts to improve solution quality, e.g. unbalanced penalization \cite{QAPP-3}, still cannot guarantee a feasible solution, and require heavy classical pre-processing for tuning penalty parameters.  They also do not disclose computation time in their computational results. \\
+However, these approaches do not directly apply to solve constrained optimization problems;  the process of fixing variables may decrease the expectation value of the energy, but it might also violate constraints.  The fixed values are maintained permanently throughout the remainder of the algorithm.  For constrained problems, a delicate approach for ensuring a feasible solution can still be maintained from the remaining variables is required.  We propose an algorithm which takes advantage of both the emerging research to utilize the correlation between samples, and also is guaranteed to return a feasible solution to the FSVRPTW.
+% 4) What are your main contributions 
+In this paper we present an annealing-based algorithm for generating routes under time window constraints that is suitable for the NISQ era \cite{Preskill_2018} by its robustness to noise, convergence to a feasible solution, and competitive computation time and solution quality.
+Our main contributions are as follows:
+\begin{itemize}
+\item Present an annealing-based algorithm for generating routes, that represents the samples  returned by the annealer as a DAG. 
+\item Offer an analysis on its running time.
+\item Prove that it converges to a feasible solution. 
+\item Show computational results on DWave, benchmarking it against other annealing-based approaches based on computation time, and optimality.
+\end{itemize}
+\section{Preliminaries}
+\subsection{Quadratic Unconstrained Binary Optimization}
+Many discrete optimization problems can be formulated as a Quadratic Unconcstrained Binary Optimization (QUBO) problem.  It is the common format used to input optimization problems into quantum annealers.  Given square matrix $Q \in \mathbb{R}^{n \times n}$, the problem is to minimize $x^T Q x$ over binary variables $x_i \in \{0,1\}^n$:  $$\min_{x\in\{0,1\}^n} x^T Q x $$.
+To represent this optimization problem on a quantum device, the QUBO is transformed into an Ising model with the Hamiltonian consisting of a weighted sum of tensor products of Pauli $Z$ operators.  We may convert binary variables $x_i$ into spin variables $Z_i \in \{-1,1\}$ by $x_i = \frac{Z_i +1}{2}$ and represent them in an Ising model of the following Hamiltonian 
+$$ \mathcal{H} := \sum^N_{i=1} v_i Z_i + \sum^N_{j<i} J_{ij} Z_i Z_j$$
+where $J_{ij}, v_i$ encode the elements in the matrix $Q$.  Throughout our paper there is a one-to-one correspondence between the spin variables $Z_i$ and the binary variables $x_i$.
+\section{Problem Formulation}
+We are given a timetable of customers, each with a time window $[e_i, l_i]$, and a service time $s_i$; an example is shown in Figure \ref{tab:example_1}. \\
+The start of service must being within the time window.
+\begin{table}[] 
+\caption{Timetable and distance matrix}
+\label{tab:example_1}
+\begin{tabular}{@{}llll@{}}
+\multicolumn{3}{c}{Timetable}\\
+\toprule
+i & $e_i$  & $l_i$ & $s_i$\\ \midrule
+0 & 0.0  & $\infty $  & 0.0 \\
+1 & 1.0& 1.15   & 1.0  \\
+2 & 3.5& 3.75   & 1.0  \\
+N & 0.0& $\infty $  & 0.0  \\ \bottomrule
+\end{tabular}
+\qquad
+\begin{tabular}{@{}lllll@{}}
+\multicolumn{3}{c}{Distance Matrix}\\
+\toprule
+i & 0 & 1 & 2 & N \\ \midrule
+0 & 0 & 1 & 3 & 0 \\
+1 & 1 & 0 & 2 & 1   \\
+2 & 3 & 2 & 0 & 3   \\
+N & 0 & 1 & 3 & 0   \\ \bottomrule
+\end{tabular}
+\end{table}
+We start by discretizing time such that for each time window, there exists a time discretization $t \in [e_i, l_i]$.  Then we create variables $x_{i,s,j,t}$ representing "an agent leaves customer $i$ at time $s$, and subsequently leaves customer $j$ at time $t$".  We duplicate the depot $0$, and $N$, to allow expressing the flow constraints while counting the number of agents used. The set $T$ is the set of time discretizations, the set $W$ is the set of customers, which excludes depots.   The quadratic unconstrained binary optimization (QUBO) formulation is shown in equation \ref{eq:qubo_fsvrptw}.\\
+The objective is shown in \ref{eq:obj_qubo_fsvrptw}. Constraint \ref{eq:qubo_cover} ensures that all customers are visited.  Constraint \ref{eq:flow} enforces flow between consecutive customers.   The remaining constraints are for pre-processing, and domain constraints.
+\begin{subequations} \label{eq:qubo_fsvrptw}
+\begin{alignat}{2}
+& \min_{x_{i,s,j,t}}   && \sum_{j\in W} \sum_t x_{0,0,j,t}   \label{eq:obj_qubo_fsvrptw}
+\\
+& &  & \text{s.t. } \sum_{i\in\{0,W\},s,t} x_{i,s,j,t}  = 1 , \,\, \forall j \in W  \label{eq:qubo_cover}
+\\
+& &  &   \sum_{j\in\{0,W\},j\neq i} \sum_{t} x_{j,t,i,s} = \sum_{j\in\{W, N\},j\neq i} \sum_{t} x_{i,s,j,t}, \, \forall i \in W, \forall s \in T \label{eq:flow}
+\\ 
+& &  &    x_{i,s,0,t} = 0, \, \forall s,t \in T \forall i \in \{0, W, N\} \label{eq:no_enter_original_depot}
+\\ 
+& &  &    x_{N,s,j,t} = 0, \, \forall s,t \in T \forall j \in \{0, W, N\} \label{eq:no_leave_final_depot}
+\\ 
+& &  &    x_{0,s,j,t} = 0, \, \forall s \neq 0 , \forall t, \forall j \in \{0, W, N\} \label{eq:leave_original_time_0}
+\\ 
+& &  &    x_{i,s,j,t} = 0, \, \forall i,s,t, \forall b_j > l_j, \forall j \in \{0, W, N\} \label{eq:time_consistent_late}
+\\ 
+& &  &    x_{i,s,j,t} = 0, \, \forall i,s,t, \forall t < b_j + s_j, \forall j \in \{0, W, N\} \label{eq:time_consistent_early}
+\\ 
+& &  &    x_{i,s,i,t} = 0, \, \forall s, t, \forall i \in \{0, W, N\} \label{eq:no_self_loop}
+\\ 
+& &  &    x_{i,0,j,t} = 0, \, \forall i \neq 0,  \forall t, \forall j \in \{0, W, N\} \label{eq:no_leave_cust_at_time_0}
+\\ 
+& &  &    x_{i,s,j,0} = 0, \, \forall i, s, \forall j \in \{0, W, N\} \label{eq:no_leave_final_depot_time_0}
+\\ 
+& &  &    x_{i,0,j,N} = 0, \, \forall i, s \label{inv_cust}
+\\ 
+& &  &   x_{i,s,j,t} \in \{0,1\} \label{eq:domain_fsvrptw}
+\end{alignat}
+\end{subequations}
+\subsection{Pre-processing} \label{sec:pre_proc}
+Our formulation initially may appear to have a formidable number of variables.  However, by making a few observations, we are able to prune many of the variables by fixing their values to $0$, and removing them from the model.  For any pair of customers $i,j$ we can compute $b_j = max\{e_j, s+d_{ij}\}$  where $d_{ij}$ is the distance between customers $i$ and $j$. $b_j$ is the earliest possible time we can service customer $j$ having left customer $i$ at time $s$. The variables we can prune correspond to constraints \ref{eq:no_enter_original_depot}-\ref{inv_cust}, and are described in Table \ref{tab:prune}.\\
+\begin{table}[] 
+\caption{Constraint and Description for Pre-processing variables in problem (\ref{eq:qubo_fsvrptw})}
+\label{tab:prune}
+\begin{tabular}{@{}ll@{}}
+\multicolumn{2}{c}{}\\
+\toprule
+Constraint & Description  \\ \midrule
+\ref{eq:no_enter_original_depot} & Cannot enter original depot \\ 
+\ref{eq:no_leave_final_depot}  & Cannot leave final depot \\ 
+\ref{eq:leave_original_time_0}  & Can only leave original depot at time 0 \\ 
+\ref{eq:time_consistent_late}  & Cannot be late to service customer $j$   \\ 
+\ref{eq:time_consistent_early}  & Cannot service customer $j$ too early \\ 
+\ref{eq:no_self_loop}  & No self-loops \\ 
+\ref{eq:no_leave_cust_at_time_0}  & Cannot leave customers at time 0 \\ 
+\ref{eq:no_leave_final_depot_time_0}  & Cannot leave any nodes at time 0, after node $i$ \\ 
+\ref{inv_cust}  & Cannot travel immediately from original depot to final depot \\  \bottomrule
+\end{tabular}
+\end{table}
+% Notation for this section here
+\section{Greedy Quantum Route-Finding Algorithm}
+We use $Q$ to denote the new set of edge-and-vertex-disjoint paths found in the DAG, and $P$ to denote a single path in $Q$.  Paths consist of a sequence of tuples $\{(i_k, s_k)\}_{k=0}^{|P|}$.
+Let $X^l$ denote the set of variables "active" at iteration $l$. We use (\ref{eq:qubo_cover}, $i$) to denote the coverage constraints for customer $i$, and (\ref{eq:flow}, $i,s$) to denote the flow constraints for customer $i$ at timestep $s$.  DAG($X$) denotes the DAG formed by the variables in set $X$, and QUBO($X$) denotes solving problem (\ref{eq:qubo_fsvrptw}) by optimizing over the set of variables $X$.   $\mathcal{X}$ denotes the collection of samples returned by the annealer, and $\mathcal{X}_i$ denotes single sample. \\
+Our algorithm for solving \ref{eq:qubo_fsvrptw} is shown in Algorithm \ref{alg:greedy}. The main idea, is that at each iteration the set of active variables $X$, gets smaller, while the set of feasible paths returned $S$, gets larger.  The algorithm terminates when $X^l=\emptyset$, although in practice may be terminated when the number of active variables is small enough to solve the problem exactly.\\
+\begin{algorithm}
+\caption{Greedy Quantum Route-Finding Algorithm}\label{alg:greedy}
+\begin{algorithmic}[1]
+\Require $X^0=\{x_{i,s,j,t}\}$, $\theta$. Initially, all variables "active".
+\Ensure $S,\text{paths found}$
+\While {$X^l \neq \emptyset$}:
+    \State $\mathcal{X} \gets$ QUBO($X^l$). 
+    \For {$i \in 1....|X^l|$} \label{exp}
+        \State Compute one-body expectation value $|<Z_i>|$ over all samples.
+    \EndFor \label{exp_end}
+    \State $\bar{X}^l, \gets$ Select variables whose one-body expectation $|<Z_i>|$ is within the top $\theta$ \%. \label{select}
+    \State $Q \gets$ Find paths in DAG($\bar{X}^l$) \label{find_paths} 
+    \State $S,X^{l+1} \gets $ \Call{Prune}{$S,X^l,Q$} \label{prune}
+\EndWhile
+\end{algorithmic}
+\end{algorithm}
+Steps \ref{exp} to \ref{end_exp} compute an ensemble statistic used in \ref{select} to determine which variables will participate in the DAG for finding paths. In our algorithm, we used one-body expectation values $|<Z_i>|$. \\
+For step \ref{find_paths}, any sub-routine may be used that guarantees that no 2 paths returned visit same customer.  This ensures that the paths are edge-and-vertex-disjoint.  Two examples are: returning the longest path, or returning multiple paths.  Multiple paths may be returned by an iterative procedure: 1. Select the longest path in the DAG. 2. Remove all nodes (and their adjacent edges) in the DAG with the same customers $i_k$ (excluding depots $0,N$) along the currently-selected longest path, 3. Remove the nodes and arcs along the currently-selected longest path from the DAG. Repeat until the DAG is empty.  In the simulation results, we returned multiple paths using this procedure.  Heuristics such as returning a single longest path are more conservative, and may lead to longer computational time since fewer variables would be fixed at each iteration.
+\subsection{Pruning} \label{sec:pruning}
+The subroutine \Call{Prune}{$S,X,Q$} is shown in algorithm \ref{alg:prune} below.
+Notice that any path returned from step \ref{find_paths} we can eliminate constraints corresponding to customers along the path (\ref{eq:qubo_cover}), and also constraints corresponding to flow conservation along the path, (\ref{eq:flow}).\\
+However, variables connecting unvisited customers to the beginning and end of the path are still "active", so the annealer may still find a feasible solution, by optimizing only over the remaining "active" variables.
+\begin{algorithm}
+\caption{Prune}\label{alg:prune}
+\begin{algorithmic}[1]
+\Require $S$, set of paths found previously, $Q$, new set of paths found.$X$, current set of active variables.
+\Ensure $S'$, updated set of paths found, $X'$, updated set of active variables 
+    \For {$P \in Q$} \label{exp}
+        \For {$(i_k, s_k) \in P$}
+            \State If $k=0$, remove constraint (\ref{eq:qubo_cover}, $i_k$).
+            \State $X' \gets $ Fix variables according to Pruning Rules section \ref{sec:pruning_rules}.
+        \EndFor
+        \State If start/end customers coincide, concatenate $P$ to previously-found paths in $S$. \label{step:concat}
+    \EndFor
+\end{algorithmic}
+\end{algorithm}
+\begin{figure}[H]
+  \centering
+    \includegraphics[width=0.5\textwidth]{Figures/Initial_vars.png}
+  \caption{Initial set of variables represented as a DAG (denoted DAG($X^0$)), from our running example, labeled with their one-body expectation values from step \ref{exp_end} in Algorithm \ref{alg:greedy}}
+  \label{fig:Fig_1}
+\end{figure}
+\begin{figure}[H]
+  \centering
+    \includegraphics[width=0.5\textwidth]{Figures/Path_vars.png}
+  \caption{Variables selected in step \ref{select} in Algorithm \ref{alg:greedy}, using $\theta = 0.8$, represented as a DAG (denoted DAG($\bar{X}^k$)) are marked with solid arrows.  Paths found in step \ref{find_paths} are highlighted in blue.}
+  \label{fig:Fig_2}
+\end{figure} 
+\subsubsection{Pruning Rules} \label{sec:pruning_rules}
+Throughout this section, the phrase "prune" means the variable is set to the value specified and removed from the set of active variables $X^l$. \\
+%%% ====  Begin pruning rules
+We prune variables for each path $P=\{i_k, s_k\}$ returned in step \ref{find_paths}, separately (this may be done in parallel) in algorithm \ref{alg:prune}.
+For each pair of consequtive \textit{tuples} along the path $\{i_k, s_k\}, \{i_{k+1}, s_{k+1}\}$, variable $x_{i_k, s_k, i_{k+1}, s_{k+1}}$ are set to $1$ and pruned.
+For customer $i_k$ of tuple $\{i_k, s_k\}$, variables $x_{i,s,j,t}$ may be classified as:
+\begin{enumerate}
+\item $i=i_k$: "outgoing" variables.
+\item $j=i_k$: "incoming" variables.
+\item Neither incoming nor outgoing.
+\end{enumerate}
+With this terminology we then prune the appropriate variables for each \textit{tuple} along the path $\{i_k, s_k\}$ by the following rules:
+\begin{enumerate}
+\item "outgoing" variables are set to $0$ and pruned if all 3 conditions hold: \label{outgoing}
+\begin{enumerate}
+\item  Either:
+\begin{enumerate}
+\item  $i = i_k$ and $s \neq s_k$ (and $j,t$ can be anything)\\ 
+OR 
+\item $i=i_k$, and $s=s_k$, and either:
+\begin{enumerate}
+\item $j \neq i_{k+1}$\\
+ OR
+\item $t \neq s_{k+1}$
+\end{enumerate}
+\end{enumerate}
+\item $i_k \neq N$.
+\item $k \neq |P|$. \label{last}
+\end{enumerate}
+\item "incoming" variables are set to $0$ and pruned if all 3 conditions hold: \label{incoming}
+\begin{enumerate}
+\item  Either:
+\begin{enumerate}
+\item $j = i_k$ and $t \neq s_k$ (and $i,s$ can be anything) \\ \label{incoming_final_depot}
+OR
+\item $j=i_k$, and $t=s_k$, and either:\label{incoming_not_final_depot}
+\begin{enumerate}
+\item $i\neq i_{k-1}$ \\
+OR 
+\item $t \neq s_{k-1}$
+\end{enumerate}
+\end{enumerate}
+\item $i_k \neq 0$.
+\item $k \neq 0$. \label{first}
+\end{enumerate}
+\end{enumerate}
+So far, we have pruned all variables that involve customers that are not first or last along path $P$. \\
+If $k \in \{0,|P|\}$, there are 2 cases:
+\begin{enumerate}
+\item $k=0$:
+\begin{enumerate}
+\item $i_k =0$:  This is the only time we do not prune outgoing variables because multiple outgoing arcs may exist from the original depot (e.g. see Figure \ref{fig:Fig_2}). Incoming variables to the depot have been eliminated during pre-processing.
+\item $i_k \neq 0$: Prune only according to "outgoing", rule \ref{outgoing}.
+\end{enumerate}
+\item $k=|P|$:
+\begin{enumerate}
+\item $i_k =N$:  Prune incoming variables according to only rule \ref{incoming_final_depot}, and not \ref{incoming_not_final_depot}.  Incoming arcs to final depot at different times is allowed.
+\item $i_k \neq N$: Prune only incoming variables under rule \ref{incoming}.
+\end{enumerate}
+\end{enumerate}
+%%% ===== End pruning rules
+\section{Analysis} \label{sec:analysis}
+%The main efficiency of this algorithm is in step \ref{find_paths}, which is linear time in a DAG. \\
+%The higher the threshold $\theta$, the quicker the algorithm will converge, at the sacrifice of optimality.
+We now describe the construction of the DAG.  Any set of active variables $X^l$ may be represented as follows:  A single node is created for each unique tuple $(i,s)$, where $i \in \{0,W,N\}$ and $s \in T$.   A directed arc is present from $(i,s)$ to $(j,t)$ for each variable $x_{i,s,j,t} \in X^l$.
+By constraints (\ref{eq:time_consistent_late}) and (\ref{eq:time_consistent_early}), after the pre-processing described in section \ref{sec:pre_proc} variables are only created if $s<t$.  There cannot exist a cycle, otherwise it would imply that there exists a variable $x_{i,s,j,t}$ such that $s \geq t$. The resulting DAG for our running example is shown in Figure \ref{fig:Fig_1}. \\
+\begin{lemma} \label{cust_appear}
+For every customer $i'$, $\exists$ iteration $l'$ in which the paths $Q$ returned in step \ref{find_paths} will contain a path with a tuple $(i',s)$ for some $s$.
+\end{lemma}
+\begin{proof}
+Every set of samples returned from the annealer $\mathcal{X}^{l}$ there are 2 cases:
+\begin{enumerate}
+\item Annealer returns 0's for all variables, for all samples. \label{all_zero}
+\item There exists a sample $\mathcal{X}^{l}_i$ with at least one variable $x_{i,s,j,t}=1$. \label{exists_one}
+\end{enumerate}
+If case \ref{all_zero}, then no variables are pruned, and the while loop resumes its next iteration.\\
+If case \ref{exists_one}, then at least one variable will be in $\bar{X}^l$.\\ Then there are two cases: 
+\begin{enumerate} 
+\item $\bar{X}^l$ contains a variable $x_{i,s,j,t}$ with either $i'=i$ or $i'=j$.
+\item It does not.
+\end{enumerate}
+If it does not, variables containing customers along paths returned by step \ref{find_paths} will be pruned according to the pruning rules in section \ref{sec:pruning_rules}, and the while loop resumes its next iteration with $X^{l+1} \subset X^{l}$. 
+If it does, then there are two cases: 
+\begin{enumerate}
+\item The paths returned by step \ref{find_paths} contain a tuple $(i',s)$ for some $s$. \label{contain}
+\item They do not.  \label{not_contain}
+\end{enumerate} 
+If they do not, then variables containing customers along paths returned by step \ref{find_paths} will be pruned according to the pruning rules in section \ref{sec:pruning_rules}, and the while loop resumes its next iteration with $X^{l+1} \subset X^{l}$.\\
+If in case \ref{contain}. QED.
+For all of the cases when the paths returned in step \ref{find_paths} do not contain tuple $(i',s)$, in the next iteration $X^{l+1} \subset X^{l}$.  By the pruning rules in section \ref{sec:pruning_rules}, all variables involving customers in previously-found paths $S$ will be pruned. So at some iteration $l'$ the only variables not pruned are those containing tuple $(i',s)$, in which case they must appear in the paths returned in step \ref{find_paths}. 
+\end{proof}
+\begin{lemma} \label{even_prune}
+After step \ref{prune} in Algorithm \ref{alg:greedy}, variables that involve customers that are not first or last in a path $P \in Q$ are pruned by the rules in section \ref{sec:pruning_rules}.  All incoming variables to $i_{|P|}$  are pruned and all outgoing variables from $i_0$ are pruned.  
+\end{lemma}
+\begin{proof} The proof follows directly from the Pruning Rules in section \ref{sec:pruning_rules}.
+\end{proof}
+\begin{lemma} \label{cvg}
+Algorithm \ref{alg:greedy} converges with all variables fixed to a value and pruned.
+\end{lemma}
+\begin{proof}
+Observe that all variables contain a customer by pre-processing constraint \ref{inv_cust}.  By Lemma \ref{cust_appear} all customers will appear in a path in $Q$ in some iteration.  By Lemma \ref{even_prune}, all variables involving customers along paths in $Q$ are pruned by Algorithm \ref{alg:prune}.  Therefore all variables are eventually pruned. 
+\end{proof}
+%\begin{itemize}
+%\item The set $X^k$ can be represented as a DAG by lemma \ref{dag_lemma}.  In step \ref{exp} we select a subset of these variables $\bar{X}^k$.  Since any subset of arcs of a DAG is also a DAG, DAG($\bar{X}^k$) is also a DAG.
+%  This is repeated for all paths in $Q$, as shown in algorithm \ref{alg:prune}.\\
+%In the next iteration, $X^{k+1} \subseteq X^k$, and $X^{k+1}$ will not contain variables involving customers that are not first or last along a previously-found paths $S$.  This excludes the depots $0,N$, which are not part of the set of customers $W$. \\
+%To show convergence, we need to show $\forall l$, $\exists l' > l$ such that $X^{l'} \subset X^l$.  In pre-processing, by constraint $\ref{inv_cust}$, all active variables at any iteration are either incoming or outgoing to some customer.  
+%\begin{lemma} \label{cvg_to_feasible}
+%Algorithm \ref{alg:greedy} converges to a feasible solution to problem (\ref{eq:qubo_fsvrptw}).
+%\end{lemma}
+%\begin{proof}
+%The proof follows from lemmas \ref{cvg} and \ref{feasible}.
+%\end{proof}
+%Sampled enough times, for each customer $i'$, the annealer will eventually return a sample with variable $x_{i,s,j,t}=1$ with either $i'=i$ or $i'=j$.
+%So, for each customer $i'$, there is some sampleset $\mathcal{X}^{l'}$ for a future iteration $l'>l$ with a sample $\mathcal{X}^{l'}_i$ containing variable $x_{i,s,j,t}=1$ with either $i'=i$ or $i'=j$.  If there is at least one sample with a variable $x_{i,s,j,t}=1$, then the threshold parameter $\theta > 0$ will always select at least one variable for $\bar{X}^l$ in step \ref{select}.  So, for each customers $i'$, there will at some iteration be a variable $x_{i,s,j,t}=1$ with either $i'=i$ or $i'=j$ represented in DAG($\bar{X}^l$) in step \ref{find_paths}.\\
+%In step \ref{find_paths} there are two cases: either customer $i'$ is part of one of the paths in $Q$, or not.  If $i'$ is in one of the paths in $Q$, then all incoming and outgoing variables to this customer will be pruned by the procedure described above and $X^{l'} \subset X^l$.    If $i'$ is not part of one of the paths, then $i'$ will have a chance to appear in a variable chosen by a future sample returned by the annealer.
+%\begin{enumerate}
+%\item $x_{i,s,j,t}$ is along the path. Fix $x_{i,s,j,t}=1$ and prune.  In Figure \ref{fig:Fig_2}, this corresponds to fixing variables along the blue path: $x_{A,0,B,1}=1$, $x_{B,1,C,2}=1$, etc.
+%\item $(i,s)=(i_k,s_k)$ and $(j,t) \neq (i_{k+1},s_{k+1})$.  Fix to $0$ and prune.  (This includes the case when $j = i_{k+1}$ and  $t \neq s_{k+1}$).
+%\item $(j,t)=(i_{k+1},s_{k+1})$ and $(i,s) \neq (i_k,s_k)$.  Fix to $0$ and prune. (This includes the case when $i = i_{k+1}$ and  $s \neq s_{k+1}$).
+%\end{enumerate}
+%\item For each \textit{customer} along the path $\{i_k\}$, any variable $x_{i,s,j,t}$ with $i=i_k$ there are the following cases:   % outgoing
+%\begin{enumerate}
+%\item $i=i_k$ and $s$
+%\end{enumerate}
+%\item All other variables involving the same customers $i_k$ along the path, but left at different times $s_k$, are fixed to $0$, since otherwise they would violate constraint \ref{eq:qubo_cover}. In Figure \ref{fig:Fig_2}, this corresponds to fixing variables $x_{A,0,B,2}=0$, $x_{A,0,C,2}=0$,$x_{D,0,E,2}=0$.
+%\item Similarly, all other variables involving the same customers $i_k$ along the path, and left at the \textit{same} time $s_k$, but coming from a different previous customer, are set to $0$ since otherwise they would violate constraint \ref{eq:flow}.
+%\item At each iteration we solve a QUBO with variables only corresponding to customers which are not in paths $S$, and thus haven't been fixed yet.  So, eventually for each customer $i'$, all variables that involve that customer, i.e. $x_{i',s,j,t}$, and $x_{i,s,i',t}$ for all $i,s,t$, have been fixed.So, all variables have been fixed to either $0$ or $1$.
+%\end{itemize}
+%\begin{lemma} \label{feasible}
+%Algorithm \ref{alg:greedy} terminates with a feasible solution to problem \ref{eq:qubo_fsvrptw}.
+%\end{lemma}
+%\begin{proof}
+%\begin{itemize}
+%\item Given a new path, $P$, if the last customer of the new path matches the first customer in an existing path in $Q$ then the paths are joined together in step \ref{step:concat} of algorithm \ref{alg:prune}.   
+%\item We then fix variables corresponding to start of the existing path. If $P$'s first tuple $\{i^{P}_0, s^{P}_0\}$ matches the last tuple of a path in $Q$, then we fix the variables incoming/outgoing from the tuple $\{i^{P}_0, s^{P}_0\}$ using a similar procedure.
+%\item Since the paths are always edge and vertex disjoint, then by continuing to fix variables in this way, there will be one unique variable $x_{i,s,j,t}$ leaving each customer $i$ fixed to $1$, thus satisfying constraint \ref{eq:qubo_cover}
+%\item And since variables are fixed to $1$ if and only if they lie along a path, constraint \ref{eq:flow} is also satisfied.
+%\end{itemize}
+Details regarding when path includes depots $0,N$, and other edge cases, are left to the appendix.
+%\end{proof}
+{\BibTeX} does not work by magic. It doesn't get the bibliographic
+data from thin air but from .bib files. If you use {\BibTeX} to produce a
+bibliography you must send the .bib files. 
+
+{\LaTeX} can't read your mind. If you assign the same label to a
+subsubsection and a table, you might find that Table I has been cross
+referenced as Table IV-B3. 
+
+{\LaTeX} does not have precognitive abilities. If you put a
+\verb|\label| command before the command that updates the counter it's
+supposed to be using, the label will pick up the last counter to be
+cross referenced instead. In particular, a \verb|\label| command
+should not go before the caption of a figure or a table.
+
+Do not use \verb|\nonumber| inside the \verb|{array}| environment. It
+will not stop equation numbers inside \verb|{array}| (there won't be
+any anyway) and it might stop a wanted equation number in the
+surrounding equation.
+
+\subsection{Some Common Mistakes}\label{SCM}
+\begin{itemize}
+\item The word ``data'' is plural, not singular.
+\item The subscript for the permeability of vacuum $\mu_{0}$, and other common scientific constants, is zero with subscript formatting, not a lowercase letter ``o''.
+\item In American English, commas, semicolons, periods, question and exclamation marks are located within quotation marks only when a complete thought or name is cited, such as a title or full quotation. When quotation marks are used, instead of a bold or italic typeface, to highlight a word or phrase, punctuation should appear outside of the quotation marks. A parenthetical phrase or statement at the end of a sentence is punctuated outside of the closing parenthesis (like this). (A parenthetical sentence is punctuated within the parentheses.)
+\item A graph within a graph is an ``inset'', not an ``insert''. The word alternatively is preferred to the word ``alternately'' (unless you really mean something that alternates).
+\item Do not use the word ``essentially'' to mean ``approximately'' or ``effectively''.
+\item In your paper title, if the words ``that uses'' can accurately replace the word ``using'', capitalize the ``u''; if not, keep using lower-cased.
+\item Be aware of the different meanings of the homophones ``affect'' and ``effect'', ``complement'' and ``compliment'', ``discreet'' and ``discrete'', ``principal'' and ``principle''.
+\item Do not confuse ``imply'' and ``infer''.
+\item The prefix ``non'' is not a word; it should be joined to the word it modifies, usually without a hyphen.
+\item There is no period after the ``et'' in the Latin abbreviation ``et al.''.
+\item The abbreviation ``i.e.'' means ``that is'', and the abbreviation ``e.g.'' means ``for example''.
+\end{itemize}
+An excellent style manual for science writers is \cite{b7}.
+
+\subsection{Authors and Affiliations}
+\textbf{The class file is designed for, but not limited to, six authors.} A 
+minimum of one author is required for all conference articles. Author names 
+should be listed starting from left to right and then moving down to the 
+next line. This is the author sequence that will be used in future citations 
+and by indexing services. Names should not be listed in columns nor group by 
+affiliation. Please keep your affiliations as succinct as possible (for 
+example, do not differentiate among departments of the same organization).
+
+\subsection{Identify the Headings}
+Headings, or heads, are organizational devices that guide the reader through 
+your paper. There are two types: component heads and text heads.
+
+Component heads identify the different components of your paper and are not 
+topically subordinate to each other. Examples include Acknowledgments and 
+References and, for these, the correct style to use is ``Heading 5''. Use 
+``figure caption'' for your Figure captions, and ``table head'' for your 
+table title. Run-in heads, such as ``Abstract'', will require you to apply a 
+style (in this case, italic) in addition to the style provided by the drop 
+down menu to differentiate the head from the text.
+
+Text heads organize the topics on a relational, hierarchical basis. For 
+example, the paper title is the primary text head because all subsequent 
+material relates and elaborates on this one topic. If there are two or more 
+sub-topics, the next level head (uppercase Roman numerals) should be used 
+and, conversely, if there are not at least two sub-topics, then no subheads 
+should be introduced.
+
+\subsection{Figures and Tables}
+\paragraph{Positioning Figures and Tables} Place figures and tables at the top and 
+bottom of columns. Avoid placing them in the middle of columns. Large 
+figures and tables may span across both columns. Figure captions should be 
+below the figures; table heads should appear above the tables. Insert 
+figures and tables after they are cited in the text. Use the abbreviation 
+``Fig.~\ref{fig}'', even at the beginning of a sentence.
+
+\begin{table}[htbp]
+\caption{Table Type Styles}
+\begin{center}
+\begin{tabular}{|c|c|c|c|}
+\hline
+\textbf{Table}&\multicolumn{3}{|c|}{\textbf{Table Column Head}} \\
+\cline{2-4} 
+\textbf{Head} & \textbf{\textit{Table column subhead}}& \textbf{\textit{Subhead}}& \textbf{\textit{Subhead}} \\
+\hline
+copy& More table copy$^{\mathrm{a}}$& &  \\
+\hline
+\multicolumn{4}{l}{$^{\mathrm{a}}$Sample of a Table footnote.}
+\end{tabular}
+\label{tab1}
+\end{center}
+\end{table}
+
+\begin{figure}[htbp]
+\centerline{\includegraphics{fig1.png}}
+\caption{Example of a figure caption.}
+\label{fig}
+\end{figure}
+
+Figure Labels: Use 8 point Times New Roman for Figure labels. Use words 
+rather than symbols or abbreviations when writing Figure axis labels to 
+avoid confusing the reader. As an example, write the quantity 
+``Magnetization'', or ``Magnetization, M'', not just ``M''. If including 
+units in the label, present them within parentheses. Do not label axes only 
+with units. In the example, write ``Magnetization (A/m)'' or ``Magnetization 
+\{A[m(1)]\}'', not just ``A/m''. Do not label axes with a ratio of 
+quantities and units. For example, write ``Temperature (K)'', not 
+``Temperature/K''.
+
+\section*{Acknowledgment}
+
+The preferred spelling of the word ``acknowledgment'' in America is without 
+an ``e'' after the ``g''. Avoid the stilted expression ``one of us (R. B. 
+G.) thanks $\ldots$''. Instead, try ``R. B. G. thanks$\ldots$''. Put sponsor 
+acknowledgments in the unnumbered footnote on the first page.
+
+\section*{References}
+
+Please number citations consecutively within brackets \cite{b1}. The 
+sentence punctuation follows the bracket \cite{b2}. Refer simply to the reference 
+number, as in \cite{b3}---do not use ``Ref. \cite{b3}'' or ``reference \cite{b3}'' except at 
+the beginning of a sentence: ``Reference \cite{b3} was the first $\ldots$''
+
+Number footnotes separately in superscripts. Place the actual footnote at 
+the bottom of the column in which it was cited. Do not put footnotes in the 
+abstract or reference list. Use letters for table footnotes.
+
+Unless there are six authors or more give all authors' names; do not use 
+``et al.''. Papers that have not been published, even if they have been 
+submitted for publication, should be cited as ``unpublished'' \cite{b4}. Papers 
+that have been accepted for publication should be cited as ``in press'' \cite{b5}. 
+Capitalize only the first word in a paper title, except for proper nouns and 
+element symbols.
+
+For papers published in translation journals, please give the English 
+citation first, followed by the original foreign-language citation \cite{b6}.
+
+
+{\small
+\bibliographystyle{unsrt}
+\bibliography{refs.bib}}
+\vspace{12pt}
+\color{red}
+IEEE conference templates contain guidance text for composing and formatting conference papers. Please ensure that all template text is removed from your conference paper prior to submission to the conference. Failure to remove the template text from your paper may result in your paper not being published.
+
+\end{document}
