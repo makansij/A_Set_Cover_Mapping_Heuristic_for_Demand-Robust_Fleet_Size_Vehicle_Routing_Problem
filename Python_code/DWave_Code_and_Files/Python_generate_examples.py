@@ -25,8 +25,12 @@ from main_sequential import *
 
 # Size of Problem
 ### very small
-num_customers_vals = [5,6,7,8,9]
+num_customers_vals = [3,4]
 num_scenarios_vals = [1]*len(num_customers_vals)
+
+#### very small
+#num_customers_vals = [5,6,7,8,9]
+#num_scenarios_vals = [1]*len(num_customers_vals)
 
 ### small
 #num_customers_vals = [10, 15]
@@ -100,9 +104,12 @@ for solomon in solomon_list:
                     with open(example_file_name, 'wb') as f:
                         cloudpickle.dump(example, f)
    
-with open('examples_list_solomon_new_very_small.txt', 'w') as f:
+with open('examples_list_solomon_new_tiny.txt', 'w') as f:
     for line in examples_list:
         f.write(line+'\n')
+#with open('examples_list_solomon_new_very_small.txt', 'w') as f:
+#    for line in examples_list:
+#        f.write(line+'\n')
 #with open('examples_list_solomon_new_small.txt', 'w') as f:
 #    for line in examples_list:
 #        f.write(line+'\n')
