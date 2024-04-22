@@ -134,7 +134,7 @@ For step \ref{find_paths}, any sub-routine may be used that guarantees that no 2
 \subsection{Pruning} \label{sec:pruning}
 The subroutine \Call{Prune}{$S,X,Q$} is shown in algorithm \ref{alg:prune} below.
 Notice that any path returned from step \ref{find_paths} we can eliminate constraints corresponding to customers along the path (\ref{eq:qubo_cover}), and also constraints corresponding to flow conservation along the path, (\ref{eq:flow}).\\
-However, variables connecting unvisited customers to the beginning and end of the path are still "active", so the annealer may still find a feasible solution given the same problem, by optimizing only over the remaining "active" variables.
+However, variables connecting unvisited customers to the beginning and end of the path are still "active", so the annealer may still find a feasible solution, by optimizing only over the remaining "active" variables.
 \begin{algorithm}
 \caption{Prune}\label{alg:prune}
 \begin{algorithmic}[1]
@@ -142,17 +142,17 @@ However, variables connecting unvisited customers to the beginning and end of th
 \Ensure $S'$, updated set of paths found, $X'$, updated set of active variables 
     \For {$P \in Q$} \label{exp}
         \For {$(i_k, s_k) \in P$}
-            \State Remove constraint (\ref{eq:qubo_cover}, $i_k$).
-            \State If start/end customers coincide, concatenate new paths to existing paths in $Q$. \label{step:concat}
-            \State $X \gets $ Fix variables according to Pruning Rules section \ref{sec:pruning_rules}.
+            \State If $k=0$, remove constraint (\ref{eq:qubo_cover}, $i_k$).
+            \State $X' \gets $ Fix variables according to Pruning Rules section \ref{sec:pruning_rules}.
         \EndFor
+        \State If start/end customers coincide, concatenate $P$ to previously-found paths in $S$. \label{step:concat}
     \EndFor
 \end{algorithmic}
 \end{algorithm}
 \begin{figure}[H]
   \centering
     \includegraphics[width=0.5\textwidth]{Figures/Initial_vars.png}
-  \caption{Initial set of variables represented as a DAG (denoted DAG($X^0$)), labeled with their one-body expectation values from step \ref{exp_end} in Algorithm \ref{alg:greedy}}
+  \caption{Initial set of variables represented as a DAG (denoted DAG($X^0$)), from our running example, labeled with their one-body expectation values from step \ref{exp_end} in Algorithm \ref{alg:greedy}}
   \label{fig:Fig_1}
 \end{figure}
 \begin{figure}[H]
@@ -226,7 +226,7 @@ If $k \in \{0,|P|\}$, there are 2 cases:
 %The main efficiency of this algorithm is in step \ref{find_paths}, which is linear time in a DAG. \\
 %The higher the threshold $\theta$, the quicker the algorithm will converge, at the sacrifice of optimality.
 \begin{lemma} \label{dag_lemma}
-Any set of active variables $X^k$ may be represented as a directed acyclic graph (DAG) as follows:  A single node is created for each unique tuple $(i,s)$ and $(j,t)$, and a directed arc is present from $(i,s)$ to $(j,t)$ for each variable $x_{i,s,j,t} \in X^k$.
+Any set of active variables $X^l$ may be represented as a directed acyclic graph (DAG) as follows:  A single node is created for each unique tuple $(i,s)$ and $(j,t)$, and a directed arc is present from $(i,s)$ to $(j,t)$ for each variable $x_{i,s,j,t} \in X^l$.
 \end{lemma}
 \begin{proof}
 By constraints (\ref{eq:time_consistent_late}) and (\ref{eq:time_consistent_early}), after the pre-processing described in section \ref{sec:pre_proc} variables are only created if $s<t$.  There cannot exist a cycle, otherwise it would imply that there exists a variable $x_{i,s,j,t}$ such that $s \geq t$. The resulting DAG for our running example is shown in Figure \ref{fig:Fig_1}. \\
@@ -246,18 +246,18 @@ If case \ref{exists_one}, then at least one variable will be in $\bar{X}^l$.\\ T
 \item $\bar{X}^l$ contains a variable $x_{i,s,j,t}$ with either $i'=i$ or $i'=j$.
 \item It does not.
 \end{enumerate}
-If it does not, variables containing customers along paths returned by step \ref{find_paths} will be pruned according to the pruning rules in \ref{sec:pruning_rules}, and the while loop resumes its next iteration with $X^{l+1} \subset X^{l}$. 
+If it does not, variables containing customers along paths returned by step \ref{find_paths} will be pruned according to the pruning rules in section \ref{sec:pruning_rules}, and the while loop resumes its next iteration with $X^{l+1} \subset X^{l}$. 
 If it does, then there are two cases: 
 \begin{enumerate}
 \item The paths returned by step \ref{find_paths} contain a tuple $(i',s)$ for some $s$. \label{contain}
 \item They do not.  \label{not_contain}
 \end{enumerate} 
-If they do not, then variables containing customers along paths returned by step \ref{find_paths} will be pruned according to the pruning rules in Lemma \ref{cvg}, and the while loop resumes its next iteration with $X^{l+1} \subset X^{l}$.\\
+If they do not, then variables containing customers along paths returned by step \ref{find_paths} will be pruned according to the pruning rules in section \ref{sec:pruning_rules}, and the while loop resumes its next iteration with $X^{l+1} \subset X^{l}$.\\
 If in case \ref{contain}. QED.
-For all of the cases when the paths returned in step \ref{find_paths} do not contain tuple $(i',s)$, in the next iteration $X^{l+1} \subset X^{l}$.  By the pruning rules in Lemma \ref{cvg}, all variables involving customers in previously-found paths $S$ will be pruned. So at some iteration $l'$ the only variables not pruned are those containing tuple $(i',s)$, in which case they must appear in the paths returned in step \ref{find_paths}. 
+For all of the cases when the paths returned in step \ref{find_paths} do not contain tuple $(i',s)$, in the next iteration $X^{l+1} \subset X^{l}$.  By the pruning rules in section \ref{sec:pruning_rules}, all variables involving customers in previously-found paths $S$ will be pruned. So at some iteration $l'$ the only variables not pruned are those containing tuple $(i',s)$, in which case they must appear in the paths returned in step \ref{find_paths}. 
 \end{proof}
 \begin{lemma} \label{even_prune}
-After step \ref{prune} in Algorithm \ref{alg:greedy}, variables that involve customers that are not first or last in a path $P \in Q$ are pruned by the rules in section \ref{sec:pruning_rules}.  All incoming variables to $i_{|P|}$  are pruned and all outgoing variables from $i_0$ for  are pruned.  
+After step \ref{prune} in Algorithm \ref{alg:greedy}, variables that involve customers that are not first or last in a path $P \in Q$ are pruned by the rules in section \ref{sec:pruning_rules}.  All incoming variables to $i_{|P|}$  are pruned and all outgoing variables from $i_0$ are pruned.  
 \end{lemma}
 \begin{proof} The proof follows directly from the Pruning Rules in section \ref{sec:pruning_rules}.
 \end{proof}
@@ -306,6 +306,7 @@ Observe that all variables contain a customer by pre-processing constraint \ref{
 %\end{itemize}
 Details regarding when path includes depots $0,N$, and other edge cases, are left to the appendix.
 %\end{proof}
+\section{Complexity Analysis}
 \begin{itemize}
 \item Step \ref{exp} is $|X|*n$ where $n$ is the number of samples returned by the annealer. 
 \item Step \ref{select} is $|X| \log |X|$ to sort the samples. 
