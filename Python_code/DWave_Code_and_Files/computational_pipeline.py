@@ -150,6 +150,7 @@ if __name__ == "__main__":
     parser.add_argument('--filter_flag', action=argparse.BooleanOptionalAction, default=False)
     parser.add_argument('--ignore_setup_time', action=argparse.BooleanOptionalAction, default=False)
     parser.add_argument('--threshold', type=float, default=None, help='what value for the threshold to use?')
+    parser.add_argument('--annealing_pause', action=argparse.BooleanOptionalAction, default=False)
 
     # recycle code from Python_generate_examples using zip, etc.
     #examples_list = ['example_a=1_b=20_num_customers=5_max_num_entries=5_num_scenarios=1_num_agents=5_num_types=2_prob_compat=0.1_max_wait_time=10_min_wait_time=2_min_window_duration=1_i=0_milp_result_mipfocus=1_mipgap=1.0_timelimit=10.0.pickle']
@@ -166,6 +167,7 @@ if __name__ == "__main__":
     mpi_flag = args.mpi_flag
     filter_flag = args.filter_flag
     ignore_setup_time = args.ignore_setup_time
+    annealing_pause = args.annealing_pause
 
     if solution_method not in ['', 'milp', 'drwsc','drwsc_dwave', 'arc_based','arc_based_milp', 'cust_insertion', 'greedy']:
         raise ValueError('solution method must be either [\'\', milp, drwsc, drwsc_dwave, arc_based_milp, arc_based, cust_insertion, greedy]')
@@ -206,7 +208,7 @@ if __name__ == "__main__":
         for example in lines: 
              
             print('creating slurm for example ', example, ' for fleet size only ')
-            fname = create_slurm_fs_only(example, solution_method, sampler=sampler, penalty=penalty, model_type=model_type, find_feasible=find_feasible, multiple_paths=multiple_paths, threshold=threshold, mpi_flag=mpi_flag, filter_flag=filter_flag, ignore_setup_time=ignore_setup_time)
+            fname = create_slurm_fs_only(example, solution_method, sampler=sampler, penalty=penalty, model_type=model_type, find_feasible=find_feasible, multiple_paths=multiple_paths, threshold=threshold, mpi_flag=mpi_flag, filter_flag=filter_flag, ignore_setup_time=ignore_setup_time, annealing_pause=annealing_pause)
             # launch slurm job and get jobID
             result = subprocess.run(['sbatch', fname], stdout=subprocess.PIPE)
             output_string = str(result.stdout)

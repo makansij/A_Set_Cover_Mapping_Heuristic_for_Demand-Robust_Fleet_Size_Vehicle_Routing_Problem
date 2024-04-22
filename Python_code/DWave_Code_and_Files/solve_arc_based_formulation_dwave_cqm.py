@@ -46,13 +46,14 @@ def solve_arc_based(time_table, distance_matrix, dwave=False, sampler=None, find
             sampler = EmbeddingComposite(DWaveSampler(token='ISIN-38fedd42f95a637d5bfa9e846fbe0e15f8378b1a'))
 
             num_reads=2000
-            print('trying annealing_time = ',annealing_time) 
             print('trying num_reads = ',num_reads) 
             if annealing_pause:
                 anneal_schedule = [[0.0, 0.0], [10.0, 0.4], [50.0, 0.4], [120, 1.0]]
+                print('trying anneal_schedule = ', anneal_schedule)
                 sampleset = sampler.sample(bqm, num_reads=num_reads, anneal_schedule=anneal_schedule)
             else:
                 annealing_time=50 # time for a single anneal, in microseconds. default is 20 microseconds.
+                print('trying annealing_time = ',annealing_time) 
                 sampleset = sampler.sample(bqm, num_reads=num_reads, annealing_time=annealing_time)
             raw_solve_time=sampleset.info['timing']['qpu_sampling_time']+sampleset.info['timing']['total_post_processing_time']
             solve_time = raw_solve_time*1e-6

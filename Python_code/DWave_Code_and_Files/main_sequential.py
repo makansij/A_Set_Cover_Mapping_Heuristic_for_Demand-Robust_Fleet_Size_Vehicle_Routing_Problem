@@ -243,7 +243,7 @@ def solve_example_drwsc(example, phi=None, rho=None, dwave=False, fleet_size_onl
       model.scenarios_agent_types_purchased = scenarios_agent_types_purchased
     return model, result
 
-def solve_example_fs_only(example, dwave=False, solution_method='cust_insertion', sampler=False, penalty=4.0, model_type='BQM', find_feasible=False, multiple_paths=False, threshold=None, mpi_flag=False, filter_flag=False, ignore_setup_time=False):
+def solve_example_fs_only(example, dwave=False, solution_method='cust_insertion', sampler=False, penalty=4.0, model_type='BQM', find_feasible=False, multiple_paths=False, threshold=None, mpi_flag=False, filter_flag=False, ignore_setup_time=False, annealing_pause=False):
     print('penalty is ', penalty) 
     time_tables = []
     distance_matrices = []
@@ -428,8 +428,8 @@ def load_model_and_results(example_string, solution_method, phi=None, rho=None, 
 
     return  loaded_result
 
-def load_model_and_results_fs_only(example_string, solution_method, sampler=None, penalty=4.0, model_type='BQM', find_feasible=False, multiple_paths=False, threshold=None, mpi_flag=False, filter_flag=False):
-    result_file_name = example_string  + '_fs_only_solution_method=' + solution_method + '_sampler='+ sampler + '_model_type='+str(model_type)+ '_find_feasible='+str(find_feasible) + '_multiple_paths='+str(multiple_paths) + '_threshold='+str(threshold)+ '_mpi_flag='+str(mpi_flag) + '_filter_flag='+str(filter_flag)+ '_result' +  '.pickle'
+def load_model_and_results_fs_only(example_string, solution_method, sampler=None, penalty=4.0, model_type='BQM', find_feasible=False, multiple_paths=False, threshold=None, mpi_flag=False, filter_flag=False, annealing_pause=False):
+    result_file_name = example_string  + '_fs_only_solution_method=' + solution_method + '_sampler='+ sampler + '_model_type='+str(model_type)+ '_find_feasible='+str(find_feasible) + '_multiple_paths='+str(multiple_paths) + '_threshold='+str(threshold)+ '_mpi_flag='+str(mpi_flag)+ '_annealing_pause='+str(annealing_pause) + '_result' +  '.pickle'
     print('result_file_name is ',result_file_name)
 
     with open(result_file_name, 'rb') as f:
@@ -482,8 +482,8 @@ def save_model_and_results(example_string, solution_method, model, result, phi=N
       with open(example_string  + '_phi='+str(phi)+'_rho='+str(rho)+ '_' + solution_method + '_result'+  '.pickle', 'wb') as f:
           cloudpickle.dump(result, f)
 
-def save_model_and_results_fs_only(example_string, solution_method, model, result, sampler='LeapHybridSampler', penalty=4.0, model_type='BQM', find_feasible=False, multiple_paths=False, threshold=None, mpi_flag=False, filter_flag=False):
-    result_file_name = example_string  + '_fs_only_solution_method=' + solution_method + '_sampler='+ sampler + '_model_type='+str(model_type)+ '_find_feasible='+str(find_feasible) + '_multiple_paths='+str(multiple_paths) + '_threshold='+str(threshold)+ '_mpi_flag='+str(mpi_flag) + '_filter_flag='+str(filter_flag)+ '_result' +  '.pickle'
+def save_model_and_results_fs_only(example_string, solution_method, model, result, sampler='LeapHybridSampler', penalty=4.0, model_type='BQM', find_feasible=False, multiple_paths=False, threshold=None, mpi_flag=False, filter_flag=False, annealing_pause=False):
+    result_file_name = example_string  + '_fs_only_solution_method=' + solution_method + '_sampler='+ sampler + '_model_type='+str(model_type)+ '_find_feasible='+str(find_feasible) + '_multiple_paths='+str(multiple_paths) + '_threshold='+str(threshold)+ '_mpi_flag='+str(mpi_flag)+ '_annealing_pause='+str(annealing_pause) + '_result' +  '.pickle'
     if os.path.isfile(result_file_name):
       try:
         os.remove(result_file_name)
@@ -617,9 +617,9 @@ if __name__ == "__main__":
     
     if fs_only:
         print('solving fs_only')
-        model, result = solve_example_fs_only(example, dwave=dwave, solution_method=solution_method, sampler=sampler, penalty=penalty, model_type=model_type, find_feasible=find_feasible, multiple_paths=multiple_paths, threshold=threshold, mpi_flag=mpi_flag, filter_flag=filter_flag, ignore_setup_time=ignore_setup_time)
+        model, result = solve_example_fs_only(example, dwave=dwave, solution_method=solution_method, sampler=sampler, penalty=penalty, model_type=model_type, find_feasible=find_feasible, multiple_paths=multiple_paths, threshold=threshold, mpi_flag=mpi_flag, filter_flag=filter_flag, ignore_setup_time=ignore_setup_time, annealing_pause=annealing_pause)
         # save model and result
-        save_model_and_results_fs_only(example_string, solution_method, model, result, sampler=sampler, penalty=penalty, model_type=model_type, find_feasible=find_feasible, multiple_paths=multiple_paths, threshold=threshold, mpi_flag=mpi_flag, filter_flag=filter_flag)
+        save_model_and_results_fs_only(example_string, solution_method, model, result, sampler=sampler, penalty=penalty, model_type=model_type, find_feasible=find_feasible, multiple_paths=multiple_paths, threshold=threshold, mpi_flag=mpi_flag, filter_flag=filter_flag, annealing_pause=annealing_pause)
 
     # solving drwsc   
     else: 

@@ -45,6 +45,7 @@ if __name__ == "__main__":
     parser.add_argument('--threshold', type=float, default=None, help='what value for the threshold to use?')
     parser.add_argument('--mpi_flag', action=argparse.BooleanOptionalAction, default=False)
     parser.add_argument('--filter_flag', action=argparse.BooleanOptionalAction, default=False)
+    parser.add_argument('--annealing_pause', action=argparse.BooleanOptionalAction, default=False)
 
     args = parser.parse_args()
     examples_list_file_name = args.examples_list
@@ -58,6 +59,7 @@ if __name__ == "__main__":
     threshold = args.threshold
     mpi_flag = args.mpi_flag
     filter_flag = args.filter_flag
+    annealing_pause = args.annealing_pause
 
     if solution_method not in ['cust_insertion','arc_based','arc_based_milp', 'milp', 'greedy']:
         raise ValueError('solution method must be either cust_insertion,arc_based or  milp')
@@ -107,7 +109,7 @@ if __name__ == "__main__":
         try:
           print('example_string is ', example_string)
           print('find_feasible is ', find_feasible)
-          result = main_sequential.load_model_and_results_fs_only(example_string, solution_method, sampler=sampler, penalty=penalty, model_type=model_type, find_feasible=find_feasible, multiple_paths=multiple_paths, threshold=threshold, mpi_flag=mpi_flag, filter_flag=filter_flag)
+          result = main_sequential.load_model_and_results_fs_only(example_string, solution_method, sampler=sampler, penalty=penalty, model_type=model_type, find_feasible=find_feasible, multiple_paths=multiple_paths, threshold=threshold, mpi_flag=mpi_flag, filter_flag=filter_flag, annealing_pause=annealing_pause)
           print('\nloading model and result for example ', example_file_name, ' for solution method ', solution_method, ' SUCCEEDED!')
           objective_val = result.objective_val
           data = result.data
