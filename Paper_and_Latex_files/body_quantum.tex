@@ -225,12 +225,8 @@ If $k \in \{0,|P|\}$, there are 2 cases:
 \section{Analysis} \label{sec:analysis}
 %The main efficiency of this algorithm is in step \ref{find_paths}, which is linear time in a DAG. \\
 %The higher the threshold $\theta$, the quicker the algorithm will converge, at the sacrifice of optimality.
-\begin{lemma} \label{dag_lemma}
-Any set of active variables $X^l$ may be represented as a directed acyclic graph (DAG) as follows:  A single node is created for each unique tuple $(i,s)$ and $(j,t)$, and a directed arc is present from $(i,s)$ to $(j,t)$ for each variable $x_{i,s,j,t} \in X^l$.
-\end{lemma}
-\begin{proof}
+We now describe the construction of the DAG.  Any set of active variables $X^l$ may be represented as follows:  A single node is created for each unique tuple $(i,s)$, where $i \in \{0,W,N\}$ and $s \in T$.   A directed arc is present from $(i,s)$ to $(j,t)$ for each variable $x_{i,s,j,t} \in X^l$.
 By constraints (\ref{eq:time_consistent_late}) and (\ref{eq:time_consistent_early}), after the pre-processing described in section \ref{sec:pre_proc} variables are only created if $s<t$.  There cannot exist a cycle, otherwise it would imply that there exists a variable $x_{i,s,j,t}$ such that $s \geq t$. The resulting DAG for our running example is shown in Figure \ref{fig:Fig_1}. \\
-\end{proof}
 \begin{lemma} \label{cust_appear}
 For every customer $i'$, $\exists$ iteration $l'$ in which the paths $Q$ returned in step \ref{find_paths} will contain a path with a tuple $(i',s)$ for some $s$.
 \end{lemma}
