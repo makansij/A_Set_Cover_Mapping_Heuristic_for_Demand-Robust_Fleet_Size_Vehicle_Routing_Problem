@@ -915,26 +915,37 @@ def get_time_to_solution(sampleset, s=0.99):
     return np.inf
 
 def setup_bqm(time_table, distance_matrix):
-    bqm = BinaryQuadraticModel.from_qubo({})
+    bqm = BinaryQuadraticModel("BINARY")
     bqm.distance_matrix = distance_matrix
     bqm.time_table = time_table
     bqm.time_values = utils.get_time_values(time_table)
-    bqm.num_time_values = len(self.time_values)
+    bqm.num_time_values = len(bqm.time_values)
     bqm.num_customers = len(time_table)-2
 
-    # prune variables in beginning 
-    somelists = [
-        range(bqm_dict.num_customers + 2),
-        range(bqm_dict.num_time_values),
-        range(bqm_dict.num_customers + 2),
-        range(bqm_dict.num_time_values),
-    ]
-
-    unfiltered_tuples = itertools.product(*somelists)
-    filtered_tuples = filter(lambda x: not gen_constr.is_fixed(bqm,*x), unfiltered_tuples)
-    bqm.filtered_tuples = filtered_tuples    
-    bqm.tuple_to_ix_dict, bqm.ix_to_tuple_dict = get_tuple_to_ix_mappings(filtered_tuples) 
     return bqm
+
+# ====== getting rid of the old BQM since we don't use the "dictionary" or "from_qubo" approach anymore =====
+#def setup_bqm(time_table, distance_matrix):
+#    bqm = BinaryQuadraticModel.from_qubo({})
+#    bqm.distance_matrix = distance_matrix
+#    bqm.time_table = time_table
+#    bqm.time_values = utils.get_time_values(time_table)
+#    bqm.num_time_values = len(self.time_values)
+#    bqm.num_customers = len(time_table)-2
+#
+#    # prune variables in beginning 
+#    somelists = [
+#        range(bqm_dict.num_customers + 2),
+#        range(bqm_dict.num_time_values),
+#        range(bqm_dict.num_customers + 2),
+#        range(bqm_dict.num_time_values),
+#    ]
+#
+#    unfiltered_tuples = itertools.product(*somelists)
+#    filtered_tuples = filter(lambda x: not gen_constr.is_fixed(bqm,*x), unfiltered_tuples)
+#    bqm.filtered_tuples = filtered_tuples    
+#    bqm.tuple_to_ix_dict, bqm.ix_to_tuple_dict = get_tuple_to_ix_mappings(filtered_tuples) 
+#    return bqm
 
 def get_tuple_to_ix_mappings(filtered_tuples):
     tuple_to_ix_dict = dict(zip(filtered_tuples,range(len(filtered_tuples))))
