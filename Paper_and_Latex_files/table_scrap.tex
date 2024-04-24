@@ -1,0 +1,27 @@
+% \usepackage{tabularray}
+\begin{table}
+\centering
+\begin{tblr}{
+  cell{2}{1} = {r=6}{},
+  cell{2}{2} = {r=5}{},
+  cell{2}{3} = {r=5}{},
+  cell{8}{1} = {r=4}{},
+  cell{9}{2} = {r=2}{},
+  cell{9}{3} = {r=2}{},
+  hline{1,14} = {-}{0.08em},
+  hline{2,8} = {-}{},
+  hline{7,9,11-12} = {2-5}{},
+}
+Path & k & (i\_k, s\_k) & Variables Pruned & Pruning Rule Applied \\
+$P_1$ & $0$ & $(1,1)$        & $x_\{1,1,N,2\}$   & comment1             \\
+     &   &              & $x_\{0,0,1,2\}$   & comment2             \\
+     &   &              & $x_\{0,0,1,3\}$   & comment1             \\
+     &   &              & $x_\{1,3,N,3\}$   & comment              \\
+     &   &              & $x_\{1,2,N,3\}$   & comment              \\
+     & $1$ & $(N,2)$        & None             & comment1             \\
+$P_2$ & $0$ & $(1,1)$        & $x_\{0,0,2,3\}$  & comment1             \\
+     & $1$ & $(2,3)$        & $x_\{2,3,N,3\}$   & comment1             \\
+     &   &              & $x_\{0,0,2,2\}$   & comment1             \\
+     & $2$ & $(N,3)$        & $x_\{2,2,N,3\}$   & comment              \\
+\end{tblr}
+\end{table}
