@@ -21,20 +21,20 @@ def generate_constraints(bqm_model, penalty):
 def generate_constraint_cover_customers(bqm_model, penalty=100.0): 
     # We do NOT include the final depot in this summation, hence sum up to m.num_customers+1              
     # for now, hack it and use same penalty for all j: 
-    for j in range(1, bqm_model.num_customers+1):                                                         
-        sum_list = cover_customers(bqm_model, j)                                                          
-        bqm_model.add_linear_equality_constraint(sum_list, lagrange_multiplier=penalty, constant = -1) 
-    return bqm_model                                                                                      
-                                                                                                          
+    for j in range(1, bqm_model.num_customers+1): 
+        sum_list = cover_customers(bqm_model, j)
+        bqm_model.add_linear_equality_constraint(sum_list, lagrange_multiplier=penalty, constant=-1) 
+    return bqm_model 
+
 def cover_customers(bqm_model, j): 
     sum_list = [] 
     for i in range(bqm_model.num_customers+1):
         for s_ix in range(bqm_model.num_time_values): 
-            for t_ix in range(bqm_model.num_time_values):                                                 
+            for t_ix in range(bqm_model.num_time_values): 
                 if gen_constr_cqm.is_fixed(bqm_model, i, s_ix, j, t_ix): 
-                    continue                                                                              
+                    continue 
                 else:  
-                    var_string='x_'+str(i)+'_'+str(s_ix)+'_'+str(j)+'_'+str(t_ix)                         
+                    var_string='x_'+str(i)+'_'+str(s_ix)+'_'+str(j)+'_'+str(t_ix)   
                     sum_list.append((var_string, 1)) 
     return sum_list
 
