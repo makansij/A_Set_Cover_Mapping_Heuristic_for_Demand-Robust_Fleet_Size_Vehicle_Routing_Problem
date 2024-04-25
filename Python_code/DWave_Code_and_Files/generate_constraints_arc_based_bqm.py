@@ -19,7 +19,7 @@ def generate_constraints(bqm_model, penalty):
     return bqm_model
 
 def generate_constraint_cover_customers(bqm_model, penalty=100.0): 
-    # We do NOT include the final depot in this summation, hence sum up to m.num_customers+1              
+    # We do NOT include the final depot in this summation, hence sum up to m.num_customers+1  
     # for now, hack it and use same penalty for all j: 
     for j in range(1, bqm_model.num_customers+1): 
         sum_list = cover_customers(bqm_model, j)
