@@ -11,6 +11,7 @@ import itertools
 from itertools import chain, combinations
 from dimod import BinaryQuadraticModel
 from pyqubo import Array, Placeholder, Constraint
+import generate_constraints_arc_based_dwave_pruned_cqm as gen_constr_cqm
 
 def generate_constraints(bqm_model, penalty):
     bqm_model = generate_constraint_cover_customers(bqm_model, penalty=100.0)
@@ -30,7 +31,7 @@ def cover_customers(bqm_model, j):
     for i in range(bqm_model.num_customers+1):
         for s_ix in range(bqm_model.num_time_values): 
             for t_ix in range(bqm_model.num_time_values):                                                 
-                if is_fixed(bqm_model, i, s_ix, j, t_ix): 
+                if gen_constr_cqm.is_fixed(bqm_model, i, s_ix, j, t_ix): 
                     continue                                                                              
                 else:  
                     var_string='x_'+str(i)+'_'+str(s_ix)+'_'+str(j)+'_'+str(t_ix)                         
@@ -41,7 +42,7 @@ def get_LHS_sum(bqm_model, i, s_ix):
     sum_list = []
     for j in range(bqm_model.num_customers+1):
         for t_ix in range(bqm_model.num_time_values):
-            if gen_constr.is_fixed(bqm_model, j, t_ix, i, s_ix):
+            if gen_constr_cqm.is_fixed(bqm_model, j, t_ix, i, s_ix):
                 continue
             else:
                 var_string='x_'+str(j)+'_'+str(t_ix)+'_'+str(i)+'_'+str(s_ix)
@@ -52,7 +53,7 @@ def get_RHS_sum(bqm_model, i, s_ix):
     sum_list = []
     for j in range(1, bqm_model.num_customers+2):
         for t_ix in range(bqm_model.num_time_values):
-            if gen_constr.is_fixed(bqm_model, i, s_ix, j, t_ix):
+            if gen_constr_cqm.is_fixed(bqm_model, i, s_ix, j, t_ix):
                 continue
             else:
                 var_string='x_'+str(i)+'_'+str(s_ix)+'_'+str(j)+'_'+str(t_ix)

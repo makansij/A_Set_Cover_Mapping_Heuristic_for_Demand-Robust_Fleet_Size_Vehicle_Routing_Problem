@@ -915,10 +915,10 @@ def get_time_to_solution(sampleset, s=0.99):
     return np.inf
 
 def setup_bqm(time_table, distance_matrix):
-    bqm = BinaryQuadraticModel("BINARY")
+    bqm = dimod.BinaryQuadraticModel("BINARY")
     bqm.distance_matrix = distance_matrix
     bqm.time_table = time_table
-    bqm.time_values = utils.get_time_values(time_table)
+    bqm.time_values = get_time_values(time_table)
     bqm.num_time_values = len(bqm.time_values)
     bqm.num_customers = len(time_table)-2
 
