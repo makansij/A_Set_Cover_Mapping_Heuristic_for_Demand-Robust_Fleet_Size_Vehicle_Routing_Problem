@@ -20,6 +20,7 @@ import generate_objective_arc_based_dwave_pruned_cqm as gen_obj
 
 
 def solve_arc_based(time_table, distance_matrix, dwave=False, sampler=None, find_feasible=False, penalty=4.0, annealing_pause=False):
+    ######## ================ USE THIS ONE FOR TUNING PENALTY PARAMETERS ===========================
     if dwave:
         print('setting up the CQM model')
         start_time = time.time()

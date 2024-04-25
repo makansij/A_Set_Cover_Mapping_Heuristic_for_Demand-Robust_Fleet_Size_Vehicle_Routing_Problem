@@ -44,7 +44,7 @@ def solve_arc_based(time_table, distance_matrix, dwave=False, sampler=None, find
             print('converting cqm_model into bqm and adding penalty....')
             (bqm, func) = dimod.cqm_to_bqm(cqm_model, lagrange_multiplier=penalty)
             sampler = EmbeddingComposite(DWaveSampler(token='ISIN-38fedd42f95a637d5bfa9e846fbe0e15f8378b1a'))
-
+            print('number of variables is len(bqm.variables) =',len(bqm.variables))
             num_reads=2000
             print('trying num_reads = ',num_reads) 
             if annealing_pause:
