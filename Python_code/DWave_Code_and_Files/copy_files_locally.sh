@@ -54,5 +54,5 @@
 #####===== SAS ======
 #scp makansi@discovery.usc.edu:Quantum/Python_code/DWave_Code_and_Files/results_arc_based_SAS_large.csv ~/Documents/Research/PWICE/Quantum/Python_code/DWave_Code_and_Files/
 #####===== arc_based_milp ======
-scp makansi@discovery.usc.edu:Quantum/Python_code/DWave_Code_and_Files/results_arc_based_milp_small.csv ~/Documents/Research/PWICE/Quantum/Python_code/DWave_Code_and_Files/
+scp makansi@discovery.usc.edu:Quantum/Python_code/DWave_Code_and_Files/example_num_customers=3_num_scenarios=1_num_types=2_i=0_solomon=r101.pickle ~/Documents/Research/PWICE/Quantum/Python_code/DWave_Code_and_Files/
 
