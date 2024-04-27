@@ -49,6 +49,7 @@ def get_sampleset(sampler, cqm_model, penalty=None):
         print('converting cqm_model into bqm and adding penalty....')
         print('penalty is ', penalty)
         (bqm, func) = dimod.cqm_to_bqm(cqm_model, lagrange_multiplier=penalty)
+        print('number of variables is len(bqm.variables) =',len(bqm.variables))
         sampler = EmbeddingComposite(DWaveSampler(token='ISIN-38fedd42f95a637d5bfa9e846fbe0e15f8378b1a'))
         sampleset = sampler.sample(bqm)
         sample_time = sampleset.info['timing']['qpu_access_time']*1e-6
