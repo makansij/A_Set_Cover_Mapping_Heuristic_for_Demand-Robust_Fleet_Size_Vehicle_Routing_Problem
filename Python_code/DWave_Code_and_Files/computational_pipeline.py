@@ -75,6 +75,11 @@ def create_slurm_fs_only(example, solution_method, sampler='LeapHybridSampler', 
         ignore_setup_time_str=' --ignore_setup_time '
     else:
         ignore_setup_time_str=' --no-ignore_setup_time'
+    if penalty:
+        penalty_str=' --penalty ' + str(penalty)
+    else:
+        penalty_str=''
+
     Lines=[
         '#!/bin/sh \n',
         '#SBATCH --job-name='+str(fname)+'\n',
@@ -87,7 +92,7 @@ def create_slurm_fs_only(example, solution_method, sampler='LeapHybridSampler', 
         'module load gurobi/10.0.0 \n',
         'echo example = '+str(example) +' \n',
         'echo solution_method =' +str(solution_method)+' \n',
-        'python3 main_sequential.py --example '+str(example) + ' --solution_method ' + str(solution_method)+' --model_type ' + str(model_type)+ ' --fs_only' + ' --dwave' + ' --sampler ' + str(sampler)+ ' --penalty ' + str(penalty)+ str(find_feasible_str)+ str(multiple_paths_str)+ str(threshold_str)+ str(mpi_flag_str)+ str(annealing_pause_str) + str(filter_flag_str) + str(ignore_setup_time_str)]
+        'python3 main_sequential.py --example '+str(example) + ' --solution_method ' + str(solution_method)+' --model_type ' + str(model_type)+ ' --fs_only' + ' --dwave' + ' --sampler ' + str(sampler)+ str(penalty_str)+ str(find_feasible_str)+ str(multiple_paths_str)+ str(threshold_str)+ str(mpi_flag_str)+ str(annealing_pause_str) + str(filter_flag_str) + str(ignore_setup_time_str)]
 
     for i in range(len(Lines)):
         submit_file.write(Lines[i])
