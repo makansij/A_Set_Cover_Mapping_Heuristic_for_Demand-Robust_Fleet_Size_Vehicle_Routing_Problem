@@ -15,7 +15,7 @@ import pandas as pd
 import pdb
 import main_sequential
 
-def create_slurm_fs_only(example, solution_method, sampler='LeapHybridSampler', penalty=4.0, model_type='BQM', find_feasible=False, multiple_paths=False, threshold=None, mpi_flag=False, filter_flag=False, ignore_setup_time=False, annealing_pause=False):
+def create_slurm_fs_only(example, solution_method, sampler='LeapHybridSampler', penalty=None, model_type='BQM', find_feasible=False, multiple_paths=False, threshold=None, mpi_flag=False, filter_flag=False, ignore_setup_time=False, annealing_pause=False):
     if solution_method not in ['arc_based','arc_based_milp','cust_insertion','milp','greedy']:
         raise ValueError('solution method must be either milp, arc_based or cust_insertion')
 
@@ -143,7 +143,7 @@ if __name__ == "__main__":
     parser.add_argument('--fs_only', action=argparse.BooleanOptionalAction, default=False)
     parser.add_argument('--find_feasible', action=argparse.BooleanOptionalAction, default=False)
     parser.add_argument('--sampler', type=str, default='LeapHybridSampler', help='what type of sampler?')
-    parser.add_argument('--penalty', type=float, default=4.0, help='what penalty to use? (only relevant for BQM model)')
+    parser.add_argument('--penalty', type=float, default=None, help='what penalty to use? (only relevant for BQM model)')
     parser.add_argument('--model_type', type=str, default='BQM', help='what model type?')
     parser.add_argument('--multiple_paths', action=argparse.BooleanOptionalAction, default=False)
     parser.add_argument('--mpi_flag', action=argparse.BooleanOptionalAction, default=False)
