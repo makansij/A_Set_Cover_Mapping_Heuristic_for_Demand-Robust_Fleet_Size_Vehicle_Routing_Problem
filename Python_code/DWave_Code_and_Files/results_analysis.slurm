@@ -32,7 +32,7 @@ echo "examples_list file is $examples_list"
 #python3 results_analysis_fs_only.py --examples_list examples_list_solomon_new_small.txt --solution_method arc_based --model_type CQM --sampler LeapHybridCQMSampler --find_feasible --out_file_name results_CQM_small.csv 
 python3 results_analysis_fs_only.py --examples_list examples_list_solomon_new_tiny.txt --solution_method greedy --model_type CQM --sampler DWaveSampler --multiple_paths --threshold 0.8 --out_file_name results_greedy_tiny.csv 
 python3 results_analysis_fs_only.py --examples_list examples_list_solomon_new_very_small.txt --solution_method greedy --model_type CQM --sampler DWaveSampler --multiple_paths --threshold 0.8 --out_file_name results_greedy_very_small.csv 
-python3 results_analysis_fs_only.py --examples_list examples_list_solomon_new_small.txt --solution_method greedy --model_type CQM --sampler DWaveSampler --multiple_paths --threshold 0.8 --out_file_name results_greedy_new_small.csv 
+python3 results_analysis_fs_only.py --examples_list examples_list_solomon_new_small.txt --solution_method greedy --model_type CQM --sampler DWaveSampler --multiple_paths --threshold 0.8 --out_file_name results_greedy_small.csv 
 ##### ======= cust insertion
 #python3 results_analysis_fs_only.py --examples_list examples_list_solomon_new_large.txt --solution_method cust_insertion  --out_file_name results_solomon_new_fs_only_cust_insertion.csv
 #python3 results_analysis_fs_only.py --examples_list examples_list_solomon_new.txt --out_file_name results_solomon_new_fs_only_arc_based_BQM_SAS_4.0.csv --solution_method arc_based --model_type BQM --sampler SAS  --penalty 4.0
