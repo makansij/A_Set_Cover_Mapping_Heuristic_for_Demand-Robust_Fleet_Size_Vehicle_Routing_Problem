@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.14159265-2.6-1.40.21 (TeX Live 2020) (preloaded format=pdflatex 2020.4.7)  16 MAR 2024 22:32
+This is pdfTeX, Version 3.14159265-2.6-1.40.21 (TeX Live 2020) (preloaded format=pdflatex 2020.4.7)  27 APR 2024 20:02
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -141,33 +141,38 @@ Package graphics Info: Driver file: pdftex.def on input line 105.
 \pfg@scount=\count188
 \pfg@temp=\write3
 )
-(/usr/local/texlive/2020/texmf-dist/tex/latex/subfigure/subfigure.sty
-Package: subfigure 2002/03/15 v2.1.5 subfigure package
-\subfigtopskip=\skip55
-\subfigcapskip=\skip56
-\subfigcaptopadj=\dimen144
-\subfigbottomskip=\skip57
-\subfigcapmargin=\dimen145
-\subfiglabelskip=\skip58
-\c@subfigure=\count189
-\c@lofdepth=\count190
-\c@subtable=\count191
-\c@lotdepth=\count192
+(/usr/local/texlive/2020/texmf-dist/tex/latex/caption/subcaption.sty
+Package: subcaption 2020/01/22 v1.3d Sub-captions (AR)
 
-****************************************
-* Local config file subfigure.cfg used *
-****************************************
-(/usr/local/texlive/2020/texmf-dist/tex/latex/subfigure/subfigure.cfg)
-\subfig@top=\skip59
-\subfig@bottom=\skip60
-)
-(/usr/local/texlive/2020/texmf-dist/tex/latex/geometry/geometry.sty
-Package: geometry 2020/01/02 v5.9 Page Geometry
+(/usr/local/texlive/2020/texmf-dist/tex/latex/caption/caption.sty
+Package: caption 2020/01/03 v3.4h Customizing captions (AR)
+
+(/usr/local/texlive/2020/texmf-dist/tex/latex/caption/caption3.sty
+Package: caption3 2020/01/03 v1.8h caption3 kernel (AR)
+Package caption3 Info: TeX engine: e-TeX on input line 61.
 
 (/usr/local/texlive/2020/texmf-dist/tex/latex/graphics/keyval.sty
 Package: keyval 2014/10/28 v1.15 key=value parser (DPC)
 \KV@toks@=\toks26
 )
+\captionmargin=\dimen144
+\captionmargin@=\dimen145
+\captionwidth=\dimen146
+\caption@tempdima=\dimen147
+\caption@indent=\dimen148
+\caption@parindent=\dimen149
+\caption@hangindent=\dimen150
+Package caption Info: Standard document class detected.
+)
+\c@caption@flags=\count189
+\c@continuedfloat=\count190
+)
+\c@subfigure=\count191
+\c@subtable=\count192
+)
+(/usr/local/texlive/2020/texmf-dist/tex/latex/geometry/geometry.sty
+Package: geometry 2020/01/02 v5.9 Page Geometry
+
 (/usr/local/texlive/2020/texmf-dist/tex/generic/iftex/ifvtex.sty
 Package: ifvtex 2019/10/25 v1.7 ifvtex legacy package. Use iftex instead.
 
@@ -177,14 +182,14 @@ Package: iftex 2020/03/06 v1.0d TeX engine tests
 \Gm@cnth=\count193
 \Gm@cntv=\count194
 \c@Gm@tempcnt=\count195
-\Gm@bindingoffset=\dimen146
-\Gm@wd@mp=\dimen147
-\Gm@odd@mp=\dimen148
-\Gm@even@mp=\dimen149
-\Gm@layoutwidth=\dimen150
-\Gm@layoutheight=\dimen151
-\Gm@layouthoffset=\dimen152
-\Gm@layoutvoffset=\dimen153
+\Gm@bindingoffset=\dimen151
+\Gm@wd@mp=\dimen152
+\Gm@odd@mp=\dimen153
+\Gm@even@mp=\dimen154
+\Gm@layoutwidth=\dimen155
+\Gm@layoutheight=\dimen156
+\Gm@layouthoffset=\dimen157
+\Gm@layoutvoffset=\dimen158
 \Gm@dimlist=\toks27
 )
 (/usr/local/texlive/2020/texmf-dist/tex/latex/mathtools/mathtools.sty
@@ -194,14 +199,14 @@ Package: mathtools 2020/03/24 v1.24 mathematical typesetting tools
 Package: calc 2017/05/25 v4.3 Infix arithmetic (KKT,FJ)
 \calc@Acount=\count196
 \calc@Bcount=\count197
-\calc@Adimen=\dimen154
-\calc@Bdimen=\dimen155
-\calc@Askip=\skip61
-\calc@Bskip=\skip62
+\calc@Adimen=\dimen159
+\calc@Bdimen=\dimen160
+\calc@Askip=\skip55
+\calc@Bskip=\skip56
 LaTeX Info: Redefining \setlength on input line 80.
 LaTeX Info: Redefining \addtolength on input line 81.
 \calc@Ccount=\count198
-\calc@Cskip=\skip63
+\calc@Cskip=\skip57
 )
 (/usr/local/texlive/2020/texmf-dist/tex/latex/mathtools/mhsetup.sty
 Package: mhsetup 2017/03/31 v1.3 programming setup (MH)
@@ -211,21 +216,21 @@ LaTeX Info: Thecontrolsequence`\)'isalreadyrobust on input line 130.
 LaTeX Info: Thecontrolsequence`\['isalreadyrobust on input line 130.
 LaTeX Info: Thecontrolsequence`\]'isalreadyrobust on input line 130.
 \g_MT_multlinerow_int=\count199
-\l_MT_multwidth_dim=\dimen156
-\origjot=\skip64
-\l_MT_shortvdotswithinadjustabove_dim=\dimen157
-\l_MT_shortvdotswithinadjustbelow_dim=\dimen158
-\l_MT_above_intertext_sep=\dimen159
-\l_MT_below_intertext_sep=\dimen160
-\l_MT_above_shortintertext_sep=\dimen161
-\l_MT_below_shortintertext_sep=\dimen162
+\l_MT_multwidth_dim=\dimen161
+\origjot=\skip58
+\l_MT_shortvdotswithinadjustabove_dim=\dimen162
+\l_MT_shortvdotswithinadjustbelow_dim=\dimen163
+\l_MT_above_intertext_sep=\dimen164
+\l_MT_below_intertext_sep=\dimen165
+\l_MT_above_shortintertext_sep=\dimen166
+\l_MT_below_shortintertext_sep=\dimen167
 \xmathstrut@box=\box47
-\xmathstrut@dim=\dimen163
+\xmathstrut@dim=\dimen168
 )
 (/usr/local/texlive/2020/texmf-dist/tex/latex/graphics/graphicx.sty
 Package: graphicx 2019/11/30 v1.2a Enhanced LaTeX Graphics (DPC,SPQR)
-\Gin@req@height=\dimen164
-\Gin@req@width=\dimen165
+\Gin@req@height=\dimen169
+\Gin@req@width=\dimen170
 )
 (/usr/local/texlive/2020/texmf-dist/tex/latex/braket/braket.sty)
 (/usr/local/texlive/2020/texmf-dist/tex/latex/pdfpages/pdfpages.sty
@@ -246,8 +251,8 @@ Package: infwarerr 2019/12/03 v1.5 Providing info/warning/error messages (HO)
 (/usr/local/texlive/2020/texmf-dist/tex/generic/ltxcmds/ltxcmds.sty
 Package: ltxcmds 2019/12/15 v1.24 LaTeX kernel commands for general use (HO)
 )))
-\AM@pagewidth=\dimen166
-\AM@pageheight=\dimen167
+\AM@pagewidth=\dimen171
+\AM@pageheight=\dimen172
 
 (/usr/local/texlive/2020/texmf-dist/tex/latex/pdfpages/pppdftex.def
 File: pppdftex.def 2020/01/28 v0.5q Pdfpages driver for pdfTeX (AM)
@@ -261,10 +266,10 @@ File: pppdftex.def 2020/01/28 v0.5q Pdfpages driver for pdfTeX (AM)
 )
 (/usr/local/texlive/2020/texmf-dist/tex/latex/multirow/multirow.sty
 Package: multirow 2019/05/31 v2.5 Span multiple rows of a table
-\multirow@colwidth=\skip65
+\multirow@colwidth=\skip59
 \multirow@cntb=\count268
-\multirow@dima=\skip66
-\bigstrutjot=\dimen168
+\multirow@dima=\skip60
+\bigstrutjot=\dimen173
 )
 (/usr/local/texlive/2020/texmf-dist/tex/latex/url/url.sty
 \Urlmuskip=\muskip17
@@ -283,16 +288,16 @@ Package: colortbl 2020/01/04 v1.0e Color table columns (DPC)
 
 (/usr/local/texlive/2020/texmf-dist/tex/latex/tools/array.sty
 Package: array 2019/08/31 v2.4l Tabular extension package (FMi)
-\col@sep=\dimen169
+\col@sep=\dimen174
 \ar@mcellbox=\box50
-\extrarowheight=\dimen170
+\extrarowheight=\dimen175
 \NC@list=\toks30
-\extratabsurround=\skip67
-\backup@length=\skip68
+\extratabsurround=\skip61
+\backup@length=\skip62
 \ar@cellbox=\box51
 )
 \everycr=\toks31
-\minrowclearance=\skip69
+\minrowclearance=\skip63
 )
 LaTeX Info: Redefining \color on input line 709.
 \rownum=\count269
@@ -307,8 +312,8 @@ Package xcolor Info: Model `Gray' substituted by `gray' on input line 1370.
 Package xcolor Info: Model `wave' substituted by `hsb' on input line 1371.
 )
 (/usr/local/texlive/2020/texmf-dist/tex/latex/wrapfig/wrapfig.sty
-\wrapoverhang=\dimen171
-\WF@size=\dimen172
+\wrapoverhang=\dimen176
+\WF@size=\dimen177
 \c@WF@wrappedlines=\count270
 \WF@box=\box52
 \WF@everypar=\toks32
@@ -362,19 +367,19 @@ Document Style algorithmicx 1.2 - a greatly improved `algorithmic' style
 \c@ALG@line=\count278
 \c@ALG@rem=\count279
 \c@ALG@nested=\count280
-\ALG@tlm=\skip70
-\ALG@thistlm=\skip71
+\ALG@tlm=\skip64
+\ALG@thistlm=\skip65
 \c@ALG@Lnr=\count281
 \c@ALG@blocknr=\count282
 \c@ALG@storecount=\count283
 \c@ALG@tmpcounter=\count284
-\ALG@tmplength=\skip72
+\ALG@tmplength=\skip66
 )
 Document Style - pseudocode environments for use with the `algorithmicx' style
 ) (/usr/local/texlive/2020/texmf-dist/tex/latex/enumitem/enumitem.sty
 Package: enumitem 2019/06/20 v3.9 Customized lists
-\labelindent=\skip73
-\enit@outerparindent=\dimen173
+\labelindent=\skip67
+\enit@outerparindent=\dimen178
 \enit@toks=\toks36
 \enit@inbox=\box56
 \enit@count@id=\count285
@@ -383,30 +388,30 @@ Package: enumitem 2019/06/20 v3.9 Customized lists
 (/usr/local/texlive/2020/texmf-dist/tex/latex/tabulary/tabulary.sty
 Package: tabulary 2014/06/11 v0.10 tabulary package (DPC)
 \TY@count=\count287
-\TY@linewidth=\dimen174
-\tymin=\dimen175
-\tymax=\dimen176
-\TY@tablewidth=\dimen177
+\TY@linewidth=\dimen179
+\tymin=\dimen180
+\tymax=\dimen181
+\TY@tablewidth=\dimen182
 )
 (/usr/local/texlive/2020/texmf-dist/tex/latex/booktabs/booktabs.sty
 Package: booktabs 2020/01/12 v1.61803398 Publication quality tables
-\heavyrulewidth=\dimen178
-\lightrulewidth=\dimen179
-\cmidrulewidth=\dimen180
-\belowrulesep=\dimen181
-\belowbottomsep=\dimen182
-\aboverulesep=\dimen183
-\abovetopsep=\dimen184
-\cmidrulesep=\dimen185
-\cmidrulekern=\dimen186
-\defaultaddspace=\dimen187
+\heavyrulewidth=\dimen183
+\lightrulewidth=\dimen184
+\cmidrulewidth=\dimen185
+\belowrulesep=\dimen186
+\belowbottomsep=\dimen187
+\aboverulesep=\dimen188
+\abovetopsep=\dimen189
+\cmidrulesep=\dimen190
+\cmidrulekern=\dimen191
+\defaultaddspace=\dimen192
 \@cmidla=\count288
 \@cmidlb=\count289
-\@aboverulesep=\dimen188
-\@belowrulesep=\dimen189
+\@aboverulesep=\dimen193
+\@belowrulesep=\dimen194
 \@thisruleclass=\count290
 \@lastruleclass=\count291
-\@thisrulewidth=\dimen190
+\@thisrulewidth=\dimen195
 )
 \c@theorem=\count292
 \c@lemma=\count293
@@ -466,13 +471,13 @@ LaTeX Font Info:    ... okay on input line 11.
  (/usr/local/texlive/2020/texmf-dist/tex/context/base/mkii/supp-pdf.mkii
 [Loading MPS to PDF converter (version 2006.09.02).]
 \scratchcounter=\count298
-\scratchdimen=\dimen191
+\scratchdimen=\dimen196
 \scratchbox=\box57
 \nofMPsegments=\count299
 \nofMParguments=\count300
 \everyMPshowfont=\toks37
 \MPscratchCnt=\count301
-\MPscratchDim=\dimen192
+\MPscratchDim=\dimen197
 \MPnumerator=\count302
 \makeMPintoPDFobject=\count303
 \everyMPtoPDFconversion=\toks38
@@ -485,6 +490,11 @@ Package epstopdf-base Info: Redefining graphics rule for `.eps' on input line 4
 File: epstopdf-sys.cfg 2010/07/13 v1.3 Configuration of (r)epstopdf for TeX Liv
 e
 ))
+Package caption Info: Begin \AtBeginDocument code.
+Package caption Info: float package is loaded.
+Package caption Info: wrapfig package is loaded.
+Package caption Info: End \AtBeginDocument code.
+
 *geometry* driver: auto-detecting
 *geometry* detected driver: pdftex
 *geometry* verbose mode - [ preamble ] result:
@@ -576,13 +586,13 @@ LaTeX Warning: There were multiply-defined labels.
 
  ) 
 Here is how much of TeX's memory you used:
- 8761 strings out of 480608
- 148003 string characters out of 5903631
- 538046 words of memory out of 5000000
- 24499 multiletter control sequences out of 15000+600000
+ 9732 strings out of 480608
+ 166370 string characters out of 5903631
+ 556706 words of memory out of 5000000
+ 25467 multiletter control sequences out of 15000+600000
  537239 words of font info for 42 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
- 40i,10n,39p,830b,258s stack positions out of 5000i,500n,10000p,200000b,80000s
+ 51i,10n,48p,830b,258s stack positions out of 5000i,500n,10000p,200000b,80000s
 {/usr/local/texlive/2020/texmf-dist/fonts/enc/dvips/cm-super/cm-super-ts1.enc
 }</usr/local/texlive/2020/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx10.pfb>
 </usr/local/texlive/2020/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx12.pfb><
