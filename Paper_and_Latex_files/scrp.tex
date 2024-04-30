@@ -864,8 +864,181 @@ Constraint & Description  \\ \midrule
 (\ref{inv_cust})  & Cannot travel immediately from original depot to final depot \\  \bottomrule
 \end{tabular}
 \end{table}
+\section{QRFA - Methods}
+\subsection{Greedy Quantum Route-Finding Algorithm}
+Our algorithm for solving problem (\ref{eq:qubo_fsvrptw}) is shown in Algorithm \ref{alg:greedy}. We first observe that any subset of the variables in our formulation can be represented as a directed acyclic graph.  By combining this with the samples obtained from the annealer, we can converge quickly to a feasible solution.  The main idea, is the following: the annealer recommends a set of variables to be used in constructing a DAG, and a classical routine is used to find feasible sub-paths within the DAG. The variables corresponding to customers along the each of the paths are pruned.  Variables that haven't been pruned are still "active". At each iteration the set of active variables $X$, gets smaller, while the cumulative set of feasible paths returned $S$, gets larger.  The algorithm terminates when $X^l=\emptyset$, although in practice may be terminated when the number of active variables is small enough to solve the problem exactly.\\
+We use $Q$ to denote the new set of edge-and-vertex-disjoint paths found in the DAG, and $P$ to denote a single path in $Q$.  Paths consist of a sequence of tuples $\{(i^P_k, s_k)\}_{k=0}^{|P|}$.  We use $i^P_k$ to denote the customer at index $k$ of path $P$, and no superscript is used when clear from context.
+Let $X^l$ denote the set of variables "active" at iteration $l$, $S^l$ denote the cumulative set of paths found in iterations prior to $l$, and $Q^l$ the set of paths found at iteration $l$. We use (\ref{eq:qubo_cover}, $i$) to denote the coverage constraints for customer $i$, and (\ref{eq:flow}, $i,s$) to denote the flow constraints for customer $i$ at timestep $s$.  DAG($X$) denotes the DAG formed by the variables in set $X$. QUBO($X$) denotes solving problem (\ref{eq:qubo_fsvrptw}) using annealing, over the set of variables $X$. $\mathcal{X}$ denotes the samples returned by the annealer.  $A, M$ are annealing time and number of samples, resp. They are implicitly inputs to QUBO($X$). When clear from context, $i$ is the index of a single variable in $X^l$.  We use $R^\frown R'$ to denote the concatenation of two paths $R$ and $R'$.  The final set of paths returned as a solution to the FSVRPTW (\ref{eq:qubo_fsvrptw}) is $S$. 
+ \begin{algorithm}[]
+ \caption{Greedy Quantum Route-Finding Algorithm}\label{alg:greedy}
+ \begin{algorithmic}[1]
+ \Require $X^0=\{x_{i,s,j,t}\}$ initially, all variables "active", $\theta$, $M$, number of annealing samples, $A$, annealing time. 
+ \Ensure $S,\text{paths found}$
+  \State{$S^0 \gets \emptyset $} 
+  \While{$X^l \neq \emptyset$}
+  \State{$\mathcal{X}^l \gets$ QUBO($X^l$)} \label{step:annealing}
+    \For{$i \in 1....|X^l|$} 
+        \State{Compute $|<Z_i>|$ over all $M$ samples} \label{exp}
+    \EndFor \label{exp_end}
+    \State $\bar{X}^l, \gets$ Select $\theta$ \% of $X^l$ with highest $|<Z_i>|$  \label{select}
+    \State $Q^l \gets$ Find paths in DAG($\bar{X}^l$) \label{find_paths}  
+    \State $S^{l+1},X^{l+1} \gets $ \Call{Prune}{$S^l,X^l,Q^l$} \label{prune}
+ \EndWhile
+ \end{algorithmic}
+ \end{algorithm}
+Step \ref{exp_end} computes a statistic used in step \ref{select} to determine which variables will participate in the DAG for finding paths. In our algorithm, we used one-body expectation values $|<Z_i>|$, although two-body expectation values may be used \cite{QC-12}.  Parameter $\theta \in (0,1)$ is given by the user to determine the variables in $X^l$ to select at each iteration.  $\theta$ may be given as a portion of the variables to select, or as a threshold for expectation values.  In our running example and our analysis, we specify $\theta$ as a portion, although the results still hold for $\theta$ as a threshold.
+For step \ref{find_paths}, any sub-routine may be used that guarantees that no 2 paths returned visit same customer.  This ensures that the paths are edge-and-vertex-disjoint.  Two examples are: returning the longest path, or returning multiple paths.  Multiple paths may be returned by an iterative procedure: 1. Select the longest path in the DAG. 2. Remove all nodes (and their adjacent edges) in the DAG with the same customers $i_k$ (excluding depots $0,N$) along the currently-selected longest path, 3. Remove the nodes and arcs along the currently-selected longest path from the DAG. Repeat until the DAG is empty.  In the simulation results, we returned multiple paths using this procedure.  Heuristics such as returning a single longest path are more conservative, and may lead to longer computational time since fewer variables would be fixed at each iteration.
+\subsection{DAG Representation}
+We now describe the construction of the DAG.  Any set of active variables $X^l$ may be represented as follows:  A single node is created for each unique tuple $(i,s)$, where $i \in \{0,W,N\}$ and $s \in T$.   A directed arc is present from $(i,s)$ to $(j,t)$ for each variable $x_{i,s,j,t} \in X^l$.
+By constraints (\ref{eq:time_consistent_late}) and (\ref{eq:time_consistent_early}), after the pre-processing described in section \ref{sec:pre_proc} variables only remain active if $s<t$.  There cannot exist a cycle, otherwise it would imply that there exists a variable $x_{i,s,j,t}$ such that $s \geq t$. DAG($X^0$) for our running example is shown in Fig. \ref{fig:Fig_1}.
+\subsection{Pruning} 
+\label{sec:pruning}
+The subroutine \Call{Prune}{$S,X,Q$} is shown in Algorithm \ref{alg:prune}.
+Notice that the constraints (\ref{eq:qubo_cover}) and (\ref{eq:flow}) are separable by customer $j$, and tuples $(i,s)$ respectively.  So we may prune variables and remove constraints independently for each tuple $(i,s)$, along a path in steps \ref{step:prune}, \ref{step:remove_flow}, and \ref{step:remove_coverage} in Algorithm \ref{alg:prune}.
+If a path is found that shares an endpoint (either start or end) of a path in $S$, the paths are concatenated by \Call{Concat}{} and the appropriate constraints are removed, as shown in Algorithm \ref{alg:concat}. 
+\begin{algorithm}
+\caption{Prune}\label{alg:prune}
+\begin{algorithmic}[1]
+ \renewcommand{\algorithmicrequire}{\textbf{Input:}}
+ \renewcommand{\algorithmicensure}{\textbf{Output:}}
+\Require $S$, set of paths found previously, $Q$, new set of paths found.$X$, current set of active variables.
+\Ensure $S'$, new set of paths found, $X'$, new set of active variables, QUBO$'$, new problem (\ref{eq:qubo_fsvrptw}) formulation
+    \For {$P \in Q$} \label{exp}
+        \State QUBO $\gets \Call{Concat}{S,P,\text{QUBO}}$\label{step:concat} 
+        \For {$(i_k, s_k) \in P$}
+            \State $X' \gets $ Apply pruning rules in section \ref{sec:pruning_rules}. \label{step:prune}
+            \If  {$k \notin \{0,|P|\}$} 
+                \State QUBO $\gets$ remove constraint (\ref{eq:flow},$i_k,s_k$) \label{step:remove_flow}
+            \EndIf
+            \If  {$k\neq0$}
+                \State QUBO $\gets$ remove constraint (\ref{eq:qubo_cover},$i_k$) \label{step:remove_coverage}
+            \EndIf
+        \EndFor
+    \EndFor
+\end{algorithmic}
+\end{algorithm}
+\begin{algorithm}
+\caption{Concat}\label{alg:concat}
+\begin{algorithmic}[1]
+ \renewcommand{\algorithmicrequire}{\textbf{Input:}}
+ \renewcommand{\algorithmicensure}{\textbf{Output:}}
+\Require $S$, $P$, QUBO
+\Ensure  QUBO$'$, $S$
+    \For {$P' \in S$} \label{exp}
+        \If {$i^P_0 = i^{P'}_{|P'|}$ for $(i^P_0,s) \in P$} 
+        \State $P' \gets P'\,^\frown P$ \label{join_at_end}
+        \State QUBO$\gets$Remove constraints (\ref{eq:flow}, $i^P_0,s$)
+        \EndIf
+        \If {$i^P_{|P|} = i^{P'}_0$ for $(i^P_{|P|}, s) \in P$} 
+        \State $P' \gets P ^\frown P'$ \label{join_at_start}
+        \State QUBO$\gets$Remove constraints (\ref{eq:flow}, $i^P_{|P|},s$), (\ref{eq:qubo_cover},$i^P_{|P|}$)
+        \EndIf
+    \EndFor
+\end{algorithmic}
+\end{algorithm}
+\begin{figure}[H]
+  \centering
+    \includegraphics[width=0.8\textwidth]{Figures/Fig_2_new.png}
+  \caption{Initial set of variables $X^0$ represented as a DAG (denoted DAG($X^0$)), continued from example in Tab. \ref{tab:example_1}, labeled with possible one-body expectation values from step \ref{exp_end} in Algorithm \ref{alg:greedy}.  Variables selected in step \ref{select} in Algorithm \ref{alg:greedy}, using $\theta = 0.5$ are marked with solid arrows. Paths found in step \ref{find_paths} in Algorithm \ref{alg:greedy} are highlighted in blue.}
+  \label{fig:Fig_1}
+\end{figure}
+%%%% Pruning Example
+\begin{figure}[H]
+  \centering
+    \includegraphics[width=0.8\textwidth]{Figures/pruning_example_1.png}
+  \caption{Pruning example for $\theta=0.9$.  Arcs in paths found in step \ref{find_paths} of Algorithm \ref{alg:greedy}  are highlighted blue, and variables along the path are set to $1$ and pruned.  Arcs highlighted red are set to $0$ and pruned.  Paths found are $P_1=\{(1,1),(N,2)\}$, $P_2=\{(0,0),(2,3),(N,3)\}$.}
+  \label{fig:pruning_example_1}
+\end{figure} 
+\begin{table}[H]
+\caption{Pruning Rules Applied to Fig. \ref{fig:pruning_example_1}}
+\label{tab:pruning_rules}
+\centering
+\begin{tblr}{
+  cell{2}{1} = {r=6}{},
+  cell{2}{2} = {r=5}{},
+  cell{2}{3} = {r=5}{},
+  cell{8}{1} = {r=4}{},
+  cell{9}{2} = {r=2}{},
+  cell{9}{3} = {r=2}{},
+  hline{1,14} = {-}{0.08em},
+  hline{2,8,12} = {-}{},
+  hline{7,9,11} = {2-5}{},
+}
+Path & $k$ & $(i_k, s_k)$ & Variables Pruned & Pruning Rule \\
+$P_1$ & $0$ & $(1,1)$        & $x_{1,1,N,2}=1$   & Along path             \\
+     &   &              & $x_{0,0,1,2}=0$   & exterior \ref{exterior_first_not_depot}             \\
+     &   &              & $x_{0,0,1,3}=0$   & exterior \ref{exterior_first_not_depot}             \\
+     &   &              & $x_{1,3,N,3}=0$   & exterior \ref{exterior_first_not_depot}              \\
+     &   &              & $x_{1,2,N,3}=0$   & exterior \ref{exterior_first_not_depot}              \\
+     & $1$ & $(N,2)$        & None             & exterior \ref{exterior_last_depot}            \\   
+$P_2$ & $0$ & $(0,0)$        & $x_{0,0,2,3}=1$  & Along path             \\
+     & $1$ & $(2,3)$        & $x_{2,3,N,3}=1$   & Along path             \\
+     &   &              & $x_{0,0,2,2}=0$   & interior \ref{incoming_final_depot}             \\     
+     & $2$ & $(N,3)$        & $x_{2,2,N,3}=0$   & interior \ref{outgoing_diff_s}             \\
+\end{tblr}
+\end{table}
+\begin{figure}[H]
+  \centering
+\includegraphics[width=0.4\textwidth]{Pruning_example_paths.png}
+  \caption{Subsequent iteration for pruning example with $\theta=0.9$. (Expectation values omitted to avoid clutter). After pruning in previous iteration, only variable $x_{0,0,1,1}$ remains active.  Path $P_3=\{(0,0),(1,1)\}$ is found in step \ref{find_paths} of Algorithm \ref{alg:greedy}, and joined with path $P_1$ in step \ref{join_at_start} of Algorithm \ref{alg:concat}.}
+  \label{fig:pruning_example_3}
+\end{figure}
+\subsubsection{Pruning Rules} \label{sec:pruning_rules}
+Throughout this section, the phrase "prune" means the variable is set to the value specified and removed from the set of active variables $X^l$. 
+%%% ====  Begin pruning rules
+For customer $i_k$ of tuple $(i_k, s_k)$, variables involving customer $i_k$ may be classified as:
+\begin{enumerate}
+\item $i=i_k$: "outgoing" variables.
+\item $j=i_k$: "incoming" variables.
+\end{enumerate}
+Index $k \in 0,...|P|$ along a path $P$ may be classified
+\begin{enumerate}
+\item $k \notin \{0,|P|\}$: "interior" indices.
+\item $k \in \{0,|P|\}$: "exterior" indices.
+\end{enumerate}
+Using this terminology we iterate over tuples $(i_k, s_k)$ and prune by the following rules:\\
+\textbf{Along path}: If variable $x_{i_k, s_k, i_{k+1}, s_{k+1}}$ is an arc along the path for two consecutive tuples $(i_k, s_k), (i_{k+1}, s_{k+1})$, it is set to $1$ and pruned.\\
+If $k$ is \textbf{"interior"}:
+\begin{enumerate}
+\item "outgoing" variables are set to $0$ and pruned if either:\label{outgoing}
+\begin{enumerate}
+\item  $i = i_k$ and $s \neq s_k$  OR \label{outgoing_diff_s}  
+\item $i=i_k$, and $s=s_k$, and either:
+\begin{enumerate}
+\item $j \neq i_{k+1}$OR
+\item $t \neq s_{k+1}$
+\end{enumerate}
+\end{enumerate}
+\item "incoming" variables are set to $0$ and pruned if either:\label{incoming}
+\begin{enumerate}
+\item $j = i_k$ and $t \neq s_k$  OR \label{incoming_final_depot}
+\item $j=i_k$, and $t=s_k$, and either:\label{incoming_not_final_depot}
+\begin{enumerate}
+\item $i\neq i_{k-1}$ OR
+\item $t \neq s_{k-1}$
+\end{enumerate}
+\end{enumerate}
+\end{enumerate}
+If $k$ is \textbf{"exterior"}:
+\begin{enumerate}
+\item $k=0$:
+\begin{enumerate}
+\item $i_k =0$:  Only prune and set $=1$ if $x_{i_k, s_k, i_{k+1}, s_{k+1}}$ is \textbf{along the path}. (Variables incoming to depot were pruned by (\ref{eq:no_enter_original_depot})). \label{exterior_first_depot}
+\item $i_k \neq 0$: Prune using rules "interior"  \ref{outgoing} and \ref{incoming_final_depot}. \label{exterior_first_not_depot}
+\end{enumerate}
+\item $k=|P|$:
+\begin{enumerate}
+\item $i_k =N$:  Prune using "interior-incoming" \ref{incoming_final_depot}. (We do not prune according to rules \ref{incoming_not_final_depot} because incoming arcs to final depot $N$ at different times is allowed, as shown in Fig. \ref{fig:Fig_1}). \label{exterior_last_depot}
+\item $i_k \neq N$: Prune incoming variables under interior rule \ref{incoming}, and outgoing variables under interior rule \ref{outgoing_diff_s}.\label{exterior_last_not_depot}
+\end{enumerate}
+\end{enumerate}
+%%% ===== End pruning rules
+
+
+
 \bibliographystyle{splncs04}
 \bibliography{refs.bib}
 \end{document}
+
 
 
