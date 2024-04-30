@@ -39,6 +39,7 @@
 \setlength{\belowdisplayskip}{1pt}
 %\setlength{\parindent}{20pt}
 %
+\setcounter{tocdepth}{3}
 % If you use the hyperref package, please uncomment the following line
 % to display URLs in blue roman font according to Springer's eBook style:
 % \renewcommand\UrlFont{\color{blue}\rmfamily}
@@ -1220,18 +1221,13 @@ I propose an approach in which the master problem is solved classically, and the
     \item Secondly, after completing the analysis promised in the timeline, I will know the dependence of the optimality on the input parameters, e.g. $\theta$.  Combining this with the work outlined in section \textbf{Quantum Algorithms for Scheduling Problems}, I expect to develop an algorithm with tunable parameters that can out-perform classical heuristics.
 \end{enumerate}
 \subsection{Hybrid Quantum/Classical Column Generation Algorithm for Demand Robust Fleet Sizing Problem - Expected Outcomes}
-The contributions in this problem will be both quantum and classical:
-\begin{itemize}
-    \item Classical: The literature is lacking decomposition approaches for demand-robust optimization problems, as noted in literature review for \textit{A Set Cover Mapping Heuristic for Demand-Robust Fleet Sizing Problem}.  In fact, only one column generation decomposition has been proposed by \cite{DRO-2}, and it only applies to canonical problems Shortest Path, and the Knapsack Problem.  In its computational results it also struggles to solve large-scale problems.  I expect to contribute the first effective column generation decomposition for a demand-robust optimization problem at practical scale.\\
-    Furthermore, building upon my previous work, a column generation decomposition will obtain a more optimal solution than the Set Cover Mapping Heuristic, since it quantifies the cost of employing different agents in the dual variables (details to follow).
-    \item Quantum: 
-\end{itemize}
-To illustrate my preliminary work on this decomposition, below is the master problem, and the corresponding dual problem with reduced costs:
+The contributions in this problem will be both in the decomposition, as well as the computational results:The literature is lacking decomposition approaches for demand-robust optimization problems, as noted in literature review for \textit{A Set Cover Mapping Heuristic for Demand-Robust Fleet Sizing Problem}.  In fact, only one column generation decomposition has been proposed by \cite{DRO-2}, and it only applies to canonical problems Shortest Path, and the Knapsack Problem.  In its computational results it also struggles to solve large-scale problems.  I expect to contribute the first effective column generation decomposition for a demand-robust optimization problem at practical scale.  Furthermore, building upon my previous work, a column generation decomposition will obtain a more optimal solution than the Set Cover Mapping Heuristic, since it quantifies the cost of employing different agents in the dual variables (details to follow).  I plan to prove this in theory, and also show using simulation.
+To illustrate my preliminary work on this decomposition, below is the master problem, and the corresponding dual problem with reduced costs. The Problem Formulation is identical to that in the \textit{Demand-Robust Fleet Sizing Problem with Time Windows and Compatibility Constraints}.
 \subsubsection{Notation}
 \begin{itemize}
 \item $x^t=$ number of agents of type $t$ in the 1st stage.
 \item $y^{k,t}$ number of agents of type $t$ in 2nd stage for scenario $k$..
-\item $w=$ real-valued variable for mininimizing max cost over all scenarios.
+\item $w=$ real-valued variable for minimizing max cost over all scenarios.
 \item $z^k_q=1$ IFF plan $q$ is chosen for scenario $k$.
 \item $s^{k,t}, d^k$ are slack variables.
 \end{itemize}
@@ -1296,13 +1292,26 @@ To illustrate my preliminary work on this decomposition, below is the master pro
 \item $c^{red}(s^{k,t})= \rho^{k,t} $.
 \item $c^{red}(d^k)= \gamma^k $.
 \end{itemize}
-% Some preliminary work regarding the column generation decomposition has already been completed.
+The column generation sub-problem will solve the \textit{Fleet Sizing Vehicle Routing Problem with Time Windows}, to generate plans expressed in parameter $A^{k,t}_q$.
 \subsection{Hybrid Quantum/Classical Column Generation Algorithm for Demand Robust Fleet Sizing Problem - Venues and Proposed Timeline}
+Since the contribution of this work will be directly aligned with "the impact of quantum computers on operations research", I will target \textit{INFORMS Journal on Computing}, and if the special issue \textit{INFORMS Journal on Computing- Quantum Computing and Operations Research} is open for submissions again, then I will submit my work to the special issue. \\
+Since this decomposition will not be trivial to implement, a significant initial theoretical analysis is warranted to confirm that a significant computational advantage.
+\begin{table}
+\centering
+\begin{tabular}{|p{3cm}|p{10cm}|} 
+\hline
+\textbf{Date Range}      & \textbf{Milestone}                                                                                       \\ 
+\hline
+Sep - Dec 2024 & Estimate algorithmic complexity of the decomposition.  This will likely need to be done by making certain simplifying assumptions, since in general column generation can be exponential.  \\ 
+\hline
+Dec - Feb 2024          & Implement proposed column generation decomposition.  Benchmark with other decomposition methods that have been proposed, including those mentioned above, where the master problem is solve by a quantum computer and the column generation sub-problem is solved classically.  \\ 
+\hline
+Feb.  - April. 2025 & Finalize draft for submission  \\
+\hline
+\end{tabular}
+\end{table}
 \bibliographystyle{splncs04}
 \bibliography{refs.bib}
 \end{document}
-
-
-
 
 
