@@ -1093,12 +1093,12 @@ To evaluate the performance of our proposed algorithm for practical-sized proble
 From Fig. \ref{fig:perc_optimal_r101}, and \ref{fig:perc_optimal_r201} we can see that our greedy approach enjoys a small relative optimality gap as compared to SAS and CQM, in particular for large problem sizes $N>15$.  This difference is even more pronounced in the R201 examples. For $N=25$, SAS returned feasible solutions for only 2 of the 10 random examples, and for $N=50$ it returned no feasible solutions. Statistics are aggregated only over feasible solutions.
 Fig. \ref{fig:perc_speedup_r101}, and \ref{fig:perc_speedup_r201} show the relative time difference between the greedy algorithm, and CQM/SAS.  Positive values indicate greedy algorithm is faster.  For large problem instances greedy is always faster than SAS, although CQM is faster by a small margin for $N>15$. \\
 \begin{figure}[]
-  \begin{subfigure}{0.5\textwidth}
+  \begin{subfigure}{0.9\textwidth}
     \includegraphics[width=\linewidth]{Figures/Perc_Optimal_R101.png}
     \caption{Solomon R101 Examples} \label{fig:perc_optimal_r101}
   \end{subfigure}%
   \vspace*{\fill}   % maximize separation between the subfigures
-  \begin{subfigure}{0.5\textwidth}
+  \begin{subfigure}{0.9\textwidth}
     \includegraphics[width=\linewidth]{Figures/Perc_Optimal_R201.png}
     \caption{Solomon R201 Examples} \label{fig:perc_optimal_r201}
   \end{subfigure}%
@@ -1106,12 +1106,12 @@ Fig. \ref{fig:perc_speedup_r101}, and \ref{fig:perc_speedup_r201} show the relat
 \end{figure}
 \begin{figure}[]
 \centering
-  \begin{subfigure}{0.5\textwidth}
+  \begin{subfigure}{0.8\textwidth}
     \includegraphics[width=\linewidth]{Figures/Perc_Speedup_R101.png}
     \caption{Solomon R101 Examples} \label{fig:perc_speedup_r101}
   \end{subfigure}%
   \vspace*{\fill}   % maximize separation between the subfigures
-  \begin{subfigure}{0.5\textwidth}
+  \begin{subfigure}{0.8\textwidth}
     \includegraphics[width=\linewidth]{Figures/Perc_Speedup_R201.png}
     \caption{Solomon R201 Examples} \label{fig:perc_speedup_r201}
   \end{subfigure}%
@@ -1121,12 +1121,48 @@ Fig. \ref{fig:perc_speedup_r101}, and \ref{fig:perc_speedup_r201} show the relat
 This work presents the first effective algorithm for generating routes using an annealing-based approach.  We demonstrated its efficiency by solving the FSVRPTW.  We prove that it converges to a feasible solution, and we benchmark it against state-of-the-art classical and hybrid annealing-based approaches using D-Wave. We showed it enjoys a smaller optimality gap than other annealing-based approaches, at a competitive computation time, even for practical-sized problems of 50 customers.  
 %It also shows to be noise-robust when executed on a real QPU.  
 Natural directions for future work include both theoretical and experimental work.  Theoretical work will involve obtaining an approximation ratio for the proposed algorithm.  Experimental work will involve determining the effect of the control parameters, e.g. $\theta$.  These future directions will provide insight into how this adaptive algorithm may be used to solve a more general class of problems outside of routing and scheduling.
-
-
-
+\section{Future Work}
+Having submitted works presenting novel solutions in the realm of both classical and quantum optimization, my future work will focus on finding state-of-the-art hybrid classical/quantum approaches for certain open classes of problems. The open problems that will be the subject of my future publications are described briefly as:
+\begin{enumerate}
+    \item \textbf{Quantum Robust Optimization}: This class of problems involves solving minimizing the energy of a Sherrington-Kirkpatrick Ising model, where the coefficients will be drawn from a finite number of scenarios.
+    \item \textbf{Quantum Algorithms for Scheduling Problems}  An extension of my work in \textit{Greedy Quantum Route-Generation Algorithm}, I plan to exploit more of the problem structure of scheduling problems in order to develop a hybrid method that will be faster and more optimal than state-of-the-art classical methods.
+\end{enumerate}
+\subsection{Quantum Robust Optimization}
+One of the most computationally-intensive applications for optimization is robust optimization.  Quantum computing has shown potential to tackle  difficult combinatorial optimization problems.  However, robust optimization has surprisingly received very little attention from the quantum computing community \cite{QC-15}.  \\
+There are two published works that attempt to solve robust optimization problems using quantum algorithms.  \cite{QRO-2} presents a simple solution method that solves the nominal version of the robust optimization problem, and then sorts the solutions returned by the annealer to find the most robust solution. \cite{QRO-3} Converts a classical meta-algorithm, originally proposed by Ben Tal et al., into a quantum one, by replacing parts of the classical algorithm with its quantum analog.  However, neither of these works addresses problems of the following form:
+\begin{subequations} \label{eq:sk_ising}
+\begin{alignat}{2}
+& \min_{z_i} \,\, \max_{k}  && \sum_{i ,j} W^k_{ij} z_i z_j   \label{eq:sk_ising_obj}
+\\
+& &  & \text{s.t. } z \in \mathbb{B}^n
+\\ 
+\end{alignat}
+\end{subequations}
+The problem \ref{eq:sk_ising} may be described as \textit{given a finite number of SK Ising models $K$, minimize the maximum energy}. 
+\subsubsection{Quantum Robust Optimization - Literature Review}
+If we make the following transformation we can recognize a class of problems in the classical optimization literature\\
+%rc = robust counter part
+\begin{subequations} \label{eq:sk_ising_rc}
+\begin{alignat}{2}
+& \min_{z_i, x} \,\, && x \label{eq:sk_ising_rc_obj}
+\\
+& &  & \text{s.t. } \sum_{i ,j} W^k_{ij} z_i z_j \leq x \,\, \forall k \label{eq:sk_ising_rc_robust}
+\\ 
+&&& z \in \mathbb{B}^n, x \in \mathbb{R} \label{eq:sk_ising_rc_domain}
+\end{alignat}
+\end{subequations}
+This problem is classified as a Mixed Integer Quadratically-Constrained Program (MIQCP). Existing state-of-the-art classical methods solve the problem by  semidefinite relaxation \cite{dong2015semidefinite}.  Quantum algorithms are now known to approximately solve semidefinite programs with $\epsilon$ accuracy in polynomial time \cite{brandão2019quantum} \cite{van_Apeldoorn_2020}, and claim (in theory) a quadratic speedup over fastest classical algorithms under modest assumptions.\\  
+This component of my future work will involve developing a quantum algorithm to solve problem \ref{eq:sk_ising}, to outperform \cite{dong2015semidefinite} even under a noisy environment.
+\section{Venues/Journals}
+\begin{itemize}
+    \item IEEE Transactions on Quantum Engineering 
+    \item Quantum Journal
+\end{itemize}
+\section{Proposed Timeline}
 \bibliographystyle{splncs04}
 \bibliography{refs.bib}
 \end{document}
+
 
 
 
