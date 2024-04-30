@@ -8,11 +8,13 @@
 \usepackage{graphicx}
 \usepackage{amssymb}
 \usepackage{booktabs}
+\usepackage{tabularray}
 %\usepackage{amsmath}
 \usepackage{cite}
 \usepackage{algorithm}
 \usepackage{algpseudocode}
 \usepackage{multirow}
+\usepackage{tabulary}
 %\usepackage{tabularx}
 \usepackage{amsmath,array,booktabs}
 \usepackage{array} % for '\extrarowheight' macro
@@ -979,7 +981,7 @@ $P_2$ & $0$ & $(0,0)$        & $x_{0,0,2,3}=1$  & Along path             \\
 \end{table}
 \begin{figure}[H]
   \centering
-\includegraphics[width=0.4\textwidth]{Pruning_example_paths.png}
+\includegraphics[width=0.4\textwidth]{Figures/Pruning_example_paths.png}
   \caption{Subsequent iteration for pruning example with $\theta=0.9$. (Expectation values omitted to avoid clutter). After pruning in previous iteration, only variable $x_{0,0,1,1}$ remains active.  Path $P_3=\{(0,0),(1,1)\}$ is found in step \ref{find_paths} of Algorithm \ref{alg:greedy}, and joined with path $P_1$ in step \ref{join_at_start} of Algorithm \ref{alg:concat}.}
   \label{fig:pruning_example_3}
 \end{figure}
@@ -1033,6 +1035,88 @@ If $k$ is \textbf{"exterior"}:
 \end{enumerate}
 \end{enumerate}
 %%% ===== End pruning rules
+\section{QRFA - Analysis} \label{sec:analysis}
+\begin{lemma} \label{even_prune}
+In any iteration $l$, if a customer $i^P_k$ is in the interior of path $P \in S^l$, all outgoing and incoming variables to that customer have been pruned.
+\end{lemma}
+\begin{proof} Assume without loss of generality that $P$ was formed by the union of paths $R$ and $R'$, found at iterations $l^R$ and $l^{R'}$, respectively. $P=R ^\frown R'$.  For customer $i^P_k$ there are two cases:
+\begin{enumerate}
+    \item $i^P_k$ was in the interior of either path $R$ or $R'$.  So it was either pruned to $1$ by the "Along path" rules, or pruned to $0$ by the "interior" rules in section \ref{sec:pruning}.
+    \item $i^P_k$ was in the exterior of of either path $R$ or $R'$.  The incoming variables to $i^P_k$ were pruned in iteration $l^R$ by "exterior" rule \ref{exterior_last_not_depot} and the outgoing variables were pruned in iteration $l^{R'}$ by "exterior" rule \ref{exterior_first_not_depot}.
+    \vspace{-1mm}
+\end{enumerate}
+\end{proof}
+\begin{lemma} \label{cust_appear}
+For every customer $i'$, $\exists$ iteration $l'$ in which the paths $Q^{l'}$ returned in step \ref{find_paths} of Algorithm \ref{alg:greedy} will contain a path with a tuple $(i',s)$ for some $s$.
+\end{lemma}
+\begin{proof}
+Every set of samples returned from the annealer $\mathcal{X}^{l}$ in iteration $l$ there are 2 cases:
+\begin{enumerate}
+\item Annealer returns 0 for all variables, for all samples. Then no variables are pruned, and the while loop resumes.\label{all_zero}
+\item There exists a sample $\mathcal{X}^{l}_m \in \mathcal{X}^{l} $ with at least one variable $x_{i,s,j,t}=1$. Then at least one variable will be in $\bar{X}^l$ since $\theta \in (0,1)$. \label{exists_one}
+Then there are two cases: 
+\begin{enumerate}
+\item $\bar{X}^l$ does not contain a variable $x_{i,s,j,t}$ with either $i'=i$ or $i'=j$. Variables containing customers along paths returned by step \ref{find_paths} will be pruned according to the pruning rules in section \ref{sec:pruning_rules}, and the while loop resumes its next iteration with $X^{l+1} \subset X^{l}$. \label{cust_not_selected} 
+\item $\bar{X}^l$ contains a variable $x_{i,s,j,t}$ with either $i'=i$ or $i'=j$. \label{cust_selected} 
+Then there are two cases: 
+\begin{enumerate}
+\item The paths returned by step \ref{find_paths} contain a tuple $(i',s)$ for some $s$. \label{contain}
+\item They do not.  \label{not_contain}
+\end{enumerate} 
+\end{enumerate}
+\end{enumerate}
+In case \ref{not_contain} the variables containing customers along paths returned by step \ref{find_paths} will be pruned according to the pruning rules in section \ref{sec:pruning_rules}, and the while loop resumes its next iteration with $X^{l+1} \subset X^{l}$.
+If in case \ref{contain}. QED.
+If the annealing time $A$ is sufficiently large, \cite{albash2018adiabatic} eventually we will exit case \ref{all_zero}.
+If we continue to be in cases \ref{cust_not_selected} or \ref{not_contain} above, then paths returned in step \ref{find_paths} in Algorithm \ref{alg:greedy} do not contain tuple $(i',s)$, and in the next iteration $X^{l+1} \subset X^{l}$.  By Lemma \ref{even_prune}, all variables in the interior of previously-found paths $S$ will be pruned. At some iteration $l'$ the only variables not pruned are those containing tuple $(i',s)$, in which case they must appear in the paths returned in step \ref{find_paths}. 
+\end{proof}
+\begin{lemma} \label{even_interior}
+If customer $i^R_k$ was in the exterior of path $R\in Q^l$ in iteration $l$,  then it will be in the interior of some path $P\in S^{l'}$ for iteration $l'>l$. 
+\end{lemma}
+\begin{proof}
+If $k =0$ then all outgoing variables and incoming variables to $i^R_0$ with $t \neq s^R_0$ have been pruned in "exterior" rule \ref{exterior_first_not_depot}. So, the only active variables involving $i^R_0$ have $(j,t)=(i^R_0, s^R_0)$.  By Lemma \ref{cust_appear}, in iteration $l'$  path $R' \in Q^{l'}$ will contain $(i^R_0, s^R_0)$.  This can only happen if $i^{R'}_{|R'|} = i^R_0$.  In step \ref{join_at_start} in Algorithm \ref{alg:concat} these paths are unioned, and the resulting path $P = R^{'\,^\frown} R$ will have $i^R_0$ in its interior.\\
+The proof for $k=|R|$ is the similar, except $i^{R'}_0 = i^R_{|R|}$, and the resulting path is $P = R ^\frown R'$.
+\end{proof}
+\begin{lemma} Algorithm \ref{alg:greedy} converges to a feasible solution to Problem (\ref{eq:qubo_fsvrptw}). \label{feasible}
+\end{lemma} 
+\begin{proof}  Observe that all variables contain a customer by pre-processing constraint (\ref{inv_cust}).  By Lemma \ref{even_interior} at some iteration, any customer $i$ will be in the interior of some path $P \in S$.  By the pruning rules, when a customer is in the interior of a path $P \in S$ we have set exactly two variables involving customer $i$ equal to $1$: one incoming, and one outgoing. All other variables involving customer $i$ have been pruned and set to $0$.  Thus constraint (\ref{eq:qubo_cover}) is satisfied.  By the same argument, if $(i,s)$ is along a path in $S$ returned by Algorithm \ref{alg:greedy} then exactly one variable on each side of constraint (\ref{eq:flow},$i,s$) will be $1$ - all others have been pruned by rules "interior" \ref{outgoing} and \ref{incoming}. 
+If $(i,s)$ is not along a path, then constraints (\ref{eq:flow}, $i,s$) will become $0=0$ and will be satisfied again by rules "interior" \ref{outgoing} and \ref{incoming}. Since constraints (\ref{eq:qubo_cover}) and (\ref{eq:flow}) are satisfied the paths $S$ returned by Algorithm \ref{alg:greedy} are a feasible solution to Problem (\ref{eq:qubo_fsvrptw}).
+\end{proof}
+\section{QRFA - Computational Results} \label{sec:comp_results}
+\subsection{Solvers} 
+We benchmark with both classical and quantum annealing approaches that attempt to find a feasible solution to the FSVRPTW.  In the absence of obvious heuristics for restoring feasibility, the standard approach is to run quantum annealer to obtain a distribution of samples, and select the feasible sample with the lowest energy.  We give a brief description of each method used:Simulated annealing (SAS) is a classical metaheuristic algorithm that mimicks the physical process of annealing.  Its algorithmic parameters include an annealing schedule.  We use the \texttt{SimulatedAnnealingSampler} provided by D-Wave, and we use the default settings of a geometric schedule \cite{DWavesysDWavenealx2014}.  LeapHybridCQMSampler (CQM) is a hybrid classical/quantum annealer that is specifically designed to solve problems with constraints.  Its algorithmic parameters include \texttt{num\_reads}, which is the number of samples returned by the annealer.  The more samples, the greater chance of finding a solution with low energy.  We used D-Wave's CQM version 1p solver, and set \texttt{num\_reads}=1000.  
+% We tried both the default penalty values, and also experimented with tuning the penalty parameters using the approach from \cite{QAPP-3} separately for each problem size. However, the results for .  
+In our greedy algorithm we used CQM for solving the QUBO($X$) in step \ref{qubo}, with the default parameters, and the default penalty values.
+% We did not benchmark with a method to generate routes that uses slack variables, since this is known to have poor performance due to the number of qubits \cite{QAPP-3}.
+To evaluate the performance of our proposed algorithm for practical-sized problems we used Solomon's benchmark instances \cite{solomon1987algorithms}, briefly described as graphs with nodes that must be serviced with a time window, placed according to a random distribution. We used instance types $R101$/$R201$ which indicates narrow/wide time windows resp. We modify an instance to suit our problem as follows: for a given number of customers,  randomly sample $N$ customers.  For each value of $N$, we construct 10 random examples independently, and aggregate their statistics.\\
+% To give SAS the best chance at balancing optimality and feasibility, we used the following approach from \cite{QAPP-3} for each problem size: 1) Select a random example and make an initial guess at the penalty parameters $\lambda_j, \gamma_{i,s}$. 2) Run SAS, and from the resulting solutions, select the top 10   bitstrings, and use their mean energy as the objective function \\
+From Fig. \ref{fig:perc_optimal_r101}, and \ref{fig:perc_optimal_r201} we can see that our greedy approach enjoys a small relative optimality gap as compared to SAS and CQM, in particular for large problem sizes $N>15$.  This difference is even more pronounced in the R201 examples. For $N=25$, SAS returned feasible solutions for only 2 of the 10 random examples, and for $N=50$ it returned no feasible solutions. Statistics are aggregated only over feasible solutions.
+Fig. \ref{fig:perc_speedup_r101}, and \ref{fig:perc_speedup_r201} show the relative time difference between the greedy algorithm, and CQM/SAS.  Positive values indicate greedy algorithm is faster.  For large problem instances greedy is always faster than SAS, although CQM is faster by a small margin for $N>15$. \\
+\begin{figure}[]
+  \begin{subfigure}{0.5\textwidth}
+    \includegraphics[width=\linewidth]{Figures/Perc_Optimal_R101.png}
+    \caption{Solomon R101 Examples} \label{fig:perc_optimal_r101}
+  \end{subfigure}%
+  \vspace*{\fill}   % maximize separation between the subfigures
+  \begin{subfigure}{0.5\textwidth}
+    \includegraphics[width=\linewidth]{Figures/Perc_Optimal_R201.png}
+    \caption{Solomon R201 Examples} \label{fig:perc_optimal_r201}
+  \end{subfigure}%
+\caption{Average relative optimality gap for SAS, CQM, and the proposed greedy algorithm, averaged over 10 examples with standard deviation. Relative optimal value is computed as $\frac{C_{A}-C_{opt}}{C_{opt}}$ where $C_A$ is the objective value found by the annealing method, and $C_{opt}$ is the optimal value found by Gurobi version 10.0.3.  Statistics are computed only over feasible solutions.  Data not shown for SAS, $N=50$, because no feasible solutions were found.}
+\end{figure}
+\begin{figure}[]
+\centering
+  \begin{subfigure}{0.5\textwidth}
+    \includegraphics[width=\linewidth]{Perc_Speedup_R101.png}
+    \caption{Solomon R101 Examples} \label{fig:perc_speedup_r101}
+  \end{subfigure}%
+  \vspace*{\fill}   % maximize separation between the subfigures
+  \begin{subfigure}{0.5\textwidth}
+    \includegraphics[width=\linewidth]{Perc_Speedup_R201.png}
+    \caption{Solomon R201 Examples} \label{fig:perc_speedup_r201}
+  \end{subfigure}%
+\caption{Average relative time difference of greedy as compared to SAS and CQM averaged over 10 examples.  Relative time difference is computed as $\frac{t_{A}-t_{greedy}}{t_{A}}$ where $t_A$ is the time taken by the annealing method, and $t_{greedy}$ is the time taken by our proposed greedy algorithm.  Statistics are computed only over feasible solutions.  Data not shown for SAS, $N=50$, because no feasible solutions were found.}
+\end{figure}
 
 
 
