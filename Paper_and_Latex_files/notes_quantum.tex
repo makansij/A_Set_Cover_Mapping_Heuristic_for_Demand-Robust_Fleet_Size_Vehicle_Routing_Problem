@@ -269,7 +269,7 @@ If we discretize $z$ in our objective, then yes, Algorithm 1 in QC-5 will "work"
 \item $c^t$ = cost of a single agent of type $t$.
 \item $\sigma^k$ = inflation factor for scenario $k$.
 \end{itemize}
-\textbf{Dual Problem:}\\
+\subsubsection{Dual Problem:}
 \begin{subequations} \label{eq:dp} % dp=dual problem
 \begin{alignat}{2}
 & \max_{\pi^k, \rho^{k,t}, \gamma^k}   &&  \sum_k \pi^k    \label{eq:dp_obj}
@@ -287,7 +287,7 @@ If we discretize $z$ in our objective, then yes, Algorithm 1 in QC-5 will "work"
 & &  &   \sum_k \gamma^k =1, \, \label{eq:w_dp}
 \end{alignat}
 \end{subequations}
-\textbf{Reduced costs:}\\
+\subsubsection{Reduced costs:}
 \begin{itemize}
 \item $c^{red}(x^t)=c^t - \sum_k \rho^{k,t}$.
 \item $c^{red}(y^{k,t})= - \rho^{k,t} + \sigma^k c^t \gamma^k$.

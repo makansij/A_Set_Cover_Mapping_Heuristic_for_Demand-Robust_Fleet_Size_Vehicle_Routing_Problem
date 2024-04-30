@@ -1125,9 +1125,10 @@ Natural directions for future work include both theoretical and experimental wor
 Having submitted works presenting novel solutions in the realm of both classical and quantum optimization, my future work will focus on finding state-of-the-art hybrid classical/quantum approaches for certain open classes of problems. The open problems that will be the subject of my future publications are described briefly as:
 \begin{enumerate}
     \item \textbf{Quantum Robust Optimization}: This class of problems involves solving minimizing the energy of a Sherrington-Kirkpatrick Ising model, where the coefficients will be drawn from a finite number of scenarios.
-    \item \textbf{Quantum Algorithms for Scheduling Problems}  An extension of my work in \textit{Greedy Quantum Route-Generation Algorithm}, I plan to exploit more of the problem structure of scheduling problems in order to develop a hybrid method that will be faster and more optimal than state-of-the-art classical methods.
+    \item \textbf{Quantum Algorithms for Scheduling Problems}  An extension of my work in \textit{Greedy Quantum Route-Generation Algorithm}, I plan to exploit more of the problem structure of scheduling problems in order to develop a hybrid method that will be faster and more optimal than state-of-the-art classical methods, such as those used in my paper \textit{A Set Cover Mapping Heuristic for the Demand Robust Fleet Sizing Problem with Time Windows and Compatibility Constraints}.
+    \item \textbf{Hybrid Quantum/Classical Column Generation Algorithm for Demand Robust Fleet Sizing Problem:}  As a culminating project, I will combine my work in \textbf{Quantum Algorithms for Scheduling Problems} with a column generation algorithm, to solve the Demand-Robust Fleet Sizing Problem.  Having developed an extremely fast heuristic in my prior work, I will benchmark my hybrid solution with the state-of-the-art heuristic that I developed.  
 \end{enumerate}
-\subsection{Quantum Robust Optimization}
+\section{Quantum Robust Optimization}
 One of the most computationally-intensive applications for optimization is robust optimization.  Quantum computing has shown potential to tackle  difficult combinatorial optimization problems.  However, robust optimization has surprisingly received very little attention from the quantum computing community \cite{QC-15}.  \\
 There are two published works that attempt to solve robust optimization problems using quantum algorithms.  \cite{QRO-2} presents a simple solution method that solves the nominal version of the robust optimization problem, and then sorts the solutions returned by the annealer to find the most robust solution. \cite{QRO-3} Converts a classical meta-algorithm, originally proposed by Ben Tal et al., into a quantum one, by replacing parts of the classical algorithm with its quantum analog.  However, neither of these works addresses problems of the following form:
 \begin{subequations} \label{eq:sk_ising}
@@ -1139,8 +1140,8 @@ There are two published works that attempt to solve robust optimization problems
 \end{alignat}
 \end{subequations}
 The problem \ref{eq:sk_ising} may be described as \textit{given a finite number of SK Ising models $K$, minimize the maximum energy}. 
-\subsubsection{Quantum Robust Optimization - Literature Review}
-If we make the following transformation we can recognize a class of problems in the classical optimization literature\\
+\subsection{Quantum Robust Optimization - Literature Review}
+If we make the following transformation we can recognize a class of problems in the classical optimization literature 
 %rc = robust counter part
 \begin{subequations} \label{eq:sk_ising_rc}
 \begin{alignat}{2}
@@ -1151,17 +1152,156 @@ If we make the following transformation we can recognize a class of problems in 
 &&& z \in \mathbb{B}^n, x \in \mathbb{R} \label{eq:sk_ising_rc_domain}
 \end{alignat}
 \end{subequations}
-This problem is classified as a Mixed Integer Quadratically-Constrained Program (MIQCP). Existing state-of-the-art classical methods solve the problem by  semidefinite relaxation \cite{dong2015semidefinite}.  Quantum algorithms are now known to approximately solve semidefinite programs with $\epsilon$ accuracy in polynomial time \cite{brandão2019quantum} \cite{van_Apeldoorn_2020}, and claim (in theory) a quadratic speedup over fastest classical algorithms under modest assumptions.\\  
-This component of my future work will involve developing a quantum algorithm to solve problem \ref{eq:sk_ising}, to outperform \cite{dong2015semidefinite} even under a noisy environment.
-\section{Venues/Journals}
+This problem is classified as a Mixed Integer Quadratically-Constrained Program (MIQCP).   Quantum algorithms are now known to approximately solve semidefinite programs with $\epsilon$ accuracy in polylogarithmic time \cite{brandão2019quantum} \cite{van_Apeldoorn_2020}, and claim (in theory) a quadratic speedup over fastest classical algorithms under modest assumptions.\\  
+This component of my future work will involve developing a quantum algorithm to solve problem \ref{eq:sk_ising}, to outperform both state-of-the-art classical methods, as well as state-of-the-art quantum methods. 
+\subsubsection{Classical Methods:}  Existing state-of-the-art classical methods solve the problem by  semidefinite relaxation \cite{dong2015semidefinite}. Existing state-of-the-art software to benchmark is readily available from BARON, Couenne \cite{wachter2006implementation} and others, which I will use for benchmarking.
+\subsubsection{Quantum Methods:} Thus far, quantum computing methods to solve semidefinite programs are generally of two types \cite{brandao2022faster}: 
 \begin{itemize}
-    \item IEEE Transactions on Quantum Engineering 
-    \item Quantum Journal
+\item Utilizing Gibbs samplers to quickly explore new solutions \cite{brandao2016quantum}.
+\item Utilizing a quantum sub-routine for solving linear programs \cite{kerenidis2020quantum}.
 \end{itemize}
-\section{Proposed Timeline}
+\subsection{Quantum Robust Optimization - Expected Outcomes}
+I plan to make my contribution two-fold: 
+\begin{enumerate}
+\item These methods have been designed for a general class of semi-definite programs. But they do not exploit the specific structure of the original problem \ref{eq:sk_ising}.  In the 3-Phase Set Cover Mapping, I presented a method that performs very well by finding solutions across scenarios.  For this work, I intend to find the quantum analog of this approach.\\
+\item Secondly, the existing quantum methods for solving SDPs have largely focused on theoretical results, but it remains to be seen how they perform under the currently-available noisy quantum computers of the NISQ era \cite{Preskill_2018}. My objective will be to find an algorithm that can out-perform these methods in practice by showing its performance on D-Wave Advantage 4.1.
+\end{enumerate}
+\section{Quantum Robust Optimization - Venues and Proposed Timeline}
+The targeted conference for this work is \textit{QIP (Quantum Information Processing)}. 
+ Its subjects include quantum information and computation.  The deadline is typically in mid-September. \\
+\begin{table}
+\centering
+\begin{tabular}{|p{3cm}|p{10cm}|} 
+\hline
+\textbf{Date Range}      & \textbf{Milestone}                                                                                       \\ 
+\hline
+May - June 2024 & Develop a quantum algorithm analogous to the 3-Phase Set Cover Mapping                          \\ 
+\hline
+Jun-24          & Obtain computational results by benchmarking with classical/quantum algorithms mentioned above  \\ 
+\hline
+June -Aug. 2024 & Analyze complexity and scaling in terms of input parameters                                     \\ 
+\hline
+Aug - Sep. 2024 & Finalize draft for submission                                                                   \\
+\hline
+\end{tabular}
+\end{table}
+\section{Quantum Algorithms for Scheduling Problems}
+As an extension of my work on \textit{A Greedy Quantum Route-Finding Algorithm}, I pursue both theoretical and computational avenues of future work.
+\subsubsection{Computational:}  The algorithm presented in Algorithm \ref{alg:greedy} can be further improved in the following ways:  First, the pruning part may be executed in parallel, since the rules in section \ref{sec:pruning_rules} only apply to a single element at a time.  Secondly, the algorithm need not run until all variables are pruned.  It can instead run until the problem is small enough to be solved exactly by a classical solver.  I plan to explore these enhancements to beat classical route-generation heuristics that operate under a different mechanism, such as the customer insertion heuristic that I used in Algorithm \ref{alg:generate_routes}.
+\subsubsection{Theoretical:}  My submission to IEEE QCE 2024 emphasized computational results, and proof of convergence to a feasible solution.  However, I plan to extend the theoretical contributions by analyzing its solution quality.  More specifically:
+\begin{itemize}
+    \item Since the Solomon benchmark instances used in the computational results were generated from a distribution \cite{solomon1987algorithms}, I will work on obtaining a data-dependent approximation ratio.  This will likely depend on the parameters of the distribution, as well as $\theta$, the control parameter of Algorithm \ref{alg:greedy}.  
+    \item Similarly, several sub-routines in Algorithm \ref{alg:greedy} may be used in exchange for those in steps \ref{find_paths} and \ref{select}.  Determining the best sub-routine these, or comprehensively comparing several of them, will also result in a more complete analysis of the Route-Finding Algorithm.
+    \item Some work on the classical side has been done already, e.g. \cite{solomon1986worst}, to obtain general approximation ratios for routing and scheduling heuristics. I plan to benchmark my approximation ratio with  comparable classical heuristics.
+\end{itemize}
+\subsection{Quantum Algorithms for Scheduling Problems - Venues and Proposed Timeline}
+Since this work will be an extension of my conference submission, I'd like to target the journal \textit{IEEE Transactions on Quantum Engineering}.  This work will span a longer timespan since it may not be submitted while it is under review.  Submissions are reviewed on a rolling basis.
+\begin{table}
+\centering
+\begin{tabular}{|p{3cm}|p{10cm}|} 
+\hline
+\textbf{Date Range}      & \textbf{Milestone}                                                                                       \\ 
+\hline
+May - June 2024 & Continue improving the computational results by parallelizing Algorithm \ref{alg:greedy}, and experimenting with early termination.                          \\ 
+\hline
+Jun - Aug-2024          & Obtain approximation ratio  for a class of problem instances.  Then, generalize the results to a more arbitrary distribution of time windows and customers. \\ 
+\hline
+Aug. 2024 - Sep. 2024 & Determine dependence on input parameters $\theta$, and subroutines in steps \ref{find_paths} and \ref{select}.\\ 
+\hline
+Sep. - Dec. 2024 & Finalize draft for submission                    \\
+\hline
+\end{tabular}
+\end{table}
+\section{Hybrid Quantum/Classical Column Generation Algorithm for Demand Robust Fleet Sizing Problem}
+Hybrid methods for solving large-scale optimization problems have received a great deal of attention recently in the quantum computing community \cite{QC-10, QC-5, QC-2}.  While column generation has seen a few applications of hybrid classical/quantum algorithms, they all solve the master problem using an annealer, and the column generation sub-problem using a classical method.  While this leads to an easier formulation, it doesn't scale well, since the number of variables in the master problem increases with each iteration, potentially exceeding the limited number of qubits on a quantum computer.\\
+I propose an approach in which the master problem is solved classically, and the column generation sub-problem is solved using annealing-based approaches.  This decomposition has 2 advantages:
+\begin{enumerate}
+    \item The column-generation sub-problem need not be solved to optimality - it only needs to be a feasible solution quickly.  This makes it suitable for annealing-based approaches.  By using the annealing-based approach developed in my prior work \textit{A Greedy Quantum Route-Finding Algorithm}, I can guarantee a feasible solution, at a competitive level of optimality to other annealing based approaches.  
+    \item Secondly, after completing the analysis promised in the timeline, I will know the dependence of the optimality on the input parameters, e.g. $\theta$.  Combining this with the work outlined in section \textbf{Quantum Algorithms for Scheduling Problems}, I expect to develop an algorithm with tunable parameters that can out-perform classical heuristics.
+\end{enumerate}
+\subsection{Hybrid Quantum/Classical Column Generation Algorithm for Demand Robust Fleet Sizing Problem - Expected Outcomes}
+The contributions in this problem will be both quantum and classical:
+\begin{itemize}
+    \item Classical: The literature is lacking decomposition approaches for demand-robust optimization problems, as noted in literature review for \textit{A Set Cover Mapping Heuristic for Demand-Robust Fleet Sizing Problem}.  In fact, only one column generation decomposition has been proposed by \cite{DRO-2}, and it only applies to canonical problems Shortest Path, and the Knapsack Problem.  In its computational results it also struggles to solve large-scale problems.  I expect to contribute the first effective column generation decomposition for a demand-robust optimization problem at practical scale.\\
+    Furthermore, building upon my previous work, a column generation decomposition will obtain a more optimal solution than the Set Cover Mapping Heuristic, since it quantifies the cost of employing different agents in the dual variables (details to follow).
+    \item Quantum: 
+\end{itemize}
+To illustrate my preliminary work on this decomposition, below is the master problem, and the corresponding dual problem with reduced costs:
+\subsubsection{Notation}
+\begin{itemize}
+\item $x^t=$ number of agents of type $t$ in the 1st stage.
+\item $y^{k,t}$ number of agents of type $t$ in 2nd stage for scenario $k$..
+\item $w=$ real-valued variable for mininimizing max cost over all scenarios.
+\item $z^k_q=1$ IFF plan $q$ is chosen for scenario $k$.
+\item $s^{k,t}, d^k$ are slack variables.
+\end{itemize}
+\subsubsection{Master Problem:}
+\begin{subequations} \label{eq:mp} % mp=master problem
+\begin{alignat}{2} 
+& \min_{x^t, y^{k,t},z^k_q, w}   && \sum_t c^t x^t + w    \label{eq:mp_obj_mp} 
+\\
+& & \text{s.t. } &  \sum_{q}  z^k_q=1, \,\, \forall k \label{eq:one_plan_per_scenario}
+\\ 
+& &  &   x^t + y^{k,t} \geq \sum_{q} A^{k,t}_q z^k_q, \, \forall k,t \label{eq:agent_supply_mp}
+\\
+& &  &   w \geq \sigma^k \sum_t c^t y^{k,t}, \, \forall  k \label{eq:min_max_mp}
+\\
+& &  &   x^t, y^{k,t} \in \mathcal{Z^+}, \,\, z^k_q \in \mathcal{B}, \,\, w, s^{k,t}, d^k \in \mathcal{R^+} \label{eq:domain_mp}
+\end{alignat}
+\end{subequations}
+\textbf{Master Problem in Standard Form:} 
+\begin{subequations} \label{eq:mp} % mp=master problem
+\begin{alignat}{2}
+& \min_{x^t, y^{k,t},z^k_q, w, s^{k,t}, d^k}   && \sum_t c^t x^t + w    \label{eq:mp_obj}
+\\
+& & \text{s.t. } &  \sum_{q}  z^k_q=1, \,\, \forall k \label{eq:one_plan_per_scenario} 
+\\
+& &  &   x^t + y^{k,t} - \sum_{q} A^{k,t}_q z^k_q - s^{k,t} =0, \, \forall k,t \label{eq:agent_supply_mp}
+\\
+& &  &   w - \sigma^k \sum_t c^t y^{k,t} - d^k  = 0, \, \forall  k \label{eq:min_max_mp}
+\\
+& &  &   x^t, y^{k,t} \in \mathcal{Z^+}, \,\, z^k_q \in \mathcal{B}, \,\, w, s^{k,t}, d^k \in \mathcal{R^+} \label{eq:domain_mp}
+\end{alignat}
+\end{subequations}
+\textbf{Parameters:}\\
+\begin{itemize}
+\item $A^{k,t}_q =$ the number of agents of type $t$ used in plan $q$ for scenario $k$.
+\item $c^t$ = cost of a single agent of type $t$.
+\item $\sigma^k$ = inflation factor for scenario $k$.
+\end{itemize}
+\subsubsection{Dual Problem:}
+\begin{subequations} \label{eq:dp} % dp=dual problem
+\begin{alignat}{2}
+& \max_{\pi^k, \rho^{k,t}, \gamma^k}   &&  \sum_k \pi^k    \label{eq:dp_obj}
+\\
+& & \text{s.t.} & \,\,  \sum_{k} \rho^{k,t}  \le c^t, \,\, \forall t \label{eq:w_a_dp}
+\\
+& &  &   \rho^{k,t} - \sigma^k c^t \le 0 \, \forall k, t \label{eq:y_t_p_dp}
+\\
+& &  &   \pi^k - \sum_t A^{kt}_q \rho^{k,t}  \le  0, \, \forall  k,q \label{eq:z_k_b_dp}
+\\
+& &  &   -\rho^{k,t} \le 0, \, \forall  k,t \label{eq:s_k_t_q_dp}
+\\
+& &  &   -\gamma^k \le 0, \, \forall  k \label{eq:d_k_dp}
+\\
+& &  &   \sum_k \gamma^k =1, \, \label{eq:w_dp}
+\end{alignat}
+\end{subequations}
+\subsubsection{Reduced costs:}
+\begin{itemize}
+\item $c^{red}(x^t)=c^t - \sum_k \rho^{k,t}$.
+\item $c^{red}(y^{k,t})= - \rho^{k,t} + \sigma^k c^t \gamma^k$.
+\item $c^{red}(z^k_q)= - \pi^k + \sum_t A^{k,t}_q \rho^{k,t}$.
+\item $c^{red}(w)= 1 - \sum_k \gamma^k $.
+\item $c^{red}(s^{k,t})= \rho^{k,t} $.
+\item $c^{red}(d^k)= \gamma^k $.
+\end{itemize}
+% Some preliminary work regarding the column generation decomposition has already been completed.
+\subsection{Hybrid Quantum/Classical Column Generation Algorithm for Demand Robust Fleet Sizing Problem - Venues and Proposed Timeline}
 \bibliographystyle{splncs04}
 \bibliography{refs.bib}
 \end{document}
+
 
 
 
