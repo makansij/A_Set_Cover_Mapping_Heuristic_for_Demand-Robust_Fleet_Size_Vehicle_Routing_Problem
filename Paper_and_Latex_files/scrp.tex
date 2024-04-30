@@ -1107,16 +1107,20 @@ Fig. \ref{fig:perc_speedup_r101}, and \ref{fig:perc_speedup_r201} show the relat
 \begin{figure}[]
 \centering
   \begin{subfigure}{0.5\textwidth}
-    \includegraphics[width=\linewidth]{Perc_Speedup_R101.png}
+    \includegraphics[width=\linewidth]{Figures/Perc_Speedup_R101.png}
     \caption{Solomon R101 Examples} \label{fig:perc_speedup_r101}
   \end{subfigure}%
   \vspace*{\fill}   % maximize separation between the subfigures
   \begin{subfigure}{0.5\textwidth}
-    \includegraphics[width=\linewidth]{Perc_Speedup_R201.png}
+    \includegraphics[width=\linewidth]{Figures/Perc_Speedup_R201.png}
     \caption{Solomon R201 Examples} \label{fig:perc_speedup_r201}
   \end{subfigure}%
 \caption{Average relative time difference of greedy as compared to SAS and CQM averaged over 10 examples.  Relative time difference is computed as $\frac{t_{A}-t_{greedy}}{t_{A}}$ where $t_A$ is the time taken by the annealing method, and $t_{greedy}$ is the time taken by our proposed greedy algorithm.  Statistics are computed only over feasible solutions.  Data not shown for SAS, $N=50$, because no feasible solutions were found.}
 \end{figure}
+\section{QRFA - Conclusions and Future Work}
+This work presents the first effective algorithm for generating routes using an annealing-based approach.  We demonstrated its efficiency by solving the FSVRPTW.  We prove that it converges to a feasible solution, and we benchmark it against state-of-the-art classical and hybrid annealing-based approaches using D-Wave. We showed it enjoys a smaller optimality gap than other annealing-based approaches, at a competitive computation time, even for practical-sized problems of 50 customers.  
+%It also shows to be noise-robust when executed on a real QPU.  
+Natural directions for future work include both theoretical and experimental work.  Theoretical work will involve obtaining an approximation ratio for the proposed algorithm.  Experimental work will involve determining the effect of the control parameters, e.g. $\theta$.  These future directions will provide insight into how this adaptive algorithm may be used to solve a more general class of problems outside of routing and scheduling.
 
 
 
