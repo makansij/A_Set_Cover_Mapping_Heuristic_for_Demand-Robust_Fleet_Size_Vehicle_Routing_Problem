@@ -725,8 +725,6 @@ This paper presents a heuristic algorithm, SCM, for  solving the demand robust f
 % BibTeX users should specify bibliography style 'splncs04'.
 % References will then be sorted and formatted in the correct style.
 %
-\bibliographystyle{splncs04}
-\bibliography{refs.bib}
 %
 %\begin{thebibliography}{8}
 %\bibliography{refs.bib}
@@ -750,9 +748,124 @@ This paper presents a heuristic algorithm, SCM, for  solving the demand robust f
 %LNCS Homepage, \url{http://www.springer.com/lncs}. Last accessed 4
 %Oct 2017
 %\end{thebibliography}
-
-
-
+\section{A Greedy Quantum Route-Finding Algorithm (QRFA)}
+\section{QRFA - Introduction}
+One of the most important problems in operations research is servicing customers within a certain time window.  The simplest version of this is the travelling salesman problem with time windows, but more complex versions of this problem have also become relevant as transportation and logistics problems have become more complex.  In this paper we study the Fleet Size Vehicle Routing Problem with Time Windows (FSVRPTW), which determines the minimum number of vehicles required to service all customers within their respective time windows.\\
+The problem is practically-relevant on its own, but it is also a sub-problem in many solution methods for more complex routing problems such as column generation, bender's decomposition, branch-and-price.  However, in the aforementioned solution approaches, an exact solution method to the sub-problem is not always necessary - but a computationally-tractable one, is. Therefore, the community would benefit from faster solutions to this problem. \\
+Quantum computing (QC) offers exciting possibilities to perform certain computational tasks better than classical solvers and may be able to speed up challenging optimization problems such as route planning.  Certain algorithms such as Shor's factorization or Grover's search have proven advantage over their classical counterparts in fault-tolerant conditions.  In the near future, it is not certain whether a quantum advantage can be observed due to the noise, and current size capabilities of quantum computers.  As such, many hybrid approaches, involving classical and quantum computing, have been proposed.  However, it still remains relevant to determine the best quantum approach to certain problems, so that when the QC capabilities become more advanced, the solution methods are readily available.\\
+Routing problems on quantum computers have been solved since Feld et al \cite{QVRP-8}. However, no annealing-based methods have shown to be practical for generating routes themselves. Existing approaches that have shown to be capable of solving problems at scale generate routes classically, and then solve a set cover or exact cover problem.  On the other hand, the existing annealing-based approaches do not scale well, due to slack variables, and other inefficient encoding schemes \cite{9781399}.  We review them briefly:
+\cite{QVRP-4} solves the traveling salesperson problem with time windows (TSPTW) using slack variables and one-hot encoding.   This makes the number of qubits impractical.  
+\cite{QVRP-1} uses position-based indexing.  While this works under the single-agent setting in TSPTW, it loses much in optimality in VRPTW because it assumes an agent makes a maximum number of stops. 
+\cite{QVRP-2} creatively discretizes time using a state-based description, but acknowledges that "the formulation of time-windows has a discrepancy with our capacity and state description".  
+\cite{QVRP-7} presents several QUBO formulations but only solves small-sized problems, and, aside from the route-based formulation has difficulty obtaining feasible solutions. 
+\cite{QVRP-6}, \cite{QVRP-11} and \cite{QVRP-10} all present creative hybrid solution methods, but still generate routes classically.
+\\
+The majority of existing QC solutions to Sherrington-Kirkpatrick (SK) Ising models involve sampling the QC a number of times, and eventually selecting the sample with the lowest energy.  However, emerging research has shown the potential to use all of the samples from the QC, to take advantage of the correlation between samples \cite{QC-15}. We review them briefly here.
+\cite{QC-11} uses an iterative approach that fixes qubits based on their one-body expectation value, computed by using all of the samples returned from the annealer.  Qubits with expectation values above a certain threshold are fixed to a particular value based on a majority vote, and a smaller SK Ising model is solved at the next iteration.  The expectation value in some sense measures how "certain" we are of its value.
+\cite{QC-12}, unlike \cite{QC-11}, this paper has two separate procedures for selecting which qubits to fix, and the values they are fixed to.  After selecting qubits, their values are determined by brute-force evaluation of the expectation value of the objective function, over all possible values of the selected variables. 
+\cite{QC-13} uses two phases, instead of an iterative approach: 1) Run QAOA.  2) Compute the correlation matrix given by the output from sampling the QC circuit constructed from QAOA.  The values of the principal eigenvector are then rounded to obtain a final solution. 
+Other efforts to improve solution quality, e.g. unbalanced penalization \cite{QAPP-3}, still cannot guarantee a feasible solution, and require heavy classical pre-processing for tuning penalty parameters.  They also do not disclose computation time in their computational results. \\
+However, these approaches do not directly apply to solve constrained optimization problems;  the process of fixing variables may decrease the expectation value of the energy, but it might also violate constraints.  The fixed values are maintained permanently throughout the remainder of the algorithm.  For constrained problems, we require a delicate approach for ensuring a feasible solution can still be returned after the variables are fixed.  We propose an algorithm which takes advantage of both the emerging research to utilize the correlation between samples, and also is guaranteed to return a feasible solution to the FSVRPTW.
+In this paper we present an annealing-based algorithm for generating routes under time window constraints that is suitable for the NISQ era \cite{Preskill_2018} by its 
+convergence to a feasible solution, and competitive computation time and solution quality.
+Our main contributions are as follows:
+\begin{itemize}
+\item Present an annealing-based algorithm for generating routes, that represents the samples  returned by the annealer as a DAG. 
+\item Prove that it converges to a feasible solution. 
+\item Show computational results on D-Wave, benchmarking it against both classial and hybrid annealing-based approaches based on computation time, and optimality.
+\end{itemize}
+\section{QRFA - Preliminaries}
+\subsection{Quadratic Unconstrained Binary Optimization}
+Many discrete optimization problems can be formulated as a Quadratic Unconcstrained Binary Optimization (QUBO) problem.  It is the common format used to input optimization problems into quantum annealers.  Given square matrix $Q \in \mathbb{R}^{n \times n}$, the problem is to minimize $x^T Q x$ over binary variables $x_i \in \{0,1\}^n$: 
+\begin{equation} \label{qubo}
+\min_{x\in\{0,1\}^n} x^T Q x 
+\end{equation}
+Coefficients for linear terms in an optimization problem may be represented in the QUBO form by the diagonal elements of the matrix $Q$, since $x^2_i=x_i$.  
+To represent this optimization problem on a quantum device, the QUBO is transformed into an Ising model with the Hamiltonian consisting of a weighted sum of tensor products of Pauli $Z$ operators.  We use $Z_i$ to denote both the spin variables, and the pauli $Z$ operators when clear from context. We may convert binary variables $x_i$ into spin variables $Z_i \in \{-1,1\}$ by $x_i = \frac{Z_i +1}{2}$ and represent them in an Ising model of the following Hamiltonian 
+\begin{equation} \label{ising}
+\mathcal{H} := \sum_{i=1} v_i Z_i + \sum_{j<i} J_{ij} Z_i Z_j + C
+\end{equation}
+where $J_{ij}, v_i$ encode the elements in the matrix $Q$. $C$ is a constant offset which is typically ignored since it doesn't affect the optimal objective value. There is a one-to-one correspondence between the spin variables $Z_i$ and the binary variables $x_i$.  Once a problem is cast as a QUBO, it may be solved on an annealer. A quantum annealer works by exploiting quantum mechanical effects to find low energy states of the Hamiltonian in equation (\ref{ising}) \cite{morita2008mathematical}.  The output of an annealer is non-deterministic, so it is sampled many times to obtain a representative distribution. Given $M$ samples, the expected value of a variable $Z_i$ is $<Z_i>=\frac{\sum^M_m Z^m_i}{M}$, where $m$ is the index of the sample.
+\section{Problem Formulation}
+We are given a timetable of customers, each with a time window $[e_i, l_i]$, and a service time $q_i$; an example is shown in Table \ref{tab:example_1}.
+The start of service must being within the time window.
+\begin{table}[] 
+\centering
+\caption{Timetable and distance matrix}
+\label{tab:example_1}
+\begin{tabular}{@{}llll@{}}
+\multicolumn{3}{c}{Timetable}\\
+\toprule
+i & $e_i$  & $l_i$ & $q_i$\\ \midrule
+0 & 0.0  & $\infty $  & 0.0 \\
+1 & 1.0& 1.15   & 1.0  \\
+2 & 3.5& 3.75   & 1.0  \\
+N & 0.0& $\infty $  & 0.0  \\ \bottomrule
+\end{tabular}
+\qquad
+\begin{tabular}{@{}lllll@{}}
+\multicolumn{5}{c}{Distance Matrix}\\
+\toprule
+i & 0 & 1 & 2 & N \\ \midrule
+0 & 0 & 1 & 3 & 0 \\
+1 & 1 & 0 & 2 & 1   \\
+2 & 3 & 2 & 0 & 3   \\
+N & 0 & 1 & 3 & 0   \\ \bottomrule
+\end{tabular}
+\end{table}
+We start by discretizing time such that for each time window, there exists a time discretization $t \in [e_i, l_i]$.  If an agent arrives at at customer before $e_i$, we allow for waiting. We create variables $x_{i,s,j,t}$ representing "an agent leaves customer $i$ at time $s$, and subsequently leaves customer $j$ at time $t$".  We duplicate the depot to create original depot $0$, and final depot $N$. The set $T$ is the set of time discretizations, the set $W$ is the set of customers, which excludes depots.   For any variable $x_{i,s,j,t}$ we can compute $b_{ij} = \max\{e_j, s + d_{ij}\}$  where $d_{ij}$ is the distance between customers $i$ and $j$. $b_{ij}$ is the earliest possible time we can start servicing customer $j$, having left customer $i$ at time $s$. We use an arc-based formulation from \cite{QVRP-7}: the constrained binary optimization (QUBO) is shown in equation (\ref{eq:qubo_fsvrptw}).\\
+The objective is in (\ref{eq:obj_qubo_fsvrptw}). Constraint (\ref{eq:qubo_cover}) ensures that all customers are visited.  Constraint (\ref{eq:flow}) enforces flow between consecutive customers.   The remaining constraints are for pre-processing, and domain constraints.
+\begin{subequations} \label{eq:qubo_fsvrptw}
+\begin{alignat}{2}
+& \min_{x_{i,s,j,t}}   && \sum_{j\in W} \sum_t x_{0,0,j,t}   \label{eq:obj_qubo_fsvrptw}
+\\
+& &  & \text{s.t. } \sum_{i\in\{0,W\},s,t} x_{i,s,j,t}  = 1 , \,\, \forall j \in W  \label{eq:qubo_cover}
+\\
+& &  &   \sum_{j\in\{0,W\},j\neq i, t} x_{j,t,i,s} = \sum_{j\in\{W, N\},j\neq i, t} x_{i,s,j,t}, \, \forall i \in W, \forall s  \label{eq:flow}
+\\ 
+& &  &    x_{i,s,0,t} = 0, \, \forall s,t,\,  \forall i \in \{0, W, N\} \label{eq:no_enter_original_depot}
+\\ 
+& &  &    x_{N,s,j,t} = 0, \, \forall s,t , \, \forall j \in \{0, W, N\} \label{eq:no_leave_final_depot}
+\\ 
+& &  &    x_{0,s,j,t} = 0, \, \forall s \neq 0 , \forall t, \forall j \in \{0, W, N\} \label{eq:leave_original_time_0}
+\\ 
+& &  &    x_{i,s,j,t} = 0, \, \forall i,s,t,  \forall j \in \{0, W, N\}:  b_{ij} > l_j, \label{eq:time_consistent_late}
+\\ 
+& &  &    x_{i,s,j,t} = 0, \, \forall i,s, t, \forall j \in \{0, W, N\} : t < b_{ij} + q_j \label{eq:time_consistent_early}
+\\ 
+& &  &    x_{i,s,i,t} = 0, \, \forall s, t, \forall i \in \{0, W, N\} \label{eq:no_self_loop}
+\\ 
+& &  &    x_{i,0,j,t} = 0, \, \forall i \neq 0,  \forall t, \forall j \in \{0, W, N\} \label{eq:no_leave_cust_at_time_0}
+\\ 
+& &  &    x_{i,s,j,0} = 0, \, \forall i, s, \forall j \in \{0, W, N\} \label{eq:no_leave_final_depot_time_0}
+\\ 
+& &  &    x_{0,s,N,t} = 0, \, \forall s,t \label{inv_cust}
+\\ 
+& &  &   x_{i,s,j,t} \in \{0,1\} \label{eq:domain_fsvrptw}
+\end{alignat}
+\end{subequations}
+\subsection{Pre-processing} \label{sec:pre_proc}
+Our formulation initially may appear to have a formidable number of variables.  However, by making a few observations, we are able to prune many of the variables by fixing their values to $0$, and removing them from the model.  The variables we can prune correspond to constraints (\ref{eq:no_enter_original_depot})-(\ref{inv_cust}), and are described in Table \ref{tab:prune}.
+\begin{table}[H] 
+\caption{Constraint and Description for Pre-processing variables in problem (\ref{eq:qubo_fsvrptw})}
+\label{tab:prune}
+\begin{tabular}{@{}ll@{}}
+\multicolumn{2}{c}{}\\
+\toprule
+Constraint & Description  \\ \midrule
+(\ref{eq:no_enter_original_depot}) & Cannot enter original depot \\ 
+(\ref{eq:no_leave_final_depot})  & Cannot leave final depot \\ 
+(\ref{eq:leave_original_time_0})  & Can only leave original depot at time 0 \\ 
+(\ref{eq:time_consistent_late})  & Cannot be late to service customer $j$   \\ 
+(\ref{eq:time_consistent_early})  & Cannot leave customer $j$ before end of service time \\ 
+(\ref{eq:no_self_loop})  & No self-loops \\ 
+(\ref{eq:no_leave_cust_at_time_0})  & Cannot leave customers at time 0 \\ 
+(\ref{eq:no_leave_final_depot_time_0})  & Cannot leave any nodes at time 0, after node $i$ \\ 
+(\ref{inv_cust})  & Cannot travel immediately from original depot to final depot \\  \bottomrule
+\end{tabular}
+\end{table}
+\bibliographystyle{splncs04}
+\bibliography{refs.bib}
 \end{document}
 
 
