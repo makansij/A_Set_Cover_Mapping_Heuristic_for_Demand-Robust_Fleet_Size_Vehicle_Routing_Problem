@@ -305,7 +305,7 @@ Typical results include:
 \begin{enumerate}
 \item Hybrid QC/CC algorithm, with the QC part solved on an actual quantum computer.
 \item Hybrid QC/CC algorithm, with the QC part solved on by a similar *classical* annealing algorithm, e.g. simulated annealing.
-\item Hybrid QC/CC algorithm, with the QC part solved on by a classical Binary program, e.g. PuLP or Pyomo.
+\item Hybrid QC/CC algorithm, with the QC part solved on by a classical Binary program, e.g. PuLP or Pyomo. \label{sec:hybrid}
 \end{enumerate} 
 \end{itemize}
 In QC-10 \cite{QC-10} they presented three types of results:
@@ -344,4 +344,13 @@ A few quantum greedy algorithms based on rounding have been proposed:
 \item QC-11 \cite{QC-11}: By Ramin Ayanzadeh, it computes a probability using the distribution from the sampleset, rounds it, freezes some of the qubits using a threshold, and then re-solves. 
 \item QC-12 \cite{QC-12}: By Maxime Dupont, it freezes qubits some other way and re-solves. 
 \end{itemize}
+However both of the above approaches are on un-constrained, randomly-constructed Sherrington Kirkpatrik models.  They aren't practical problems like scheduling problems, etc., which involve constraints.  So, they assume that any solution is a feasible solution.
+\section{State of the Art Annealing-based Approaches}
+There are basically three ways to claim state of the art in annealing-based approaches:\\
+In what follows, "QUBO formulation" means how you define your binary variables.
+\begin{enumerate}
+\item \textbf{QUBO formulation}: Come up with a QUBO formulation, and compare it to \textit{other} QUBO formulations.  Tune the annealing parameters for each formulation you compare against (i.e. tune the penalty, the chain strength, etc.), and compare them computationally based on optimality.  E.g. QVRP-4 \cite{QVRP-4} compares three QUBO formulations: Edge-based, Node-based, and ILP, and shows computational results for Edge-based and ILP.
+\item  \textbf{Different tuning methods for same QUBO formulation}: Present a way to use a parameter, e.g. penalty parameter.  And then for the same QUBO formulation, compare different methods.  E.g. in QAPP-3 \cite{QAPP-3} they compare, for the same QUBO formulation:  ILP, Ordinary penalty, and Unbalanced penalization.
+\item \textbf{Hybrid methods}:  Compare a hybrid method with either purely classical, or another hybrid method.  When you compare with purely classical, it's okay if you solve the QUBO subproblem using an annealer. e.g. QC-10 \cite{QC-10}, see section \ref{sec:hybrid} above.
+\end{enumerate}
 However both of the above approaches are on un-constrained, randomly-constructed Sherrington Kirkpatrik models.  They aren't practical problems like scheduling problems, etc., which involve constraints.  So, they assume that any solution is a feasible solution.
