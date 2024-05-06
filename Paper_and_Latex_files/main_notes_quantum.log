@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.14159265-2.6-1.40.21 (TeX Live 2020) (preloaded format=pdflatex 2020.4.7)  5 MAY 2024 21:49
+This is pdfTeX, Version 3.14159265-2.6-1.40.21 (TeX Live 2020) (preloaded format=pdflatex 2020.4.7)  5 MAY 2024 22:38
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -581,10 +581,10 @@ LaTeX Warning: There were multiply-defined labels.
 
  ) 
 Here is how much of TeX's memory you used:
- 9732 strings out of 480608
- 166370 string characters out of 5903631
+ 9735 strings out of 480608
+ 166407 string characters out of 5903631
  556706 words of memory out of 5000000
- 25467 multiletter control sequences out of 15000+600000
+ 25470 multiletter control sequences out of 15000+600000
  537239 words of font info for 42 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
  51i,10n,48p,830b,258s stack positions out of 5000i,500n,10000p,200000b,80000s
@@ -606,7 +606,7 @@ e/2020/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy7.pfb></usr/local/texlive/
 020/texmf-dist/fonts/type1/public/amsfonts/cm/cmti9.pfb></usr/local/texlive/202
 0/texmf-dist/fonts/type1/public/amsfonts/symbols/msbm10.pfb></usr/local/texlive
 /2020/texmf-dist/fonts/type1/public/cm-super/sfrm1000.pfb>
-Output written on main_notes_quantum.pdf (7 pages, 245404 bytes).
+Output written on main_notes_quantum.pdf (7 pages, 247420 bytes).
 PDF statistics:
  97 PDF objects out of 1000 (max. 8388607)
  70 compressed objects within 1 object stream

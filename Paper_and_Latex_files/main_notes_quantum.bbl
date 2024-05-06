@@ -113,4 +113,11 @@ Maxime Dupont, Bram Evert, Mark~J Hodson, Bhuvanesh Sundar, Stephen Jeffrey,
 \newblock Quantum-enhanced greedy combinatorial optimization solver.
 \newblock {\em Science Advances}, 9(45):eadi0487, 2023.
 
+\bibitem{QAPP-3}
+J.~A. Montanez-Barrera, Pim van~den Heuvel, Dennis Willsch, and Kristel
+  Michielsen.
+\newblock Improving performance in combinatorial optimization problems with
+  inequality constraints: An evaluation of the unbalanced penalization method
+  on d-wave advantage, 2023.
+
 \end{thebibliography}
