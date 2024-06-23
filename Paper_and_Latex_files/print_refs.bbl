@@ -11,8 +11,8 @@ Yuval Baum, Mirko Amico, Sean Howell, Michael Hush, Maggie Liuzzi, Pranav
 Pranav~S. Mundada, Aaron Barbosa, Smarak Maity, Yulun Wang, Thomas Merkh, T.M.
   Stace, Felicity Nielson, Andre~R.R. Carvalho, Michael Hush, Michael~J.
   Biercuk, and Yuval Baum.
-\newblock Experimental benchmarking of an automated deterministic
-  error-suppression workflow for quantum algorithms.
+\newblock \textit{Experimental Benchmarking of an Automated Deterministic
+  Error-Suppression Workflow for Quantum Algorithms}.
 \newblock {\em Physical Review Applied}, 20(2), August 2023.
 
 \bibitem{Q-CTRL-2}
