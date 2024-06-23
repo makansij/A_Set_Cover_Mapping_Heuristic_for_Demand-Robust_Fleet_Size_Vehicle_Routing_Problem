@@ -1,120 +1,27 @@
-\begin{thebibliography}{10}
+\begin{thebibliography}{1}
 
-\bibitem{QC-2}
-Akshay Ajagekar, Travis Humble, and Fengqi You.
-\newblock Quantum computing based hybrid solution strategies for large-scale
-  discrete-continuous optimization problems.
-\newblock {\em Computers \& Chemical Engineering}, 132:106630, 2020.
+\bibitem{Q-CTRL-1}
+Yuval Baum, Mirko Amico, Sean Howell, Michael Hush, Maggie Liuzzi, Pranav
+  Mundada, Thomas Merkh, Andre~R.R. Carvalho, and Michael~J. Biercuk.
+\newblock Experimental deep reinforcement learning for error-robust gate-set
+  design on a superconducting quantum computer.
+\newblock {\em PRX Quantum}, 2:040324, Nov 2021.
 
-\bibitem{QVRP-10}
-Dimitris Angelakis.
-\newblock Qubit efficient quantum algorithms for the vehicle routing problem on
-  nisq processors.
-\newblock {\em Bulletin of the American Physical Society}, 2024.
+\bibitem{Q-CTRL-3}
+Pranav~S. Mundada, Aaron Barbosa, Smarak Maity, Yulun Wang, Thomas Merkh, T.M.
+  Stace, Felicity Nielson, Andre~R.R. Carvalho, Michael Hush, Michael~J.
+  Biercuk, and Yuval Baum.
+\newblock Experimental benchmarking of an automated deterministic
+  error-suppression workflow for quantum algorithms.
+\newblock {\em Physical Review Applied}, 20(2), August 2023.
 
-\bibitem{QC-7}
-Brandon Augustino, Jiaqi Leng, Giacomo Nannicini, Tamás Terlaky, and Xiaodi
-  Wu.
-\newblock A quantum central path algorithm for linear optimization, 2023.
-
-\bibitem{QC-11}
-Ramin Ayanzadeh, John Dorband, Milton Halem, and Tim Finin.
-\newblock Quantum-assisted greedy algorithms.
-\newblock In {\em IGARSS 2022-2022 IEEE International Geoscience and Remote
-  Sensing Symposium}, pages 4911--4914. IEEE, 2022.
-
-\bibitem{QVRP-5}
-Utkarsh Azad, Bikash~K. Behera, Emad~A. Ahmed, Prasanta~K. Panigrahi, and Ahmed
-  Farouk.
-\newblock Solving vehicle routing problem using quantum approximate
-  optimization algorithm.
-\newblock {\em IEEE Transactions on Intelligent Transportation Systems},
-  24(7):7564--7573, 2023.
-
-\bibitem{DRO-2}
-Paul~C Bouman, J~Marjan Van Den~Akker, and JA~Hoogeveen.
-\newblock Recoverable robustness by column generation.
-\newblock In {\em Algorithms--ESA 2011: 19th Annual European Symposium,
-  Saarbr{\"u}cken, Germany, September 5-9, 2011. Proceedings 19}, pages
-  215--226. Springer, 2011.
-
-\bibitem{QC-8}
-Robin Brown, David E~Bernal Neira, Davide Venturelli, and Marco Pavone.
-\newblock A copositive framework for analysis of hybrid ising-classical
-  algorithms.
-\newblock {\em arXiv preprint arXiv:2207.13630}, 2022.
-
-\bibitem{QC-5}
-Chin-Yao Chang, Eric Jones, Yiyun Yao, Peter Graf, and Rishabh Jain.
-\newblock On hybrid quantum and classical computing algorithms for
-  mixed-integer programming, 2022.
-
-\bibitem{QC-9}
-Wesley da~Silva~Coelho, Lo{\"\i}c Henriet, and Louis-Paul Henry.
-\newblock Quantum pricing-based column-generation framework for hard
-  combinatorial problems.
-\newblock {\em Physical Review A}, 107(3):032426, 2023.
-
-\bibitem{QC-12}
-Maxime Dupont, Bram Evert, Mark~J Hodson, Bhuvanesh Sundar, Stephen Jeffrey,
-  Yuki Yamaguchi, Dennis Feng, Filip~B Maciejewski, Stuart Hadfield, M~Sohaib
-  Alam, et~al.
-\newblock Quantum-enhanced greedy combinatorial optimization solver.
-\newblock {\em Science Advances}, 9(45):eadi0487, 2023.
-
-\bibitem{QVRP-8}
-Sebastian Feld, Christoph Roch, Thomas Gabor, Christian Seidel, Florian
-  Neukart, Isabella Galter, Wolfgang Mauerer, and Claudia Linnhoff-Popien.
-\newblock A hybrid solution method for the capacitated vehicle routing problem
-  using a quantum annealer.
-\newblock {\em Frontiers in ICT}, 6:13, 2019.
-
-\bibitem{QVRP-7}
-Stuart Harwood, Claudio Gambella, Dimitar Trenev, Andrea Simonetto, David
-  Bernal, and Donny Greenberg.
-\newblock Formulating and solving routing problems on quantum computers.
-\newblock {\em IEEE Transactions on Quantum Engineering}, 2:1--17, 2021.
-
-\bibitem{QVRP-9}
-Daniel Jaroszewski, Fabian Klos, and Benedikt Sturm.
-\newblock Ising formulations of routing optimization problems, 2020.
-
-\bibitem{QC-6}
-Nikolaos~G Paterakis.
-\newblock Hybrid quantum-classical multi-cut benders approach with a power
-  system application.
-\newblock {\em Computers \& Chemical Engineering}, 172:108161, 2023.
-
-\bibitem{DT-2}
-Louis-Martin Rousseau, Michel Gendreau, Gilles Pesant, and Filippo Focacci.
-\newblock Solving vrptws with constraint programming based column generation.
-\newblock {\em Annals of Operations Research}, 130:199--216, 2004.
-
-\bibitem{DRO-1}
-David~B Shmoys and Chaitanya Swamy.
-\newblock Stochastic optimization is (almost) as easy as deterministic
-  optimization.
-\newblock In {\em 45th Annual IEEE Symposium on Foundations of Computer
-  Science}, pages 228--237. IEEE, 2004.
-
-\bibitem{QSP-1}
-Davide Venturelli, D~Marchand, and Galo Rojo.
-\newblock Job shop scheduling solver based on quantum annealing.
-\newblock In {\em Proc. of ICAPS-16 Workshop on Constraint Satisfaction
-  Techniques for Planning and Scheduling (COPLAS)}, pages 25--34, 2016.
-
-\bibitem{QC-10}
-Margarita Veshchezerova, Mikhail Somov, David Bertsche, Steffen Limmer,
-  Sebastian Schmitt, Michael Perelshtein, and Ayush~Joshi Tripathi.
-\newblock A hybrid quantum-classical approach to the electric mobility problem.
-\newblock In {\em 2023 IEEE International Conference on Quantum Computing and
-  Engineering (QCE)}, volume~1, pages 636--641. IEEE, 2023.
-
-\bibitem{QVRP-6}
-Hanjing Xu, Hayato Ushijima-Mwesigwa, and Indradeep Ghosh.
-\newblock Scaling vehicle routing problem solvers with qubo-based specialized
-  hardware.
-\newblock In {\em 2022 IEEE/ACM 7th Symposium on Edge Computing (SEC)}, pages
-  381--386. IEEE, 2022.
+\bibitem{Q-CTRL-2}
+Natasha Sachdeva, Gavin~S. Harnett, Smarak Maity, Samuel Marsh, Yulun Wang,
+  Adam Winick, Ryan Dougherty, Daniel Canuto, You~Quan Chong, Michael Hush,
+  Pranav~S. Mundada, Christopher D.~B. Bentley, Michael~J. Biercuk, and Yuval
+  Baum.
+\newblock Quantum optimization using a 127-qubit gate-model ibm quantum
+  computer can outperform quantum annealers for nontrivial binary optimization
+  problems, 2024.
 
 \end{thebibliography}
