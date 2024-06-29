@@ -7,7 +7,13 @@ Yuval Baum, Mirko Amico, Sean Howell, Michael Hush, Maggie Liuzzi, Pranav
   design on a superconducting quantum computer.
 \newblock {\em PRX Quantum}, 2:040324, Nov 2021.
 
-\bibitem{Q-CTRL-3}
+\bibitem{Rigetti-1}
+Maxime Dupont, Bhuvanesh Sundar, Bram Evert, David E.~Bernal Neira, Zedong
+  Peng, Stephen Jeffrey, and Mark~J. Hodson.
+\newblock Quantum optimization for the maximum cut problem on a superconducting
+  quantum computer, 2024.
+
+\bibitem{Q-CTRL-2}
 Pranav~S. Mundada, Aaron Barbosa, Smarak Maity, Yulun Wang, Thomas Merkh, T.M.
   Stace, Felicity Nielson, Andre~R.R. Carvalho, Michael Hush, Michael~J.
   Biercuk, and Yuval Baum.
@@ -15,7 +21,7 @@ Pranav~S. Mundada, Aaron Barbosa, Smarak Maity, Yulun Wang, Thomas Merkh, T.M.
   Error-Suppression Workflow for Quantum Algorithms}.
 \newblock {\em Physical Review Applied}, 20(2), August 2023.
 
-\bibitem{Q-CTRL-2}
+\bibitem{Q-CTRL-3}
 Natasha Sachdeva, Gavin~S. Harnett, Smarak Maity, Samuel Marsh, Yulun Wang,
   Adam Winick, Ryan Dougherty, Daniel Canuto, You~Quan Chong, Michael Hush,
   Pranav~S. Mundada, Christopher D.~B. Bentley, Michael~J. Biercuk, and Yuval
