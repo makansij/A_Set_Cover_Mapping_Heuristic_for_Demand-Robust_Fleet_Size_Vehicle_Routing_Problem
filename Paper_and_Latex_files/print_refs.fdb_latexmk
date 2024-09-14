@@ -1,12 +1,12 @@
 # Fdb version 3
-["bibtex print_refs"] 1719602370 "print_refs.aux" "print_refs.bbl" "print_refs" 1719602370
+["bibtex print_refs"] 1720725968 "print_refs.aux" "print_refs.bbl" "print_refs" 1725390001
   "/usr/local/texlive/2020/texmf-dist/bibtex/bst/base/plain.bst" 1292289607 20613 bd3fbfa9f64872b81ac57a0dd2ed855f ""
-  "print_refs.aux" 1719602370 321 23011f3521998ed74019546aea43397b "pdflatex"
-  "print_refs.bib" 1719602364 70560 35b6107b7733871602bfeb56d4893c24 ""
+  "print_refs.aux" 1720726052 367 aff395270130cf01aa3b0d22e212e2f2 "pdflatex"
+  "print_refs.bib" 1720725933 70906 48110383d8f0186f2ce000f56bb1b96e ""
   (generated)
   "print_refs.blg"
   "print_refs.bbl"
-["pdflatex"] 1719602370 "print_refs.tex" "print_refs.pdf" "print_refs" 1719602370
+["pdflatex"] 1720726052 "print_refs.tex" "print_refs.pdf" "print_refs" 1725390001
   "/usr/local/texlive/2020/texmf-dist/fonts/enc/dvips/cm-super/cm-super-ts1.enc" 1136849721 2900 1537cc8184ad1792082cd229ecc269f4 ""
   "/usr/local/texlive/2020/texmf-dist/fonts/map/fontname/texfonts.map" 1577235249 3524 cb3e574dea2d1052e39280babc910dc8 ""
   "/usr/local/texlive/2020/texmf-dist/fonts/tfm/jknappen/ec/tcrm1000.tfm" 1136768653 1536 e07581a4bb3136ece9eeb4c3ffab8233 ""
@@ -34,10 +34,10 @@
   "/usr/local/texlive/2020/texmf-var/fonts/map/pdftex/updmap/pdftex.map" 1586288239 4811913 0be9a7e86c70a26e5e3042966bcd7097 ""
   "/usr/local/texlive/2020/texmf-var/web2c/pdftex/pdflatex.fmt" 1586288259 2432462 fd0fa20e9a3cb5f8169fd0ba1c955158 ""
   "/usr/local/texlive/2020/texmf.cnf" 1586288231 577 d60164b4589a341208aff7a667fbbdcb ""
-  "print_refs.aux" 1719602370 321 23011f3521998ed74019546aea43397b "pdflatex"
-  "print_refs.bbl" 1719602370 1450 d6a0cec70e758880dd4ba94500e85b4a "bibtex print_refs"
-  "print_refs.tex" 1719602363 3189 34332467a050957bacc8e0dfb376bae4 ""
+  "print_refs.aux" 1720726052 367 aff395270130cf01aa3b0d22e212e2f2 "pdflatex"
+  "print_refs.bbl" 1720725968 1677 4be861a71961e8504b4d10f9a6fea7a9 "bibtex print_refs"
+  "print_refs.tex" 1720726047 3248 8d62b4102a701a5efca166876c51556a ""
   (generated)
   "print_refs.pdf"
-  "print_refs.log"
   "print_refs.aux"
+  "print_refs.log"

@@ -13,6 +13,12 @@ Maxime Dupont, Bhuvanesh Sundar, Bram Evert, David E.~Bernal Neira, Zedong
 \newblock Quantum optimization for the maximum cut problem on a superconducting
   quantum computer, 2024.
 
+\bibitem{ParityQC-1}
+Wolfgang Lechner, Philipp Hauke, and Peter Zoller.
+\newblock A quantum annealing architecture with all-to-all connectivity from
+  local interactions.
+\newblock {\em Science advances}, 1(9):e1500838, 2015.
+
 \bibitem{Q-CTRL-2}
 Pranav~S. Mundada, Aaron Barbosa, Smarak Maity, Yulun Wang, Thomas Merkh, T.M.
   Stace, Felicity Nielson, Andre~R.R. Carvalho, Michael Hush, Michael~J.
