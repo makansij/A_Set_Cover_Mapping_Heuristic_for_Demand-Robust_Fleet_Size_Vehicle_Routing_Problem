@@ -62,7 +62,7 @@ if __name__ == "__main__":
     annealing_pause = args.annealing_pause
 
     if solution_method not in ['cust_insertion','arc_based','arc_based_milp', 'milp', 'greedy']:
-        raise ValueError('solution method must be either cust_insertion,arc_based or  milp')
+        raise ValueError('solution method must be either cust_insertion, arc_based or milp')
 
     # removing the new line characters
     with open(examples_list_file_name) as f:
