@@ -27,7 +27,8 @@ conda activate first_mamba_session
 ## 4) arc_based_milp
 #python3 computational_pipeline.py --examples_list examples_list_solomon_new_large_and_very_large.txt --solution_method arc_based_milp --fs_only 
 # 5) ========= greedy ========== 
-python3 computational_pipeline.py --examples_list examples_list_solomon_new_very_small.txt --solution_method greedy --fs_only --model_type CQM --sampler LeapHybridCQMSampler --threshold 0.8
-python3 computational_pipeline.py --examples_list examples_list_solomon_new_small.txt --solution_method greedy --fs_only --model_type CQM --sampler LeapHybridCQMSampler --threshold 0.8
-python3 computational_pipeline.py --examples_list examples_list_solomon_new_large.txt --solution_method greedy --fs_only --model_type CQM --sampler LeapHybridCQMSampler --threshold 0.8
-python3 computational_pipeline.py --examples_list examples_list_solomon_new_very_large.txt --solution_method greedy --fs_only --model_type CQM --sampler LeapHybridCQMSampler --threshold 0.8
+#python3 computational_pipeline.py --examples_list examples_list_solomon_new_very_small.txt --solution_method greedy --fs_only --model_type CQM --sampler LeapHybridCQMSampler --threshold 0.8
+#python3 computational_pipeline.py --examples_list examples_list_solomon_new_small.txt --solution_method greedy --fs_only --model_type CQM --sampler LeapHybridCQMSampler --threshold 0.8
+#python3 computational_pipeline.py --examples_list examples_list_solomon_new_large.txt --solution_method greedy --fs_only --model_type CQM --sampler LeapHybridCQMSampler --threshold 0.8
+#python3 computational_pipeline.py --examples_list examples_list_solomon_new_very_large.txt --solution_method greedy --fs_only --model_type CQM --sampler LeapHybridCQMSampler --threshold 0.8
+python3 computational_pipeline.py --examples_list examples_list_one.txt --solution_method greedy --fs_only --model_type CQM --sampler LeapHybridCQMSampler --threshold 0.8
