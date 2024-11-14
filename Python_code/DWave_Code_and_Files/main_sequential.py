@@ -130,16 +130,16 @@ def get_time_table(prob_compat, num_types, service_times, distance_matrix, num_c
             s_i = service_times[customer_id]
         type_list = get_type_list(prob_compat, num_types)
         new_entry = [customer_id, e_i, l_i, type_list, s_i]
-        time_table.loc[ix] = new_entry                                                                   
+        time_table.loc[ix] = new_entry
         
-    # At the end, add entry for final depot                                                              
+    # At the end, add entry for final depot                                         
     time_table.loc[max_num_entries + 1] = [num_customers + 1, 0, np.inf, [1]*num_types, 0]
     return time_table
 
 def get_example(num_customers, num_types, num_scenarios, solomon=None):
     T = num_types 
     if num_types==2:
-        prob_compat=0.1 
+        prob_compat=0.1
     if num_types==4:
         prob_compat=0.4 
     if num_types==8:
@@ -162,7 +162,7 @@ def get_example(num_customers, num_types, num_scenarios, solomon=None):
         if min_wait_time <= min_window_duration:                                                             
             print('min_window_duration must be < min_wait_time')
         if min_wait_time >= max_wait_time:                                                                   
-            print('min_wait_time must be  < max_wait_time, duh.')
+            print('min_wait_time must be < max_wait_time, duh.')
         full_distance_matrix = get_distance_matrix(num_customers, a, b)                                      
         time_tables = []
         for tt_ix in range(num_scenarios):                                                                   
