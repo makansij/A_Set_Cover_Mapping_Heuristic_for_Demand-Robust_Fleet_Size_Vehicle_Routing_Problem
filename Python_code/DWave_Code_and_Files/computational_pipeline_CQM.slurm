@@ -20,18 +20,21 @@ conda activate first_mamba_session
 #python3 computational_pipeline.py --examples_list examples_list_solomon_new_small.txt --solution_method arc_based --fs_only --model_type CQM --sampler DWaveSampler 
 #python3 computational_pipeline.py --examples_list examples_list_solomon_new_small.txt --solution_method greedy --fs_only --model_type CQM --sampler DWaveSampler --multiple_paths --threshold 0.8
 #### 2 ========) CQM 
-# very small
-python3 computational_pipeline.py --examples_list examples_list_solomon_new_very_small.txt --solution_method arc_based --fs_only --model_type CQM --sampler LeapHybridCQMSampler  --find_feasible 
-python3 computational_pipeline.py --examples_list examples_list_solomon_new_very_small.txt --solution_method greedy --fs_only --model_type CQM --sampler LeapHybridCQMSampler --multiple_paths --threshold 0.8
-#  small
-python3 computational_pipeline.py --examples_list examples_list_solomon_new_small.txt --solution_method arc_based --fs_only --model_type CQM --sampler LeapHybridCQMSampler  --find_feasible 
-python3 computational_pipeline.py --examples_list examples_list_solomon_new_small.txt --solution_method greedy --fs_only --model_type CQM --sampler LeapHybridCQMSampler --multiple_paths --threshold 0.8
-#  large
-python3 computational_pipeline.py --examples_list examples_list_solomon_new_large.txt --solution_method arc_based --fs_only --model_type CQM --sampler LeapHybridCQMSampler  --find_feasible 
-python3 computational_pipeline.py --examples_list examples_list_solomon_new_large.txt --solution_method greedy --fs_only --model_type CQM --sampler LeapHybridCQMSampler --multiple_paths --threshold 0.8
-#  very large
-python3 computational_pipeline.py --examples_list examples_list_solomon_new_very_large.txt --solution_method arc_based --fs_only --model_type CQM --sampler LeapHybridCQMSampler  --find_feasible 
-python3 computational_pipeline.py --examples_list examples_list_solomon_new_very_large.txt --solution_method greedy --fs_only --model_type CQM --sampler LeapHybridCQMSampler --multiple_paths --threshold 0.8
+# tiny
+python3 computational_pipeline.py --examples_list examples_list_solomon_new_tiny.txt --solution_method arc_based --fs_only --model_type CQM --sampler LeapHybridCQMSampler --multiple_paths --find_feasible 
+python3 computational_pipeline.py --examples_list examples_list_solomon_new_very_small.txt --solution_method arc_based --fs_only --model_type CQM --sampler LeapHybridCQMSampler --multiple_paths --find_feasible 
+## very small
+#python3 computational_pipeline.py --examples_list examples_list_solomon_new_very_small.txt --solution_method arc_based --fs_only --model_type CQM --sampler LeapHybridCQMSampler  --find_feasible 
+#python3 computational_pipeline.py --examples_list examples_list_solomon_new_very_small.txt --solution_method greedy --fs_only --model_type CQM --sampler LeapHybridCQMSampler --multiple_paths --threshold 0.8
+##  small
+#python3 computational_pipeline.py --examples_list examples_list_solomon_new_small.txt --solution_method arc_based --fs_only --model_type CQM --sampler LeapHybridCQMSampler  --find_feasible 
+#python3 computational_pipeline.py --examples_list examples_list_solomon_new_small.txt --solution_method greedy --fs_only --model_type CQM --sampler LeapHybridCQMSampler --multiple_paths --threshold 0.8
+##  large
+#python3 computational_pipeline.py --examples_list examples_list_solomon_new_large.txt --solution_method arc_based --fs_only --model_type CQM --sampler LeapHybridCQMSampler  --find_feasible 
+#python3 computational_pipeline.py --examples_list examples_list_solomon_new_large.txt --solution_method greedy --fs_only --model_type CQM --sampler LeapHybridCQMSampler --multiple_paths --threshold 0.8
+##  very large
+#python3 computational_pipeline.py --examples_list examples_list_solomon_new_very_large.txt --solution_method arc_based --fs_only --model_type CQM --sampler LeapHybridCQMSampler  --find_feasible 
+#python3 computational_pipeline.py --examples_list examples_list_solomon_new_very_large.txt --solution_method greedy --fs_only --model_type CQM --sampler LeapHybridCQMSampler --multiple_paths --threshold 0.8
 #python3 computational_pipeline.py --examples_list examples_list_solomon_new_large_and_very_large.txt --solution_method arc_based --fs_only --model_type CQM --sampler DWaveSampler  --find_feasible
 #python3 computational_pipeline.py --examples_list examples_list_solomon_new_large_and_very_large.txt --solution_method greedy --fs_only --model_type CQM --sampler DWaveSampler --multiple_paths --threshold 0.8
 ## 3) arc_based_milp

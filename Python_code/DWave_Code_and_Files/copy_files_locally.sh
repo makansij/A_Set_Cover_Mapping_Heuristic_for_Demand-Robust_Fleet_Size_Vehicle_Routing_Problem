@@ -1,4 +1,4 @@
-scp makansi@discovery.usc.edu:Quantum/Python_code/DWave_Code_and_Files/computational_pipeline.slurm  ~/Documents/Research/PWICE/Quantum/Python_code/DWave_Code_and_Files/ 
+#scp makansi@discovery.usc.edu:Quantum/Python_code/DWave_Code_and_Files/computational_pipeline.slurm  ~/Documents/Research/PWICE/Quantum/Python_code/DWave_Code_and_Files/ 
 #scp makansi@discovery.usc.edu:Quantum/Python_code/DWave_Code_and_Files/run_all_examples_drwsc.sh ~/Documents/Research/PWICE/Quantum/Python_code/DWave_Code_and_Files/ 
 #scp makansi@discovery.usc.edu:Quantum/Python_code/DWave_Code_and_Files/test_script.slurm ~/Documents/Research/PWICE/Quantum/Python_code/DWave_Code_and_Files/ 
 #scp makansi@discovery.usc.edu:Quantum/Python_code/DWave_Code_and_Files/example_num_customers=10_num_scenarios=1_num_types=2_i=0_solomon=r101.pickle ~/Documents/Research/PWICE/Quantum/Python_code/DWave_Code_and_Files/ 
@@ -45,8 +45,8 @@ scp makansi@discovery.usc.edu:Quantum/Python_code/DWave_Code_and_Files/computati
 #####===== DWaveSampler ======
 #scp makansi@discovery.usc.edu:Quantum/Python_code/DWave_Code_and_Files/results_solomon_new_very_small_fs_only_greedy_DWaveSampler.csv ~/Documents/Research/PWICE/Quantum/Python_code/DWave_Code_and_Files/
 #scp makansi@discovery.usc.edu:Quantum/Python_code/DWave_Code_and_Files/results_solomon_new_very_small_fs_only_arc_based_find_feasible_DWaveSampler.csv ~/Documents/Research/PWICE/Quantum/Python_code/DWave_Code_and_Files/
-#scp makansi@discovery.usc.edu:Quantum/Python_code/DWave_Code_and_Files/results_arc_based_milp_small.csv ~/Documents/Research/PWICE/Quantum/Python_code/DWave_Code_and_Files/
-#scp makansi@discovery.usc.edu:Quantum/Python_code/DWave_Code_and_Files/results_greedy_LeapHybridCQMSampler_large.csv ~/Documents/Research/PWICE/Quantum/Python_code/DWave_Code_and_Files/
+scp makansi@discovery.usc.edu:Quantum/Python_code/DWave_Code_and_Files/results_greedy_DWaveSampler_tiny.csv ~/Documents/Research/PWICE/Quantum/Python_code/DWave_Code_and_Files/
+scp makansi@discovery.usc.edu:Quantum/Python_code/DWave_Code_and_Files/results_greedy_DWaveSampler_very_small.csv ~/Documents/Research/PWICE/Quantum/Python_code/DWave_Code_and_Files/
 #### ===== CQM 
 #scp makansi@discovery.usc.edu:Quantum/Python_code/DWave_Code_and_Files/results_CQM_small.csv ~/Documents/Research/PWICE/Quantum/Python_code/DWave_Code_and_Files/
 #### ==== greedy
