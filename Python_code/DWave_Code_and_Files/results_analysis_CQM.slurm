@@ -29,8 +29,8 @@ echo "examples_list file is $examples_list"
 #python3 results_analysis_fs_only.py --examples_list examples_list_solomon_new_very_small_half.txt --solution_method arc_based --model_type CQM --sampler DWaveSampler --find_feasible --out_file_name results_arc_based_DWaveSampler_very_small_half.csv
 #python3 results_analysis_fs_only.py --examples_list examples_list_solomon_new_very_small_half.txt --solution_method arc_based --model_type CQM --sampler DWaveSampler --find_feasible --out_file_name results_arc_based_DWaveSampler_very_small_half_annealing_pause.csv --annealing_pause
 #### ==== CQM
-python3 results_analysis_fs_only.py --examples_list examples_list_solomon_new_tiny.txt --out_file_name results_CQM_tiny.csv --solution_method arc_based --fs_only --model_type CQM --sampler LeapHybridCQMSampler --multiple_paths --find_feasible 
-python3 results_analysis_fs_only.py --examples_list examples_list_solomon_new_very_small.txt --out_file_name results_CQM_very_small.csv --solution_method arc_based --fs_only --model_type CQM --sampler LeapHybridCQMSampler --multiple_paths --find_feasible 
+python3 results_analysis_fs_only.py --examples_list examples_list_solomon_new_tiny.txt --out_file_name results_CQM_tiny.csv --solution_method arc_based --model_type CQM --sampler LeapHybridCQMSampler --multiple_paths --find_feasible 
+python3 results_analysis_fs_only.py --examples_list examples_list_solomon_new_very_small.txt --out_file_name results_CQM_very_small.csv --solution_method arc_based --model_type CQM --sampler LeapHybridCQMSampler --multiple_paths --find_feasible 
 ##### ======= cust insertion
 #python3 results_analysis_fs_only.py --examples_list examples_list_solomon_new_large.txt --solution_method cust_insertion  --out_file_name results_solomon_new_fs_only_cust_insertion.csv
 #python3 results_analysis_fs_only.py --examples_list examples_list_solomon_new.txt --out_file_name results_solomon_new_fs_only_arc_based_BQM_SAS_4.0.csv --solution_method arc_based --model_type BQM --sampler SAS  --penalty 4.0
