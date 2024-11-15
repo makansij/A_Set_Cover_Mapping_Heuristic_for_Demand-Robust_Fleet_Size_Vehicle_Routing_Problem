@@ -43,7 +43,7 @@ python3 results_analysis_fs_only.py --examples_list examples_list_solomon_new_ve
 #python3 results_analysis_fs_only.py --examples_list examples_list_solomon_new_large.txt --out_file_name results_solomon_new_fs_only_greedy_CQM_threshold=1.0.csv --solution_method greedy --model_type CQM --sampler LeapHybridCQMSampler --multiple_paths --threshold 1.0
 ###### arc_based_milp
 python3 results_analysis_fs_only.py --examples_list examples_list_solomon_new_tiny.txt --out_file_name results_milp_tiny.csv --solution_method arc_based_milp 
-python3 results_analysis_fs_only.py --examples_list examples_list_solomon_new_very_small.txt --out_file_name results_milpy_very_small.csv --solution_method arc_based_milp 
+python3 results_analysis_fs_only.py --examples_list examples_list_solomon_new_very_small.txt --out_file_name results_milp_very_small.csv --solution_method arc_based_milp 
 #python3 results_analysis_fs_only.py --examples_list examples_list_solomon_new_small.txt --out_file_name results_greedy_small.csv --solution_method greedy --model_type CQM --sampler LeapHybridCQMSampler --threshold 0.8
 #python3 results_analysis_fs_only.py --examples_list examples_list_solomon_new_large.txt --out_file_name results_greedy_large.csv --solution_method greedy --model_type CQM --sampler LeapHybridCQMSampler --threshold 0.8
 #python3 results_analysis_fs_only.py --examples_list examples_list_solomon_new_very_small.txt --out_file_name results_greedy_very_small.csv --solution_method greedy --model_type CQM --sampler LeapHybridCQMSampler --threshold 0.8
