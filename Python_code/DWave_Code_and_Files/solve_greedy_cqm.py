@@ -7,6 +7,7 @@ import time
 
 import dimod
 from dwave.system import LeapHybridCQMSampler, DWaveSampler, EmbeddingComposite, LeapHybridSampler
+from dwave.samplers import SimulatedAnnealingSampler
 from pyqubo import Array, Placeholder, Constraint
 
 import pyomo
@@ -55,7 +56,21 @@ def get_sampleset(sampler, cqm_model, penalty=None):
         sample_time = sampleset.info['timing']['qpu_access_time']*1e-6
 
     elif sampler == 'SAS':
-        pass
+        print('converting cqm_model into bqm and adding penalty....')
+        print('penalty is ', penalty)
+        (bqm, func) = dimod.cqm_to_bqm(cqm_model, lagrange_multiplier=penalty)
+        print('number of variables is len(bqm.variables) =',len(bqm.variables))
+        
+        sampler = SimulatedAnnealingSampler()
+        num_reads=1000
+        num_sweeps=1000
+        #beta_schedule = [(0.0,0.0),(10.0,0.5),(110.0,0.5),(120.0,1.0)]
+        print('sampling using SAS, with num_reads = ', num_reads, ' and num_sweeps=', num_sweeps)
+        
+        #sampleset = sampler.sample(bqm, num_reads=num_reads, num_sweeps=num_sweeps, beta_schedule = beta_schedule)
+        sampleset = sampler.sample(bqm, num_reads=num_reads, num_sweeps=num_sweeps)
+        solve_time = time.time() - solve_start_time
+        sample_time = solve_time
     return sampleset, sample_time
 
 
