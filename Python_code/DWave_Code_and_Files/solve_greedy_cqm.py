@@ -53,6 +53,9 @@ def get_sampleset(sampler, cqm_model, penalty=None):
         sampler = EmbeddingComposite(DWaveSampler(token='ISIN-38fedd42f95a637d5bfa9e846fbe0e15f8378b1a'))
         sampleset = sampler.sample(bqm)
         sample_time = sampleset.info['timing']['qpu_access_time']*1e-6
+
+    elif sampler == 'SAS':
+        pass
     return sampleset, sample_time
 
 
