@@ -40,7 +40,6 @@ def get_path_object(path):
 
 def get_sampleset(sampler, cqm_model, penalty=None): 
     print('getting sampleset')
-    print('the sampler is ', sampler)
     if sampler == 'LeapHybridCQMSampler':
         sampler = LeapHybridCQMSampler(token='ISIN-38fedd42f95a637d5bfa9e846fbe0e15f8378b1a')
         print('waiting for sampleset')
