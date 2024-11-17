@@ -75,9 +75,7 @@ def get_sampleset(sampler, cqm_model, penalty=None):
 
     elif sampler == 'milp':
         # create milp
-        # 
-
-
+        pass
     return sampleset, sample_time
 
 
