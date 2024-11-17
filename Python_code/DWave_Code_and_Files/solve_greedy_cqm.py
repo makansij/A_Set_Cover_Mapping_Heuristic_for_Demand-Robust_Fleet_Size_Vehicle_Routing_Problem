@@ -72,6 +72,12 @@ def get_sampleset(sampler, cqm_model, penalty=None):
         sampleset = sampler.sample(bqm, num_reads=num_reads, num_sweeps=num_sweeps)
         solve_time = time.time() - solve_start_time
         sample_time = solve_time
+
+    elif sampler == 'milp':
+        # create milp
+        # 
+
+
     return sampleset, sample_time
 
 
