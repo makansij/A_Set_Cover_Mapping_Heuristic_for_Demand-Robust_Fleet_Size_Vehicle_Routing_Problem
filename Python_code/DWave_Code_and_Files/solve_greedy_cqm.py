@@ -58,6 +58,7 @@ def get_sampleset(sampler, cqm_model, penalty=None):
     elif sampler == 'SAS':
         print('converting cqm_model into bqm and adding penalty....')
         print('penalty is ', penalty)
+        solve_start_time = time.time()
         (bqm, func) = dimod.cqm_to_bqm(cqm_model, lagrange_multiplier=penalty)
         print('number of variables is len(bqm.variables) =',len(bqm.variables))
         
