@@ -54,6 +54,11 @@ def get_sampleset(sampler, cqm_model, penalty=None):
         sampler = EmbeddingComposite(DWaveSampler(token='ISIN-38fedd42f95a637d5bfa9e846fbe0e15f8378b1a'))
         sampleset = sampler.sample(bqm)
         sample_time = sampleset.info['timing']['qpu_access_time']*1e-6
+        embedding = sampleset.info['embedding_context']['embedding']
+        num_physical_qubits = 0
+        for k,v in embedding.items():
+            num_physical_qubits = num_physical_qubits + len(embedding[k])
+        print('num_physical_qubits is ', num_physical_qubits)
 
     elif sampler == 'SAS':
         print('converting cqm_model into bqm and adding penalty....')
