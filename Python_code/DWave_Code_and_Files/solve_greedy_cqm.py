@@ -52,18 +52,15 @@ def get_sampleset(sampler, cqm_model, penalty=None):
         (bqm, func) = dimod.cqm_to_bqm(cqm_model, lagrange_multiplier=penalty)
         print('number of variables is len(bqm.variables) =',len(bqm.variables))
 
-        # best_embedding = get_best_embedding(bqm) 
+        # ========== previous way of sampling ============
+        #sampler = EmbeddingComposite(DWaveSampler(token='ISIN-38fedd42f95a637d5bfa9e846fbe0e15f8378b1a'))
+        #sampleset = sampler.sample(bqm)
+        #sample_time = sampleset.info['timing']['qpu_access_time']*1e-6
 
-        sampler = EmbeddingComposite(DWaveSampler(token='ISIN-38fedd42f95a637d5bfa9e846fbe0e15f8378b1a'))
-        sampleset = sampler.sample(bqm)
+        # ============ New way of sampling =========
+        sampleset = get_logical_sampleset(bqm)
         sample_time = sampleset.info['timing']['qpu_access_time']*1e-6
-        #embedding = sampleset.info['embedding_context']['embedding']
-        # print the sampleset
         print('\n sampleset is : \n', sampleset)
-        #num_physical_qubits = 0
-        #for k,v in embedding.items():
-        #    num_physical_qubits = num_physical_qubits + len(embedding[k])
-        #print('num_physical_qubits is ', num_physical_qubits)
 
     elif sampler == 'SAS':
         print('converting cqm_model into bqm and adding penalty....')
@@ -915,3 +912,68 @@ def get_final_path_objects(new_paths):
         final_path_objects.append(new_path_obj)
     return final_path_objects
  
+def get_num_physical_qubits(bqm):
+    sampler = DWaveSampler(token='ISIN-38fedd42f95a637d5bfa9e846fbe0e15f8378b1a')    
+    # Wrap the sampler with EmbeddingComposite to handle the embedding process automatically
+    composite_sampler = EmbeddingComposite(sampler)
+    
+    # Submit the problem and get the response
+    response = composite_sampler.sample(bqm)
+    
+    embedding_response = response.info['embedding_context']['embedding']
+    # Count the number of physical qubits and see if it's less than the minimum
+    num_physical_qubits = 0
+    for k,v in embedding_response.items():
+        num_physical_qubits = num_physical_qubits + len(embedding_response[k])
+    
+    return num_physical_qubits, embedding_response
+
+def get_best_embedding(bqm):
+    all_num_physical_qubits = []
+    min_num_physical_qubits = float('inf')
+    for k in range(10):
+        num_physical_qubits, embedding_response = get_num_physical_qubits(bqm)
+        all_num_physical_qubits.append(num_physical_qubits)
+        if num_physical_qubits < min_num_physical_qubits:
+            min_num_physical_qubits =  num_physical_qubits
+            best_embedding_response = embedding_response
+    print('the best embedding response used ', num_physical_qubits, ' physical qubits')
+    print('and the list of numbers of physical qubits is ', all_num_physical_qubits)
+    return best_embedding_response
+
+def get_sample_using_best_embedding_response(bqm, best_embedding_response):
+    # Get the hardware graph
+    sampler = DWaveSampler(token='ISIN-38fedd42f95a637d5bfa9e846fbe0e15f8378b1a')
+    target_edges = sampler.edgelist
+    target_edges_dict = dict(target_edges)
+    
+    # ==== Embed the logical problem onto the physical qubits ====
+    # h and J: describe the QUBO we wish to embed
+    # embedding_response: describes the embedding we wish to use
+    # target_edges_dict: describes the hardware (the QPU) we wish to embed it on
+    # h_embedded, J_embedded are the embeddings given the above requirements.
+    h = bqm.linear
+    J = bqm.quadratic
+
+    h_embedded, J_embedded = embed_ising(h, J, best_embedding_response, target_edges_dict)
+
+    # Sample the embedded problem on the D-Wave system
+    response = sampler.sample_ising(h_embedded, J_embedded)
+    print("Raw response: \n", response)
+    
+    # The response is in terms of the *physical qubits*, but we want to get it in 
+    # terms of the logical qubits.  So we need to "unembed" the response.
+
+    # Unembed the solution
+    logical_sampleset = unembed_sampleset(
+        response, best_embedding_response, source_bqm=bqm, chain_break_method=majority_vote
+    )
+
+    print('\nlogical sampleset is \n', logical_sampleset)
+    return logical_sampleset
+
+def get_logical_sampleset(bqm):
+    num_physical_qubits, embedding_response = get_num_physical_qubits(bqm)
+    best_embedding_response = get_best_embedding(bqm)
+    logical_sampleset = get_sample_using_best_embedding_response(bqm, best_embedding_response)
+    return logical_sampleset
