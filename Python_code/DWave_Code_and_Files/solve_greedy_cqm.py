@@ -39,6 +39,12 @@ def get_path_object(path):
     return new_path_obj
 
 def get_sampleset(sampler, cqm_model, penalty=None): 
+    import dwave.system
+    import dwave.samplers
+    print('======== versions are the following ==========')
+    print('dimod.__version__ is ', dimod.__version__)
+    print('dwave.system.__version__ is ', dwave.system.__version__)
+    print('dwave.samplers.__version__ is ', dwave.samplers.__version__)
     print('getting sampleset')
     if sampler == 'LeapHybridCQMSampler':
         sampler = LeapHybridCQMSampler(token='ISIN-38fedd42f95a637d5bfa9e846fbe0e15f8378b1a')
@@ -52,15 +58,17 @@ def get_sampleset(sampler, cqm_model, penalty=None):
         (bqm, func) = dimod.cqm_to_bqm(cqm_model, lagrange_multiplier=penalty)
         print('number of variables is len(bqm.variables) =',len(bqm.variables))
 
-        # ========== previous way of sampling ============
-        #sampler = EmbeddingComposite(DWaveSampler(token='ISIN-38fedd42f95a637d5bfa9e846fbe0e15f8378b1a'))
-        #sampleset = sampler.sample(bqm)
-        #sample_time = sampleset.info['timing']['qpu_access_time']*1e-6
-
-        # ============ New way of sampling =========
-        sampleset = get_logical_sampleset(bqm)
-        sample_time = sampleset.info['timing']['qpu_access_time']*1e-6
-        print('\n sampleset is : \n', sampleset)
+        new_sampling = False
+        if new_sampling:
+            # ============ New way of sampling =========
+            sampleset = get_logical_sampleset(bqm)
+            sample_time = sampleset.info['timing']['qpu_access_time']*1e-6
+            print('\n sampleset is : \n', sampleset)
+        else:    
+            # ========== previous way of sampling ============
+            sampler = EmbeddingComposite(DWaveSampler(token='ISIN-38fedd42f95a637d5bfa9e846fbe0e15f8378b1a'))
+            sampleset = sampler.sample(bqm)
+            sample_time = sampleset.info['timing']['qpu_access_time']*1e-6
 
     elif sampler == 'SAS':
         print('converting cqm_model into bqm and adding penalty....')
