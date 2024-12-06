@@ -72,13 +72,13 @@ def get_sampleset(sampler, cqm_model, penalty=None):
 
     elif sampler == 'SAS':
         print('converting cqm_model into bqm and adding penalty....')
-        print('penalty is ', penalty)
+        print('penalty is ', penalty, flush=True)
         solve_start_time = time.time()
         (bqm, func) = dimod.cqm_to_bqm(cqm_model, lagrange_multiplier=penalty)
         print('number of variables is len(bqm.variables) =',len(bqm.variables))
-        
+
         sampler = SimulatedAnnealingSampler()
-        num_reads=1000
+        num_reads=10
         num_sweeps=1000
         #beta_schedule = [(0.0,0.0),(10.0,0.5),(110.0,0.5),(120.0,1.0)]
         print('sampling using SAS, with num_reads = ', num_reads, ' and num_sweeps=', num_sweeps)
