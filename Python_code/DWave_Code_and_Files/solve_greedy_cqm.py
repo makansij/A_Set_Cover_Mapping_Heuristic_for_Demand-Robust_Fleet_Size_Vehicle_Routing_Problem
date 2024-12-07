@@ -8,6 +8,7 @@ import time
 import dimod
 from dwave.system import LeapHybridCQMSampler, DWaveSampler, EmbeddingComposite, LeapHybridSampler
 from dwave.samplers import SimulatedAnnealingSampler
+from dwave.embedding import embed_ising, unembed_sampleset
 from pyqubo import Array, Placeholder, Constraint
 
 import pyomo
@@ -58,13 +59,13 @@ def get_sampleset(sampler, cqm_model, penalty=None):
         (bqm, func) = dimod.cqm_to_bqm(cqm_model, lagrange_multiplier=penalty)
         print('number of variables is len(bqm.variables) =',len(bqm.variables))
 
-        new_sampling = False
+        new_sampling = True
         if new_sampling:
             # ============ New way of sampling =========
             sampleset = get_logical_sampleset(bqm)
             sample_time = sampleset.info['timing']['qpu_access_time']*1e-6
             print('\n sampleset is : \n', sampleset)
-        else:    
+        else:
             # ========== previous way of sampling ============
             sampler = EmbeddingComposite(DWaveSampler(token='ISIN-38fedd42f95a637d5bfa9e846fbe0e15f8378b1a'))
             sampleset = sampler.sample(bqm)
@@ -926,7 +927,7 @@ def get_num_physical_qubits(bqm):
     composite_sampler = EmbeddingComposite(sampler)
     
     # Submit the problem and get the response
-    response = composite_sampler.sample(bqm)
+    response = composite_sampler.sample(bqm, return_embedding=True)
     
     embedding_response = response.info['embedding_context']['embedding']
     # Count the number of physical qubits and see if it's less than the minimum
