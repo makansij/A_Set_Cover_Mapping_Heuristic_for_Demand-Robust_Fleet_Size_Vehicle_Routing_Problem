@@ -9,6 +9,7 @@ import dimod
 from dwave.system import LeapHybridCQMSampler, DWaveSampler, EmbeddingComposite, LeapHybridSampler
 from dwave.samplers import SimulatedAnnealingSampler
 from dwave.embedding import embed_ising, unembed_sampleset
+from dwave.embedding.chain_breaks import majority_vote
 from pyqubo import Array, Placeholder, Constraint
 
 import pyomo
