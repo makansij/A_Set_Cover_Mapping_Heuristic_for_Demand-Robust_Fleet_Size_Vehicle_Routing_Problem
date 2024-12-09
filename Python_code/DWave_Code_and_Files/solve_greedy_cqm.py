@@ -986,7 +986,7 @@ def get_sample_using_best_embedding_response(bqm, best_embedding_response):
     return logical_sampleset
 
 def get_logical_sampleset(bqm):
-    num_physical_qubits, embedding_response = get_num_physical_qubits(bqm)
+    # num_physical_qubits, embedding_response = get_num_physical_qubits(bqm)
     best_embedding_response, avg_embedding_time = get_best_embedding(bqm)
     logical_sampleset = get_sample_using_best_embedding_response(bqm, best_embedding_response)
     return logical_sampleset, avg_embedding_time
