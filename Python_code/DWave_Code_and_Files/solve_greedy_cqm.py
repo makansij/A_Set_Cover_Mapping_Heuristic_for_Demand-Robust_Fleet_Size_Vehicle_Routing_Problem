@@ -63,8 +63,8 @@ def get_sampleset(sampler, cqm_model, penalty=None):
         new_sampling = True
         if new_sampling:
             # ============ New way of sampling =========
-            sampleset = get_logical_sampleset(bqm)
-            sample_time = sampleset.info['timing']['qpu_access_time']*1e-6
+            sampleset, avg_embedding_time = get_logical_sampleset(bqm)
+            sample_time = sampleset.info['timing']['qpu_access_time']*1e-6 + avg_embedding_time
             print('\n sampleset is : \n', sampleset)
         else:
             # ========== previous way of sampling ============
@@ -941,15 +941,18 @@ def get_num_physical_qubits(bqm):
 def get_best_embedding(bqm):
     all_num_physical_qubits = []
     min_num_physical_qubits = float('inf')
+    start_time = time.time()
     for k in range(10):
         num_physical_qubits, embedding_response = get_num_physical_qubits(bqm)
         all_num_physical_qubits.append(num_physical_qubits)
         if num_physical_qubits < min_num_physical_qubits:
             min_num_physical_qubits =  num_physical_qubits
             best_embedding_response = embedding_response
+    total_time = time.time() - start_time
+    avg_time = total_time/10.0
     print('the best embedding response used ', num_physical_qubits, ' physical qubits')
     print('and the list of numbers of physical qubits is ', all_num_physical_qubits)
-    return best_embedding_response
+    return best_embedding_response, avg_time
 
 def get_sample_using_best_embedding_response(bqm, best_embedding_response):
     # Get the hardware graph
@@ -984,6 +987,6 @@ def get_sample_using_best_embedding_response(bqm, best_embedding_response):
 
 def get_logical_sampleset(bqm):
     num_physical_qubits, embedding_response = get_num_physical_qubits(bqm)
-    best_embedding_response = get_best_embedding(bqm)
+    best_embedding_response, avg_embedding_time = get_best_embedding(bqm)
     logical_sampleset = get_sample_using_best_embedding_response(bqm, best_embedding_response)
-    return logical_sampleset
+    return logical_sampleset, avg_embedding_time

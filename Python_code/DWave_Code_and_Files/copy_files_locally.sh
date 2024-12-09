@@ -47,6 +47,8 @@
 #scp makansi@discovery.usc.edu:Quantum/Python_code/DWave_Code_and_Files/results_solomon_new_very_small_fs_only_arc_based_find_feasible_DWaveSampler.csv ~/Documents/Research/PWICE/Quantum/Python_code/DWave_Code_and_Files/
 #scp makansi@discovery.usc.edu:Quantum/Python_code/DWave_Code_and_Files/results_greedy_DWaveSampler_tiny.csv ~/Documents/Research/PWICE/Quantum/Python_code/DWave_Code_and_Files/
 #scp makansi@discovery.usc.edu:Quantum/Python_code/DWave_Code_and_Files/results_greedy_DWaveSampler_very_small.csv ~/Documents/Research/PWICE/Quantum/Python_code/DWave_Code_and_Files/
+scp makansi@discovery.usc.edu:Quantum/Python_code/DWave_Code_and_Files/results_greedy_DWaveSampler_tiny_new.csv ~/Documents/Research/PWICE/Quantum/Python_code/DWave_Code_and_Files/
+scp makansi@discovery.usc.edu:Quantum/Python_code/DWave_Code_and_Files/results_greedy_DWaveSampler_very_small_new.csv ~/Documents/Research/PWICE/Quantum/Python_code/DWave_Code_and_Files/
 #### ===== CQM 
 #scp makansi@discovery.usc.edu:Quantum/Python_code/DWave_Code_and_Files/results_CQM_tiny.csv ~/Documents/Research/PWICE/Quantum/Python_code/DWave_Code_and_Files/
 #scp makansi@discovery.usc.edu:Quantum/Python_code/DWave_Code_and_Files/results_CQM_very_small.csv ~/Documents/Research/PWICE/Quantum/Python_code/DWave_Code_and_Files/
@@ -56,11 +58,11 @@
 #scp makansi@discovery.usc.edu:Quantum/Python_code/DWave_Code_and_Files/results_greedy_small.csv ~/Documents/Research/PWICE/Quantum/Python_code/DWave_Code_and_Files/
 #scp makansi@discovery.usc.edu:Quantum/Python_code/DWave_Code_and_Files/results_greedy_large.csv ~/Documents/Research/PWICE/Quantum/Python_code/DWave_Code_and_Files/
 #### ==== greedy + SAS
-scp makansi@discovery.usc.edu:Quantum/Python_code/DWave_Code_and_Files/results_greedy_SAS_tiny.csv ~/Documents/Research/PWICE/Quantum/Python_code/DWave_Code_and_Files/
-scp makansi@discovery.usc.edu:Quantum/Python_code/DWave_Code_and_Files/results_greedy_SAS_very_small.csv ~/Documents/Research/PWICE/Quantum/Python_code/DWave_Code_and_Files/
-scp makansi@discovery.usc.edu:Quantum/Python_code/DWave_Code_and_Files/results_greedy_SAS_small.csv ~/Documents/Research/PWICE/Quantum/Python_code/DWave_Code_and_Files/
-scp makansi@discovery.usc.edu:Quantum/Python_code/DWave_Code_and_Files/results_greedy_SAS_large.csv ~/Documents/Research/PWICE/Quantum/Python_code/DWave_Code_and_Files/
-scp makansi@discovery.usc.edu:Quantum/Python_code/DWave_Code_and_Files/results_greedy_SAS_large_num_reads=10.csv ~/Documents/Research/PWICE/Quantum/Python_code/DWave_Code_and_Files/
+#scp makansi@discovery.usc.edu:Quantum/Python_code/DWave_Code_and_Files/results_greedy_SAS_tiny.csv ~/Documents/Research/PWICE/Quantum/Python_code/DWave_Code_and_Files/
+#scp makansi@discovery.usc.edu:Quantum/Python_code/DWave_Code_and_Files/results_greedy_SAS_very_small.csv ~/Documents/Research/PWICE/Quantum/Python_code/DWave_Code_and_Files/
+#scp makansi@discovery.usc.edu:Quantum/Python_code/DWave_Code_and_Files/results_greedy_SAS_small.csv ~/Documents/Research/PWICE/Quantum/Python_code/DWave_Code_and_Files/
+#scp makansi@discovery.usc.edu:Quantum/Python_code/DWave_Code_and_Files/results_greedy_SAS_large.csv ~/Documents/Research/PWICE/Quantum/Python_code/DWave_Code_and_Files/
+#scp makansi@discovery.usc.edu:Quantum/Python_code/DWave_Code_and_Files/results_greedy_SAS_large_num_reads=10.csv ~/Documents/Research/PWICE/Quantum/Python_code/DWave_Code_and_Files/
 #####===== SAS ======
 #scp makansi@discovery.usc.edu:Quantum/Python_code/DWave_Code_and_Files/results_arc_based_SAS_large.csv ~/Documents/Research/PWICE/Quantum/Python_code/DWave_Code_and_Files/
 #####===== arc_based_milp ======
