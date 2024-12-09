@@ -64,10 +64,13 @@ def get_sampleset(sampler, cqm_model, penalty=None):
         if new_sampling:
             # ============ New way of sampling =========
             sampleset, avg_embedding_time = get_logical_sampleset(bqm)
-            sample_time = sampleset.info['timing']['qpu_access_time']*1e-6 + avg_embedding_time
-            print('\n sampleset is : \n', sampleset)
+            if sampleset=='None' and avg_embedding_time=='None':
+                print('both sampleset and avg_embedding_time are None, so no valid embeddings were found')
+                sample_time = 'None'
+            else:
+                sample_time = sampleset.info['timing']['qpu_access_time']*1e-6 + avg_embedding_time
         else:
-            # ========== previous way of sampling ============
+            # ========== Previous way of sampling ============
             sampler = EmbeddingComposite(DWaveSampler(token='ISIN-38fedd42f95a637d5bfa9e846fbe0e15f8378b1a'))
             sampleset = sampler.sample(bqm)
             sample_time = sampleset.info['timing']['qpu_access_time']*1e-6
@@ -166,7 +169,7 @@ def solve_greedy(time_table, distance_matrix, dwave=False, sampler=None, multipl
  
     elapsed_time = setup_time +  total_solve_time
     if ignore_setup_time:
-        print('since ignore_setup_time=True, then we substract off setup time')
+        print('since ignore_setup_time=True, then we subtract off setup time')
         print('reported time is ', elapsed_time - setup_time)
         elapsed_time = total_solve_time
     print('the paths are ')
@@ -928,14 +931,20 @@ def get_num_physical_qubits(bqm):
     composite_sampler = EmbeddingComposite(sampler)
     
     # Submit the problem and get the response
-    response = composite_sampler.sample(bqm, return_embedding=True)
-    
+    try:
+        response = composite_sampler.sample(bqm, return_embedding=True)
+    except:
+        response='None'
+   
+    if response=='None':
+        print('no embedding found -> returning Nones')
+        return 'None', 'None'
     embedding_response = response.info['embedding_context']['embedding']
-    # Count the number of physical qubits and see if it's less than the minimum
+    # Count the number of physical qubits
     num_physical_qubits = 0
     for k,v in embedding_response.items():
         num_physical_qubits = num_physical_qubits + len(embedding_response[k])
-    
+
     return num_physical_qubits, embedding_response
 
 def get_best_embedding(bqm):
@@ -944,10 +953,16 @@ def get_best_embedding(bqm):
     start_time = time.time()
     for k in range(10):
         num_physical_qubits, embedding_response = get_num_physical_qubits(bqm)
+        if embedding_response=='None':
+            continue
         all_num_physical_qubits.append(num_physical_qubits)
         if num_physical_qubits < min_num_physical_qubits:
             min_num_physical_qubits =  num_physical_qubits
             best_embedding_response = embedding_response
+    if all_num_physical_qubits==[]:
+        print('None of the 10 trials yielded a valid embedding')
+        best_embedding_response='None'
+        
     total_time = time.time() - start_time
     avg_time = total_time/10.0
     print('the best embedding response used ', num_physical_qubits, ' physical qubits')
@@ -986,7 +1001,8 @@ def get_sample_using_best_embedding_response(bqm, best_embedding_response):
     return logical_sampleset
 
 def get_logical_sampleset(bqm):
-    # num_physical_qubits, embedding_response = get_num_physical_qubits(bqm)
     best_embedding_response, avg_embedding_time = get_best_embedding(bqm)
+    if best_embedding_response=='None' and avg_embedding_time=='None':
+        return 'None', 'None'
     logical_sampleset = get_sample_using_best_embedding_response(bqm, best_embedding_response)
     return logical_sampleset, avg_embedding_time
