@@ -965,7 +965,7 @@ def get_best_embedding(bqm):
         
     total_time = time.time() - start_time
     avg_time = total_time/10.0
-    print('the best embedding response used ', num_physical_qubits, ' physical qubits')
+    print('the best embedding response used ', min_num_physical_qubits, ' physical qubits')
     print('and the list of numbers of physical qubits is ', all_num_physical_qubits)
     return best_embedding_response, avg_time
 
