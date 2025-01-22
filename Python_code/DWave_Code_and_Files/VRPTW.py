@@ -172,7 +172,6 @@ def is_feasible(solution, dist_matrix, time_windows, service_times):
     """
     Check if a given solution (route) is feasible under time window constraints.
     """
-    
     current_time = 0  # Time when the vehicle starts at depot
     for i in range(1, len(solution) - 1):
         prev_customer = solution[i - 1]
@@ -184,6 +183,7 @@ def is_feasible(solution, dist_matrix, time_windows, service_times):
         
         # Check if the customer arrives within the time window
         if arrival_time > time_windows[curr_customer][1]:  # Time window violation
+            print('time windows were violated for customer i=',i)
             return False
         
         # Update current time, ensuring it is within the start of the time window
@@ -192,16 +192,12 @@ def is_feasible(solution, dist_matrix, time_windows, service_times):
 
 def calculate_cost_multi(solution, dist_matrix):
     """Calculate the total travel cost (distance) of a multi-vehicle solution."""
-    total_cost = 0
-    try:
-        #for route in solution:
-        total_cost = calculate_cost(solution, dist_matrix)  # Use the single-route cost function
-    except:
-        import pdb
-        pdb.set_trace()
+    total_cost = calculate_cost(solution, dist_matrix)  # Use the single-route cost function
     return total_cost
 
 def is_feasible_multi(solution, dist_matrix, time_windows, service_times):
+    import pdb
+    pdb.set_trace()
     """Check feasibility for a multi-route solution."""
     num_customers = len(service_times) - 2
     
@@ -237,8 +233,6 @@ def generate_feasible_neighbor_multi(solution, dist_matrix, time_windows, servic
             if len(source_route) > 2:  # Ensure the source route has at least one customer to move
                 customer = source_route.pop(random.randint(1, len(source_route) - 2))
                 target_route.insert(random.randint(1, len(target_route) - 1), customer)
-            # import pdb 
-            # pdb.set_trace()
         else:  # Swap two customers within or between routes
             route1, route2 = random.sample(new_solution, 2)
             if len(route1) > 1 and len(route2) > 1:
