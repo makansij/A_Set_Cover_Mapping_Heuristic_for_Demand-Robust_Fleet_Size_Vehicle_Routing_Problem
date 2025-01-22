@@ -193,8 +193,12 @@ def is_feasible(solution, dist_matrix, time_windows, service_times):
 def calculate_cost_multi(solution, dist_matrix):
     """Calculate the total travel cost (distance) of a multi-vehicle solution."""
     total_cost = 0
-    for route in solution:
-        total_cost += calculate_cost(route, dist_matrix)  # Use the single-route cost function
+    try:
+        #for route in solution:
+        total_cost = calculate_cost(solution, dist_matrix)  # Use the single-route cost function
+    except:
+        import pdb
+        pdb.set_trace()
     return total_cost
 
 def is_feasible_multi(solution, dist_matrix, time_windows, service_times):
