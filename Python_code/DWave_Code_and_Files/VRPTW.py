@@ -4,7 +4,8 @@ import numpy as np
 def calculate_insertion_cost(route, customer, dist_matrix, time_windows, service_times):
     best_cost = float('inf')
     best_position = None
-
+    import pdb
+    pdb.set_trace()
     for i in range(1, len(route)):
         prev_node = route[i - 1]
         next_node = route[i]
@@ -66,6 +67,7 @@ def solomon_insertion_heuristic(dist_matrix, time_windows, service_times):
             print(f"Finalizing route: {current_route}")
             routes.append(current_route)
             current_route = [depot, depot]
+        print('current_route is ', current_route)
 
     # Add the last route if it contains customers
     if len(current_route) > 2:
@@ -173,6 +175,8 @@ def is_feasible(solution, dist_matrix, time_windows, service_times):
     Check if a given solution (route) is feasible under time window constraints.
     """
     current_time = 0  # Time when the vehicle starts at depot
+    import pdb
+    pdb.set_trace()
     for i in range(1, len(solution) - 1):
         prev_customer = solution[i - 1]
         curr_customer = solution[i]
@@ -196,8 +200,6 @@ def calculate_cost_multi(solution, dist_matrix):
     return total_cost
 
 def is_feasible_multi(solution, dist_matrix, time_windows, service_times):
-    import pdb
-    pdb.set_trace()
     """Check feasibility for a multi-route solution."""
     num_customers = len(service_times) - 2
     
