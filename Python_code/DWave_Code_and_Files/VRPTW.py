@@ -4,8 +4,6 @@ import numpy as np
 def calculate_insertion_cost(route, customer, dist_matrix, time_windows, service_times):
     best_cost = float('inf')
     best_position = None
-    import pdb
-    pdb.set_trace()
     for i in range(1, len(route)):
         prev_node = route[i - 1]
         next_node = route[i]
@@ -175,8 +173,6 @@ def is_feasible(solution, dist_matrix, time_windows, service_times):
     Check if a given solution (route) is feasible under time window constraints.
     """
     current_time = 0  # Time when the vehicle starts at depot
-    import pdb
-    pdb.set_trace()
     for i in range(1, len(solution) - 1):
         prev_customer = solution[i - 1]
         curr_customer = solution[i]
