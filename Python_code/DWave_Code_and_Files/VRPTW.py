@@ -179,15 +179,18 @@ def is_feasible(solution, dist_matrix, time_windows, service_times):
         
         # Calculate travel time and arrival time
         travel_time = dist_matrix[prev_customer][curr_customer]
-        arrival_time = current_time + travel_time + service_times[prev_customer]
-        
+        arrival_time = current_time + travel_time 
+        print('arrival time at customer curr_customer', curr_customer, ' is ', arrival_time) 
         # Check if the customer arrives within the time window
         if arrival_time > time_windows[curr_customer][1]:  # Time window violation
-            print('time windows were violated for customer i=',i)
+            import pdb
+            pdb.set_trace()
+            print('time windows were violated for customer i=',i, ' in route ', solution)
             return False
         
         # Update current time, ensuring it is within the start of the time window
         current_time = max(arrival_time, time_windows[curr_customer][0]) + service_times[curr_customer]    
+        print('current_time after servicing customer ', curr_customer, ' is ', current_time)
     return True
 
 def calculate_cost_multi(solution, dist_matrix):
