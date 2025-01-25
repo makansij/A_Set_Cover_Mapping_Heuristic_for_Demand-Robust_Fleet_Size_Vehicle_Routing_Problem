@@ -197,7 +197,7 @@ def calculate_cost_multi(solution, dist_matrix):
 
 def is_feasible_multi(solution, dist_matrix, time_windows, service_times):
     """Check feasibility for a multi-route solution."""
-    num_customers = len(service_times) - 2
+    num_customers = len(service_times) - 1
     
     # Check if all customers are visited exactly once
     visited_customers = set()
@@ -207,6 +207,7 @@ def is_feasible_multi(solution, dist_matrix, time_windows, service_times):
             visited_customers.add(customer)
     
     if len(visited_customers) != num_customers:
+        print('not all customers are visited - infeasible')
         return False  # If not all customers are visited, the solution is not feasible
     
     # Check the feasibility of each route (time windows and service times)
