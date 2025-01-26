@@ -219,7 +219,7 @@ def is_feasible_multi(solution, dist_matrix, time_windows, service_times):
             visited_customers.add(customer)
     
     if len(visited_customers) != num_customers:
-        print('not all customers are visited - infeasible')
+        #print('not all customers are visited - infeasible')
         return False  # If not all customers are visited, the solution is not feasible
     
     # Check the feasibility of each route (time windows and service times)
@@ -228,14 +228,6 @@ def is_feasible_multi(solution, dist_matrix, time_windows, service_times):
             return False
     
     return True
-
-def eliminate_nonsensical_routes(target_route, source_route):
-    if target_route==[0,0]:
-       
-    if source_route==[0,0]:
-
-
-import random
 
 def move_customer(route_1, route_2, dist_matrix, time_windows, service_times, new_routes, route_1_idx):
     """
@@ -379,12 +371,14 @@ def simulated_annealing_multi(dist_matrix, time_windows, service_times):
     k = 0
     while temperature > stopping_temperature:
         k+=1
-        if k%10000==0:
+        if k%1000==0:
             print('iteration k=', k, ' and the temperature is ', temperature)
         
         new_solution = generate_feasible_neighbor_multi(current_solution, dist_matrix, time_windows, service_times)
         if new_solution is None:
             continue  # Skip infeasible solutions
+        else:
+            print('new, feasible solution was explored ', new_solution)
         new_cost = calculate_cost_multi(new_solution, dist_matrix)
 
         # Acceptance probability
@@ -400,6 +394,7 @@ def simulated_annealing_multi(dist_matrix, time_windows, service_times):
 
         # Cool down
         temperature = temperature * cooling_rate
+    print('number of iterations was k=', k)
     return best_solution, best_cost
 
 # dummy
