@@ -28,51 +28,64 @@ def calculate_insertion_cost(route, customer, dist_matrix, time_windows, service
     return best_position, best_cost
 
 # Function to build routes using insertion heuristics
-def solomon_insertion_heuristic(dist_matrix, time_windows, service_times):
-    
+def solomon_insertion_heuristic_multiple_routes(dist_matrix, time_windows, service_times):
+    num_locations = len(dist_matrix)
+    customers = list(range(1, num_locations-1))
     depot = 0
-    num_customers = len(service_times) - 2
-
-    # Heuristic Parameters
-    unrouted_customers = list(range(1, num_customers + 1))
+    unvisited = set(customers)
     routes = []
-    
-    # Initialize the first route with the depot
-    current_route = [depot, depot]
-    k =0
-    while unrouted_customers:
-        k+=1
-        if k%1000==0:
-            print('iteration ', k)
-        best_customer = None
-        best_position = None
-        best_cost = float('inf')
 
-        # Evaluate all unrouted customers for insertion
-        for customer in unrouted_customers:
-            position, cost = calculate_insertion_cost(current_route, customer, dist_matrix, time_windows, service_times)
-            if position is not None and cost < best_cost:
-                best_customer = customer
-                best_position = position
-                best_cost = cost
+    while unvisited:
+        current_route = [depot]
+        current_time = time_windows[depot][0]
+        current_location = depot
 
-        # Insert the best customer into the route
-        if best_customer is not None:
-            current_route.insert(best_position, best_customer)
-            unrouted_customers.remove(best_customer)
-        else:
-            # No feasible insertion: finalize the current route and start a new one
-            print(f"Finalizing route: {current_route}")
+        while unvisited:
+            best_customer = None
+            best_increase = float('inf')
+
+            for customer in sorted(unvisited):  # Sort for deterministic behavior
+                travel_time = dist_matrix[current_location][customer]
+                arrival_time = current_time + travel_time
+
+                # Check if arrival is within time window
+                if arrival_time <= time_windows[customer][1]:
+                    waiting_time = max(0, time_windows[customer][0] - arrival_time)
+                    additional_cost = travel_time + waiting_time
+
+                    # Check if this is the best (lowest cost) insertion
+                    if additional_cost < best_increase:
+                        best_customer = customer
+                        best_increase = additional_cost
+
+            if best_customer is not None:
+                # Update route with the best customer
+                unvisited.remove(best_customer)
+                current_route.append(best_customer)
+
+                travel_time = dist_matrix[current_location][best_customer]
+                arrival_time = current_time + travel_time
+
+                # Update current time (including waiting and service time)
+                current_time = max(arrival_time, time_windows[best_customer][0]) + service_times[best_customer]
+                current_location = best_customer
+            else:
+                # No feasible customer can be added to this route
+                break
+
+        # Complete the route by returning to the depot
+        current_route.append(depot)
+        travel_time_to_depot = dist_matrix[current_location][depot]
+        arrival_time_at_depot = current_time + travel_time_to_depot
+
+        # Ensure the route finishes within the depot's time window
+        if arrival_time_at_depot <= time_windows[depot][1]:
             routes.append(current_route)
-            current_route = [depot, depot]
-        print('current_route is ', current_route)
-
-    # Add the last route if it contains customers
-    if len(current_route) > 2:
-        print(f"Finalizing last route: {current_route}")
-        routes.append(current_route)
+        else:
+            print(f"Warning: Route {current_route} is infeasible due to depot time window.")
 
     return routes
+
 
 # Function to calculate total cost of the routes
 def calculate_total_cost(routes, dist_matrix):
@@ -145,7 +158,7 @@ def calculate_route_cost(route, dist_matrix, time_windows, service_times):
 
 # Generate initial solution using insertion heuristic
 def generate_initial_solution(dist_matrix, time_windows, service_times):
-    initial_routes = solomon_insertion_heuristic(dist_matrix, time_windows, service_times)
+    initial_routes = solomon_insertion_heuristic_multiple_routes(dist_matrix, time_windows, service_times)
     return initial_routes
     
 # Generate a neighbor by swapping two customers
@@ -180,17 +193,13 @@ def is_feasible(solution, dist_matrix, time_windows, service_times):
         # Calculate travel time and arrival time
         travel_time = dist_matrix[prev_customer][curr_customer]
         arrival_time = current_time + travel_time 
-        print('arrival time at customer curr_customer', curr_customer, ' is ', arrival_time) 
         # Check if the customer arrives within the time window
         if arrival_time > time_windows[curr_customer][1]:  # Time window violation
-            import pdb
-            pdb.set_trace()
-            print('time windows were violated for customer i=',i, ' in route ', solution)
+            #print('time windows were violated for customer i=',i, ' in route ', solution, '- infeasible')
             return False
         
         # Update current time, ensuring it is within the start of the time window
         current_time = max(arrival_time, time_windows[curr_customer][0]) + service_times[curr_customer]    
-        print('current_time after servicing customer ', curr_customer, ' is ', current_time)
     return True
 
 def calculate_cost_multi(solution, dist_matrix):
@@ -220,6 +229,12 @@ def is_feasible_multi(solution, dist_matrix, time_windows, service_times):
     
     return True
 
+def eliminate_nonsensical_routes(target_route, source_route):
+    if target_route==[0,0]:
+       
+    if source_route==[0,0]:
+
+
 def generate_feasible_neighbor_multi(solution, dist_matrix, time_windows, service_times):
     """
     Generate a feasible neighbor for a multi-vehicle solution by swapping or reassigning customers.
@@ -235,12 +250,18 @@ def generate_feasible_neighbor_multi(solution, dist_matrix, time_windows, servic
             if len(source_route) > 2:  # Ensure the source route has at least one customer to move
                 customer = source_route.pop(random.randint(1, len(source_route) - 2))
                 target_route.insert(random.randint(1, len(target_route) - 1), customer)
+                # remove a route if no customers
+                target_route, source_route = eliminate_nonsensical_routes(target_route, source_route)
         else:  # Swap two customers within or between routes
             route1, route2 = random.sample(new_solution, 2)
             if len(route1) > 1 and len(route2) > 1:
-                idx1 = random.randint(1, len(route1) - 2)
-                idx2 = random.randint(1, len(route2) - 2)
-                route1[idx1], route2[idx2] = route2[idx2], route1[idx1]
+                try:
+                    idx1 = random.randint(1, len(route1) - 2)
+                    idx2 = random.randint(1, len(route2) - 2)
+                    route1[idx1], route2[idx2] = route2[idx2], route1[idx1]
+                except:
+                    import pdb
+                    pdb.set_trace()
         
         if is_feasible_multi(new_solution, dist_matrix, time_windows, service_times):
             return new_solution
@@ -263,7 +284,7 @@ def simulated_annealing_multi(dist_matrix, time_windows, service_times):
         new_solution = generate_feasible_neighbor_multi(current_solution, dist_matrix, time_windows, service_times)
         if new_solution is None:
             continue  # Skip infeasible solutions
-        new_cost = calculate_cost_multi(new_solutoin, dist_matrix)
+        new_cost = calculate_cost_multi(new_solution, dist_matrix)
 
         # Acceptance probability
         if new_cost < current_cost:
