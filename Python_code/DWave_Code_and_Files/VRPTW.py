@@ -235,37 +235,138 @@ def eliminate_nonsensical_routes(target_route, source_route):
     if source_route==[0,0]:
 
 
-def generate_feasible_neighbor_multi(solution, dist_matrix, time_windows, service_times):
+import random
+
+def move_customer(route_1, route_2, dist_matrix, time_windows, service_times, new_routes, route_1_idx):
     """
-    Generate a feasible neighbor for a multi-vehicle solution by swapping or reassigning customers.
+    Moves a customer from route_1 to route_2 if feasible.
+
+    Parameters:
+        route_1 (list): The route to move a customer from.
+        route_2 (list): The route to move a customer to.
+        dist_matrix (list of lists): The distance matrix.
+        time_windows (list of tuples): Time windows for each location.
+        service_times (list): Service times for each location.
+        new_routes (list of lists): The current solution represented as a list of routes.
+        route_1_idx (int): Index of route_1 in new_routes.
+
+    Returns:
+        bool: True if a customer was moved, False otherwise.
     """
-    new_solution = [route.copy() for route in solution]
-    
-    for _ in range(10000):  # Try up to 100 times to generate a feasible neighbor
-        # Randomly choose an operation: move a customer or swap customers between routes
-        if len(new_solution)==1 or random.random() < 0.5:
-            # Move a customer between routes
-            source_route = random.choice(new_solution)
-            target_route = random.choice(new_solution)
-            if len(source_route) > 2:  # Ensure the source route has at least one customer to move
-                customer = source_route.pop(random.randint(1, len(source_route) - 2))
-                target_route.insert(random.randint(1, len(target_route) - 1), customer)
-                # remove a route if no customers
-                target_route, source_route = eliminate_nonsensical_routes(target_route, source_route)
-        else:  # Swap two customers within or between routes
-            route1, route2 = random.sample(new_solution, 2)
-            if len(route1) > 1 and len(route2) > 1:
-                try:
-                    idx1 = random.randint(1, len(route1) - 2)
-                    idx2 = random.randint(1, len(route2) - 2)
-                    route1[idx1], route2[idx2] = route2[idx2], route1[idx1]
-                except:
-                    import pdb
-                    pdb.set_trace()
-        
-        if is_feasible_multi(new_solution, dist_matrix, time_windows, service_times):
-            return new_solution
-    return None
+    if len(route_1) > 2:  # Ensure route_1 has at least one customer to move (excluding depot)
+        customer_idx = random.randint(1, len(route_1) - 2)  # Exclude depot (first and last)
+        customer = route_1.pop(customer_idx)
+
+        # Attempt to insert the customer into a feasible position in route_2
+        for i in range(1, len(route_2)):
+            temp_route = route_2[:i] + [customer] + route_2[i:]
+            if is_feasible_multi([temp_route] + new_routes[:route_1_idx] + new_routes[route_1_idx + 1:], dist_matrix, time_windows, service_times):
+                route_2.insert(i, customer)
+                return True
+
+        # If no feasible position was found, return the customer to its original route
+        route_1.insert(customer_idx, customer)
+    return False
+
+def create_new_route(new_routes, dist_matrix, time_windows, service_times, unassigned_customers):
+    """
+    Creates a new route for unassigned customers if feasible.
+
+    Parameters:
+        new_routes (list of lists): The current solution represented as a list of routes.
+        dist_matrix (list of lists): The distance matrix.
+        time_windows (list of tuples): Time windows for each location.
+        service_times (list): Service times for each location.
+        unassigned_customers (set): Set of unassigned customers.
+
+    Returns:
+        bool: True if a new route was created, False otherwise.
+    """
+    depot = 0
+    for customer in list(unassigned_customers):
+        temp_route = [depot, customer, depot]
+        if is_feasible_multi(new_routes + [temp_route], dist_matrix, time_windows, service_times):
+            new_routes.append(temp_route)
+            unassigned_customers.remove(customer)
+            return True
+    return False
+
+def generate_feasible_neighbor_multi(routes, dist_matrix, time_windows, service_times):
+    """
+    Generates a feasible neighbor solution for the multi-route VRPTW problem by modifying the input routes.
+
+    Parameters:
+        routes (list of lists): The current solution represented as a list of routes, each route being a list of customer indices.
+        dist_matrix (list of lists): The distance matrix where dist_matrix[i][j] is the distance from location i to location j.
+        time_windows (list of tuples): Time windows for each location [(start, end), ...].
+        service_times (list): Service times for each location.
+
+    Returns:
+        list of lists: A feasible neighbor solution.
+    """
+    # Copy the current routes to create a new neighbor solution
+    new_routes = [route[:] for route in routes]
+
+    # Select two random routes
+    if len(new_routes) > 1:
+        route_1_idx, route_2_idx = random.sample(range(len(new_routes)), 2)
+        route_1 = new_routes[route_1_idx]
+        route_2 = new_routes[route_2_idx]
+    else:
+        route_1_idx = route_2_idx = 0
+        route_1 = new_routes[0]
+        route_2 = new_routes[0]
+
+    # Move a customer between routes
+    if not move_customer(route_1, route_2, dist_matrix, time_windows, service_times, new_routes, route_1_idx):
+        # If no move was possible, attempt to create a new route
+        unassigned_customers = set()
+        for route in new_routes:
+            for customer in route[1:-1]:
+                unassigned_customers.add(customer)
+        create_new_route(new_routes, dist_matrix, time_windows, service_times, unassigned_customers)
+
+    # Remove empty routes
+    new_routes = [route for route in new_routes if len(route) > 2]
+
+    # Ensure the modified routes are still feasible
+    if not is_feasible_multi(new_routes, dist_matrix, time_windows, service_times):
+        return routes  # Return the original routes if the neighbor is infeasible
+
+    return new_routes
+
+#def generate_feasible_neighbor_multi(solution, dist_matrix, time_windows, service_times):
+#    """
+#    Generate a feasible neighbor for a multi-vehicle solution by swapping or reassigning customers.
+#    """
+#    new_solution = [route.copy() for route in solution]
+#    
+#    for _ in range(10000):  # Try up to 100 times to generate a feasible neighbor
+#        # Randomly choose an operation: move a customer or swap customers between routes
+#        if len(new_solution)==1 or random.random() < 0.5:
+#            # Move a customer between routes
+#            source_route = random.choice(new_solution)
+#            target_route = random.choice(new_solution)
+#            if len(source_route) > 2:  # Ensure the source route has at least one customer to move
+#                customer = source_route.pop(random.randint(1, len(source_route) - 2))
+#                target_route.insert(random.randint(1, len(target_route) - 1), customer)
+#                # remove source route if no customers
+#                source_route = eliminate_nonsensical_routes(source_route)
+#        else:  # Swap two customers within or between routes
+#            # By default random.sample samples without replacement, so route1 and route2 will never be the same route.
+#            route1, route2 = random.sample(new_solution, 2)
+#            if len(route1) > 1 and len(route2) > 1:
+#                try:
+#                    idx1 = random.randint(1, len(route1) - 2)
+#                    idx2 = random.randint(1, len(route2) - 2)
+#                    route1[idx1], route2[idx2] = route2[idx2], route1[idx1]
+#                except:
+#                    import pdb
+#                    pdb.set_trace()
+#        
+#        if is_feasible_multi(new_solution, dist_matrix, time_windows, service_times):
+#            return new_solution
+#    return None
 
 # Simulated Annealing Algorithm
 def simulated_annealing_multi(dist_matrix, time_windows, service_times):
