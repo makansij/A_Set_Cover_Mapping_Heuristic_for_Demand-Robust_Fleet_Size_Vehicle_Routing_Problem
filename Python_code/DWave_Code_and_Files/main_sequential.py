@@ -27,6 +27,9 @@ import solve_arc_based_formulation_milp
 import solve_greedy_cqm
 import solve_milp_fsvrptw
 
+# vrptw files
+import VRPTW
+
 class Result:
 
     def __init__(self, time, objective_val, data):
@@ -243,7 +246,7 @@ def solve_example_drwsc(example, phi=None, rho=None, dwave=False, fleet_size_onl
       model.scenarios_agent_types_purchased = scenarios_agent_types_purchased
     return model, result
 
-def solve_example_vrptw(example, dwave=False, solution_method='cust_insertion'):
+def solve_example_vrptw(example, solution_method='cust_insertion'):
     scenario_ix, scenario = list(example.scenarios_dict.items())[0]
     time_table = scenario.time_table
     dist_matrix = scenario.distance_matrix
@@ -252,11 +255,29 @@ def solve_example_vrptw(example, dwave=False, solution_method='cust_insertion'):
     time_windows = list(zip(time_table.e_i.values, time_table.l_i.values))
     service_times = list(time_table.s_i.values)
 
+    start_time = time.time()
     if solution_method=='cust_insertion':
-            routes = VRPTW.solomon_insertion_heuristic_multiple_routes(dist_matrix, time_windows, service_times) 
+        routes = VRPTW.solomon_insertion_heuristic_multiple_routes(dist_matrix, time_windows, service_times) 
+        print('routes is ', routes)
+        cost = VRPTW.calculate_cost(routes, dist_matrix)
+        print('The cost is ', cost)
+        data = routes
+        objective_val = cost
 
- 
-    return model, result
+    elif solution_method=='annealing':
+        best_solution, best_cost = VRPTW.simulated_annealing_multi(dist_matrix, time_windows, service_times) 
+        print('best solution is ', best_solution)
+        print('best cost is ', best_cost)
+        objective_val = best_cost
+        data = best_solution
+    else:
+        print(' INVALID SOLUTION METHOD')
+
+    elapsed_time = time.time() - start_time
+
+    result = Result(elapsed_time, objective_val, data)
+
+    return None, result
 
 def solve_example_fs_only(example, dwave=False, solution_method='cust_insertion', sampler=False, penalty=4.0, model_type='BQM', find_feasible=False, multiple_paths=False, threshold=None, mpi_flag=False, filter_flag=False, ignore_setup_time=False, annealing_pause=False):
     print('penalty is ', penalty) 
@@ -514,6 +535,17 @@ def save_model_and_results_fs_only(example_string, solution_method, model, resul
         cloudpickle.dump(result, f)
     print('result saved as ', result_file_name)
 
+def save_model_and_results_vrptw(example_string, solution_method, model, result):
+    result_file_name = example_string  + '_vrptw_solution_method=' + solution_method + '_result' + '.pickle'
+    if os.path.isfile(result_file_name):
+      try:
+        os.remove(result_file_name)
+      except:
+        pass
+    with open(result_file_name, 'wb') as f:
+        cloudpickle.dump(result, f)
+    print('result saved as ', result_file_name)
+
 def get_max_num_agents_over_all_types(model):
     # for each agent type, get max over all scenarios
     agent_type_max={}
@@ -600,6 +632,12 @@ if __name__ == "__main__":
     parser.add_argument('--filter_flag', action=argparse.BooleanOptionalAction, default=False)
     parser.add_argument('--ignore_setup_time', action=argparse.BooleanOptionalAction, default=False)
 
+    ## to run for vrptw:
+    ##'python3 main_sequential.py  --example <example name> --solution_method cust_insertion --vrptw'
+    ##'python3 main_sequential.py  --example <example name> --solution_method annealing --vrptw'
+
+    parser.add_argument('--vrptw', action=argparse.BooleanOptionalAction, default=False)
+
     args = parser.parse_args()
     example_string = args.example
     phi = args.phi
@@ -621,10 +659,15 @@ if __name__ == "__main__":
     filter_flag = args.filter_flag
     ignore_setup_time = args.ignore_setup_time
     annealing_pause = args.annealing_pause
+    vrptw = args.vrptw
 
     if fs_only:
         if solution_method not in ['cust_insertion','arc_based_milp','arc_based', 'milp', 'greedy']:
             raise ValueError('solution method must be either cust_insertion,arc_based, greedy or milp')
+    elif vrptw:
+        if solution_method not in ['cust_insertion', 'annealing']:
+            raise ValueError('solution method must be either cust_insertion or annealing')
+
     else:
         if solution_method not in ['milp', 'drwsc', 'drwsc_dwave']:
             raise ValueError('solution method must be either milp, drwsc, or drwsc_dwave')
@@ -635,7 +678,15 @@ if __name__ == "__main__":
     if '.pickle' ==example_string[-7:]:
         example_string=example_string[:-7]
     example = load_example(example_string)
-    
+   
+    if vrptw:
+        print('solving vrptw')
+        model, result = solve_example_vrptw(example, solution_method='cust_insertion')
+
+        # save model and result
+        save_model_and_results_vrptw(example_string, solution_method, model, result)
+
+        
     if fs_only:
         print('solving fs_only')
         model, result = solve_example_fs_only(example, dwave=dwave, solution_method=solution_method, sampler=sampler, penalty=penalty, model_type=model_type, find_feasible=find_feasible, multiple_paths=multiple_paths, threshold=threshold, mpi_flag=mpi_flag, filter_flag=filter_flag, ignore_setup_time=ignore_setup_time, annealing_pause=annealing_pause)
