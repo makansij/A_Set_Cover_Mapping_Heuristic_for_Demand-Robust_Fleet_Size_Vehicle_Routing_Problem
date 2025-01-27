@@ -243,6 +243,21 @@ def solve_example_drwsc(example, phi=None, rho=None, dwave=False, fleet_size_onl
       model.scenarios_agent_types_purchased = scenarios_agent_types_purchased
     return model, result
 
+def solve_example_vrptw(example, dwave=False, solution_method='cust_insertion'):
+    scenario_ix, scenario = list(example.scenarios_dict.items())[0]
+    time_table = scenario.time_table
+    dist_matrix = scenario.distance_matrix
+    
+    # convert to time_windows
+    time_windows = list(zip(time_table.e_i.values, time_table.l_i.values))
+    service_times = list(time_table.s_i.values)
+
+    if solution_method=='cust_insertion':
+            routes = VRPTW.solomon_insertion_heuristic_multiple_routes(dist_matrix, time_windows, service_times) 
+
+ 
+    return model, result
+
 def solve_example_fs_only(example, dwave=False, solution_method='cust_insertion', sampler=False, penalty=4.0, model_type='BQM', find_feasible=False, multiple_paths=False, threshold=None, mpi_flag=False, filter_flag=False, ignore_setup_time=False, annealing_pause=False):
     print('penalty is ', penalty) 
     time_tables = []
