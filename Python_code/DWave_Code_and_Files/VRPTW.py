@@ -260,27 +260,39 @@ def move_customer(route_1, route_2, dist_matrix, time_windows, service_times, ne
         route_1.insert(customer_idx, customer)
     return False
 
-def create_new_route(new_routes, dist_matrix, time_windows, service_times, unassigned_customers):
-    """
-    Creates a new route for unassigned customers if feasible.
+# Function to remove an element by value and store its original position
+def remove_element_by_value(lst, value):
+    if value in lst:  # Check if the value exists in the list
+        index = lst.index(value)  # Find the index of the value
+        element = lst.pop(index)  # Remove the element
+        return element, index
+    else:
+        return None, None  # If the value is not in the list
 
-    Parameters:
-        new_routes (list of lists): The current solution represented as a list of routes.
-        dist_matrix (list of lists): The distance matrix.
-        time_windows (list of tuples): Time windows for each location.
-        service_times (list): Service times for each location.
-        unassigned_customers (set): Set of unassigned customers.
-
-    Returns:
-        bool: True if a new route was created, False otherwise.
-    """
+# Function to add the element back at its original position
+def add_element_back(lst, element, index):
+    if element is not None:  # Ensure the element exists
+        lst.insert(index, element)
+        
+### this iterates through customers randomly
+def create_new_route(new_routes, dist_matrix, time_windows, service_times):
     depot = 0
-    for customer in sorted(list(unassigned_customers)):
-        temp_route = [depot, customer, depot]
-        if is_feasible_multi(new_routes + [temp_route], dist_matrix, time_windows, service_times):
-            new_routes.append(temp_route)
-            unassigned_customers.remove(customer)
-            return True
+    shuffled_routes = random.sample(new_routes, len(new_routes))
+    for route in shuffled_routes:
+        # however - we CANNOT shuffle the order of customers, so we must randomly select one.
+        shuffled_customers = random.sample(route[1:-1], len(route[1:-1]))
+        for customer in shuffled_customers:
+            temp_route = [depot, customer, depot]
+            # we don't ever visit customers twice, so we can safely remove them by finding their index.
+            removed_element, position = remove_element_by_value(route, customer)
+            # route.remove(customer) # <---- check if this modifies "new_routes" so we remove customer from original route
+            print('the new routes are ', new_routes + [temp_route])
+            if is_feasible_multi(new_routes + [temp_route], dist_matrix, time_windows, service_times):
+                new_routes.append(temp_route)
+                print('new route was created: ', temp_route)
+                return True
+            else:
+                add_element_back(route, removed_element, position)
     return False
 
 def generate_feasible_neighbor_multi(routes, dist_matrix, time_windows, service_times):
