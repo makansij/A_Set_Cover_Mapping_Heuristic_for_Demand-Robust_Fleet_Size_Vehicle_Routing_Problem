@@ -312,10 +312,10 @@ def generate_feasible_neighbor_multi(routes, dist_matrix, time_windows, service_
     # Move a customer between routes
     if not move_customer(route_1, route_2, dist_matrix, time_windows, service_times, new_routes, route_1_idx):
         # If no move was possible, attempt to create a new route
-        unassigned_customers = set()
-        for route in new_routes:
-            for customer in route[1:-1]:
-                unassigned_customers.add(customer)
+        #unassigned_customers = set()
+        #for route in new_routes:
+        #    for customer in route[1:-1]:
+        #        unassigned_customers.add(customer)
         create_new_route(new_routes, dist_matrix, time_windows, service_times, unassigned_customers)
 
     # Remove empty routes
