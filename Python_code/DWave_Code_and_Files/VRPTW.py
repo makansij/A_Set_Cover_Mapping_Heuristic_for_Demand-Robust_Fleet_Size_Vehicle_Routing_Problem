@@ -397,4 +397,3 @@ def simulated_annealing_multi(dist_matrix, time_windows, service_times):
     print('number of iterations was k=', k)
     return best_solution, best_cost
 
-# dummy
