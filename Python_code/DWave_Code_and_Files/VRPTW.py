@@ -29,6 +29,7 @@ def calculate_insertion_cost(route, customer, dist_matrix, time_windows, service
 
 # Function to build routes using insertion heuristics
 def solomon_insertion_heuristic_multiple_routes(dist_matrix, time_windows, service_times):
+    print('solve using solomon_insertion_heuristic_multiple_routes')
     num_locations = len(dist_matrix)
     customers = list(range(1, num_locations-1))
     depot = 0
@@ -374,6 +375,7 @@ def generate_feasible_neighbor_multi(routes, dist_matrix, time_windows, service_
 
 # Simulated Annealing Algorithm
 def simulated_annealing_multi(dist_matrix, time_windows, service_times):
+    print('solving using simulated_annealing_multi')
     current_solution = generate_initial_solution(dist_matrix, time_windows, service_times)
     current_cost = calculate_cost_multi(current_solution, dist_matrix)
     best_solution = current_solution

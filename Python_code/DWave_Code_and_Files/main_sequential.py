@@ -247,6 +247,7 @@ def solve_example_drwsc(example, phi=None, rho=None, dwave=False, fleet_size_onl
     return model, result
 
 def solve_example_vrptw(example, solution_method='cust_insertion'):
+    print('solving using solution_method ', solution_method)
     scenario_ix, scenario = list(example.scenarios_dict.items())[0]
     time_table = scenario.time_table
     dist_matrix = scenario.distance_matrix
@@ -681,7 +682,7 @@ if __name__ == "__main__":
    
     if vrptw:
         print('solving vrptw')
-        model, result = solve_example_vrptw(example, solution_method='cust_insertion')
+        model, result = solve_example_vrptw(example, solution_method)
 
         # save model and result
         save_model_and_results_vrptw(example_string, solution_method, model, result)
