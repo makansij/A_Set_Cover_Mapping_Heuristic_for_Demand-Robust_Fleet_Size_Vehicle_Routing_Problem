@@ -286,10 +286,10 @@ def create_new_route(new_routes, dist_matrix, time_windows, service_times):
             # we don't ever visit customers twice, so we can safely remove them by finding their index.
             removed_element, position = remove_element_by_value(route, customer)
             # route.remove(customer) # <---- check if this modifies "new_routes" so we remove customer from original route
-            print('the new routes are ', new_routes + [temp_route])
+            #print('the new routes are ', new_routes + [temp_route])
             if is_feasible_multi(new_routes + [temp_route], dist_matrix, time_windows, service_times):
                 new_routes.append(temp_route)
-                print('new route was created: ', temp_route)
+                #print('new route was created: ', temp_route)
                 return True
             else:
                 add_element_back(route, removed_element, position)
@@ -328,7 +328,7 @@ def generate_feasible_neighbor_multi(routes, dist_matrix, time_windows, service_
         #for route in new_routes:
         #    for customer in route[1:-1]:
         #        unassigned_customers.add(customer)
-        create_new_route(new_routes, dist_matrix, time_windows, service_times, unassigned_customers)
+        create_new_route(new_routes, dist_matrix, time_windows, service_times)
 
     # Remove empty routes
     new_routes = [route for route in new_routes if len(route) > 2]
@@ -389,8 +389,8 @@ def simulated_annealing_multi(dist_matrix, time_windows, service_times):
         new_solution = generate_feasible_neighbor_multi(current_solution, dist_matrix, time_windows, service_times)
         if new_solution is None:
             continue  # Skip infeasible solutions
-        else:
-            print('new, feasible solution was explored ', new_solution)
+        #else:
+        #    print('new, feasible solution was explored ', new_solution)
         new_cost = calculate_cost_multi(new_solution, dist_matrix)
 
         # Acceptance probability
