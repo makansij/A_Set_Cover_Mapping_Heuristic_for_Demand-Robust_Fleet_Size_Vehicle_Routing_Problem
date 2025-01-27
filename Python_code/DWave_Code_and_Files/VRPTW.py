@@ -275,7 +275,7 @@ def create_new_route(new_routes, dist_matrix, time_windows, service_times, unass
         bool: True if a new route was created, False otherwise.
     """
     depot = 0
-    for customer in list(unassigned_customers):
+    for customer in sorted(list(unassigned_customers)):
         temp_route = [depot, customer, depot]
         if is_feasible_multi(new_routes + [temp_route], dist_matrix, time_windows, service_times):
             new_routes.append(temp_route)
