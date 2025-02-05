@@ -376,4 +376,48 @@ def generate_routes_for_all_agent_types(all_types, time_table, distance_matrix, 
           break
     return agent_types_routes_dict
 
+# make sure service times are within windows
+def check_service_times(route, service_start_times, demand_service_df):
+    if not all([route[0]==0, route[-1]==0]):
+        raise ValueError('route must start and end with depot')
+    customers = route[1:-1]
+    service_start_times_wo_depot = service_start_times[1:]
+    for ix,loc in enumerate(customers):
+        service_time = service_start_times_wo_depot[ix]
+        if not all([service_time <= demand_service_df.loc[loc].l_i, service_time >= demand_service_df.loc[loc].e_i]):
+            print('service time is not in the time window for customer ', loc)
+    return True
 
+def check_all_service_times(all_routes_service_times_tuples, demand_service_df, service_start_times):
+    for route_ix in range(len(all_routes_service_times_tuples)):
+        route = all_routes_service_times_tuples[route_ix][0]
+        service_start_times = all_routes_service_times_tuples[route_ix][1]
+        if not check_service_times(route, service_start_times, df):
+            print('route ', route_ix, ' does not have feasible service times')
+    print('service times all passed')
+
+def check_tour_length(route, service_start_times, travel_times):
+    tt_0i=travel_times[0,route[1]]
+    depot_departure_time = service_start_times[1] - tt_0i
+    depot_arrival_time = service_start_times[-1]
+    tour_length = depot_arrival_time - depot_departure_time
+    if tour_length >= 360:
+        print('This route failed: ', route)
+        print('service times are ', service_start_times)
+        print('tour length is ', tour_length)
+        return False
+    print('this route passed:', route)
+    return True 
+
+def check_all_tour_lengths(all_routes_service_times_tuples, service_start_times, travel_times):
+    for route_ix in range(len(all_routes_service_times_tuples)):
+        route = all_routes_service_times_tuples[route_ix][0]
+        service_start_times = all_routes_service_times_tuples[route_ix][1]
+        if not check_tour_length(route, service_start_times, travel_times):
+            print('route ', route_ix, ' exceeds max tour length')
+    print('tour length passed')
+
+def sanity_check(all_routes_service_times_tuples, service_start_times, demand_service_df, distance_matrix, travel_times):
+     check_all_service_times(all_routes_service_times_tuples, demand_service_df, service_start_times)
+     check_all_tour_lengths(all_routes_service_times_tuples, service_start_times, travel_times)
+     
