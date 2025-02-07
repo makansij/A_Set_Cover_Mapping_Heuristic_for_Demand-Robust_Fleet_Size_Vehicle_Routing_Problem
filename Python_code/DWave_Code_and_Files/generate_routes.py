@@ -420,4 +420,4 @@ def check_all_tour_lengths(all_routes_service_times_tuples, service_start_times,
 def sanity_check(all_routes_service_times_tuples, service_start_times, demand_service_df, distance_matrix, travel_times):
      check_all_service_times(all_routes_service_times_tuples, demand_service_df, service_start_times)
      check_all_tour_lengths(all_routes_service_times_tuples, service_start_times, travel_times)
-     
+
