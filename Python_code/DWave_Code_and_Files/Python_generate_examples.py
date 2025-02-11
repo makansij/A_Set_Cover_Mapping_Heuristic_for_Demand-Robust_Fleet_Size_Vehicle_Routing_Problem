@@ -74,7 +74,8 @@ a = 1
 b = 20
 N = 5
 #solomon_list = ['r101'] # 'c101', 'r201', 'c201']  # 'r201', 'c101', 'c201', 'rc101', 'rc201']
-solomon_list = ['r101', 'r201'] # 'c101', 'r201', 'c201']  # 'r201', 'c101', 'c201', 'rc101', 'rc201']
+#solomon_list = ['r101', 'r201'] # 'c101', 'r201', 'c201']  # 'r201', 'c101', 'c201', 'rc101', 'rc201']
+solomon_list = ['r101']  # 'c101', 'r201', 'c201']  # 'r201', 'c101', 'c201', 'rc101', 'rc201']
 # num_customers = number of customers in universe
 np.random.seed(0)
 # max_wait_time is the maximum amount of time that, after leaving the depot at time 0, and traveling directly to a customer, an agent can wait before servicing that customer.
