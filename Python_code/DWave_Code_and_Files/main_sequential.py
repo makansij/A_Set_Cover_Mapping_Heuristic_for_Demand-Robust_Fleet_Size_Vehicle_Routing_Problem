@@ -584,7 +584,7 @@ def parse_problem(name, num_customers, tfac = 1):
     for example_ix in range(num_examples):
         #import pdb
         #pdb.set_trace()
-        filename='./problems/' + name[:-1] + str(example_ix+1)+ '.txt'
+        filename='./VRPTW/problems/' + name[:-1] + str(example_ix+1)+ '.txt'
         with open(filename) as csvfile:                                                                          
             lines_ix = csvfile.readlines()                                                                          
         lines.append(lines_ix)
