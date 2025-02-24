@@ -13,6 +13,16 @@ Maxime Dupont, Bhuvanesh Sundar, Bram Evert, David E.~Bernal Neira, Zedong
 \newblock Quantum optimization for the maximum cut problem on a superconducting
   quantum computer, 2024.
 
+\bibitem{QVRP-12}
+James Holliday, Braeden Morgan, Hugh Churchill, and Khoa Luu.
+\newblock Hybrid quantum tabu search for solving the vehicle routing problem,
+  2024.
+
+\bibitem{QVRP-13}
+James~B. Holliday, Eneko Osaba, and Khoa Luu.
+\newblock An advanced hybrid quantum tabu search approach to vehicle routing
+  problems, 2025.
+
 \bibitem{ParityQC-1}
 Wolfgang Lechner, Philipp Hauke, and Peter Zoller.
 \newblock A quantum annealing architecture with all-to-all connectivity from
