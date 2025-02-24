@@ -478,7 +478,7 @@ def load_model_and_results_fs_only(example_string, solution_method, sampler=None
     return  loaded_result
 
 def load_model_and_results_vrptw(example_string, solution_method):
-    result_file_name = example_string  +'_vrptw'+'_solution_method=' + solution_method + '_result' +  '.pickle'
+    result_file_name = example_string  +'_solution_method=' + solution_method + '_result' +  '.pickle'
     print('result_file_name is ',result_file_name)
     with open(result_file_name, 'rb') as f:
         loaded_result = cloudpickle.load(f)
@@ -545,7 +545,7 @@ def save_model_and_results_fs_only(example_string, solution_method, model, resul
     print('result saved as ', result_file_name)
 
 def save_model_and_results_vrptw(example_string, solution_method, model, result):
-    result_file_name = example_string  + '_vrptw_solution_method=' + solution_method + '_result' + '.pickle'
+    result_file_name = example_string  + '_solution_method=' + solution_method + '_result' + '.pickle'
     if os.path.isfile(result_file_name):
       try:
         os.remove(result_file_name)
