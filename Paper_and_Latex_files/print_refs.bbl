@@ -1,49 +1,34 @@
 \begin{thebibliography}{1}
 
-\bibitem{Q-CTRL-1}
-Yuval Baum, Mirko Amico, Sean Howell, Michael Hush, Maggie Liuzzi, Pranav
-  Mundada, Thomas Merkh, Andre~R.R. Carvalho, and Michael~J. Biercuk.
-\newblock Experimental deep reinforcement learning for error-robust gate-set
-  design on a superconducting quantum computer.
-\newblock {\em PRX Quantum}, 2:040324, Nov 2021.
+\bibitem{QA-5}
+Avimita Chatterjee, Sonny Rappaport, Anish Giri, Sonika Johri, Timothy Proctor,
+  David E.~Bernal Neira, Pratik Sathe, and Thomas Lubinski.
+\newblock A comprehensive cross-model framework for benchmarking the
+  performance of quantum hamiltonian simulations.
+\newblock {\em arXiv preprint arXiv:2409.06919}, 2024.
 
-\bibitem{Rigetti-1}
-Maxime Dupont, Bhuvanesh Sundar, Bram Evert, David E.~Bernal Neira, Zedong
-  Peng, Stephen Jeffrey, and Mark~J. Hodson.
-\newblock Quantum optimization for the maximum cut problem on a superconducting
-  quantum computer, 2024.
+\bibitem{QA-3}
+Andrew~D. King, Alberto Nocera, Marek~M. Rams, Jacek Dziarmaga, Roeland
+  Wiersema, William Bernoudy, Jack Raymond, Nitin Kaushal, Niclas Heinsdorf,
+  Richard Harris, Kelly Boothby, Fabio Altomare, Mohsen Asad, Andrew~J.
+  Berkley, Martin Boschnak, Kevin Chern, Holly Christiani, Samantha Cibere,
+  Jake Connor, Martin~H. Dehn, Rahul Deshpande, Sara Ejtemaee, Pau Farre,
+  Kelsey Hamer, Emile Hoskinson, Shuiyuan Huang, Mark~W. Johnson, Samuel
+  Kortas, Eric Ladizinsky, Trevor Lanting, Tony Lai, Ryan Li, Allison J.~R.
+  MacDonald, Gaelen Marsden, Catherine~C. McGeoch, Reza Molavi, Travis Oh,
+  Richard Neufeld, Mana Norouzpour, Joel Pasvolsky, Patrick Poitras, Gabriel
+  Poulin-Lamarre, Thomas Prescott, Mauricio Reis, Chris Rich, Mohammad Samani,
+  Benjamin Sheldan, Anatoly Smirnov, Edward Sterpka, Berta~Trullas Clavera,
+  Nicholas Tsai, Mark Volkmann, Alexander~M. Whiticar, Jed~D. Whittaker, Warren
+  Wilkinson, Jason Yao, T.J. Yi, Anders~W. Sandvik, Gonzalo Alvarez, Roger~G.
+  Melko, Juan Carrasquilla, Marcel Franz, and Mohammad~H. Amin.
+\newblock Beyond-classical computation in quantum simulation.
+\newblock {\em Science}, TBD(TBD):eado6285, 2025.
 
-\bibitem{QVRP-12}
-James Holliday, Braeden Morgan, Hugh Churchill, and Khoa Luu.
-\newblock Hybrid quantum tabu search for solving the vehicle routing problem,
-  2024.
-
-\bibitem{QVRP-13}
-James~B. Holliday, Eneko Osaba, and Khoa Luu.
-\newblock An advanced hybrid quantum tabu search approach to vehicle routing
-  problems, 2025.
-
-\bibitem{ParityQC-1}
-Wolfgang Lechner, Philipp Hauke, and Peter Zoller.
-\newblock A quantum annealing architecture with all-to-all connectivity from
-  local interactions.
-\newblock {\em Science advances}, 1(9):e1500838, 2015.
-
-\bibitem{Q-CTRL-2}
-Pranav~S. Mundada, Aaron Barbosa, Smarak Maity, Yulun Wang, Thomas Merkh, T.M.
-  Stace, Felicity Nielson, Andre~R.R. Carvalho, Michael Hush, Michael~J.
-  Biercuk, and Yuval Baum.
-\newblock \textit{Experimental Benchmarking of an Automated Deterministic
-  Error-Suppression Workflow for Quantum Algorithms}.
-\newblock {\em Physical Review Applied}, 20(2), August 2023.
-
-\bibitem{Q-CTRL-3}
-Natasha Sachdeva, Gavin~S. Harnett, Smarak Maity, Samuel Marsh, Yulun Wang,
-  Adam Winick, Ryan Dougherty, Daniel Canuto, You~Quan Chong, Michael Hush,
-  Pranav~S. Mundada, Christopher D.~B. Bentley, Michael~J. Biercuk, and Yuval
-  Baum.
-\newblock Quantum optimization using a 127-qubit gate-model ibm quantum
-  computer can outperform quantum annealers for nontrivial binary optimization
-  problems, 2024.
+\bibitem{QA-4}
+Catherine McGeoch.
+\newblock How not to fool the masses when giving performance results for
+  quantum computers.
+\newblock {\em arXiv preprint arXiv:2411.08860}, 2024.
 
 \end{thebibliography}

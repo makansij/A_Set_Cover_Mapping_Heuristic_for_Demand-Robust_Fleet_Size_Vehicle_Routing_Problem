@@ -1,12 +1,12 @@
 # Fdb version 3
-["bibtex print_refs"] 1739397242 "print_refs.aux" "print_refs.bbl" "print_refs" 1739397243
+["bibtex print_refs"] 1743604049 "print_refs.aux" "print_refs.bbl" "print_refs" 1743604050
   "/usr/local/texlive/2020/texmf-dist/bibtex/bst/base/plain.bst" 1292289607 20613 bd3fbfa9f64872b81ac57a0dd2ed855f ""
-  "print_refs.aux" 1739397243 447 ffb3e734c7ffa388fca3efacd8f51444 "pdflatex"
-  "print_refs.bib" 1739397191 71560 abe7417bcb2e8ea5a5f384e3191431d5 ""
+  "print_refs.aux" 1743604050 285 e3cc201dfb2a1f69ac9c1d14bb60da03 "pdflatex"
+  "print_refs.bib" 1743604042 73792 156b1fc04e9b3997aa92ced598b07557 ""
   (generated)
-  "print_refs.blg"
   "print_refs.bbl"
-["pdflatex"] 1739397243 "print_refs.tex" "print_refs.pdf" "print_refs" 1739397243
+  "print_refs.blg"
+["pdflatex"] 1743604050 "print_refs.tex" "print_refs.pdf" "print_refs" 1743604050
   "/usr/local/texlive/2020/texmf-dist/fonts/enc/dvips/cm-super/cm-super-ts1.enc" 1136849721 2900 1537cc8184ad1792082cd229ecc269f4 ""
   "/usr/local/texlive/2020/texmf-dist/fonts/map/fontname/texfonts.map" 1577235249 3524 cb3e574dea2d1052e39280babc910dc8 ""
   "/usr/local/texlive/2020/texmf-dist/fonts/tfm/jknappen/ec/tcrm1000.tfm" 1136768653 1536 e07581a4bb3136ece9eeb4c3ffab8233 ""
@@ -34,10 +34,10 @@
   "/usr/local/texlive/2020/texmf-var/fonts/map/pdftex/updmap/pdftex.map" 1586288239 4811913 0be9a7e86c70a26e5e3042966bcd7097 ""
   "/usr/local/texlive/2020/texmf-var/web2c/pdftex/pdflatex.fmt" 1586288259 2432462 fd0fa20e9a3cb5f8169fd0ba1c955158 ""
   "/usr/local/texlive/2020/texmf.cnf" 1586288231 577 d60164b4589a341208aff7a667fbbdcb ""
-  "print_refs.aux" 1739397243 447 ffb3e734c7ffa388fca3efacd8f51444 "pdflatex"
-  "print_refs.bbl" 1739397243 2004 2b1a6f3d4694e6bb455b70ec8a4f80c7 "bibtex print_refs"
-  "print_refs.tex" 1739397063 3348 8b4dba31238f7a29bd5ea40d30782019 ""
+  "print_refs.aux" 1743604050 285 e3cc201dfb2a1f69ac9c1d14bb60da03 "pdflatex"
+  "print_refs.bbl" 1743604050 1741 1af3752542494e727452498e49247939 "bibtex print_refs"
+  "print_refs.tex" 1743604041 3341 49f95f73dc73e1d54cb4d3b3ff8bdf18 ""
   (generated)
-  "print_refs.aux"
   "print_refs.log"
+  "print_refs.aux"
   "print_refs.pdf"
