@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.14159265-2.6-1.40.21 (TeX Live 2020) (preloaded format=pdflatex 2020.4.7)  2 APR 2025 10:27
+This is pdfTeX, Version 3.14159265-2.6-1.40.21 (TeX Live 2020) (preloaded format=pdflatex 2020.4.7)  20 APR 2025 14:50
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -173,39 +173,30 @@ LaTeX Warning: No positions in optional float specifier.
                Default added (so using `tbp') on input line 53.
 
 
-LaTeX Warning: Citation `QA-1' undefined on input line 117.
-
-
-LaTeX Warning: Citation `QA-2' undefined on input line 119.
-
-
-Overfull \hbox (23.99998pt too wide) in paragraph at lines 54--128
+Overfull \hbox (23.99998pt too wide) in paragraph at lines 54--136
 [][] 
  []
 
-(./print_refs.bbl [1{/usr/local/texlive/2020/texmf-var/fonts/map/pdftex/updmap/
-pdftex.map}
+(./print_refs.bbl) [1{/usr/local/texlive/2020/texmf-var/fonts/map/pdftex/updmap
+/pdftex.map}
 
-]) [2] (./print_refs.aux)
-
-LaTeX Warning: There were undefined references.
-
- ) 
+] [2] (./print_refs.aux) ) 
 Here is how much of TeX's memory you used:
- 1195 strings out of 480608
- 18544 string characters out of 5903631
- 266484 words of memory out of 5000000
- 17129 multiletter control sequences out of 15000+600000
+ 1209 strings out of 480608
+ 18648 string characters out of 5903631
+ 271502 words of memory out of 5000000
+ 17143 multiletter control sequences out of 15000+600000
  533932 words of font info for 29 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
- 30i,9n,28p,150b,246s stack positions out of 5000i,500n,10000p,200000b,80000s
-{/usr/local/texlive/2020/texmf-dist/fonts/enc/dvips/cm-super/cm-super-ts1.enc
-}</usr/local/texlive/2020/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx10.pfb>
-</usr/local/texlive/2020/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx12.pfb><
-/usr/local/texlive/2020/texmf-dist/fonts/type1/public/amsfonts/cm/cmr10.pfb></u
-sr/local/texlive/2020/texmf-dist/fonts/type1/public/amsfonts/cm/cmti10.pfb></us
-r/local/texlive/2020/texmf-dist/fonts/type1/public/cm-super/sfrm1000.pfb>
-Output written on print_refs.pdf (2 pages, 70066 bytes).
+ 30i,10n,28p,150b,246s stack positions out of 5000i,500n,10000p,200000b,80000s
+{/usr/local/texlive/2020/texmf-dist/fonts/enc/dvips/c
+m-super/cm-super-ts1.enc}</usr/local/texlive/2020/texmf-dist/fonts/type1/public
+/amsfonts/cm/cmbx10.pfb></usr/local/texlive/2020/texmf-dist/fonts/type1/public/
+amsfonts/cm/cmbx12.pfb></usr/local/texlive/2020/texmf-dist/fonts/type1/public/a
+msfonts/cm/cmr10.pfb></usr/local/texlive/2020/texmf-dist/fonts/type1/public/ams
+fonts/cm/cmti10.pfb></usr/local/texlive/2020/texmf-dist/fonts/type1/public/cm-s
+uper/sfrm1000.pfb>
+Output written on print_refs.pdf (2 pages, 77090 bytes).
 PDF statistics:
  32 PDF objects out of 1000 (max. 8388607)
  22 compressed objects within 1 object stream

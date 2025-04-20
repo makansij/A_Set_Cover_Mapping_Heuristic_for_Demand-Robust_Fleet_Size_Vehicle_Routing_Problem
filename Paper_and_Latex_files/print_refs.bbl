@@ -1,11 +1,42 @@
 \begin{thebibliography}{1}
 
+\bibitem{QA-6}
+Alex Callison and Nicholas Chancellor.
+\newblock The power of pausing: Advancing understanding of thermalization in
+  experimental quantum annealers.
+\newblock {\em arXiv preprint arXiv:1810.05881}, 2019.
+
 \bibitem{QA-5}
 Avimita Chatterjee, Sonny Rappaport, Anish Giri, Sonika Johri, Timothy Proctor,
   David E.~Bernal Neira, Pratik Sathe, and Thomas Lubinski.
 \newblock A comprehensive cross-model framework for benchmarking the
   performance of quantum hamiltonian simulations.
 \newblock {\em arXiv preprint arXiv:2409.06919}, 2024.
+
+\bibitem{QA-2}
+Kevin Chern, Kelly Boothby, Jack Raymond, and Pau Farr{\'e}.
+\newblock Tutorial: calibration refinement in quantum annealing.
+\newblock {\em Frontiers in Computer Science}, 5:1238988, 2023.
+
+\bibitem{QA-1}
+N~G Dickson, M~W Johnson, M~H Amin, R~Harris, F~Altomare, A~J Berkley, P~Bunyk,
+  J~Cai, E~M Chapple, P~Chavez, et~al.
+\newblock Thermally assisted quantum annealing of a 17-qubit problem.
+\newblock {\em Nature Communications}, 4:1903, 2013.
+
+\bibitem{QA-8}
+Joris Kattem{\"o}lle, Andreas B{\"a}rtschi, Francesco Tacchino, Sukin Sim,
+  Barbara~M Terhal, Teague O'Brien, Sandoko Kosen, Maddalena Marinelli, Luke
+  C~G Govia, Owen Lockwood, et~al.
+\newblock The optimization decathlon: Probing quantum annealers with ten
+  scoreboards.
+\newblock {\em arXiv preprint arXiv:2504.03832}, 2025.
+
+\bibitem{QA-7}
+Andrew~D King, Bryan Evert, Nicole Thom, Helena Munoz-Bauza, Evan Golden, Jack
+  Raymond, Jeremy Hilton, Trevor Lanting, Matt Babcock, Fabio Altomare, et~al.
+\newblock Coherent quantum annealing in a superconducting qubit processor.
+\newblock {\em arXiv preprint arXiv:2202.05847}, 2022.
 
 \bibitem{QA-3}
 Andrew~D. King, Alberto Nocera, Marek~M. Rams, Jacek Dziarmaga, Roeland
@@ -30,5 +61,11 @@ Catherine McGeoch.
 \newblock How not to fool the masses when giving performance results for
   quantum computers.
 \newblock {\em arXiv preprint arXiv:2411.08860}, 2024.
+
+\bibitem{QA-9}
+Pascal Minssen, Janina Volpp, Jens-Hagen Thomsen, Johannes G{\"u}nther, Mohan
+  Sarovar, and Felix~A Pollock.
+\newblock Designing bayesian quantum circuits with the surrogate model method.
+\newblock {\em arXiv preprint arXiv:2305.13365}, 2023.
 
 \end{thebibliography}
