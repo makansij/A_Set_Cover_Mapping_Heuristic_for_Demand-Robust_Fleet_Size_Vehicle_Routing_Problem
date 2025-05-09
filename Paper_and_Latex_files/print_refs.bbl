@@ -1,5 +1,8 @@
 \begin{thebibliography}{10}
 
+\bibitem{QNO-2}
+
+
 \bibitem{QA-6}
 Alex Callison and Nicholas Chancellor.
 \newblock The power of pausing: Advancing understanding of thermalization in
@@ -43,6 +46,18 @@ Andrew~D. King and Alberto Nocera.
 \newblock Beyond-classical computation in quantum simulation.
 \newblock {\em Science}, TBD(TBD):eado6285, 2025.
 
+\bibitem{QNA-3}
+Filip~B. Maciejewski, Bao~Gia Bach, and Maxime Dupont.
+\newblock A multilevel approach for solving large-scale qubo problems with
+  noisy hybrid quantum approximate optimization.
+\newblock {\em arXiv preprint arXiv:2408.07793}, 2024.
+
+\bibitem{QNA-1}
+Filip~B. Maciejewski, Jacob Biamonte, Stuart Hadfield, and Davide Venturelli.
+\newblock Improving quantum approximate optimization by noise-directed adaptive
+  remapping.
+\newblock {\em arXiv preprint arXiv:2404.01412}, 2024.
+
 \bibitem{QA-4}
 Catherine McGeoch.
 \newblock How not to fool the masses when giving performance results for
@@ -53,19 +68,6 @@ Catherine McGeoch.
 Titus Morris, Ananth Kaushik, Martin Roetteler, and Phillip~C. Lotshaw.
 \newblock Performant near-term quantum combinatorial optimization.
 \newblock {\em arXiv preprint arXiv:2404.16135}, 2024.
-
-\bibitem{QNO-4}
-Elijah Pelofske, Andreas B{\"a}rtschi, Lukasz Cincio, John Golden, and Stephan
-  Eidenbenz.
-\newblock Scaling whole-chip qaoa for higher-order ising spin glass models on
-  heavy-hex graphs.
-\newblock {\em arXiv preprint arXiv:2312.00997}, 2023.
-
-\bibitem{QNO-2}
-Elijah Pelofske, Andreas B{\"a}rtschi, and Stephan Eidenbenz.
-\newblock Quantum annealing vs. qaoa: 127 qubit higher-order ising problems on
-  nisq computers.
-\newblock {\em arXiv preprint arXiv:2301.00520}, 2023.
 
 \bibitem{Q-CTRL-3}
 Natasha Sachdeva, Gavin~S. Hartnett, and Yuval Baum.
@@ -78,5 +80,10 @@ Natasha Sachdeva, Gavin~S. Hartnett, and Yuval Baum.
 Ruslan Shaydulin and Marco Pistoia.
 \newblock Qaoa with $n*p >= 200$.
 \newblock {\em arXiv preprint arXiv:2303.02064}, 2023.
+
+\bibitem{QNA-2}
+Wai-Hong Tam, Hiromichi Matsuyama, Ryo Sakai, and Yu~Yamashiro.
+\newblock Enhancing ndar with delay-gate-induced amplitude damping.
+\newblock {\em arXiv preprint arXiv:2504.12628}, 2025.
 
 \end{thebibliography}

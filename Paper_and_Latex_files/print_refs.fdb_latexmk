@@ -1,12 +1,12 @@
 # Fdb version 3
-["bibtex print_refs"] 1746798673 "print_refs.aux" "print_refs.bbl" "print_refs" 1746798674
+["bibtex print_refs"] 1746801373 "print_refs.aux" "print_refs.bbl" "print_refs" 1746801672
   "/usr/local/texlive/2020/texmf-dist/bibtex/bst/base/plain.bst" 1292289607 20613 bd3fbfa9f64872b81ac57a0dd2ed855f ""
-  "print_refs.aux" 1746798674 613 5624479c40d047b41803a987e4a8be2e "pdflatex"
-  "print_refs.bib" 1746798665 75672 a6175ea160fcc6d2ec749a597946d31a ""
+  "print_refs.aux" 1746799941 687 e1e510c2a64c778ac397084dbc22ad28 "pdflatex"
+  "print_refs.bib" 1746801590 76794 78c24dd98b020f9a1efdf5b1398e2f18 ""
   (generated)
   "print_refs.bbl"
   "print_refs.blg"
-["pdflatex"] 1746798673 "print_refs.tex" "print_refs.pdf" "print_refs" 1746798674
+["pdflatex"] 1746801672 "print_refs.tex" "print_refs.pdf" "print_refs" 1746801672
   "/usr/local/texlive/2020/texmf-dist/fonts/enc/dvips/cm-super/cm-super-ts1.enc" 1136849721 2900 1537cc8184ad1792082cd229ecc269f4 ""
   "/usr/local/texlive/2020/texmf-dist/fonts/map/fontname/texfonts.map" 1577235249 3524 cb3e574dea2d1052e39280babc910dc8 ""
   "/usr/local/texlive/2020/texmf-dist/fonts/tfm/jknappen/ec/tcrm1000.tfm" 1136768653 1536 e07581a4bb3136ece9eeb4c3ffab8233 ""
@@ -36,9 +36,9 @@
   "/usr/local/texlive/2020/texmf-var/fonts/map/pdftex/updmap/pdftex.map" 1586288239 4811913 0be9a7e86c70a26e5e3042966bcd7097 ""
   "/usr/local/texlive/2020/texmf-var/web2c/pdftex/pdflatex.fmt" 1586288259 2432462 fd0fa20e9a3cb5f8169fd0ba1c955158 ""
   "/usr/local/texlive/2020/texmf.cnf" 1586288231 577 d60164b4589a341208aff7a667fbbdcb ""
-  "print_refs.aux" 1746798674 613 5624479c40d047b41803a987e4a8be2e "pdflatex"
-  "print_refs.bbl" 1746798673 3200 5d9446c20051c9c483617b1457382b6d "bibtex print_refs"
-  "print_refs.tex" 1746798526 3830 e682620700bdec8392254ca96b512411 ""
+  "print_refs.aux" 1746799941 687 e1e510c2a64c778ac397084dbc22ad28 "pdflatex"
+  "print_refs.bbl" 1746801373 3423 85f2b5e8096cf5c6b0c1f4165209547a "bibtex print_refs"
+  "print_refs.tex" 1746801596 3963 1566eea9429a3f8337a3b36eb2f9bce1 ""
   (generated)
   "print_refs.aux"
   "print_refs.log"
