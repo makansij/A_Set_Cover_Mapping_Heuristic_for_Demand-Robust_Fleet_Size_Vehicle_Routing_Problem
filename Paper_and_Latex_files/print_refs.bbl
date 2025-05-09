@@ -1,4 +1,4 @@
-\begin{thebibliography}{1}
+\begin{thebibliography}{10}
 
 \bibitem{QA-6}
 Alex Callison and Nicholas Chancellor.
@@ -39,20 +39,7 @@ Andrew~D King, Bryan Evert, Nicole Thom, Helena Munoz-Bauza, Evan Golden, Jack
 \newblock {\em arXiv preprint arXiv:2202.05847}, 2022.
 
 \bibitem{QA-3}
-Andrew~D. King, Alberto Nocera, Marek~M. Rams, Jacek Dziarmaga, Roeland
-  Wiersema, William Bernoudy, Jack Raymond, Nitin Kaushal, Niclas Heinsdorf,
-  Richard Harris, Kelly Boothby, Fabio Altomare, Mohsen Asad, Andrew~J.
-  Berkley, Martin Boschnak, Kevin Chern, Holly Christiani, Samantha Cibere,
-  Jake Connor, Martin~H. Dehn, Rahul Deshpande, Sara Ejtemaee, Pau Farre,
-  Kelsey Hamer, Emile Hoskinson, Shuiyuan Huang, Mark~W. Johnson, Samuel
-  Kortas, Eric Ladizinsky, Trevor Lanting, Tony Lai, Ryan Li, Allison J.~R.
-  MacDonald, Gaelen Marsden, Catherine~C. McGeoch, Reza Molavi, Travis Oh,
-  Richard Neufeld, Mana Norouzpour, Joel Pasvolsky, Patrick Poitras, Gabriel
-  Poulin-Lamarre, Thomas Prescott, Mauricio Reis, Chris Rich, Mohammad Samani,
-  Benjamin Sheldan, Anatoly Smirnov, Edward Sterpka, Berta~Trullas Clavera,
-  Nicholas Tsai, Mark Volkmann, Alexander~M. Whiticar, Jed~D. Whittaker, Warren
-  Wilkinson, Jason Yao, T.J. Yi, Anders~W. Sandvik, Gonzalo Alvarez, Roger~G.
-  Melko, Juan Carrasquilla, Marcel Franz, and Mohammad~H. Amin.
+Andrew~D. King and Alberto Nocera.
 \newblock Beyond-classical computation in quantum simulation.
 \newblock {\em Science}, TBD(TBD):eado6285, 2025.
 
@@ -62,10 +49,34 @@ Catherine McGeoch.
   quantum computers.
 \newblock {\em arXiv preprint arXiv:2411.08860}, 2024.
 
-\bibitem{QA-9}
-Pascal Minssen, Janina Volpp, Jens-Hagen Thomsen, Johannes G{\"u}nther, Mohan
-  Sarovar, and Felix~A Pollock.
-\newblock Designing bayesian quantum circuits with the surrogate model method.
-\newblock {\em arXiv preprint arXiv:2305.13365}, 2023.
+\bibitem{QNO-1}
+Titus Morris, Ananth Kaushik, Martin Roetteler, and Phillip~C. Lotshaw.
+\newblock Performant near-term quantum combinatorial optimization.
+\newblock {\em arXiv preprint arXiv:2404.16135}, 2024.
+
+\bibitem{QNO-4}
+Elijah Pelofske, Andreas B{\"a}rtschi, Lukasz Cincio, John Golden, and Stephan
+  Eidenbenz.
+\newblock Scaling whole-chip qaoa for higher-order ising spin glass models on
+  heavy-hex graphs.
+\newblock {\em arXiv preprint arXiv:2312.00997}, 2023.
+
+\bibitem{QNO-2}
+Elijah Pelofske, Andreas B{\"a}rtschi, and Stephan Eidenbenz.
+\newblock Quantum annealing vs. qaoa: 127 qubit higher-order ising problems on
+  nisq computers.
+\newblock {\em arXiv preprint arXiv:2301.00520}, 2023.
+
+\bibitem{Q-CTRL-3}
+Natasha Sachdeva, Gavin~S. Hartnett, and Yuval Baum.
+\newblock Quantum optimization using a 127-qubit gate-model ibm quantum
+  computer can outperform quantum annealers for nontrivial binary optimization
+  problems.
+\newblock {\em arXiv preprint arXiv:2406.01743}, 2024.
+
+\bibitem{QNO-3}
+Ruslan Shaydulin and Marco Pistoia.
+\newblock Qaoa with $n*p >= 200$.
+\newblock {\em arXiv preprint arXiv:2303.02064}, 2023.
 
 \end{thebibliography}
