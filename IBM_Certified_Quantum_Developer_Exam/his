@@ -1,0 +1,10 @@
+  554  python 
+  555  conda deactivate
+  556  conda activate ibm_cert_2025
+  557  conda create --name ibm_cert_6-25 python=3.10
+  558  conda activate ibm_cert_6-25
+  559  pip install qiskit-terra==0.25
+  560  pip insstall qiskit-aer qiskit-ibmq-provider
+  561  pip install qiskit-aer qiskit-ibmq-provider
+  562  python -c "from qiskit import QuantumCircuit; qc = QuantumCircuit(2); qc.h(0); qc.cx(0, 1); print(qc.draw())"
+  563  history |tail -10 >his
